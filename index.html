@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.5";
+const APP_VERSION = "2.181.6";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4630,7 +4630,7 @@ txCards.fluid = () => { const w = txW(), hi = kHigh();
   <div class="danger"><b>Blood: discuss with nephrology first.</b> Leucocyte filter (available in OT); irradiated if available. Rarely needed unless Hb &lt; 7 g/dL.</div>
   ${src(TXP+"; Mayhew BJA Education 2016; Jaszczuk J Clin Med 2022.")}</div>`; };
 txCards.reperf = () => { const w = txW();
-  return `<div class="card"><h2>5. Anastomosis &amp; reperfusion</h2>${txDraft()}${txBox()}
+  return `<div class="card"><h2>5. Anastomosis &amp; reperfusion</h2>${txDraft()}${gLinkId("tx-post-theatre-checklist","Open theatre checklist")}${txBox()}
   ${f4Draft()}${GT([
     R("Methylprednisolone","slow infusion","500 mg","start during renal artery anastomosis, <b>complete before reperfusion</b>","IV infusion"),
     R("Mannitol 20%","0.5 g/kg",mann(w),"start after induction, <b>complete before reperfusion</b>","IV infusion"),
@@ -4785,6 +4785,7 @@ function tvMan(dr){ const t = tvS(), W2 = wts(), p = dr === "p";
 }
 gaCards.tiva = () => { const tab = tvGet("tab", "tci");
   return `<div class="card tvcard"><h2>5. TIVA</h2>${gaDraft()}
+  <div class="warn"><b>Response less than expected / pEEG index high:</b> inspect the cannula and line now. Check signal quality and EMG; do not act on the index alone. Ketamine can raise the index.</div>
   ${tvSeg("tab", "tci", [["tci","TCI"],["man","Manual infusion"]])}
   ${tab === "man" ? `${tciaDraft()}${tvSeg("drug", "p", [["p","Propofol"],["r","Remifentanil"]])}${tvMan(tvGet("drug", "p"))}<p class="sub">A fixed rate changes concentration slowly — a bolus or faster start is needed, and concentration can keep rising later.</p>` : tvTci()}
   <div class="warn"><b>Pump stopped mid-case:</b> restart in MANUAL at the running rate — not TCI at the old target.</div>
@@ -4801,7 +4802,7 @@ gaCards.tiva = () => { const tab = tvGet("tab", "tci");
   <li>At the end: flush the cannula with at least twice its dead space</li></ul></details>
   <details class="ndet"><summary>Troubleshooting</summary><ul>
   <li><b>Pump shut down or restarted mid-case:</b> do NOT restart TCI at the old target — it gives another induction dose. Restart in manual mode at the rate it was running.</li>
-  <li><b>Response less than expected / pEEG index high:</b> inspect the cannula and line now. Check signal quality and EMG; do not act on the index alone. Ketamine can raise the index.</li>
+
   <li><b>Switching from volatile to TIVA:</b> raise the propofol target as end-tidal volatile falls; start processed EEG before the switch if a relaxant was given.</li>
   <li><b>Low BP, slow wake-up:</b> see the linked cards.</li></ul>${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-post-reversal", "Reversal")}${gLinkId("ga-post-extubation-criteria", "Extubation criteria")}</details>
   ${src("Association of Anaesthetists / SIVA TIVA guidelines (Nimmo et al. Anaesthesia 2019); monitoring standards (Klein et al. Anaesthesia 2021); Eleveld et al. BJA 2018 (propofol), Anesthesiology 2017 (remifentanil).")}</div>`; };
@@ -4853,8 +4854,8 @@ function ocResult(){ const x = S.oc || {}; let tot = 0, n = 0; const lines = [],
   const eq = t && t[4] ? tot/t[4] : 0;
   if (t && t[0] === "btd"){ const ex = BUP_T.find(b => Math.abs(b[1] - tot) < 1e-9), lo = [...BUP_T].reverse().find(b => b[1] < tot), hi = BUP_T.find(b => b[1] > tot);
     const txt = ex ? `<div class="big">${ex[0]} mcg/h</div>` : `<div class="sub">Not a listed row — between ${lo ? `<b>${lo[0]} mcg/h</b> (${lo[1]} mg)` : "below the table"} and ${hi ? `<b>${hi[0]} mcg/h</b> (${hi[1]} mg)` : "above the table (no MOH value)"}</div>`;
-    return `<div class="result"><div class="sub">${lines.join("<br>")}</div><div class="sub">Oral morphine equivalent</div><div class="big">${sig(tot)} mg/day</div></div><div class="result"><div class="sub">Buprenorphine patch — MOH Table 8.5 (no interpolation)</div>${txt}<div class="sub">Start at ½–⅔ of the calculated equivalent (MOH).</div></div><div class="danger">Not a prescription. A full calculated "equivalent" may overdose — titrate and monitor sedation and respiratory rate.</div>`; }
-  const out = t ? `<div class="result"><div class="sub">${ocName(t)} — calculated equivalent (÷ ${t[4]}, ${t[5]})</div><div class="big">${sig(eq)} ${t[3]}</div><div class="sub"><b>Start at ½–⅔: ${sig(eq/2)}–${sig(eq*2/3)} ${t[3]}</b> (MOH: incomplete cross-tolerance; adjust for age and side effects)${t[3] !== "mcg/h" ? ` · breakthrough ≈ ⅙ of the 24 h dose` : ""}</div></div><div class="danger">Not a prescription. A full calculated "equivalent" may overdose — titrate and monitor sedation and respiratory rate.</div>` : `<p class="sub">Choose an opioid to convert to (optional).</p>`;
+    return `<div class="result"><div class="sub">${lines.join("<br>")}</div><div class="sub">Oral morphine equivalent</div><div class="big">${sig(tot)} mg/day</div></div><div class="result"><div class="sub">Buprenorphine patch — MOH Table 8.5 (no interpolation)</div>${txt}<div class="sub">Start at ½–⅔ of the calculated equivalent (MOH).</div><div class="danger"><b>Conversion caution</b><br>Not a prescription. A full calculated "equivalent" may overdose — titrate and monitor sedation and respiratory rate.</div></div>`; }
+  const out = t ? `<div class="result"><div class="sub">${ocName(t)} — calculated equivalent (÷ ${t[4]}, ${t[5]})</div><div class="big">${sig(eq)} ${t[3]}</div><div class="sub"><b>Start at ½–⅔: ${sig(eq/2)}–${sig(eq*2/3)} ${t[3]}</b> (MOH: incomplete cross-tolerance; adjust for age and side effects)${t[3] !== "mcg/h" ? ` · breakthrough ≈ ⅙ of the 24 h dose` : ""}</div><div class="danger"><b>Conversion caution</b><br>Not a prescription. A full calculated "equivalent" may overdose — titrate and monitor sedation and respiratory rate.</div></div>` : `<p class="sub">Choose an opioid to convert to (optional).</p>`;
   const risk = tot >= 100 ? "&gt; 100 mg: ~11× cardiorespiratory event risk" : tot > 40 ? "&gt; 40 mg: ~4× cardiorespiratory event risk" : "";
   const omx = 150, ob = `<div class="lagb ombar" role="img" aria-label="Oral morphine equivalent ${sig(tot)} mg per day"><span class="${tot > 100 ? "z-hi" : tot >= 60 ? "z-mid" : tot > 40 ? "z-mid" : "z-ok"}" style="width:${Math.min(tot, omx)/omx*100}%"></span>${[40,60,100].map(v => `<i class="t80" style="left:${v/omx*100}%"></i>`).join("")}</div><div class="lagx">${[[0,"0"],[40,"40"],[60,"60"],[100,"100"]].map(([v,l]) => `<span style="left:${v/omx*100}%">${l}</span>`).join("")}<span style="left:100%">150+</span></div>`;
   return `<div class="result"><div class="sub">${lines.join("<br>")}</div><div class="sub">Oral morphine equivalent</div><div class="big">${sig(tot)} mg/day</div>${ob}${tot >= 60 ? `<div class="sub">≥ 60 mg/day for ≥ 7 days: opioid tolerance likely (FPM 2021).</div>` : ""}${risk ? `<div class="sub">${risk} (ANZCA).</div>` : ""}</div>${out}`;
@@ -4914,6 +4915,8 @@ function pregBox(){
 }
 const TOL_CHECKED = true;   // checked by author 26 Nov 2026;
 const tolDraft = () => TOL_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — opioid tolerance, buprenorphine, methadone: Faculty of Pain Medicine 2021; multisociety buprenorphine panel (RAPM 2021). Not yet ticked by you.</div>`;
+const opioidPacuItems = `<li>Assess pain by function (breathing, coughing, moving) — a high score alone is not a reason for more opioid or to delay PACU discharge; plan the extra interventions in advance</li>
+  <li>Record sedation score as well as respiratory rate</li>`;
 function tolBox(){
   const grp = (h, items) => `<div class="tlab">${h}</div><ul class="tolul">${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
   return `<div class="pgbox">${tolDraft()}
@@ -4933,9 +4936,9 @@ function tolBox(){
     "<b>Continue the usual dose</b> — stopping before surgery is not required; IV full agonists can be added",
     "QT prolongation / torsades reported; breathing depression outlasts analgesia; half-life variable (often 8–29 h)",
     "Converting: specialist advice (ANZCA, FPM). MOH ratios for reference — oral methadone : oral morphine 1 : 2–3, then oral : IV morphine 2.5 : 1, then reduce by 50% (incomplete cross-tolerance)"])}
-  <details class="ndet"><summary>PACU, ward and discharge</summary><ul>
-  <li>Assess pain by function (breathing, coughing, moving) — a high score alone is not a reason for more opioid or to delay PACU discharge; plan the extra interventions in advance</li>
-  <li>Record sedation score as well as respiratory rate</li>
+  <details class="ndet"><summary>PACU</summary><ul>
+${opioidPacuItems}</ul></details>
+  <details class="ndet"><summary>Ward and discharge</summary><ul>
   <li>Involve the inpatient / acute pain service</li>
   <li>Immediate-release opioids only; usually 5, at most 7 days; state dose and duration in the discharge letter; wean opioids first, then NSAID, then paracetamol</li></ul></details>
   ${src("Faculty of Pain Medicine, Surgery and Opioids: Best Practice Guidelines 2021; Kohan et al. Reg Anesth Pain Med 2021 (multisociety buprenorphine recommendations, quoting ASAM 2020 on methadone); MOH Pain Management Handbook, 3rd edition.")}</div>`;
@@ -5431,12 +5434,12 @@ const BF_ROLE = {"Interscalene": "s", "Supraclavicular": "s", "Infraclavicular":
   "PECS II": "a", "Rectus sheath": "a", "TAP": "a", "Quadratus lumborum (QL)": "a", "Ilioinguinal / iliohypogastric": "a"};
 const bfRole = t => { const r = [].concat(BF_ROLE[t] || []), k = r[0]; if (!k) return "";
   return `<span class="bfrole r${k}">${k === "s" ? "Can be surgical" : k === "x" ? "Supplementary" : "Analgesia"}${r[1] ? ` · ${r[1]}` : ""}${BF_ROLE_CHECKED ? "" : " · draft"}</span>`; };
-function bfBlockRow(title, first, reg){
+function bfBlockRow(title, reg){
   const o = BLKS[title], id = CARD_IDS[title], e = findEntry(id); if (!o || !e) return "";
   const conc = o.anal ? 0.25 : 0.5, bi = o.bilat ? 2 : 1, lo = o.vol[0]*conc*10*bi, hi = o.vol[1]*conc*10*bi, pct = hi / laMaxMg("bupi","a") * 100;
   const rng = (a, b, u) => a === b ? `${a} ${u}` : `${a}–${b} ${u}`, short = o.ind.split(/ — |;| · /)[0];
   const deep = BF_DEEP.includes(title) || (title === "Erector spinae (ESP)" && reg === "back"), ae = deep && findEntry("regional-safety-anticoagulants");
-  return `<details class="bfb${first ? " first" : ""}"${first ? " open" : ""}><summary>${bfRole(title)}<span class="bfsum"><span class="bfn2">${esc(o.t)}</span><span class="bfd">${rng(o.vol[0], o.vol[1], "mL")}${o.bilat ? " per side" : ""}</span></span>
+  return `<details class="bfb"><summary>${bfRole(title)}<span class="bfsum"><span class="bfn2">${esc(o.t)}</span><span class="bfd">${rng(o.vol[0], o.vol[1], "mL")}${o.bilat ? " per side" : ""}</span></span>
     <span class="sub bfw">${short} · <span class="${pct > 100 ? "bad" : ""}">${Math.round(pct)}% of max</span></span></summary>
     <div class="sub bfw">bupi/levobupi ${conc}% (${o.anal ? "analgesia" : "surgical"}) = ${rng(dz(lo,"mg"), dz(hi,"mg"), "mg")}${o.bilat ? " both sides" : ""}</div>
     <div class="sub bfw bfc">${o.caut}</div>${o.miss ? `<div class="sub bfw bfmiss"><b>Misses:</b> ${o.miss}</div>` : ""}${ae ? `<button class="rellink bfdeep" data-id="${ae.id}" data-open="${esc(ae.label)}" data-g="regional" data-tab="${ae.tab}">Deep block — check anticoagulant timing ›</button>` : ""}
@@ -5455,13 +5458,26 @@ function bfPair(r){ const k = Object.keys(BF_REG).find(x => BF_REG[x] === r), pr
 // operation picker: a shortcut to the region (no new suggestions of its own)
 // v2.143: 4th = usual anaesthetic for this operation (draft); 5th = extra blocks shown first for this operation
 const BF_OPS_CHECKED = true;   // checked by author 25 Nov 2026;
-const BF_OPS = [["Total knee replacement (TKA)", "knee", "tkr tka knee arthroplasty", "Spinal or GA. Blocks here are for analgesia: adductor canal ± iPACK, or the surgeon's local infiltration."], ["ACL reconstruction / knee arthroscopy", "knee", "acl arthroscopy menisc", "GA or spinal. Blocks here are for analgesia."], ["Hip fracture (DHS, hemiarthroplasty)", "hip", "nof neck of femur dhs hemiarthroplasty", "Spinal or GA. Give a block early for pain (fascia iliaca, femoral or PENG), including before positioning for the spinal."],
-  ["Total hip replacement (THA)", "hip", "thr tha hip arthroplasty", "Spinal or GA. Blocks here are for analgesia; PENG does not cover the skin incision."], ["Femur fixation", "thigh", "femoral shaft nail", "Spinal or GA. Blocks here are for analgesia."], ["Skin graft donor site (thigh)", "thigh", "split skin graft ssg", "LFCN can cover the skin of a lateral thigh donor site; the graft site needs its own plan."],
-  ["Ankle fracture / foot surgery", "foot", "orif ankle bunion hallux amputation toe", "Popliteal sciatic + saphenous can be the sole anaesthetic below the knee; a thigh tourniquet needs spinal or GA."], ["Below-knee amputation", "foot", "bka amputation", "Spinal or GA. Sciatic and saphenous (or femoral) blocks for analgesia."], ["Shoulder arthroscopy / replacement", "shoulder", "rotator cuff arthroplasty subacromial", "GA, often with an interscalene block; interscalene alone in selected cases. Lung disease: phrenic-sparing options."],
-  ["Clavicle fixation", "clavicle", "clavicle orif", "Usually GA. Interscalene + superficial cervical plexus for analgesia; sole anaesthetic only in selected patients."], ["Humerus, elbow or forearm surgery", "arm", "elbow forearm radius ulna humerus av fistula avf arteriovenous fistula creation", "A brachial plexus block (supraclavicular, infraclavicular or axillary) can be the sole anaesthetic, e.g. AV fistula."], ["Hand or wrist surgery", "hand", "carpal tunnel trigger finger wrist hand wrist fracture distal radius colles", "A brachial plexus block or a wrist block can be the sole anaesthetic; a wrist block does not cover an upper-arm tourniquet."],
-  ["Mastectomy / breast surgery", "breast", "mastectomy wide local excision wle breast axillary clearance", "GA. Blocks for analgesia: PECS II, serratus, paravertebral or ESP."], ["Thoracotomy / VATS / rib fractures", "chest", "thoracotomy vats rib fracture chest drain", "GA for thoracotomy or VATS. Analgesia: thoracic epidural or paravertebral; ESP or serratus as alternatives. Rib fractures: the same blocks for pain."],
-  ["Laparotomy / laparoscopic cholecystectomy", "upabdo", "laparotomy lap chole cholecystectomy midline", "GA ± thoracic epidural. Rectus sheath, TAP and QL cover the abdominal wall, not visceral pain."], ["Inguinal hernia / appendicectomy", "loabdo", "hernia appendix appendicectomy", "Hernia: GA, spinal, or an ilioinguinal block with local infiltration. Appendicectomy: GA; wall blocks for analgesia only."],
-  ["Caesarean section (LSCS)", "loabdo", "lscs caesarean cesarean c-section csection pfannenstiel", "Spinal / CSE, or GA. TAP or QL for analgesia — mainly when no intrathecal morphine was given."], ["Bladder tumour resection (TURBT)", "loabdo", "turbt bladder obturator", "Spinal. Lateral bladder wall: add an obturator block to stop the adductor jerk (or GA with full paralysis).", ["Obturator"]], ["Spine surgery", "back", "spine lumbar fusion laminectomy", "GA. ESP for analgesia."]];
+const BF_OPS = [
+  ["Total knee replacement (TKA)", "knee", "tkr tka knee arthroplasty", "Spinal or GA. Blocks here are for analgesia: adductor canal ± iPACK, or the surgeon's local infiltration.", ["Adductor canal", "iPACK"]],
+  ["ACL reconstruction / knee arthroscopy", "knee", "acl arthroscopy menisc", "GA or spinal. Blocks here are for analgesia."],
+  ["Hip fracture (DHS, hemiarthroplasty)", "hip", "nof neck of femur dhs hemiarthroplasty", "Spinal or GA. Give a block early for pain (fascia iliaca, femoral or PENG), including before positioning for the spinal.", ["Fascia iliaca (suprainguinal)", "Femoral", "PENG"]],
+  ["Total hip replacement (THA)", "hip", "thr tha hip arthroplasty", "Spinal or GA. Blocks here are for analgesia; PENG does not cover the skin incision.", ["PENG"]],
+  ["Femur fixation", "thigh", "femoral shaft nail", "Spinal or GA. Blocks here are for analgesia."],
+  ["Skin graft donor site (thigh)", "thigh", "split skin graft ssg", "LFCN can cover the skin of a lateral thigh donor site; the graft site needs its own plan.", ["Lateral femoral cutaneous (LFCN)"]],
+  ["Ankle fracture / foot surgery", "foot", "orif ankle bunion hallux amputation toe", "Popliteal sciatic + saphenous can be the sole anaesthetic below the knee; a thigh tourniquet needs spinal or GA.", ["Popliteal sciatic"]],
+  ["Below-knee amputation", "foot", "bka amputation", "Spinal or GA. Sciatic and saphenous (or femoral) blocks for analgesia.", ["Femoral"]],
+  ["Shoulder arthroscopy / replacement", "shoulder", "rotator cuff arthroplasty subacromial", "GA, often with an interscalene block; interscalene alone in selected cases. Lung disease: phrenic-sparing options.", ["Interscalene"]],
+  ["Clavicle fixation", "clavicle", "clavicle orif", "Usually GA. Interscalene + superficial cervical plexus for analgesia; sole anaesthetic only in selected patients.", ["Interscalene", "Superficial cervical plexus"]],
+  ["Humerus, elbow or forearm surgery", "arm", "elbow forearm radius ulna humerus av fistula avf arteriovenous fistula creation", "A brachial plexus block (supraclavicular, infraclavicular or axillary) can be the sole anaesthetic, e.g. AV fistula.", ["Supraclavicular", "Infraclavicular", "Axillary"]],
+  ["Hand or wrist surgery", "hand", "carpal tunnel trigger finger wrist hand wrist fracture distal radius colles", "A brachial plexus block or a wrist block can be the sole anaesthetic; a wrist block does not cover an upper-arm tourniquet.", ["Wrist block"]],
+  ["Mastectomy / breast surgery", "breast", "mastectomy wide local excision wle breast axillary clearance", "GA. Blocks for analgesia: PECS II, serratus, paravertebral or ESP.", ["PECS II", "Serratus anterior", "Thoracic paravertebral", "Erector spinae (ESP)"]],
+  ["Thoracotomy / VATS / rib fractures", "chest", "thoracotomy vats rib fracture chest drain", "GA for thoracotomy or VATS. Analgesia: thoracic epidural or paravertebral; ESP or serratus as alternatives. Rib fractures: the same blocks for pain.", ["Thoracic paravertebral", "Erector spinae (ESP)", "Serratus anterior"]],
+  ["Laparotomy / laparoscopic cholecystectomy", "upabdo", "laparotomy lap chole cholecystectomy midline", "GA ± thoracic epidural. Rectus sheath, TAP and QL cover the abdominal wall, not visceral pain.", ["Rectus sheath", "TAP", "Quadratus lumborum (QL)"]],
+  ["Inguinal hernia / appendicectomy", "loabdo", "hernia appendix appendicectomy", "Hernia: GA, spinal, or an ilioinguinal block with local infiltration. Appendicectomy: GA; wall blocks for analgesia only.", ["Ilioinguinal / iliohypogastric"]],
+  ["Caesarean section (LSCS)", "loabdo", "lscs caesarean cesarean c-section csection pfannenstiel", "Spinal / CSE, or GA. TAP or QL for analgesia — mainly when no intrathecal morphine was given.", ["TAP", "Quadratus lumborum (QL)"]],
+  ["Bladder tumour resection (TURBT)", "loabdo", "turbt bladder obturator", "Spinal. Lateral bladder wall: add an obturator block to stop the adductor jerk (or GA with full paralysis).", ["Obturator"]],
+  ["Spine surgery", "back", "spine lumbar fusion laminectomy", "GA. ESP for analgesia.", ["Erector spinae (ESP)"]]];
 function bfOpsList(){ const q = (S.bfq || "").trim().toLowerCase(); if (!q) return "";
   const hits = BF_OPS.map((o, i) => [o, i]).filter(([o]) => (o[0] + " " + o[2]).toLowerCase().includes(q)).slice(0, 6);
   return hits.length ? hits.map(([o, i]) => `<button class="bfopb" data-bfop="${i}">${o[0]} <span class="sub">→ ${BF_REG[o[1]].t}</span></button>`).join("") : `<p class="sub" style="margin:4px 0">No match — tap the body or use the list.</p>`; }
@@ -5470,9 +5486,11 @@ function bfPanel(){
   if (!sel && BF.st.zone && bf3d()) return `<p class="sub bfempty">Now tap the exact spot on the ${BF.st.zone.z === "upper" ? "arm" : BF.st.zone.z === "lower" ? "leg" : "trunk"} — or Whole body to go back.</p>`;
   if (!sel) return `<p class="sub bfempty">${bf3d() && glAvail() && !BF.st.nogl ? "Tap" : "Pick"} where you operate — the suggested blocks appear here.</p>`;
   const r = BF_REG[sel.reg], side = sel.side ? sel.side + " " : "";
-  const nx = r.nx && findEntry(CARD_IDS[r.nx[0]]), op = S.bfOp != null && BF_OPS[S.bfOp] && BF_OPS[S.bfOp][1] === sel.reg ? BF_OPS[S.bfOp] : null, extra = op && op[4] ? op[4].filter(t => !r.blocks.includes(t)) : [];
+  const nx = r.nx && findEntry(CARD_IDS[r.nx[0]]), op = S.bfOp != null && BF_OPS[S.bfOp] && BF_OPS[S.bfOp][1] === sel.reg ? BF_OPS[S.bfOp] : null, matched = op?.[4] || [];
+  const regional = r.blocks.filter(title => !matched.includes(title));
+  const group = (label, titles) => titles.length ? `<h3>${label}</h3>${titles.map(title => bfBlockRow(title, sel.reg)).join("")}` : "";
   return `<h3 style="margin-top:0">${side}${side ? r.t.toLowerCase() : r.t}</h3>${sel.side ? `<p class="bfside">Mark the ${sel.side.toLowerCase()} side · Stop Before You Block</p>` : BF_SIDED.includes(sel.reg) ? `<div class="bfsidepick"><span>Which side?</span><button data-bfside="Left">Left</button><button data-bfside="Right">Right</button></div>` : ""}${r.note ? `<p class="sub" style="margin:0">${r.note}</p>` : ""}
-    ${op ? `<div class="bfopl"><b>${op[0]}</b> — usually under: ${op[3]}${BF_OPS_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</div>` : ""}${extra.map((t, i) => bfBlockRow(t, i === 0, sel.reg)).join("")}${bfPair(r)}${r.blocks.slice(0, 3).map((b, i) => bfBlockRow(b, i === 0 && !extra.length, sel.reg)).join("")}${r.blocks.length > 3 ? `<details class="bfmore"><summary>More options (${r.blocks.length - 3})</summary>${r.blocks.slice(3).map(b => bfBlockRow(b, false, sel.reg)).join("")}</details>` : ""}
+    ${op ? `<div class="bfopl"><b>${op[0]}</b> — usually under: ${op[3]}${BF_OPS_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</div>` : ""}${group("Named for this operation", matched)}${group("Blocks for this region", regional)}${bfPair(r)}
     ${BF_LIMB[sel.reg] ? `<button class="rellink" data-bfnerve="${BF_LIMB[sel.reg]}">See the nerves of this ${BF_LIMB[sel.reg] === "trunk" ? "area" : BF_LIMB[sel.reg]} ›</button>` : ""}
     ${nx ? `<button class="rellink" data-id="${nx.id}" data-open="${esc(nx.label)}" data-g="regional" data-tab="${nx.tab}">Or neuraxial: ${r.nx[1]} → ${esc(bareLabel(nx.label))} ›</button>` : ""}`;
 }
@@ -6348,6 +6366,7 @@ gaCards.pacu = () => `<div class="card"><h2>Discharge from recovery</h2>${disDra
   <h3>Modified Aldrete score</h3>${scorer("ald", ALDRETE, 9, "Ready to leave recovery")}
   <h3>Also check</h3><ul><li>Airway clear, protective reflexes back</li><li>Pain and PONV controlled</li><li>Observed ≥ 30 min after last IV opioid; ≥ 15 min after last antiemetic / sedative</li>
   <li>Temperature &gt; 36 °C</li><li>No active bleeding; drains and urine output checked</li><li>Post-op instructions written (analgesia, O₂, fluids, monitoring)</li></ul>
+  <details class="ndet"><summary>PACU opioid assessment</summary><ul>${opioidPacuItems}</ul></details>
   <h3>After spinal / epidural</h3><ul><li>Block regressing: sensory level falling, some leg movement (Bromage ≤ 2) before ward; documented level</li><li>Hypotension resolved</li></ul>
   ${REDFLAGS}${src("Aldrete 1995; ASA PACU practice guideline 2013 · latest available, checked Nov 2026")}</div>`;
 gaCards.home = () => `<div class="card"><h2>Discharge home (daycare)</h2>${disDraft()}
@@ -7031,6 +7050,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.181.6","Block finder groups operation and region options. TIVA troubleshooting, opioid conversion cautions, renal theatre checks and postoperative opioid advice are easier to find."],
   ["2.181.5","Selected pre-op findings, recorded fluid balance, IV iron summaries, and labour epidural checks."],
   ["2.181.4","Paediatric print plans now use the blood card’s allowable loss result and the analgesia card’s IV paracetamol dose, weight checks and specialist confirmation."],
   ["2.181.3","Paediatric blood management opens with allowable loss and blood products visible. Hb results appear above their inputs."],
