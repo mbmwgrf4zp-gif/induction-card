@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.2";
+const APP_VERSION = "2.181.3";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2629,7 +2629,7 @@ function bloodResult(loss){
   if (!known) return "Enter age and weight";
   const keys = loss ? ["start","low"] : ["current","target"];
   const values = keys.map(k => Number(S.pblood?.[k]));
-  if (keys.some(k => !S.pblood?.[k])) return "Enter both Hb values";
+  if (keys.some(k => !S.pblood?.[k])) return loss ? "Enter both Hb values (starting and lowest acceptable)" : "Enter both Hb values (current and target)";
   if (values.some((v,i) => !Number.isFinite(v) || v < bloodHbFields[keys[i]][1] || v > bloodHbFields[keys[i]][2])) return "Check Hb values and units";
   const [first,second] = values;
   if (loss && second > first) return "Lowest acceptable Hb exceeds starting Hb";
@@ -2639,13 +2639,14 @@ function bloodResult(loss){
 function pTransfusionProtocol(){
   const {known,neonatal,ebv,factor} = paedBloodContext(), w = W();
   const ageGroup = neonatal ? (isPreterm() ? "Preterm neonate" : "Term neonate") : AGEM()<12 ? "Infant" : S.pY<=12 ? "Child" : "Adolescent";
-  const row = (title,body,anchor) => `<details class="ndet"${anchor ? ` data-anchor="${anchor}"` : ""}><summary>${title}</summary>${body}</details>`;
+  // Clinical answers and their restrictions are visible on first opening.
+  const row = (title,body,anchor) => `<details class="ndet" open${anchor ? ` data-anchor="${anchor}"` : ""}><summary>${title}</summary>${body}</details>`;
   const missing = '<p class="sub">Enter age and weight in the patient panel.</p>';
   const component = (label, content) => `<table><tbody><tr><th scope="row">${label}</th><td>${known ? content : missing}</td></tr></tbody></table>`;
   return `<section data-blood-protocol>
     <button class="emlink" data-open="Paeds massive transfusion" data-g="emerg" data-tab="paeds">Major haemorrhage ›</button>
     <p class="result">Estimated blood volume <b>${known ? dz(ebv,"mL")+" mL" : "Enter age and weight"}</b>${known ? `<small class="sub"> · ${ageGroup} · EBV ${factor} mL/kg</small>` : ""}</p>
-    ${row("Allowable loss", `<div class="fbgrid">${bloodHbField("start")}${bloodHbField("low")}</div><p>Estimated allowable loss · <span data-pblood-loss>${bloodResult(true)}</span></p><p class="sub">Planning estimate · EBV × (starting Hb − lowest acceptable Hb) / starting Hb.</p>`, "blood-volume")}
+    ${row("Allowable loss", `<p>Estimated allowable loss · <span data-pblood-loss>${bloodResult(true)}</span></p><div class="fbgrid">${bloodHbField("start")}${bloodHbField("low")}</div><p class="sub">Planning estimate · EBV × (starting Hb − lowest acceptable Hb) / starting Hb.</p>`, "blood-volume")}
     <h3 data-anchor="blood-amount">Blood products</h3>
     ${PAED_BLOOD_LAYOUT_CHECKED ? "" : '<p class="warn">DRAFT · Paediatric blood guidance awaiting clinical review.</p>'}
     ${row("Red cells", !known ? missing : neonatal ? `<p>Neonate top-up · 15 mL/kg = <b>${pk(15,"mL")}</b> at 5 mL/kg/h (≈ 3 h), IV.</p>  <p class="sub">Preterm &lt; 32 weeks (BSH). For later preterm or term babies, the off-oxygen column may be used (BSH).</p>
@@ -2654,7 +2655,7 @@ function pTransfusionProtocol(){
   <tr><td>Days 1–7</td><td>&lt; 12</td><td>&lt; 10</td><td>&lt; 10</td></tr>
   <tr><td>Days 8–14</td><td>&lt; 10</td><td>&lt; 9.5</td><td>&lt; 7.5</td></tr>
   <tr><td>Day 15 +</td><td>&lt; 10</td><td>&lt; 8.5</td><td>&lt; 7.5</td></tr></table>
-` : `<div class="fbgrid">${bloodHbField("current")}${bloodHbField("target")}</div><p>Packed cells to reach target · <span data-pblood-cells>${bloodResult(false)}</span></p><p class="sub">Non-bleeding child · 4 mL/kg per 1 g/dL rise. Usually ≤ 20 mL/kg per transfusion.</p><p><b>Infants and children, stable</b> (no bleeding, no cyanotic heart disease): transfuse if Hb <b>&lt; 7 g/dL</b> (restrictive). Bleeding, cyanotic heart disease, haemoglobinopathy: individualise.</p>`, "blood-when")}
+` : `<p>Packed cells to reach target · <span data-pblood-cells>${bloodResult(false)}</span></p><div class="fbgrid">${bloodHbField("current")}${bloodHbField("target")}</div><p class="sub">Non-bleeding child · 4 mL/kg per 1 g/dL rise. Usually ≤ 20 mL/kg per transfusion.</p><p><b>Infants and children, stable</b> (no bleeding, no cyanotic heart disease): transfuse if Hb <b>&lt; 7 g/dL</b> (restrictive). Bleeding, cyanotic heart disease, haemoglobinopathy: individualise.</p>`, "blood-when")}
     ${row("Platelets", component("Platelet dose", known ? `<p>${neonatal ? "Neonate · ×10⁹/L: &lt; 25 no bleeding · &lt; 50 bleeding, surgery, coagulopathy · &lt; 100 major bleeding or major surgery" : "Child · ×10⁹/L: &lt; 10 stable · &lt; 20 sepsis, mucositis · &lt; 50 surgery, LP, bleeding · &lt; 75–100 neurosurgery, major bleeding"}</p><p>10–15 mL/kg = <b>${pk([10,15],"mL")}</b> (max 1 adult dose) <span class="sub">(local manual; BSH 10–20 mL/kg) · IV</span></p>` : ""))}
     ${row("FFP", component("FFP", known ? `<p>Not to correct numbers without bleeding. Bleeding or invasive procedure with coagulopathy: 10–20 mL/kg = <b>${pk([10,20],"mL")}</b> <span class="sub">(local manual; BSH 15–20 mL/kg) · IV</span></p>` : ""))}
     ${row("Cryoprecipitate", component("Cryo", known ? `<p>Fibrinogen &lt; 1.0 g/L (&lt; 1.5 if bleeding): 5–10 mL/kg = <b>${pk([5,10],"mL")}</b> <span class="sub">· IV</span></p>` : ""))}
@@ -6970,6 +6971,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.181.3","Paediatric blood management opens with allowable loss and blood products visible. Hb results appear above their inputs."],
   ["2.181.2","Paediatric blood management: expandable planning and product rows, with separate starting and current Hb fields. Removed the blanket neonatal Hb target (checked)."],
   ["2.181.1","About: Clinical foundations, How calculations work and the other sections no longer close by themselves while you are reading."],
   ["2.181","Paediatrics: the patient bar now matches the adult one — age · height · weight on one line with an APLS estimated-weight badge (1 month – 12 y); tap it to see actual vs APLS weight on a scale; ✎ to edit. Neonates: day · GA · weight."],
