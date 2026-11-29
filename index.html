@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.3";
+const APP_VERSION = "2.181.4";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1755,7 +1755,7 @@ const AGEM = () => S.pY*12 + S.pM;
 const PAED_ANALGESIA_CHECKED = true; // checked by author 27 Nov 2026
 // MOH Paediatric Pain Management Guidelines 2023, IV paracetamol table.
 const infantIvPcm = {mgPerKg:7.5, interval:"6–8 h", maxPerKgDay:30};
-function paedAnalgesia(){
+function paedAnalgesiaContext(){
   const months = AGEM(), weight = W(), neonatal = months === 0;
   const known = !isSample("pw") && !isSample("pY") && (months >= 12 || !isSample("pM"));
   const patient = [store.get("active", ""), weight, months, S.pD, S.gaB, S.pHt].join("|");
@@ -1765,6 +1765,32 @@ function paedAnalgesia(){
   const validIdeal = ideal > 0 && ideal <= weight;
   const adjusted = validIdeal ? ideal + 0.4 * (weight - ideal) : null;
   const weightReady = settings.weightMode === "actual" || (obese && validIdeal);
+  return {months, weight, neonatal, known, settings, ideal, obese, validIdeal, adjusted, weightReady};
+}
+function paedIvParacetamolMg(mgPerKg, dosingWeight){
+  return Number(Math.min(mgPerKg * dosingWeight, 1000).toFixed(3));
+}
+function paedIvParacetamol({months, weight, neonatal, known, settings, obese, adjusted, weightReady}){
+  const hold = rule => ({rule, result:"—", note:""});
+  if (!known) return hold("Enter the child’s age and weight for doses.");
+  if (months >= 216) return hold("Paediatric doses apply below 18 years.");
+  if (!weightReady) return hold("Confirm the dosing weight to show calculated doses.");
+  if (neonatal && !settings.specialist) return hold("Specialist confirmation required");
+  if (weight >= 50 && (months < 144 || obese)) return hold("Confirm regimen for age and weight");
+  const small = weight < 2, adult = weight >= 50, doseWeight = obese ? adjusted : weight;
+  const per = neonatal ? (small ? 7.5 : 10) : weight < 10 ? infantIvPcm.mgPerKg : 15;
+  const interval = neonatal ? (small ? "8 h" : "6–8 h") : weight < 10 ? infantIvPcm.interval : "4–6 h";
+  const daily = neonatal ? (small ? 25 : 30) : weight < 10 ? infantIvPcm.maxPerKgDay : 60;
+  const limit = Number(Math.min(doseWeight*daily, weight < 33 ? 2000 : 3000).toFixed(3));
+  return {
+    rule:(adult ? "500 mg–1 g" : per+" mg/kg")+" every "+interval,
+    result:adult ? "500–1000 mg" : paedIvParacetamolMg(per,doseWeight)+" mg",
+    note:"Specialist approval · All routes ≤ "+(adult ? "4 g" : limit+" mg")+"/24 h"
+  };
+}
+function paedAnalgesia(){
+  const context = paedAnalgesiaContext();
+  const {months, weight, neonatal, known, settings, ideal, obese, validIdeal, adjusted, weightReady} = context;
   const group = S.paGroup || "Non-opioids";
   const fixed = n => Number(n.toFixed(3));
   const amount = (lo,hi,w,unit,cap = Infinity) => {
@@ -1793,21 +1819,12 @@ function paedAnalgesia(){
       controls = details("Dosing weight · "+(obese?"obesity dosing":weight+" kg actual"),controls);
       if (obese) controls += '<p class="sub">'+(obese ? 'Ideal '+fixed(ideal)+' kg · Adjusted '+fixed(adjusted)+' kg' : 'Actual weight '+weight+' kg')+'</p>';
       if (group === "Non-opioids"){
+        const pcm = paedIvParacetamol(context);
+        row("Paracetamol",pcm.rule,pcm.result,pcm.note);
         if (neonatal && !settings.specialist){
-          hold("Paracetamol","Specialist confirmation required");
           controls += '<button class="homebtn" data-pa-confirm="pcm">Confirm specialist approval for neonatal IV paracetamol</button>';
-        } else if (weight >= 50 && (months < 144 || obese)){
-          hold("Paracetamol","Confirm regimen for age and weight");
-        } else {
-          const small = weight < 2;
-          const per = neonatal ? (small?7.5:10) : weight<10?infantIvPcm.mgPerKg:15;
-          const interval = neonatal && small ? "8 h" : neonatal ? "6–8 h" : weight<10 ? infantIvPcm.interval : "4–6 h";
-          const daily = neonatal && small ? 25 : neonatal ? 30 : weight<10 ? infantIvPcm.maxPerKgDay : 60;
-          const ceiling = weight<33?2000:3000;
-          const adult = weight>=50;
-          row("Paracetamol", (adult?"500 mg–1 g":per+" mg/kg")+" every "+interval,adult?"500–1000 mg":calc(per,per,"mg",1000),
-            "Specialist approval · All routes ≤ "+(adult?"4 g":fixed(Math.min(doseWeight*daily,ceiling))+" mg")+"/24 h");
-          if(neonatal) extra += details("Neonatal paracetamol guidance","<p>Local protocol uses weight. MOH uses gestation: term 7.5 mg/kg every 6–8 h (30 mg/kg/day); preterm over 32 weeks corrected age 7.5 mg/kg every 8 h (25 mg/kg/day).</p>");
+        } else if (neonatal && pcm.note){
+          extra += details("Neonatal paracetamol guidance","<p>Local protocol uses weight. MOH uses gestation: term 7.5 mg/kg every 6–8 h (30 mg/kg/day); preterm over 32 weeks corrected age 7.5 mg/kg every 8 h (25 mg/kg/day).</p>");
         }
         if(months<3 || months>144) hold("Ibuprofen",months<3?"Below 3 months":"Outside approved age band","PO");
         else {
@@ -6971,6 +6988,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.181.4","Paediatric print plans now use the blood card’s allowable loss result and the analgesia card’s IV paracetamol dose, weight checks and specialist confirmation."],
   ["2.181.3","Paediatric blood management opens with allowable loss and blood products visible. Hb results appear above their inputs."],
   ["2.181.2","Paediatric blood management: expandable planning and product rows, with separate starting and current Hb fields. Removed the blanket neonatal Hb target (checked)."],
   ["2.181.1","About: Clinical foundations, How calculations work and the other sections no longer close by themselves while you are reading."],
@@ -7257,12 +7275,12 @@ const prLine = (lab, n=1) => `<div class="pr-line"><span>${lab}</span>${"<i></i>
 const lmaSize = w => w < 5 ? "1" : w < 10 ? "1.5" : w < 20 ? "2" : w < 30 ? "2.5" : w < 50 ? "3" : w < 70 ? "4" : "5";
 
 function prPaeds(){
-  const w = W(), mo = AGEM(), y = S.pY, neo = mo < 1, lt2 = w < 2, e = paedEtt(), ett = e.useCuff ? e.cuffed : e.plain;
+  const w = W(), mo = AGEM(), y = S.pY, neo = mo < 1, e = paedEtt(), ett = e.useCuff ? e.cuffed : e.plain;
   const m0 = w<=10 ? 4*w : w<=20 ? 40 + 2*(w-10) : 60 + (w-20), maint = Math.min(m0, 100), def = maint*S.fastH;
   const pre = neo && isPreterm(), inf = mo < 12;
-  const ebvk = neo?(isPreterm()?95:85):mo<12?77.5:y<=12?72.5:67.5, ebv = ebvk*w, abl = S.hbNow>S.hbLow ? ebv*(S.hbNow-S.hbLow)/S.hbNow : 0;
+  const ebvk = neo?(isPreterm()?95:85):mo<12?77.5:y<=12?72.5:67.5, ebv = ebvk*w;
   const prop = neo ? [2,"2 mg/kg (neonate, titrate)"] : [[4,5],"4–5 mg/kg (healthy)"];
-  const paraIV = neo ? [lt2?7.5:10, `${lt2?7.5:10} mg/kg 8-hourly`] : w < 50 ? [15, "15 mg/kg 6-hourly"] : null;
+  const paraIV = paedIvParacetamol(paedAnalgesiaContext());
   const morph = neo ? (pre ? ["preterm 0.025–0.05 mg/kg, ≥ 4 h apart", pq(w,[0.025,0.05],"mg")] : ["term 0.05–0.1 mg/kg, ≥ 4 h apart", pq(w,[0.05,0.1],"mg")]) : mo < 6 ? ["0.02 mg/kg, max 0.1 mg/kg", pq(w,0.02,"mg")] : w < 50 ? ["0.05 mg/kg each, max 0.2 mg/kg", pq(w,0.05,"mg")] : ["1–2 mg each, max 5–10 mg", "<b>1–2 mg</b>"];
   const bmax = pMaxFor("bupi");
   return `<div class="pr-cols">
@@ -7285,7 +7303,7 @@ function prPaeds(){
     prRow("+ glycopyrrolate", "10 mcg/kg, max 500", pq(w,10,"mcg",500)),
     prRow("or sugammadex", "2 mg/kg (4 if deep)", `${pq(w,2,"mg",null,100)} · 4: ${pq(w,4,"mg",null,100)}`)])}
   ${prTab("Analgesia, PONV, antibiotic", [
-    prRow("Paracetamol IV", paraIV ? paraIV[1] : "1 g 6-hourly", paraIV ? pq(w,paraIV[0],"mg",1000) : "<b>1 g</b>"),
+    prRow("Paracetamol IV", paraIV.rule + (paraIV.note ? "<br>"+paraIV.note : ""), paraIV.result),
     prRow("Morphine IV", morph[0], morph[1]),
     prRow("Ondansetron", neo?"not &lt; 1 month":"0.15 mg/kg, max 4", neo?"—":pq(w,0.15,"mg",4)),
     prRow("Dexamethasone", "0.15 mg/kg, max 5", pq(w,0.15,"mg",5)),
@@ -7297,7 +7315,7 @@ function prPaeds(){
     <tr><td>Deficit (${S.fastH} h fast)</td><td class="pr-rule">½ hour 1, ¼ hours 2–3</td><td><b>${dz(def,"mL")} mL</b> · h1 ${dz(maint+def/2,"mL/h")} · h2–3 ${dz(maint+def/4,"mL/h")} mL/h</td></tr>`}
     <tr><td>Bolus</td><td class="pr-rule">10 mL/kg, max 500</td><td>${pq(w,10,"mL",500)}</td></tr>
     <tr><td>Blood volume</td><td class="pr-rule">${ebvk} mL/kg</td><td><b>${dz(ebv,"mL")} mL</b></td></tr>
-    <tr><td>Allowable loss</td><td class="pr-rule">Hb ${S.hbNow} → ${S.hbLow} g/dL</td><td><b>${dz(abl,"mL")} mL</b></td></tr>
+    <tr><td>Allowable loss</td><td class="pr-rule">Starting Hb to lowest acceptable Hb</td><td>${bloodResult(true)}</td></tr>
     <tr><td>Packed cells</td><td class="pr-rule">10–20 mL/kg</td><td>${pq(w,[10,20],"mL")}</td></tr>
     <tr><td>Glucose low</td><td class="pr-rule">D10 2.5 mL/kg</td><td>${pq(w,2.5,"mL")}</td></tr></table></div>
   <div class="pr-sec pr-emerg"><h3>Emergency</h3><table>
