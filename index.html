@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.7";
+const APP_VERSION = "2.181.8";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1548,12 +1548,13 @@ const kv = rows => `<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${k}</
 const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
+const EPI_LOAD_CHECKED = false;   // "Before loading" line added v2.181.5 — awaiting author check
 const locNote = () => LOC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — added from the departmental protocol. Tick on the Values sheet.</div>`;
 const obsCards = {};
 
 /* LABOUR */
 obsCards.lStart = () => `<div class="card"><h2>1. Start: test, bolus &amp; loading</h2>
-  <p><b>Before loading</b> · Check consent, contraindications and indicated blood tests.</p>
+  ${EPI_LOAD_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — "Before loading" line added in v2.181.5. Not yet ticked by you.</div>`}<p><b>Before loading</b> · Check consent, contraindications and indicated blood tests.</p>
   <details class="endo"><summary>Before starting: contraindications &amp; bloods (departmental protocol)</summary>${locNote()}
     <p><b>Absolute:</b> coagulopathy · sepsis · uncontrolled hypovolaemia · patient refusal · raised ICP · no resuscitation facilities</p>
     <p><b>Relative:</b> fixed-output cardiac disease · active neurological disease · abnormal spinal anatomy · fetal distress</p>
@@ -2651,9 +2652,13 @@ function bloodResult(loss){
   if (values.some((v,i) => !Number.isFinite(v) || v < bloodHbFields[keys[i]][1] || v > bloodHbFields[keys[i]][2])) return "Check Hb values and units";
   const [first,second] = values;
   if (loss && second > first) return "Lowest acceptable Hb exceeds starting Hb";
-  const ml = loss ? ebv * (first-second) / first : Math.max(0,4*W()*(second-first));
+  if (!loss && second <= first) return `Hb ${sig(first)} already ≥ target ${sig(second)}: none`;
+  const ml = loss ? ebv * (first-second) / first : 4*W()*(second-first);
   return `<b>${dz(ml,"mL")} mL</b>`;
 }
+// Max rate and the hyperkalaemia warning stay visible in the open Red cells row (v2.181.8).
+const rbcRate = w => T([R("Max transfusion rate","0.5–1 mL/kg/min",`${dz(30*w,"mL/h")}–${dz(60*w,"mL/h")} mL/h`,"higher rate → hyperkalaemia; start calcium gluconate","IV"),
+    R("Packed cells","10–20 mL/kg (4 mL/kg ↑ Hb ≈ 1 g/dL)",pk([10,20],"mL"),null,"IV")]);
 function pTransfusionProtocol(){
   const {known,neonatal,ebv,factor} = paedBloodContext(), w = W();
   const ageGroup = neonatal ? (isPreterm() ? "Preterm neonate" : "Term neonate") : AGEM()<12 ? "Infant" : S.pY<=12 ? "Child" : "Adolescent";
@@ -2667,13 +2672,13 @@ function pTransfusionProtocol(){
     ${row("Allowable loss", `<p>Estimated allowable loss · <span data-pblood-loss>${bloodResult(true)}</span></p><div class="fbgrid">${bloodHbField("start")}${bloodHbField("low")}</div><p class="sub">Planning estimate · EBV × (starting Hb − lowest acceptable Hb) / starting Hb.</p>`, "blood-volume")}
     <h3 data-anchor="blood-amount">Blood products</h3>
     ${PAED_BLOOD_LAYOUT_CHECKED ? "" : '<p class="warn">DRAFT · Paediatric blood guidance awaiting clinical review.</p>'}
-    ${row("Red cells", !known ? missing : neonatal ? `<p>Neonate top-up · 15 mL/kg = <b>${pk(15,"mL")}</b> at 5 mL/kg/h (≈ 3 h), IV.</p>  <p class="sub">Preterm &lt; 32 weeks (BSH). For later preterm or term babies, the off-oxygen column may be used (BSH).</p>
+    ${row("Red cells", !known ? missing : (neonatal ? `<p>Neonate top-up · 15 mL/kg = <b>${pk(15,"mL")}</b> at 5 mL/kg/h = <b>${dz(5*w,"mL/h")} mL/h</b> (≈ 3 h), IV.</p>  <p class="sub">Preterm &lt; 32 weeks (BSH). For later preterm or term babies, the off-oxygen column may be used (BSH).</p>
   <table><tr><th>Postnatal age</th><th>Ventilated</th><th>O₂ / NIPPV</th><th>No O₂</th></tr>
   <tr><td>First 24 h</td><td>&lt; 12</td><td>&lt; 12</td><td>&lt; 10</td></tr>
   <tr><td>Days 1–7</td><td>&lt; 12</td><td>&lt; 10</td><td>&lt; 10</td></tr>
   <tr><td>Days 8–14</td><td>&lt; 10</td><td>&lt; 9.5</td><td>&lt; 7.5</td></tr>
   <tr><td>Day 15 +</td><td>&lt; 10</td><td>&lt; 8.5</td><td>&lt; 7.5</td></tr></table>
-` : `<p>Packed cells to reach target · <span data-pblood-cells>${bloodResult(false)}</span></p><div class="fbgrid">${bloodHbField("current")}${bloodHbField("target")}</div><p class="sub">Non-bleeding child · 4 mL/kg per 1 g/dL rise. Usually ≤ 20 mL/kg per transfusion.</p><p><b>Infants and children, stable</b> (no bleeding, no cyanotic heart disease): transfuse if Hb <b>&lt; 7 g/dL</b> (restrictive). Bleeding, cyanotic heart disease, haemoglobinopathy: individualise.</p>`, "blood-when")}
+` : `<p>Packed cells to reach target · <span data-pblood-cells>${bloodResult(false)}</span></p><div class="fbgrid">${bloodHbField("current")}${bloodHbField("target")}</div><p class="sub">Non-bleeding child · 4 mL/kg per 1 g/dL rise. Usually ≤ 20 mL/kg per transfusion.</p><p><b>Infants and children, stable</b> (no bleeding, no cyanotic heart disease): transfuse if Hb <b>&lt; 7 g/dL</b> (restrictive). Bleeding, cyanotic heart disease, haemoglobinopathy: individualise.</p>`) + rbcRate(w), "blood-when")}
     ${row("Platelets", component("Platelet dose", known ? `<p>${neonatal ? "Neonate · ×10⁹/L: &lt; 25 no bleeding · &lt; 50 bleeding, surgery, coagulopathy · &lt; 100 major bleeding or major surgery" : "Child · ×10⁹/L: &lt; 10 stable · &lt; 20 sepsis, mucositis · &lt; 50 surgery, LP, bleeding · &lt; 75–100 neurosurgery, major bleeding"}</p><p>10–15 mL/kg = <b>${pk([10,15],"mL")}</b> (max 1 adult dose) <span class="sub">(local manual; BSH 10–20 mL/kg) · IV</span></p>` : ""))}
     ${row("FFP", component("FFP", known ? `<p>Not to correct numbers without bleeding. Bleeding or invasive procedure with coagulopathy: 10–20 mL/kg = <b>${pk([10,20],"mL")}</b> <span class="sub">(local manual; BSH 15–20 mL/kg) · IV</span></p>` : ""))}
     ${row("Cryoprecipitate", component("Cryo", known ? `<p>Fibrinogen &lt; 1.0 g/L (&lt; 1.5 if bleeding): 5–10 mL/kg = <b>${pk([5,10],"mL")}</b> <span class="sub">· IV</span></p>` : ""))}
@@ -2694,8 +2699,6 @@ function pTransfusionProtocol(){
   <p class="sub">Parents refuse blood (e.g. Jehovah's Witness): follow local policy and the legal pathway; involve senior consultant and hospital director early.</p>
   <button class="homebtn" data-open="10. Intra-op drugs" data-g="paeds" data-tab="intra">Tranexamic acid → Intra-op drugs ›</button>
   ${pindDraft()}${neoDraft()}<p>Colostomy: GXM. Bowel resection = blood loss.</p>
-  ${T([R("Max transfusion rate","0.5–1 mL/kg/min",`${dz(30*w,"mL/h")}–${dz(60*w,"mL/h")} mL/h`,"higher rate → hyperkalaemia; start calcium gluconate","IV"),
-    R("Packed cells","10–20 mL/kg (4 mL/kg ↑ Hb ≈ 1 g/dL)",pk([10,20],"mL"),null,"IV")])}
   ${src("BSH guideline on transfusion for fetuses, neonates and older children (2016) + 2020 addendum; SHOT neonatal and paediatric transfusion bookmarks 2020; TAXI consensus (PCCM 2018).")}</details></section>`; };
 pCards.bvol = () => { const w = W(), ml = (a,b,c) => `${dz(a*w,"mL")}–${dz(b*w,"mL")} mL${c?` (max ${c} mL)`:""}`.replace(/(\d+(?:\.\d+)?) mL \(max (\d+)/, (m,x,y)=> (+x>+y?`${y} mL (max ${y}`:m));
   return `<div class="card"><h2>Block volumes (paeds)</h2>${p3Draft()}${laLine()}
@@ -4145,7 +4148,8 @@ function preSummary(){
   if (sbTouched()){ const n = sbScore(); p.push(sbDone() ? `STOP-BANG ${n} ${n<=2?"low":n<=4?"intermediate":"high"}` : "STOP-BANG incomplete"); }
   if (ariDone()){ const t = chosenPts("ari", ARI()) + ariAge(); p.push(`ARISCAT ${t} ${t<26?"low":t<45?"intermediate":"high"}`); }
   if (scv("cfs","v")) p.push(`CFS ${scv("cfs","v")}`);
-  p.push(apfelSummary());
+  if (S.apfel || S.apfelConfirmed) p.push(apfelSummary());
+  if (!p.length) return "";
   const txt = p.join(" · ");
   return `<div class="card presum"><div class="sub">Pre-op summary</div><div class="psline">${esc(txt)}</div>${gLinkId("ga-post-ponv-apfel-score","Review PONV factors")}
     <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy"}</button><button class="iconbtn" data-preclear="1">Clear</button></div></div>`;
@@ -6492,6 +6496,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "HOCM: LVOT gradient ≥ 30 (≥ 50 significant), SAM; tamponade signs; IVC > 2.1 cm < 50% collapse → RAP 15 (3 / 8)",
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
+VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Blood management quick answers", "28 Nov 2026", [
   "Allowable loss uses starting and lowest acceptable Hb. Packed cells use current and target Hb in the non-bleeding child.",
   "Removal of the blanket neonatal Hb target approved on 28 Nov 2026. Neonatal transfusion thresholds are listed by postnatal age and respiratory support."
@@ -7058,6 +7063,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.181.8","Paediatric blood: the neonatal top-up rate in mL/h and the maximum transfusion rate with its hyperkalaemia warning are back in view under Red cells. Packed cells say \"none\" when Hb is already at target. The pre-op summary shows PONV only once you start the Apfel score. Labour epidural \"Before loading\" line marked for your check (draft)."],
   ["2.181.7","Confirm PONV factors before seeing the risk estimate; blood management and ABG show key actions and results earlier."],
   ["2.181.6","Block finder groups operation and region options. TIVA troubleshooting, opioid conversion cautions, renal theatre checks and postoperative opioid advice are easier to find."],
   ["2.181.5","Selected pre-op findings, recorded fluid balance, IV iron summaries, and labour epidural checks."],
