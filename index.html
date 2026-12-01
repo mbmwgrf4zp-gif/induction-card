@@ -1015,7 +1015,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.187.0";
+const APP_VERSION = "2.188.1";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1550,6 +1550,7 @@ const kv = rows => `<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${k}</
 const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
+const IOA_LAMAX_CHECKED = true;   // checked by author 1 Dec 2026;
 const PA_DEFAULT_CHECKED = true;   // checked by author 1 Dec 2026;
 const LA_MAXML_CHECKED = true;   // checked by author 1 Dec 2026;
 const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
@@ -5056,7 +5057,7 @@ gaCards.opioid = () => {
     R("then","0.2–0.7 mcg/kg/h",`${dz(0.2*W2.ibw/4,"mL/h")}–${dz(0.7*W2.ibw/4,"mL/h")} mL/h`,"Bradycardia, hypotension; slower wake-up","IV infusion"),
     R("Clonidine","1–2 mcg/kg IBW slow (max 150 mcg)",`${dz(Math.min(W2.ibw,150),"mcg")}–${dz(Math.min(2*W2.ibw,150),"mcg")} mcg`,"150 mcg/mL; hypotension, sedation","IV")])}
   </div>${P("reg")}<h3>4. Regional / wound infiltration</h3>
-  <p>Bupivacaine / levobupivacaine 0.25%: max for this patient <b>${dz(lmax,"mg")} mg = ${dz(infMl,"mL")} mL</b> ${laAddBtn("a","bupi","0.25",+sig(infMl),1,"Wound infiltration")}<br><span class="sub">Includes all other LA given (blocks, IV lignocaine).</span></p>
+  ${IOA_LAMAX_CHECKED ? "" : `<div class="warn" style="margin:6px 0 0">DRAFT — maximum now rounded down like the LA calculator (v2.188). Not yet ticked by you.</div>`}<p>Bupivacaine / levobupivacaine 0.25%: max for this patient <b>${dz(lmax,"mg",lmax)} mg = ${dz(infMl,"mL",infMl)} mL</b> ${laAddBtn("a","bupi","0.25",+sig(infMl),1,"Wound infiltration")}<br><span class="sub">Includes all other LA given (blocks, IV lignocaine).</span></p>
   <h3>By operation (PROSPECT)</h3>
   <table><tr><th>Operation</th><th>Block / infiltration (+ base drugs)</th></tr>
   <tr><td>Lap cholecystectomy</td><td>Port-site infiltration; no routine block</td></tr>
@@ -6530,6 +6531,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia: dosing weight", "1 Dec 2026", ["Doses show on actual weight straight away; a visible line offers \"Switch to obesity dosing\" (BMI ≥ 95th percentile for age → opioids on IBW, paracetamol and NSAIDs on adjusted weight). Replaces the v2.177.6 confirm-the-weight tap. Neonatal IV paracetamol still needs specialist confirmation."]]);
+VGROUPS.find(g => g[0]==="General")[1].push(["Intra-op analgesia: wound infiltration maximum", "1 Dec 2026", ["Bupivacaine / levobupivacaine 0.25% max now rounded down, matching the LA calculator (v2.137 rule): 72 kg → 140 mg = 57.5 mL (was shown 145 mg = 57.5 mL)."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["LA dose calculator: maximum in mL", "1 Dec 2026", ["For the drug and % selected: Max = maximum mg ÷ (% × 10) mL, rounded down (e.g. 72 kg bupi 0.5%: 140 mg = 28.5 mL). Same maximums and weights as before (LBW when BMI ≥ 30; paeds weight in the child calculator)."]]);
 VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "1 Dec 2026", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Blood management quick answers", "28 Nov 2026", [
@@ -7098,6 +7100,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.188","Intra-op analgesia, Regional tab: the bupivacaine maximum is now rounded down like the LA calculator (72 kg: 140 mg, was shown 145 mg) (checked)."],
   ["2.187","Intra-op analgesia uses tabs: Base, Opioid, Adjuncts, Regional, Waking. The patient-factors matrix is in a section you open. Everything is kept."],
   ["2.186","Ventilation strategies opens with tiles for the chosen scenario (tidal volume, PEEP, rate, CO₂ target) and a one-line limits reminder. Everything else is kept in the sections below."],
   ["2.185","Fluid management opens with four tiles: maintenance rate for this patient, fluid challenge, usual fluid, and vasopressor for low BP under GA. Everything else is kept in the sections below."],
