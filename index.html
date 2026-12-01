@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.6";
+const APP_VERSION = "2.181.7";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1031,7 +1031,7 @@ const store = {
 // Inputs are not remembered between uses (per plan): state lives in memory only.
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
-            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
+            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
 
 function src(text){ return `<div class="src">Source: ${text}</div>`; }
 function protoSrc(inNotes){
@@ -3509,7 +3509,7 @@ gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("heigh
   ${src("NICE CG174 Intravenous fluid therapy in adults in hospital (2013, updated 2017); Myles et al. RELIEF, NEJM 2018; Surviving Sepsis Campaign 2021; ERAS Society guidance; Michard, dynamic indices of fluid responsiveness.")}</div>`; };
 
 // 10. Blood management
-function ablText(){ const x = wts(), ebv = 70 * x.tbw, b = S.blIn || {}, a = hbToGdl(numV(b, "now")), l = hbToGdl(numV(b, "low"));
+function ablText(){ if (isSample("aw")) return `<p class="sub">Enter weight in the patient box first.</p>`; const x = wts(), ebv = 70 * x.tbw, b = S.blIn || {}, a = hbToGdl(numV(b, "now")), l = hbToGdl(numV(b, "low"));
   if (a == null || l == null) return `<p class="sub">Enter Hb now and the lowest Hb you would accept for this patient.</p>`;
   if (isNaN(a) || isNaN(l) || a < 3 || a > 25 || l < 3 || l > 25) return `<div class="danger">Hb must be between 3 and 25 g/dL (30–250 g/L).</div>`;
   if (l >= a) return `<div class="warn">The lowest acceptable Hb is at or above Hb now — no allowable loss.</div>`;
@@ -3519,17 +3519,17 @@ function abgForBlood(){ const g = S.abg || {}, p = [["hb", "Hb", hbU() === "gl" 
   return p.length ? `<p class="sub"><b>From the ABG card:</b> ${p.map(([k, l, u]) => `${l} ${numV(g, k)}${u ? " " + u : ""}`).join(" · ")} — for context only.</p>` : ""; }
 gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, w = x.tbw;
   return `<div class="card"><h2>10. Blood management</h2>
-  <div class="danger" style="margin-top:0"><b>Major haemorrhage</b>: bleeding ≥ 150 mL/min with SBP &lt; 90 and/or HR &gt; 110 · half the blood volume in 3 h · the whole blood volume in 24 h. Shock index (HR ÷ SBP) normally 0.5–0.7; rising = worse.
+  ${gLinkId("emerg-adult-massive-blood-loss", "⚠ Emergency: Massive blood loss")}
+  <details class="ndet"><summary>Major haemorrhage · protocol and targets</summary><div class="danger"><b>Major haemorrhage</b>: bleeding ≥ 150 mL/min with SBP &lt; 90 and/or HR &gt; 110 · half the blood volume in 3 h · the whole blood volume in 24 h. Shock index (HR ÷ SBP) normally 0.5–0.7; rising = worse.
     <br><b>Activate MTP</b> (specialist decides; a medical officer coordinates with the blood bank) · send 10 mL EDTA for GXM · baseline FBC, coagulation + fibrinogen, renal, liver, troponin, CK, blood gas · stop the bleeding (surgery, radiology) · warm everything.
     <br><b>MTP pack:</b> 4 PRBC + 4 FFP + 4 cryo + 4 random platelets (or 1 apheresis) — 1:1:1:1; next pack prepared at once. <b>T-MTP:</b> you choose the products, guided by point-of-care tests.
     <br><b>Every 30–60 min:</b> FBC, coagulation, ionised Ca, blood gas (TEG / ROTEM if available). <b>Aim:</b> normothermia · pH 7.35–7.45 · BE −2 to +2 · lactate ≤ 2 · iCa &gt; 1.1 · platelets &gt; 50 · PT / APTT &lt; 1.5 × normal · INR ≤ 1.5 · fibrinogen &gt; 1.5 g/L.
-    <br><span class="sub">Ready: safe group O on site · first-stage crossmatch ≤ 30 min · full crossmatch ≤ 45 min · FFP, cryo ≤ 30 min · platelets immediately (carried without ice). MOH PBM 2024 template — your hospital's pack may differ.</span></div>
+    <br><span class="sub">Ready: safe group O on site · first-stage crossmatch ≤ 30 min · full crossmatch ≤ 45 min · FFP, cryo ≤ 30 min · platelets immediately (carried without ice). MOH PBM 2024 template — your hospital's pack may differ.</span></div></details>
   <h3>Estimated blood volume</h3>
   <div class="result"><b>${sm ? "Enter weight" : `EBV ≈ ${dz(ebv, "mL")} mL (${sig(ebv/1000)} L)`}</b> <span class="sub">70 mL/kg × actual weight ${sig(x.tbw)} kg (MOH PBM 2024)</span>
     <div class="sub">An estimate only.${x.bmi >= 30 ? " <b>Obese:</b> overestimates (fat holds little blood) — read it as an upper limit." : ""}</div></div>
-  <h3>Allowable blood loss</h3>${hbSeg()}
+  <h3>Allowable blood loss</h3><div id="blres">${ablText()}</div>${hbSeg()}
   <div class="fbgrid">${numIn("bl", "now", "Hb now", hbU() === "gl" ? "g/L" : "g/dL")}${numIn("bl", "low", "Lowest acceptable Hb", hbU() === "gl" ? "g/L" : "g/dL")}</div>
-  <div id="blres">${sm ? `<p class="sub">Enter weight in the patient box first.</p>` : ablText()}</div>
   <h3>Measuring loss</h3><ul><li>Suction volume minus irrigation; weigh swabs (1 g ≈ 1 mL); count packs</li><li>Watch the trend and the field, not one number; repeat Hb and gases while bleeding</li></ul>
   <details class="ndet"><summary>Visual guide (MOH PBM 2024)</summary><table>
     <tr><th>Gauze 7 × 7 cm</th><td>10 mL partly · 30 mL fully soaked</td></tr><tr><th>Abdominal pad 15 × 20 cm</th><td>50–100 mL</td></tr><tr><th>Gamgee 20 × 20 cm</th><td>250 mL</td></tr>
@@ -3555,7 +3555,7 @@ gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, 
     <li><b>Reversal:</b> UFH, LMWH → protamine · fondaparinux → PCC · dabigatran → idarucizumab or PCC · rivaroxaban, apixaban → andexanet alfa or PCC</li>
     <li>rFVIIa and PCC: not routine — only after conventional measures fail, or licensed uses; haematology advice</li></ul></details>
   ${abgForBlood()}
-  ${gLinkId("emerg-adult-massive-blood-loss", "⚠ Emergency: Massive blood loss")}${gLinkId("ga-intra-abg-analysis", "ABG analysis")}${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-intra-tranexamic-acid", "Tranexamic acid")}${gLinkId("emerg-adult-massive-obstetric-haemorrhage", "Obstetric: Massive obstetric haemorrhage")}
+  ${gLinkId("ga-intra-abg-analysis", "ABG analysis")}${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-intra-tranexamic-acid", "Tranexamic acid")}${gLinkId("emerg-adult-massive-obstetric-haemorrhage", "Obstetric: Massive obstetric haemorrhage")}
   ${src("MOH Malaysia Consensus Statement on Patient Blood Management (March 2024): perioperative and massive haemorrhage modules. AABB red cell transfusion guideline (Carson et al., JAMA 2023); MINT trial (NEJM 2023); NICE NG24 Blood transfusion (2015); British Society for Haematology guidance; Malaysian National Blood Centre Transfusion Practice Guidelines. Follow your hospital's major haemorrhage protocol.")}</div>`; };
 
 // 11. ABG analysis — interpretation engine (no treatment advice)
@@ -3616,10 +3616,15 @@ function abgResult(){ const o = S.abg || {}; if (!ABG_F.some(([k]) => numV(o, k)
   const r = abgEval(o, S.age); if (r.err.length) return `<div class="danger">${r.err.join("<br>")}</div>`;
   const sec = (t, a) => a.length ? `<h4>${t}</h4><ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
   return `${r.flag.map(f => `<div class="danger">${f}</div>`).join("")}<div class="result"><b>${r.prim}</b></div>${sec("Compensation", r.comp)}${sec("Other findings", [...r.extra, ...r.oxy])}${sec("Consider (depends on the clinical picture)", r.cons)}${sec("Limits", r.lim)}`; }
+const abgFields = keys => ABG_F.filter(([k])=>keys.includes(k)).map(([k,l,u,,,req])=>numIn("abg",k,l+(req?" *":""),k==="hb"?(hbU()==="gl"?"g/L":"g/dL"):u)).join("");
 gaCards.abg = () => `<div class="card"><h2>11. ABG analysis</h2>
   <p class="sub" style="margin-top:0">Step-by-step acid–base and oxygenation. Units: mmHg, mmol/L, albumin g/L. Blank fields are left out, never assumed normal. No treatment advice.</p>
-  ${hbSeg()}<div class="fbgrid">${ABG_F.map(([k, l, u, , , req]) => numIn("abg", k, l + (req ? " *" : ""), k === "hb" ? (hbU() === "gl" ? "g/L" : "g/dL") : u)).join("")}</div>
-  <div id="abgres">${abgResult()}</div><button class="linkbtn" data-abgreset="1">Reset</button>
+  <div class="fbgrid">${abgFields(["ph","pco2","hco3"])}</div>
+  <div id="abgres">${abgResult()}</div>
+  <details class="ndet"><summary>Oxygenation</summary><div class="fbgrid">${abgFields(["po2","fio2"])}</div></details>
+  <details class="ndet"><summary>Anion gap</summary><div class="fbgrid">${abgFields(["na","cl","alb"])}</div></details>
+  <details class="ndet"><summary>Other measurements</summary>${hbSeg()}<div class="fbgrid">${abgFields(["k","lac","be","hb","ica","glu"])}</div></details>
+  <button class="linkbtn" data-abgreset="1">Reset</button>
   <details class="ndet"><summary>Formulas used</summary><ul class="sub">
     <li>Primary: pH &lt; 7.35 acidaemia, &gt; 7.45 alkalaemia; PaCO₂ 35–45 mmHg; HCO₃⁻ 22–26 mmol/L</li>
     <li>Metabolic acidosis: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2 (Winter's)</li><li>Metabolic alkalosis: expected PaCO₂ = 40 + 0.7 × (HCO₃⁻ − 24) ± 5</li>
@@ -4128,8 +4133,8 @@ function planPick(item){
 }
 function selectedPlan(){
   const chosen = planOptions().filter(item=>S.planPicks?.[item.key] === (item.value || true));
-  if (!chosen.length) return "";
-  return `<div class="card"><h2>Selected findings</h2>${chosen.map(item=>`<p><b>${item.label}</b><br><small>From ${item.source}</small></p>`).join("")}${chosen.some(item=>item.key.startsWith("aw-") || item.key==="mp" || item.key==="neck") ? `<details class="ndet"><summary>${pnRaw("airPlan") ? "Airway plan · "+esc(pnRaw("airPlan")) : "Add airway plan"}</summary><label>Airway plan<textarea data-pnf="airPlan" maxlength="300">${esc(pnRaw("airPlan"))}</textarea></label></details>` : ""}<button class="linkbtn" data-go-tab="premed:assess">View full assessment ›</button></div>`;
+  if (!chosen.length && !S.apfelConfirmed) return "";
+  return `<div class="card"><h2>Selected findings</h2>${S.apfelConfirmed ? `<p><b>${apfelSummary()}</b><br><small>Confirmed Apfel assessment</small></p>` : ""}${chosen.map(item=>`<p><b>${item.label}</b><br><small>From ${item.source}</small></p>`).join("")}${chosen.some(item=>item.key.startsWith("aw-") || item.key==="mp" || item.key==="neck") ? `<details class="ndet"><summary>${pnRaw("airPlan") ? "Airway plan · "+esc(pnRaw("airPlan")) : "Add airway plan"}</summary><label>Airway plan<textarea data-pnf="airPlan" maxlength="300">${esc(pnRaw("airPlan"))}</textarea></label></details>` : ""}<button class="linkbtn" data-go-tab="premed:assess">View full assessment ›</button></div>`;
 }
 function preSummary(){
   const p = [];
@@ -4140,9 +4145,9 @@ function preSummary(){
   if (sbTouched()){ const n = sbScore(); p.push(sbDone() ? `STOP-BANG ${n} ${n<=2?"low":n<=4?"intermediate":"high"}` : "STOP-BANG incomplete"); }
   if (ariDone()){ const t = chosenPts("ari", ARI()) + ariAge(); p.push(`ARISCAT ${t} ${t<26?"low":t<45?"intermediate":"high"}`); }
   if (scv("cfs","v")) p.push(`CFS ${scv("cfs","v")}`);
-  if (!p.length) return "";
+  p.push(apfelSummary());
   const txt = p.join(" · ");
-  return `<div class="card presum"><div class="sub">Pre-op summary</div><div class="psline">${esc(txt)}</div>
+  return `<div class="card presum"><div class="sub">Pre-op summary</div><div class="psline">${esc(txt)}</div>${gLinkId("ga-post-ponv-apfel-score","Review PONV factors")}
     <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy"}</button><button class="iconbtn" data-preclear="1">Clear</button></div></div>`;
 }
 
@@ -5076,14 +5081,17 @@ gaCards.reversal = () => { const W2 = wts(); const neo = Math.min(0.05*W2.ibw, 5
   <p class="sub" style="margin-top:var(--s2)">Other doses:</p>${src(GSRC)}</div>`; };
 /* v2.165 step gauge: one cell per score, coloured by zone; the patient's cell raised */
 const stepGauge = (cells, idx, aria, pend) => `<div class="sgw${pend ? " pend" : ""}" role="img" aria-label="${aria}"><div class="sg" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([t, z], i) => `<i class="z-${z}${i === idx ? " on" : ""}">${t}</i>`).join("")}</div></div>`;
-gaCards.ponv = () => { const f = S.apfel || 0, n = [0,1,2,3].filter(i => f & (1<<i)).length;
+function apfelCount(){ return [0,1,2,3].filter(i => (S.apfel||0) & (1<<i)).length; }
+function apfelSummary(){ return S.apfelConfirmed ? `PONV: Apfel ${apfelCount()} · ${[10,21,39,61,79][apfelCount()]}%` : "PONV: Assessment incomplete"; }
+gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   const risk = [10,21,39,61,79][n], plan = n<=0 ? "Risk reduction; consider 1 agent" : n<=2 ? "2 agents" : "3–4 agents + risk reduction (consider TIVA)";
   const labels = ["Female","Non-smoker","History of PONV / motion sickness","Post-op opioids"];
   return `<div class="card"><h2>PONV: Apfel score</h2>${gaDraft()}
   <div class="seg">${labels.map((l,i)=>`<button aria-pressed="${!!(f&(1<<i))}" data-apf="${i}">${l}</button>`).join("")}</div>
-  <div class="result"><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
+  <button class="linkbtn" data-apf-confirm="1" aria-pressed="${!!S.apfelConfirmed}">${S.apfelConfirmed ? "Factors confirmed" : n ? "Confirm factors" : "Confirm none"}</button>
+  ${S.apfelConfirmed ? `<div class="result"><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
   ${stepGauge([10,21,39,61,79].map((r, i) => [`${r}%`, i === 0 ? "ok" : i <= 2 ? "mid" : "hi"]), n, `Apfel ${n} factors, risk ${risk}%`)}<div class="sgx" style="grid-template-columns:repeat(5,1fr)">${[0,1,2,3,4].map(i => `<span>${i}</span>`).join("")}</div>
-  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>
+  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="warn"><b>Assessment incomplete</b><div class="sub">Select all applicable factors, then confirm.</div></div>`}
   ${f1Draft()}${FT([
     R("Dexamethasone","at induction","4–8 mg",null,"IV"),
     R("Ondansetron","end of surgery","4 mg",null,"IV"),
@@ -6869,7 +6877,7 @@ function sampleWarn(keys){ const k = keys.filter(isSample); if (!k.length) retur
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel"];
+const CLIN = ["apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -7050,6 +7058,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.181.7","Confirm PONV factors before seeing the risk estimate; blood management and ABG show key actions and results earlier."],
   ["2.181.6","Block finder groups operation and region options. TIVA troubleshooting, opioid conversion cautions, renal theatre checks and postoperative opioid advice are easier to find."],
   ["2.181.5","Selected pre-op findings, recorded fluid balance, IV iron summaries, and labour epidural checks."],
   ["2.181.4","Paediatric print plans now use the blood card’s allowable loss result and the analgesia card’s IV paracetamol dose, weight checks and specialist confirmation."],
@@ -8340,7 +8349,7 @@ document.addEventListener("click", e => {
     else copy(); return; }
   if (d.copy!==undefined){ const t = d.copy; const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(_){} ta.remove(); done(); } return; }
-  if (d.preclear){ ["pre","dasi","rcri","sb","ari","cfs"].forEach(k => delete S.sc[k]); S.asa = ""; S.met = ""; render(); return; }
+  if (d.preclear){ ["pre","dasi","rcri","sb","ari","cfs"].forEach(k => delete S.sc[k]); S.asa = ""; S.met = ""; S.apfel = 0; S.apfelConfirmed = false; render(); return; }
   if (d.pnclear){ delete S.sc.pn; S.pnNote = ""; S.pnF = {}; S.pnMP = S.pnNeck = S.pnPonv = S.pnUrg = ""; render(); return; }
   if (d.leclear){ delete S.sc.le; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.leNote = ""; S.leLen = "brief"; render(); return; }
   if (d.csclear){ delete S.sc.cs; delete S.sc.csc; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.csNote = ""; S.csWho = "patient"; S.csLang = "English"; S.csOut = "full"; S.csLen = "brief"; render(); return; }
@@ -8425,7 +8434,8 @@ document.addEventListener("click", e => {
     S[k].push(it); b.textContent = "✓ Added"; setTimeout(render, 350); return; }
   if (d.rmla){ const [lt,i] = d.rmla.split(":"); S[laKey(lt)].splice(+i,1); render(); return; }
   if (d.clrla){ S[laKey(d.clrla)] = []; render(); return; }
-  if (d.apf!==undefined){ S.apfel = (S.apfel||0) ^ (1<<(+d.apf)); render(); return; }
+  if (d.apf!==undefined){ S.apfel = (S.apfel||0) ^ (1<<(+d.apf)); S.apfelConfirmed = false; render(); return; }
+  if (d.apfConfirm){ S.apfelConfirmed = true; render(); return; }
   if (d.goTab){ const [gid,tid] = d.goTab.split(":"); const og = GROUPS.find(x=>x.id===gid); if (og) S[og.tabKey]=tid; S.open=null; const tg="#g-"+gid; if (location.hash===tg) render(); else location.hash=tg; window.scrollTo(0,0); return; }
   if (d.paMode || d.paConfirm){
     const patient = [store.get("active", ""), W(), AGEM(), S.pD, S.gaB, S.pHt].join("|");
