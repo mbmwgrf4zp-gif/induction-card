@@ -1015,7 +1015,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.184.1";
+const APP_VERSION = "2.185.0";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3488,23 +3488,25 @@ function fbBalance(){
   return summary ? `<div class="result"><b>${summary}</b><div class="sub">Recorded balance only. Blood loss is estimated and insensible losses are excluded.</div></div>` : '<p class="sub">Enter what has been given and lost (mL).</p>';
 }
 gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("height"), ob = x.bmi >= 30, w = ob ? x.ibw : x.tbw, lo = w*25/24, hi = w*30/24;
+  const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;   // v2.185 quick-reference tiles (layout B, owner-chosen 1 Dec 2026)
   return `<div class="card"><h2>8. Fluid management</h2>
+  <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"} · starting estimate`)}
+    ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion; reassess")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
   <p class="sub" style="margin-top:0">Maintenance, replacement of losses and resuscitation are separate questions. Reassess after every bolus.</p>
-  <h3>Assess</h3><ul><li>Volume status, ongoing bleeding, expected surgical losses</li><li>HR, BP, perfusion, lactate trend, urine output</li><li>Tolerance: heart, kidney and lung disease; procedure and stage of surgery</li></ul>
-  <h3>Maintenance — starting estimate</h3>
-  <div class="result"><b>${sm ? "Enter weight and height" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`}</b> <span class="sub">25–30 mL/kg/day on ${ob ? `ideal weight ${sig(x.ibw)} kg (BMI ≥ 30)` : `actual weight ${sig(x.tbw)} kg`}</span>
-    <div class="sub">A starting point, not a prescription. No fasting-deficit or "third-space" replacement. Intra-op: replace measured losses and aim for a roughly zero balance — overly restrictive regimens increased kidney injury (RELIEF 2018).</div></div>
-  <h3>Fluid challenge</h3><ul><li>Only with signs of poor perfusion <b>and</b> a likely response — low BP under anaesthesia is often vasodilation: treat with a vasopressor</li>
+  <details class="ndet"><summary>Assess</summary><ul><li>Volume status, ongoing bleeding, expected surgical losses</li><li>HR, BP, perfusion, lactate trend, urine output</li><li>Tolerance: heart, kidney and lung disease; procedure and stage of surgery</li></ul></details>
+  <details class="ndet"><summary>Maintenance — starting estimate</summary><div class="result"><b>${sm ? "Enter weight and height" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`}</b> <span class="sub">25–30 mL/kg/day on ${ob ? `ideal weight ${sig(x.ibw)} kg (BMI ≥ 30)` : `actual weight ${sig(x.tbw)} kg`}</span>
+    <div class="sub">A starting point, not a prescription. No fasting-deficit or "third-space" replacement. Intra-op: replace measured losses and aim for a roughly zero balance — overly restrictive regimens increased kidney injury (RELIEF 2018).</div></div></details>
+  <details class="ndet"><summary>Fluid challenge</summary><ul><li>Only with signs of poor perfusion <b>and</b> a likely response — low BP under anaesthesia is often vasodilation: treat with a vasopressor</li>
     <li>250 mL (about 3–4 mL/kg) over 5–10 min, then reassess BP, HR and stroke volume if monitored; stop if no response — don't repeat ineffective boluses</li>
     <li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
-    <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul>
-  <h3>Which fluid</h3><table>
+    <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul></details>
+  <details class="ndet"><summary>Which fluid</summary><table>
     <tr><th>Balanced crystalloid</th><td>Hartmann's, Plasma-Lyte: the usual choice. The small K⁺ content is not a reason to avoid it in kidney disease</td></tr>
     <tr><th>0.9% saline</th><td>Large volumes → hyperchloraemic acidosis. Prefer in brain injury / raised ICP (Hartmann's is slightly hypotonic), hyponatraemia, vomiting with alkalosis</td></tr>
     <tr><th>Albumin</th><td>Specific uses only; not routine</td></tr>
     <tr><th>Starches (HES)</th><td><b>Avoid</b>: kidney injury and bleeding</td></tr>
     <tr><th>Gelatins</th><td>No proven advantage over crystalloid; anaphylaxis risk</td></tr>
-    <tr><th>Blood</th><td>For bleeding, not crystalloid — see Blood management</td></tr></table>
+    <tr><th>Blood</th><td>For bleeding, not crystalloid — see Blood management</td></tr></table></details>
   <details class="ndet"><summary>Special situations</summary><ul>
     <li><b>Kidney impairment:</b> balanced crystalloid; avoid hypotension and overload; measure urine output</li>
     <li><b>Heart failure:</b> small boluses (100–250 mL) with reassessment; early vasopressor or inotrope; consider cardiac-output monitoring</li>
@@ -7088,6 +7090,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.185","Fluid management opens with four tiles: maintenance rate for this patient, fluid challenge, usual fluid, and vasopressor for low BP under GA. Everything else is kept in the sections below."],
   ["2.184","Paediatric intra-op analgesia shows doses on actual weight straight away, with a \"Switch to obesity dosing\" line; no confirm tap first (checked)."],
   ["2.183","LA dose calculator shows the maximum for the drug and % you have picked, in mg and mL, before you add a block (checked)."],
   ["2.182","Blood management opens with this patient's numbers as tiles: blood volume, allowable loss, transfuse-at Hb, FFP, cryo and platelets, each with its condition. Everything else is kept in the sections below. Search finds GSH, norad and trac (atracurium)."],
