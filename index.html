@@ -1015,7 +1015,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.186.0";
+const APP_VERSION = "2.187.0";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5022,13 +5022,15 @@ gaCards.opioid = () => {
     osa && "<b>OSA:</b> opioid-sparing plan advised (switch above); monitored bed if opioids needed",
     tol && "<b>Opioid-tolerant:</b> continue usual opioid (or equivalent); add ketamine; expect higher needs — see the box below",
     preg && "<b>Pregnant:</b> see the pregnancy box — NSAIDs by gestation, avoid ketamine"].filter(Boolean);
+  const ioaTab = ["base","op","adj","reg","wake"].includes(S.ioaTab) ? S.ioaTab : "base", P = k => `<div class="ioap" data-ioap="${k}"${ioaTab === k ? "" : " hidden"}>`;   // v2.187 tabs (layout B, owner-chosen 1 Dec 2026): every panel stays in the page
   return `<div class="card"><h2>7. Intra-op analgesia</h2>${ioaDraft()}
   <div class="txck">${t("ofa","<b>Opioid-sparing / opioid-free plan</b> (OSA, obese, PONV-prone, opioid-intolerant)")}</div>
-  <h3>Patient factors</h3>${ioaMatrix({old, obese, renal, liver, osa, tol, preg})}
+  <details class="ndet"><summary>Patient factors (risk matrix)</summary>${ioaMatrix({old, obese, renal, liver, osa, tol, preg})}</details>
   ${mods.length ? `<details class="ndet"><summary>Patient notes in words</summary><div class="sub">${mods.join("<br>")}</div></details>` : ""}
   ${preg ? pregBox() : ""}${tol ? tolBox() : ""}
   ${ofa ? `<div class="result"><b>Opioid-sparing plan</b><ol style="margin:6px 0 0"><li>Base: paracetamol + ${renal?"(no NSAID)":"NSAID"} + dexamethasone</li><li>Regional block or wound infiltration</li><li>Dexmedetomidine + ketamine${renal?"":" + magnesium"} ± lignocaine (not within 4 h of a block)</li><li>Rescue: fentanyl 0.25–0.5 mcg/kg only</li></ol></div>` : ""}
-  <h3>1. Base — every case unless contraindicated</h3>
+  ${seg("ioaTab", [["base","Base"],["op","Opioid"],["adj","Adjuncts"],["reg","Regional"],["wake","Waking"]])}
+  ${P("base")}<h3>1. Base — every case unless contraindicated</h3>
   ${f1Draft()}${GT([
     R("Paracetamol IV",(paraW < 50 ? "15 mg/kg" : "")+(obese?` (AdjBW)`:""),paraW < 50 ? `${dz(15*paraW,"mg")} mg` : "1 g",liver?"max 2–3 g/day":null,"IV"),
     ...(renal ? [R("NSAID","","<b>Avoid</b> (kidney)",null,"nd")] : preg ? [R("NSAID","","see pregnancy box",null,"nd")] : [
@@ -5036,13 +5038,13 @@ gaCards.opioid = () => {
       R("or diclofenac","1 mg/kg (max 100 mg)",`${sig(Math.min(W2.tbw,100))} mg`,null,"PR")]),
     R("Dexamethasone","0.1 mg/kg (usually 8 mg; IBW)",`${dz(Math.min(0.1*W2.ibw,8),"mg")} mg`,"analgesia + PONV; caution diabetes","IV")])}
   <p class="sub"><b>No NSAID if:</b> kidney impairment / AKI risk, bleeding risk or anticoagulated, aspirin-sensitive asthma, active GI ulcer, after CABG, pregnancy &gt; 20 weeks, severe heart failure.</p>
-  <h3>2. Opioid${old?" (halved for age)":""}</h3>${GT([
+  </div>${P("op")}<h3>2. Opioid${old?" (halved for age)":""}</h3>${GT([
     GD("Fentanyl (induction)",[1*opF,2*opF],"mcg","lbw",50,null,null,"IV"),
     GD("Fentanyl (top-up)",[0.5*opF,1*opF],"mcg","lbw",50,null,null,"IV"),
     renal ? `<tr><td>Morphine</td><td class="sub">—</td><td class="hl">Avoid (kidney) — use fentanyl</td></tr>` : GD("Morphine (load 30–45 min before end)",[0.1*opF,0.15*opF],"mg","ibw",10,null,null,"IV"),
     GD("Tramadol",[1,2],"mg","ibw",50,"max 100 mg; caution seizures, SSRIs",100,"IV")])}
   <p class="sub"><b>On remifentanil:</b> give morphine 0.1 mg/kg IBW = <b>${renal?"— (fentanyl instead)":sig(0.1*W2.ibw*opF)+" mg"}</b> or fentanyl 1–2 mcg/kg = <b>${dz(W2.lbw*opF,"mcg")}–${dz(2*W2.lbw*opF,"mcg")} mcg</b> ≈ 30 min before stopping remi.</p>
-  <h3>3. Adjuncts (bolus → infusion, mL/h)</h3>
+  </div>${P("adj")}<h3>3. Adjuncts (bolus → infusion, mL/h)</h3>
   ${GT([
     preg ? R("Ketamine","","<b>Avoid</b> (pregnancy: uterine tone)",null,"nd") : R("Ketamine — bolus","0.15–0.35 mg/kg IBW",`${dz(0.15*W2.ibw,"mg")}–${dz(0.35*W2.ibw,"mg")} mg`,"2 mg/mL (100 mg / 50 mL)","IV"),
     ...(preg ? [] : [R("then","0.1–0.5 mg/kg/h (max 1 mg/kg/h)",`${dz(0.1*W2.ibw/2,"mL/h")}–${dz(0.5*W2.ibw/2,"mL/h")} mL/h`,"Stop 30–60 min before end; hallucinations, ↑ secretions","IV infusion")]),
@@ -5053,7 +5055,7 @@ gaCards.opioid = () => {
     R("Dexmedetomidine — bolus","0.5–1 mcg/kg over 10 min",`${dz(0.5*W2.ibw,"mcg")}–${dz(W2.ibw,"mcg")} mcg`,"4 mcg/mL (200 mcg / 50 mL)","IV"),
     R("then","0.2–0.7 mcg/kg/h",`${dz(0.2*W2.ibw/4,"mL/h")}–${dz(0.7*W2.ibw/4,"mL/h")} mL/h`,"Bradycardia, hypotension; slower wake-up","IV infusion"),
     R("Clonidine","1–2 mcg/kg IBW slow (max 150 mcg)",`${dz(Math.min(W2.ibw,150),"mcg")}–${dz(Math.min(2*W2.ibw,150),"mcg")} mcg`,"150 mcg/mL; hypotension, sedation","IV")])}
-  <h3>4. Regional / wound infiltration</h3>
+  </div>${P("reg")}<h3>4. Regional / wound infiltration</h3>
   <p>Bupivacaine / levobupivacaine 0.25%: max for this patient <b>${dz(lmax,"mg")} mg = ${dz(infMl,"mL")} mL</b> ${laAddBtn("a","bupi","0.25",+sig(infMl),1,"Wound infiltration")}<br><span class="sub">Includes all other LA given (blocks, IV lignocaine).</span></p>
   <h3>By operation (PROSPECT)</h3>
   <table><tr><th>Operation</th><th>Block / infiltration (+ base drugs)</th></tr>
@@ -5066,9 +5068,9 @@ gaCards.opioid = () => {
   <tr><td>Spine (lumbar)</td><td>Wound infiltration or erector spinae block</td></tr>
   <tr><td>Breast (oncological)</td><td>PECS II / serratus, or paravertebral</td></tr></table>
   <button class="homebtn" data-open="1. LA dose calculator" data-g="regional" data-tab="safety">LA dose calculator → Regional ›</button>
-  <h3>5. Before waking</h3><ul><li>Long-acting opioid given if remifentanil was used</li><li>Infusions stopped (ketamine 30–60 min before; lignocaine at end unless continued on ward under protocol)</li>
+  </div>${P("wake")}<h3>5. Before waking</h3><ul><li>Long-acting opioid given if remifentanil was used</li><li>Infusions stopped (ketamine 30–60 min before; lignocaine at end unless continued on ward under protocol)</li>
   <li>Write PACU analgesia + PCA orders; PONV prophylaxis given</li></ul>
-  <button class="homebtn" data-open="3. Analgesia ladder & PCA" data-g="ga" data-tab="post">Post-op ladder & PCA → General › Post-op ›</button>
+  <button class="homebtn" data-open="3. Analgesia ladder & PCA" data-g="ga" data-tab="post">Post-op ladder & PCA → General › Post-op ›</button></div>
   ${src("Foo et al. Anaesthesia 2021 (IV lidocaine consensus); ASRA/AAPM/ASA ketamine guideline 2018; PROSPECT (ESRA) procedure recommendations; dexmedetomidine and magnesium trials; product labels.")}</div>`; };
 gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => `${dz(lo*w*60/conc,"mL/h")}–${dz(hi*w*60/conc,"mL/h")} mL/h`;
   return `<div class="card"><h2>9. Vasopressors &amp; inotropes</h2>${gaDraft()}
@@ -7096,6 +7098,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.187","Intra-op analgesia uses tabs: Base, Opioid, Adjuncts, Regional, Waking. The patient-factors matrix is in a section you open. Everything is kept."],
   ["2.186","Ventilation strategies opens with tiles for the chosen scenario (tidal volume, PEEP, rate, CO₂ target) and a one-line limits reminder. Everything else is kept in the sections below."],
   ["2.185","Fluid management opens with four tiles: maintenance rate for this patient, fluid challenge, usual fluid, and vasopressor for low BP under GA. Everything else is kept in the sections below."],
   ["2.184","Paediatric intra-op analgesia shows doses on actual weight straight away, with a \"Switch to obesity dosing\" line; no confirm tap first (checked)."],
