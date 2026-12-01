@@ -1013,7 +1013,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.181.8";
+const APP_VERSION = "2.181.9";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1548,7 +1548,7 @@ const kv = rows => `<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${k}</
 const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
-const EPI_LOAD_CHECKED = false;   // "Before loading" line added v2.181.5 — awaiting author check
+const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
 const locNote = () => LOC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — added from the departmental protocol. Tick on the Values sheet.</div>`;
 const obsCards = {};
 
@@ -6496,7 +6496,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "HOCM: LVOT gradient ≥ 30 (≥ 50 significant), SAM; tamponade signs; IVC > 2.1 cm < 50% collapse → RAP 15 (3 / 8)",
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
-VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
+VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "1 Dec 2026", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Blood management quick answers", "28 Nov 2026", [
   "Allowable loss uses starting and lowest acceptable Hb. Packed cells use current and target Hb in the non-bleeding child.",
   "Removal of the blanket neonatal Hb target approved on 28 Nov 2026. Neonatal transfusion thresholds are listed by postnatal age and respiratory support."
@@ -7063,7 +7063,8 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
-  ["2.181.8","Paediatric blood: the neonatal top-up rate in mL/h and the maximum transfusion rate with its hyperkalaemia warning are back in view under Red cells. Packed cells say \"none\" when Hb is already at target. The pre-op summary shows PONV only once you start the Apfel score. Labour epidural \"Before loading\" line marked for your check (draft)."],
+  ["2.181.9","Labour epidural \"Before loading\" line checked; draft banner removed (checked)."],
+  ["2.181.8","Paediatric blood: the neonatal top-up rate in mL/h and the maximum transfusion rate with its hyperkalaemia warning are back in view under Red cells. Packed cells say \"none\" when Hb is already at target. The pre-op summary shows PONV only once you start the Apfel score. Labour epidural \"Before loading\" line marked for your check (checked)."],
   ["2.181.7","Confirm PONV factors before seeing the risk estimate; blood management and ABG show key actions and results earlier."],
   ["2.181.6","Block finder groups operation and region options. TIVA troubleshooting, opioid conversion cautions, renal theatre checks and postoperative opioid advice are easier to find."],
   ["2.181.5","Selected pre-op findings, recorded fluid balance, IV iron summaries, and labour epidural checks."],
