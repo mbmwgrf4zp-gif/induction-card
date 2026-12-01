@@ -525,6 +525,7 @@ details.endo summary{cursor:pointer;font-weight:600;font-size:var(--fs-sm)}
 .dchip{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:600;cursor:pointer;padding:0}
 .dchip.r-c{border-bottom:3px solid #f59e0b}.dchip.r-t{border-bottom:3px solid #0891b2}.dchip.r-l{border-bottom:3px solid #16a34a}.dchip.r-s{border-bottom:3px solid #db2777}
 .dchip.on{background:var(--ink);color:var(--card)}.dchip.in{background:var(--gc-soft)}
+.pasw{background:none;border:0;padding:0;color:var(--accent);font-weight:700;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;min-height:24px}
 .linkish{background:none;border:0;padding:0;color:var(--accent);font-weight:700;font-family:var(--font-mono);cursor:pointer;font-size:inherit}
 .dermlink{display:inline;margin:0;padding:6px 0;border:0;background:none;color:var(--gc,var(--accent));font:600 var(--fs-sm) var(--font-sans);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.dermlink:hover{text-decoration-thickness:2px}.dlp{margin:var(--s2) 0}
 .scrow{padding:var(--s2) 0;border-bottom:1px solid var(--line)}
@@ -1014,7 +1015,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.183.1";
+const APP_VERSION = "2.184.1";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1549,6 +1550,7 @@ const kv = rows => `<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${k}</
 const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
+const PA_DEFAULT_CHECKED = true;   // checked by author 1 Dec 2026;
 const LA_MAXML_CHECKED = true;   // checked by author 1 Dec 2026;
 const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
 const locNote = () => LOC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — added from the departmental protocol. Tick on the Values sheet.</div>`;
@@ -1765,10 +1767,11 @@ function paedAnalgesiaContext(){
   const patient = [store.get("active", ""), weight, months, S.pD, S.gaB, S.pHt].join("|");
   const settings = S.paDose?.patient === patient ? S.paDose : {};
   const ideal = Number(settings.ideal);
-  const obese = settings.weightMode === "ideal";
+  const mode = settings.weightMode || "actual";   // v2.184 (option C): actual weight unless obesity dosing is chosen
+  const obese = mode === "ideal";
   const validIdeal = ideal > 0 && ideal <= weight;
   const adjusted = validIdeal ? ideal + 0.4 * (weight - ideal) : null;
-  const weightReady = settings.weightMode === "actual" || (obese && validIdeal);
+  const weightReady = mode === "actual" || (obese && validIdeal);
   return {months, weight, neonatal, known, settings, ideal, obese, validIdeal, adjusted, weightReady};
 }
 function paedIvParacetamolMg(mgPerKg, dosingWeight){
@@ -1819,8 +1822,10 @@ function paedAnalgesia(){
     controls = '<div class="seg" aria-label="Dosing weight">'+setWeight("actual")+setWeight("ideal")+'</div>';
     if (obese) controls += '<label>Confirmed ideal weight (kg) <input type="number" inputmode="decimal" min="0" step="any" data-pa-ideal value="'+(validIdeal?ideal:"")+'"></label>';
     if (!weightReady) controls += '<p class="sub">Confirm the dosing weight to show calculated doses.</p>';
+    if (weightReady && !obese) controls = (PA_DEFAULT_CHECKED ? "" : '<div class="warn" style="margin:6px 0 0">DRAFT — doses now show on actual weight without the confirm tap (v2.184). Not yet ticked by you.</div>')
+      + '<div class="warn pawt" style="margin:6px 0">Dosing on <b>actual weight '+weight+' kg</b>. BMI ≥ 95th percentile for age? <button class="pasw" data-pa-mode="ideal">Switch to obesity dosing ›</button></div>';
     if (weightReady) {
-      controls = details("Dosing weight · "+(obese?"obesity dosing":weight+" kg actual"),controls);
+      if (obese) controls = details("Dosing weight · obesity dosing",controls);
       if (obese) controls += '<p class="sub">'+(obese ? 'Ideal '+fixed(ideal)+' kg · Adjusted '+fixed(adjusted)+' kg' : 'Actual weight '+weight+' kg')+'</p>';
       if (group === "Non-opioids"){
         const pcm = paedIvParacetamol(context);
@@ -6514,6 +6519,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "HOCM: LVOT gradient ≥ 30 (≥ 50 significant), SAM; tamponade signs; IVC > 2.1 cm < 50% collapse → RAP 15 (3 / 8)",
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
+VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia: dosing weight", "1 Dec 2026", ["Doses show on actual weight straight away; a visible line offers \"Switch to obesity dosing\" (BMI ≥ 95th percentile for age → opioids on IBW, paracetamol and NSAIDs on adjusted weight). Replaces the v2.177.6 confirm-the-weight tap. Neonatal IV paracetamol still needs specialist confirmation."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["LA dose calculator: maximum in mL", "1 Dec 2026", ["For the drug and % selected: Max = maximum mg ÷ (% × 10) mL, rounded down (e.g. 72 kg bupi 0.5%: 140 mg = 28.5 mL). Same maximums and weights as before (LBW when BMI ≥ 30; paeds weight in the child calculator)."]]);
 VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "1 Dec 2026", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Blood management quick answers", "28 Nov 2026", [
@@ -7082,6 +7088,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.184","Paediatric intra-op analgesia shows doses on actual weight straight away, with a \"Switch to obesity dosing\" line; no confirm tap first (checked)."],
   ["2.183","LA dose calculator shows the maximum for the drug and % you have picked, in mg and mL, before you add a block (checked)."],
   ["2.182","Blood management opens with this patient's numbers as tiles: blood volume, allowable loss, transfuse-at Hb, FFP, cryo and platelets, each with its condition. Everything else is kept in the sections below. Search finds GSH, norad and trac (atracurium)."],
   ["2.181.9","Labour epidural \"Before loading\" line checked; draft banner removed (checked)."],
