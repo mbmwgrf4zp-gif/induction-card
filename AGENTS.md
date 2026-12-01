@@ -44,6 +44,21 @@ If a request conflicts with this file, stop and ask the owner.
 - **No jumping:** the card being edited must stay still on screen (see `LASTEL` anchoring in `renderNow`); reserve space so text changes don't shift layout.
 - Every new visual: check iPhone 13, iPhone SE, iPad portrait/landscape, desktop 1366, light + dark, no horizontal overflow.
 
+## 3a. Quick reference (owner-approved 1 Dec 2026)
+
+Design for the **10-second glance mid-case**. Pre-op / study material goes into collapsibles.
+
+- **Answer first:** a card with a calculation opens with this patient's answer (20 px bold) before rules or explanation.
+- **Word budget:** about 60 visible words per iPhone 13 screen before anything is opened.
+- **Move, never delete:** shortening only moves text into `<details class="ndet">`. Register it in `REDESIGNED` (every old word kept). Removing text is a clinical change and needs "Check and pass".
+- **Keep qualifiers next to the number:** when a number moves to the top, its condition goes with it in small text ("FFP if bleeding with INR > 1.5×", "planning estimate; not valid in fast bleeding").
+- **Drug row order:** drug · dose for this patient · volume · route, then the rule in small text.
+- **Sources:** one small grey line at the bottom of the card, always visible.
+- **Warning boxes:** yellow / red only for safety warnings, never for plain information. List any box you want to change and get approval first.
+- **Emergency cards** stay as written (QRH-matched). Only check that step 1 and its dose show without opening anything.
+- **Writing style:** clipped instructions ("Give 0.5 mg/kg IV"), not "should be considered". Always a unit. Only abbreviations common in Malaysian practice.
+- **One card per release** when reworking cards, mocks first (3–5 options at iPhone width).
+
 ## 4. Code map (search for these names)
 
 - Patient state `S`; per-case clinical keys list `CLIN` (add new per-case inputs there so "new patient" resets them).
