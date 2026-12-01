@@ -1015,7 +1015,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.185.0";
+const APP_VERSION = "2.186.0";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4445,34 +4445,40 @@ function ventSettings(sc){
   return `<table><tr><th>Tidal volume</th><td class="hl">${mlr(sc.tv[0],sc.tv[1])}<div class="sub">${sc.tv[0]}–${sc.tv[1]} mL/kg × PBW ${sig(pbw())} kg</div></td></tr>
     <tr><th>PEEP</th><td>${sc.peep}${/table/.test(sc.peep)?"":" cmH₂O"}</td></tr><tr><th>Rate</th><td>${sc.rr} /min</td></tr><tr><th>CO₂ target</th><td>${sc.co2}</td></tr></table>`;
 }
+// v2.186 quick-reference tiles (layout B, owner-chosen 1 Dec 2026): cut from the scenario's own text — no new numbers.
+function ventTiles(sc){ const cut = t => { const m = String(t).match(/^(.*?)(?: \((.*)\)|; (.*)|, (.*)| — (.*)| (as .*))$/); return m ? [m[1], m[2] || m[3] || m[4] || m[5] || m[6]] : [String(t), ""]; };
+  const [pv, pn] = cut(sc.peep), [rv, rn] = cut(sc.rr), cm = sc.co2.match(/^(EtCO₂|PaCO₂) (.*)$/), [cv, cn] = cut(cm ? cm[2] : sc.co2);
+  const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;
+  return `<div class="bmt" id="venttiles">${t("Tidal volume", mlr(sc.tv[0], sc.tv[1]), `${sc.tv[0]}–${sc.tv[1]} mL/kg × PBW ${sig(pbw())} kg`)}${t("PEEP", /^\d/.test(pv) ? pv + " cmH₂O" : pv, pn || "")}${t("Rate", rv + " /min", rn || "")}${t(cm ? cm[1] : "CO₂ target", cv, cn || "")}</div>`; }
 gaCards.vent = () => {
   if (!VENT_SC[S.ventSc]) S.ventSc = "std";
   const sc = VENT_SC[S.ventSc];
   const body = sc.olv
     ? `<button class="homebtn primary" data-open="12. One-lung ventilation" data-g="ga" data-tab="maint">Open 12. One-lung ventilation ›</button>`
-    : ventSettings(sc) + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
+    : ventTiles(sc) + `<details class="ndet"><summary>${sc.n}: details</summary>` + ventSettings(sc) + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul></details>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
       <table><tr><th>FiO₂</th><th>PEEP cmH₂O</th></tr>${ARDS_TBL.map(([f,p])=>`<tr class="${S.vfio===f?"hl":""}"><td><button class="linkish" data-seg="vfio" data-val="${f}">${f}</button></td><td>${p}</td></tr>`).join("")}</table>` : "");
   return `<div class="card"><h2>4. Ventilation strategies</h2>${ventDraft()}
   <p class="sub">Predicted body weight from sex + height: <b>PBW ${sig(pbw())} kg</b>. Tidal volume always from height, never actual weight.</p>
   ${seg("ventSc", Object.entries(VENT_SC).map(([k,v])=>[k,v.n]))}
   ${body}
-  <h3>Limits for every patient</h3><ul><li><b>Plateau &lt; 30</b> cmH₂O; <b>driving pressure (plateau − PEEP) &lt; 15</b></li><li>Lowest FiO₂ for SpO₂ ≥ 94% (88–95% in sick lungs)</li></ul>
-  <h3>Which mode</h3><table>
+  <div class="warn" style="margin:6px 0">Limits: plateau &lt; 30 cmH₂O · driving pressure &lt; 15 · lowest FiO₂ for SpO₂ ≥ 94%</div>
+  <details class="ndet"><summary>Limits for every patient</summary><ul><li><b>Plateau &lt; 30</b> cmH₂O; <b>driving pressure (plateau − PEEP) &lt; 15</b></li><li>Lowest FiO₂ for SpO₂ ≥ 94% (88–95% in sick lungs)</li></ul></details>
+  <details class="ndet"><summary>Which mode</summary><table>
     <tr><th>Volume control</th><td>Fixed volume; pressure climbs if compliance falls — set a pressure alarm</td></tr>
     <tr><th>Pressure control</th><td>Fixed pressure; volume falls with pneumoperitoneum, position or bronchospasm — set a low-volume alarm</td></tr>
-    <tr><th>PCV-VG / PRVC</th><td><b>Default where available</b>: delivers the set volume at the lowest pressure</td></tr></table>
-  <h3>Recruitment manoeuvre</h3>
+    <tr><th>PCV-VG / PRVC</th><td><b>Default where available</b>: delivers the set volume at the lowest pressure</td></tr></table></details>
+  <details class="ndet"><summary>Recruitment manoeuvre</summary>
   <p class="sub">When: after intubation, after disconnection, after insufflation, falling SpO₂ or compliance. Tell the team; BP first.</p>
   <ol><li><b>Breath-hold:</b> APL / CPAP 30–40 cmH₂O for 30 s (bag or ventilator)</li>
   <li><b>Stepwise PEEP (gentler):</b> PCV with driving pressure 15; raise PEEP 5 → 10 → 15 (→ 20) every 3–5 breaths, then step back to the working PEEP</li>
   <li>Use the lowest pressure and shortest time that works; <b>keep PEEP up afterwards</b></li></ol>
-  <div class="warn">Avoid or go gently: hypotension / hypovolaemia, pneumothorax or bullae, raised ICP, fresh bronchial stump.</div>
-  <h3>High pressure or low SpO₂ under GA</h3><ol>
+  <div class="warn">Avoid or go gently: hypotension / hypovolaemia, pneumothorax or bullae, raised ICP, fresh bronchial stump.</div></details>
+  <details class="ndet"><summary>High pressure or low SpO₂ under GA</summary><ol>
   <li><b>100% O₂, hand-ventilate</b> — feels stiff, or easy?</li>
   <li><b>DOPES:</b> Displaced tube (endobronchial / out) · Obstruction (kink, secretions, cuff herniation) · Pneumothorax · Equipment (circuit, valve, O₂ supply) · Stacked breaths (auto-PEEP)</li>
   <li>Capnography trace (shape, value), tube depth at mouth corner, listen both sides, pass a suction catheter</li>
   <li>Bronchospasm? Anaphylaxis? Aspiration? Light anaesthesia? Surgical cause (packs, retractor, head-down, insufflation)?</li>
-  <li>Recruit once the cause is fixed; fibreoptic scope if still unclear</li></ol>
+  <li>Recruit once the cause is fixed; fibreoptic scope if still unclear</li></ol></details>
   <button class="emlink" data-open="Bronchospasm" data-g="emerg" data-tab="adult">⚠ Bronchospasm → Emergencies</button>
   <button class="emlink" data-open="Anaphylaxis" data-g="emerg" data-tab="adult">⚠ Anaphylaxis → Emergencies</button>
   <button class="homebtn" data-id="paeds-ind-ventilation" data-open="3. Ventilation settings" data-g="paeds" data-tab="intra">Child? → Paediatric › Intra-op › Ventilation ›</button>
@@ -7090,6 +7096,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.186","Ventilation strategies opens with tiles for the chosen scenario (tidal volume, PEEP, rate, CO₂ target) and a one-line limits reminder. Everything else is kept in the sections below."],
   ["2.185","Fluid management opens with four tiles: maintenance rate for this patient, fluid challenge, usual fluid, and vasopressor for low BP under GA. Everything else is kept in the sections below."],
   ["2.184","Paediatric intra-op analgesia shows doses on actual weight straight away, with a \"Switch to obesity dosing\" line; no confirm tap first (checked)."],
   ["2.183","LA dose calculator shows the maximum for the drug and % you have picked, in mg and mL, before you add a block (checked)."],
