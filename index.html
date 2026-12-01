@@ -1014,7 +1014,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.182.0";
+const APP_VERSION = "2.183.1";
 const APP_DATE = "27 Nov 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1549,6 +1549,7 @@ const kv = rows => `<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${k}</
 const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
+const LA_MAXML_CHECKED = true;   // checked by author 1 Dec 2026;
 const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
 const locNote = () => LOC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — added from the departmental protocol. Tick on the Values sheet.</div>`;
 const obsCards = {};
@@ -5191,6 +5192,9 @@ function laSoFar(lt){ const list = S[laKey(lt)] || []; if (!list.length) return 
   const state = total > 100 ? "danger" : total > 80 ? "warn" : "result";
   return `<div class="${state} lasofar" style="margin-top:var(--s2)">LA so far: ${parts.join(" + ")} = <b>${Math.round(total)}% of max</b> <button class="linkish" data-open="1. LA dose calculator" data-g="regional" data-tab="safety">Open calculator ›</button></div>`; }
 const LA_COL = {bupi:"var(--sy-bupi)", ropi:"#7c3aed", lido:"#0d9488", lidoA:"#0f766e"}, LA_PREVN = {};
+// v2.183 (layout D): maximum for the drug and % selected in the form, in mg and mL, rounded down like every maximum (v2.137).
+function laMaxSel(lt){ const k = LAD[S.laD] ? S.laD : "bupi", D = LAD[k], c = +S.laC, mg = laMaxMg(k, lt), ml = mg / (c * 10), {why} = laWeight(lt);
+  return `${LA_MAXML_CHECKED ? "" : `<div class="warn" style="margin:6px 0 0">DRAFT — maximum in mL added in v2.183. Not yet ticked by you.</div>`}<div class="result lamaxsel" style="margin:6px 0"><b style="font-size:20px">Max ${dz(mg, "mg", mg)} mg = ${dz(ml, "mL", ml)} mL</b> <span class="sub">of ${D.n} ${S.laC}% · ${why}</span></div>`; }
 function laCalc(lt){
   const list = S[laKey(lt)] || [], D = LAD[S.laD] || LAD.bupi;
   if (!D.concs.includes(S.laC)) S.laC = D.concs[D.concs.length > 2 ? 1 : 0];
@@ -5209,7 +5213,7 @@ function laCalc(lt){
   return `${gauge}
     <div class="sub">Add a block</div>${seg("laD",Object.entries(LAD).map(([k,v])=>[k,v.n]))}${seg("laC",D.concs.map(c=>[c,c+"%"]))}
     ${step("laMl","Volume","mL",1,60,1)}${seg("laBi",[["1","One side"],["2","Both sides"]])}
-    ${S.laLbl && S.laLbl.lt === lt ? `<p class="sub" style="margin:4px 0">Set up for <b>${esc(S.laLbl.l)}</b> — check the drug, %, volume and sides, then add.</p>` : ""}<button class="homebtn" data-addla="form" data-lt="${lt}">+ Add ${S.laMl} mL ${D.n} ${S.laC}%${S.laBi==="2"?" × 2":""}</button>
+    ${S.laLbl && S.laLbl.lt === lt ? `<p class="sub" style="margin:4px 0">Set up for <b>${esc(S.laLbl.l)}</b> — check the drug, %, volume and sides, then add.</p>` : ""}${laMaxSel(lt)}<button class="homebtn" data-addla="form" data-lt="${lt}">+ Add ${S.laMl} mL ${D.n} ${S.laC}%${S.laBi==="2"?" × 2":""}</button>
     ${S.laNext && S.laNext.lt === lt && S.laNext.items.length ? `<button class="addla" data-lanext="${lt}">Next: ${esc(S.laNext.items[0].l)} — set up ›</button>` : ""}
     ${lt === "a" ? `<button class="addla" data-addla="${esc(JSON.stringify({d:"lido", c:"1", ml:5, bi:1, l:"Skin infiltration"}))}" data-lt="a">+ Lignocaine 1% skin infiltration, 5 mL</button>` : ""}
     ${list.length ? `<div style="overflow-x:auto"><table><tr><th>Block</th><th>Dose</th><th>% max</th><th></th></tr>${rows}</table></div>` : `<p class="sub">No blocks added yet. Use the form above or the "+ Add" button on any block card.</p>`}
@@ -6510,6 +6514,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "HOCM: LVOT gradient ≥ 30 (≥ 50 significant), SAM; tamponade signs; IVC > 2.1 cm < 50% collapse → RAP 15 (3 / 8)",
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
+VGROUPS.find(g => g[0]==="General")[1].push(["LA dose calculator: maximum in mL", "1 Dec 2026", ["For the drug and % selected: Max = maximum mg ÷ (% × 10) mL, rounded down (e.g. 72 kg bupi 0.5%: 140 mg = 28.5 mL). Same maximums and weights as before (LBW when BMI ≥ 30; paeds weight in the child calculator)."]]);
 VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "1 Dec 2026", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Blood management quick answers", "28 Nov 2026", [
   "Allowable loss uses starting and lowest acceptable Hb. Packed cells use current and target Hb in the non-bleeding child.",
@@ -7077,6 +7082,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.183","LA dose calculator shows the maximum for the drug and % you have picked, in mg and mL, before you add a block (checked)."],
   ["2.182","Blood management opens with this patient's numbers as tiles: blood volume, allowable loss, transfuse-at Hb, FFP, cryo and platelets, each with its condition. Everything else is kept in the sections below. Search finds GSH, norad and trac (atracurium)."],
   ["2.181.9","Labour epidural \"Before loading\" line checked; draft banner removed (checked)."],
   ["2.181.8","Paediatric blood: the neonatal top-up rate in mL/h and the maximum transfusion rate with its hyperkalaemia warning are back in view under Red cells. Packed cells say \"none\" when Hb is already at target. The pre-op summary shows PONV only once you start the Apfel score. Labour epidural \"Before loading\" line marked for your check (checked)."],
