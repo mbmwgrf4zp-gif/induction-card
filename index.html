@@ -1066,7 +1066,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.206.0";
+const APP_VERSION = "2.207.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1326,7 +1326,7 @@ const QT = (() => {
     ans:()=>{ const o=OPS[S.spOp]||OPS.saddle, [lo,hi]=o.r, mid=Math.round((lo+hi)/2*10)/10, h=Math.round(S.height); return sm(fmt(h<=150?lo:h<=165?mid:hi),`mL heavy bupi · ${o.name.split(" / ")[0]}`); }},
   pfl:{lab:"Paeds fluids", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:["pw"], inp:()=>`${sig(S.pw)} kg`, open:["6. Maintenance & insensible loss","paeds","intra"],
     ans:()=>{ if(isNeo()){const n=nfCalc();return n.rxRate===null?sm("—",n.noRx?"No NICU prescription; see local reference":"Confirm neonatal prescription"):sm(sig(n.rxRate),"mL/h prescribed");} const w=S.pw, m0=w<=10?4*w:w<=20?40+2*(w-10):60+(w-20); return sm(dz(Math.min(m0,100),"mL/h"),"mL/h maintenance"); }},
-  padr:{lab:"Paeds arrest adrenaline", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:["pw"], inp:()=>`${sig(S.pw)} kg`, open:["Paeds cardiac arrest","emerg","paeds"],
+  padr:{lab:"Paeds arrest adrenaline", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:["pw"], inp:()=>`${sig(S.pw)} kg`, open:["Cardiac arrest","emerg","paeds"],
     ans:()=>{ const ml=dz(Math.min(0.1*S.pw,10),"mL",10); return sm(ml,`mL of 1:10 000 (10 mcg/kg)`); }},
   dlt:{lab:"Double-lumen tube", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["12. One-lung ventilation","ga","maint"],
     ans:()=>sm(dltSize(),`Fr left · ${sig(12+S.height/10)} cm`)},
@@ -1357,7 +1357,7 @@ const QT = (() => {
   psum:{lab:"Pre-op summary", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"shortcut", goTab:"premed:assess",
     ans:()=>{ const p = []; if (S.asa) p.push(`ASA ${S.asa}${scv("pre","asaE")===1?"E":""}`); if (RCRI.some(([k]) => scv("rcri",k)!=null)) p.push(rcriDone() ? `RCRI ${cnt("rcri", RCRI.map(x=>x[0]))}` : "RCRI incomplete"); if (sbTouched()) p.push(`STOP-BANG ${sbScore()}`); if (S.met) p.push(`METs ${({lt4:"&lt; 4",4:"4–10",gt10:"&gt; 10"})[S.met]}`); if (scv("cfs","v")) p.push(`CFS ${scv("cfs","v")}`);
       return p.length ? sm(p[0], p.slice(1).join(" · ") || "tap for the scores") : sm("Score","tap to assess risk"); }},
-  derm:{lab:"Block height", ic:"spinal", cls:"t-regional", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["6. Dermatomes & block height","regional","neuraxial"],
+  derm:{lab:"Block height", ic:"spinal", cls:"t-regional", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["7. Dermatomes & block height","regional","neuraxial"],
     ans:()=>{ const top = dermExpand(S.derm)[0]; return top ? sm(top, DERM_INFO[top]) : sm("Map","tap to check block height"); }},
   prp:{lab:"Print paeds plan", ic:"paeds", cls:"t-paeds", kind:"paeds", txt:true, keys:["pw","pY"], inp:()=>`${sig(S.pw)} kg · ${S.pY} y`, go:"print-paeds",
     ans:()=>sm("Print","one A4 sheet for this child")},
@@ -1391,7 +1391,7 @@ const QT = (() => {
     ans:()=>{ const c = ablCalc(); return c.abl == null ? sm("—", c.msg === "Enter Hb" ? "enter Hb now & lowest in the card" : c.msg) : sm(dz(c.abl,"mL"),"mL · estimate; not in fast bleeding"); }},
   apf:{lab:"PONV (Apfel)", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>S.apfelConfirmed ? "confirmed" : "shortcut", open:["3. PONV: Apfel score","ga","maint"],
     ans:()=>{ if (!S.apfelConfirmed) return sm("Score","tap to assess"); const m = apfelSummary().match(/(\d+)%/); return sm(`${apfelCount()} of 4`,`${m ? m[1] : "—"}% PONV risk`); }},
-  prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI (child)","paeds","ind"],
+  prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI","paeds","ind"],
     ans:()=>{ const w = S.pw, mo = AGEM(), k = mo < 1 ? 3 : mo < 12 ? 2 : 1.5; return sm(dz(Math.min(k*w,150),"mg",150),`mg sux (${k}/kg${k*w > 150 ? ", max 150" : ""}) · roc ${dz(1.2*w,"mg")} mg`); }},
   uter:{lab:"Uterotonics", ic:"obs", cls:"t-obs", kind:"obs", txt:true, keys:[], inp:()=>"shortcut", open:["D. Uterotonics at delivery","obs","lscs"],
     ans:()=>sm("Delivery","oxytocin · carbetocin · second line")},
@@ -2264,7 +2264,7 @@ pCards.drugs = () => {
     paedIMAirway("atropine")])}
   <p class="sub"><b>No IV access:</b> IM options are ketamine, or suxamethonium + atropine. Then site IV / IO.</p>
   <p class="sub">Full stomach: RSI (child). Remifentanil: TIVA card. Ketamine top-ups and MRI / EUA use: Ketamine anaesthesia card.</p>
-  <button class="homebtn" data-id="paeds-blocks-la-dose-calculator" data-open="1. LA dose calculator (child)" data-g="paeds" data-tab="blocks">Local anaesthetic maximum → Blocks › LA dose calculator (child) ›</button>${psrc()}</div>
+  <button class="homebtn" data-id="paeds-blocks-la-dose-calculator" data-open="1. LA dose calculator" data-g="paeds" data-tab="blocks">Local anaesthetic maximum → Blocks › LA dose calculator (child) ›</button>${psrc()}</div>
   <div class="card"><h2>Paeds intra-op analgesia</h2>${paedAnalgesia()}</div>
   <div class="card"><h2>Paeds intra-op drugs</h2><button class="homebtn navonly" data-id="paeds-intra-analgesia" data-open="9. Intra-op analgesia" data-g="paeds" data-tab="intra">Intra-op analgesia ›</button>${pindDraft()}${neoDraft()}${pbDraft()}<div class="jumprow navonly"><button class="chip" data-jump="haem">Haemostasis</button><button class="chip" data-jump="steroid">Steroids</button><button class="chip" data-jump="electrolyte">Electrolytes &amp; metabolic</button><button class="chip" data-jump="other">Other indications</button><button class="chip" data-jump="svt">Arrhythmia</button></div><div class="jumprow navonly" aria-label="A–Z drug index"><button class="chip" data-jump="pd-12">A</button><button class="chip" data-jump="pd-3">C</button><button class="chip" data-jump="pd-1">D</button><button class="chip" data-jump="pd-6">F</button><button class="chip" data-jump="pd-2">H</button><button class="chip" data-jump="pd-11">I</button><button class="chip" data-jump="pd-9">M</button><button class="chip" data-jump="pd-5">O</button><button class="chip" data-jump="pd-10">P</button><button class="chip" data-jump="pd-7">S</button><button class="chip" data-jump="pd-0">T</button></div>
   <h3 class="irh" data-anchor="haem">Haemostasis</h3>${T([
@@ -2285,7 +2285,7 @@ pCards.drugs = () => {
     pdRow("pd-6", DR("Furosemide",[0.5,1],"mg","consider in blood transfusion; watch for polyuria",null,"IV")),
     pdRow("pd-7", R("Salbutamol (1 mL = 5 mg)","&lt; 5 y 2.5 mg; ≥ 5 y 5 mg",S.pY<5?"2.5 mg (0.5 mL + 0.5 mL saline)":"5 mg (1 mL + 1 mL saline)","local manual","neb"))])}
   <h3 class="irh" data-anchor="svt">Arrhythmia</h3><p class="warn navonly">Adenosine: the local drug table and PACU crisis card give different repeat doses. Confirm the intended protocol before use.</p>${T([
-    pdRow("pd-12", DR("Adenosine",[0.1,0.25],"mg","rapid push with flush",12,"IV"))])}<button class="homebtn navonly" data-id="emerg-paeds-pacu-crises" data-open="Paeds PACU crises" data-g="emerg" data-tab="paeds">PACU crises: SVT ›</button>
+    pdRow("pd-12", DR("Adenosine",[0.1,0.25],"mg","rapid push with flush",12,"IV"))])}<button class="homebtn navonly" data-id="emerg-paeds-pacu-crises" data-open="PACU crises" data-g="emerg" data-tab="paeds">PACU crises: SVT ›</button>
   <h3 class="irh" data-anchor="albumin">Albumin</h3><p><b>Albumin 5%:</b> 25 mL of 20% + 75 mL NS = 100 mL.</p>${psrc()}${src("Local paediatric anaesthesia manual (Nov 2025), drug table.")}</div>
   <div class="card"><h2>Inotropes (50 mL syringe)</h2>${pindDraft()}${pbDraft()}${sbpBlock()}<h3>Bolus pressors</h3>${T([
     DR("Phenylephrine",[2,10],"mcg","local manual; repeat to effect",100,"IV"),
@@ -2313,13 +2313,13 @@ pCards.drugs = () => {
   <tr><th>Dobutamine / dopamine (mcg/kg/min)</th><td>2.5</td><td>5</td><td>10</td><td>15</td><td>20</td></tr>
   <tr><th>Standard mix (mL/h)</th><td class="hl">2.5</td><td class="hl">5</td><td class="hl">10</td><td class="hl">15</td><td class="hl">20</td></tr></table>
   <p class="sub">These rates are the same for every weight because the mix is weight-based.</p>${psrc()}</div>
-  <div class="card"><h2>Paeds resuscitation</h2><button class="emlink navonly" data-id="emerg-paeds-cardiac-arrest" data-open="Paeds cardiac arrest" data-g="emerg" data-tab="paeds">Cardiac arrest algorithm ›</button>${T([
+  <div class="card"><h2>Paeds resuscitation</h2><button class="emlink navonly" data-id="emerg-paeds-cardiac-arrest" data-open="Cardiac arrest" data-g="emerg" data-tab="paeds">Cardiac arrest algorithm ›</button>${T([
     R("Adrenaline 1:10 000 (arrest)","0.1 mL/kg (1 mL per 10 kg), max 10 mL",`${pk(0.1,"mL",10)} = ${dz(Math.min(10*w,1000),"mcg")} mcg`,null,"IV / IO"),
     R("Atropine (1 mg in 10 mL = 100 mcg/mL)","0.02 mg/kg = 0.2 mL/kg, max 0.6 mg",`${pk(0.02,"mg",0.6)} = ${pk(0.2,"mL",6)}`,null,"IV / IO"),
     R("Sodium bicarbonate","1 mmol/kg = 2 mL/kg of 4.2% (or 1 mL/kg of 8.4% if &gt; 2 y)",`${pk(2,"mL")} of 4.2%`,`over 30–60 min; 4.2% for &lt; 2 y${AUD_CHECKED?"":" · DRAFT"} · <b>not routine in cardiac arrest</b> — prolonged arrest, hyperkalaemia or tricyclic overdose only (RCUK)`,"IV / IO")])}
   ${step("pBE","Base excess","mmol/L",-30,0,1)}
   ${(()=>{ const mm = 0.3*w*Math.abs(S.pBE), half = mm/2; return `<p>Deficit = 0.3 × ${sig(w)} × ${Math.abs(S.pBE)} = <b>${dz(mm,"mmol")} mmol</b>. Give half: <b>${dz(half,"mmol")} mmol</b> = <b>${dz(half*2,"mL")} mL of 4.2%</b> or ${dz(half,"mL")} mL of 8.4%${S.pY<2?" (use 4.2% under 2 y)":""}.</p>`; })()}
-  <button class="homebtn" data-open="Paeds anaphylaxis" data-g="emerg" data-tab="paeds">Anaphylaxis doses → Emergencies › Paeds ›</button>
+  <button class="homebtn" data-open="Anaphylaxis" data-g="emerg" data-tab="paeds">Anaphylaxis doses → Emergencies › Paeds ›</button>
 
   ${psrc()}</div>`;
 };
@@ -2778,7 +2778,7 @@ function pTransfusionProtocol(){
   const missing = '<p class="sub">Enter age and weight in the patient panel.</p>';
   const component = (label, content) => `<table><tbody><tr><th scope="row">${label}</th><td>${known ? content : missing}</td></tr></tbody></table>`;
   return `<section data-blood-protocol>
-    <button class="emlink" data-open="Paeds massive transfusion" data-g="emerg" data-tab="paeds">Major haemorrhage ›</button>
+    <button class="emlink" data-open="Massive transfusion" data-g="emerg" data-tab="paeds">Major haemorrhage ›</button>
     <p class="result">Estimated blood volume <b>${known ? dz(ebv,"mL")+" mL" : "Enter age and weight"}</b>${known ? `<small class="sub"> · ${ageGroup} · EBV ${factor} mL/kg</small>` : ""}</p>
     ${row("Allowable loss", `<p>Estimated allowable loss · <span data-pblood-loss>${bloodResult(true)}</span></p><div class="fbgrid">${bloodHbField("start")}${bloodHbField("low")}</div><p class="sub">Planning estimate · EBV × (starting Hb − lowest acceptable Hb) / starting Hb.</p>`, "blood-volume")}
     <h3 data-anchor="blood-amount">Blood products</h3>
@@ -2927,7 +2927,7 @@ pCards.latex = () => `<div class="card"><h2>Latex allergy</h2>${p3Draft()}<div c
   <li><b>Drug vials with rubber stoppers: remove the stopper</b> (don't pierce) — e.g. ketamine, thiopentone, rocuronium, sugammadex, remifentanil, parecoxib, bupivacaine, many antibiotics, heparin, hydrocortisone, methylprednisolone</li>
   <li>Go straight to OT (skip holding bay); recover in OT if severe, or a latex-safe PACU</li></ul>
   </section><section class="anaph-phase"><h3 class="em-layout-heading">Recognition and escalation</h3><div class="danger">Unexplained hypotension, bronchospasm, urticaria or collapse → <b>think latex anaphylaxis</b>.</div>
-  <button class="emlink" data-ctx="anaph" data-open="Paeds anaphylaxis" data-g="emerg" data-tab="paeds">⚠ Paeds anaphylaxis → Emergencies</button>
+  <button class="emlink" data-ctx="anaph" data-open="Anaphylaxis" data-g="emerg" data-tab="paeds">⚠ Paeds anaphylaxis → Emergencies</button>
   </section></div>${src(PLOC+".")}</div>`;
 /* PONV by risk (replaces old paeds PONV card) */
 const PPF = [["hx","Previous PONV / POV, motion sickness, or relative with PONV"],["surg","Strabismus, tonsillectomy, ENT, middle ear, dental, laparoscopic, GU"],["dur","Surgery ≥ 30 min"],["pub","Post-pubertal girl"]];
@@ -6488,7 +6488,7 @@ function dermAnimate(a){
     if (i === lv.length - 1 && lines.length) setLine(finalY); }, Math.round(step * (i + 1))));
 }
 raCards.derm = () => `<div class="card"><h2>Dermatomes &amp; block height</h2>${dermCard()}</div>`;
-const dermLink = (lvl, label) => `<button class="dermlink" data-derm="${lvl}" data-open="6. Dermatomes &amp; block height" data-g="regional" data-tab="neuraxial">${label||`Aim ${lvl}`} → see dermatomes ›</button>`;
+const dermLink = (lvl, label) => `<button class="dermlink" data-derm="${lvl}" data-open="7. Dermatomes &amp; block height" data-g="regional" data-tab="neuraxial">${label||`Aim ${lvl}`} → see dermatomes ›</button>`;
 
 /* ---------- DISCHARGE CRITERIA — DRAFT: Aldrete 1995, Chung PADSS 1995, AAGBI/BADS day case 2019, ASA PACU 2013 ---------- */
 const DIS_CHECKED = true;
@@ -7218,6 +7218,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.207","Consistent card labels: LSCS steps B, C and D now have the same badge as A1–A3; Neuraxial cards numbered 1–7 (was 0–6); \"Paeds\" and \"(child)\" dropped from names inside the Paeds section; \"Problem:\" used for both labour problem cards."],
   ["2.206","The yellow \"Protocol review date has passed\" box is gone from each protocol card; the same words now sit as a small grey line by the source at the bottom."],
   ["2.205","Vibration and Glass look moved from About to Customise (with the other look settings). Reset all now also resets them."],
   ["2.204","New option: About → Preferences → Glass look. Turns the section tabs into a frosted bar that stays at the top while you scroll the card. Off by default; cards and doses stay solid."],
@@ -7400,7 +7401,7 @@ ICONS.share = '<path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="
 // released versions (from the deploy history), shown under "Show all" in About
 const CHANGES_ALL = [["2.103.1", "Share message with selling points, link preview picture and tags"], ["2.102.1", "New quick tiles (Block finder mannequin, Intralipid, Dantrolene, Antibiotics), grouped picker, new defaults"], ["2.101.1", "3D body landmarks, back / spine region, lower leg"], ["2.100.1", "Sharper 3D body, softened region edges"], ["2.99.1", "Clavicle and breast in the Block finder; superficial cervical plexus and PECS II cards"], ["2.98.1", "Block finder as a colour map"], ["2.97.1", "Dermatomes on the 3D body"], ["2.96.1", "Block finder real 3D body (MakeHuman CC0)"], ["2.95.1", "Back returns to the card you came from; block finder help and links"], ["2.94.1", "Block finder back as last Regional tab, 3D optional with crash guard"], ["2.93.1", "Hide Block finder tab for now (Regional crashed on a laptop)"], ["2.92.1", "Block finder lighter on laptops, no crash"], ["2.91.1", "Block finder no longer shakes while scrolling"], ["2.90.1", "Block finder tidier layout"], ["2.89.1", "Block finder smoother abdomen"], ["2.88.1", "Block finder tap outside to zoom out"], ["2.87.1", "Block finder figure looks more natural"], ["2.86.1", "Regional › Finder, 3D block finder"], ["2.85.1", "Dermatome figure 3D look"], ["2.84.1", "Dermatome block rises from the feet"], ["2.83.1", "Full-width dermatome figure"], ["2.82.1", "Dermatome card redesign"], ["2.81.1", "Big monitor-font numbers less crowded"], ["2.80.1", "Equipment sizes in rows"], ["2.79.1", "One type scale inside cards; RSI dose table"], ["2.78.1", "Syringe recipes at normal size"], ["2.77.1", "Dose tables batch 4 (Kidney Transplant) signed off"], ["2.76.1", "Dose tables batch 3 (Paediatric) signed off"], ["2.75.1", "Dose tables batch 2 (Pre-op, Regional) signed off"], ["2.74.1", "Dose tables batch 1 (Obstetric, General) signed off"], ["2.73.1", "Every dose the same large size"], ["2.72.1", "Large, unbroken doses everywhere"], ["2.71.1", "Large, unbroken doses"], ["2.70.1", "Induction drugs & relaxants in one card"], ["2.69.1", "Card organisation, navigation and search"], ["2.68.1", "Safety audit signed off"], ["2.67.2", "Neonatal print plan"], ["2.67.1", "Icon-only sex switch; patient heading style"], ["2.67.0", "Compact patient tiles and summary bar"], ["2.66.3", "Remove IM doses buttons from Emergencies"], ["2.66.2", "Remove IM doses link from General induction"], ["2.66.1", "Paeds doses checked"], ["2.65.1", "Neonatal age inputs checked"], ["2.64.0", "Neonatal content integrated into paeds cards"], ["2.63.2", "Neonatal cards checked"], ["2.62.1", "Paeds induction review checked"], ["2.60.1", "IM midazolam premed checked"], ["2.60.0", "Cards reorganised"], ["2.58.3", "IM ketamine in induction drug tables"], ["2.58.2", "IM doses checked"], ["2.57.2", "Consistent route labels"], ["2.57.1", "Routes and uterotonics checked"], ["2.56.0", "Home monitor back to the rounded card"], ["2.55.0", "Full-width home monitor on phones"], ["2.54.0", "Ticker at capnogram speed; offline status in About"], ["2.53.1", "Airway checklist and Optimise or postpone checked"], ["2.52.0", "Consent notes as plain text"], ["2.51.1", "NAP3 figures checked"], ["2.50.1", "Labour epidural note layout checked"], ["2.49.1", "Consent wording revision checked"], ["2.48.0", "Premed reorganised; plan inside consent"], ["2.47.1", "Fix offline cache name"], ["2.47.0", "Safety release (case isolation, LAST QRH 2023 draft, sample totals hidden, offline status)"], ["2.46.4", "Premed expansion signed off"], ["2.45.0", "Premed section"], ["2.44.1", "Wide tile spacing"], ["2.44.0", "Four more home tile styles"], ["2.43.0", "Home tiles style setting"], ["2.42.0", "Monitor-channel home tiles"], ["2.41.1", "Consent note signed off"], ["2.40.3", "Changelog fixed"], ["2.40.2", "Anti-clickjacking guard"], ["2.40.1", "Align section tiles"], ["2.40.0", "One Consent note card with labour epidural switch"], ["2.39.3", "Link labour consent from General consent"], ["2.39.2", "Clearer epidural procedure line"], ["2.39.1", "Transfusion and labour epidural consent signed off"], ["2.37.3", "Show PBW"], ["2.37.2", "Android grid fallback"], ["2.37.1", "Quieter footer"], ["2.37.0", "Share this app (QR code and share button)"], ["2.36.2", "Today's list strip"], ["2.36.1", "Echo report card signed off"], ["2.35.3", "Ticker without label"], ["2.35.2", "Ticker moved into the header"], ["2.35.1", "Ticker quotes signed off"], ["2.35.0", "Tips and tricks ticker (quotes draft)"], ["2.34.1", "Print plan sheets signed off"]];
 const ABOUT_GROUPS = [["In theatre", [["Emergencies","crisis cards","emerg","emerg",'data-go="g-emerg"'],["Block finder","operation site, nerves, myotomes, joints","spinal","spinal",'data-open="1. Block finder" data-g="regional" data-tab="finder"'],
-    ["LA dose calculator","running total, mixed drugs","spinal","spinal",'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'],["Dermatomes","block height, 3D","spinal","spinal",'data-open="6. Dermatomes & block height" data-g="regional" data-tab="neuraxial"'],
+    ["LA dose calculator","running total, mixed drugs","spinal","spinal",'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'],["Dermatomes","block height, 3D","spinal","spinal",'data-open="7. Dermatomes & block height" data-g="regional" data-tab="neuraxial"'],
     ["Anaesthesia timer","start, pause, keep screen on","capno","airway",'data-tmr="toggle"']]],
   ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="1. Anaesthetic plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
     ["Print: paeds","one A4 plan","paeds","paeds",'data-go="print-paeds"'],["Print: transplant","kidney recipient","tx","tx",'data-go="print-tx"']]],
@@ -7511,7 +7512,8 @@ screens.values = () => {
 /* ================= ROUTER & EVENTS ================= */
 /* ================= GROUPS (by situation) ================= */
 const EMERG_ADULT = ["§Start here","Key basic plan","§Common intra-op problems","Hypoxia / desaturation","Increased airway pressure","Hypotension","Hypertension","Bradycardia","Tachycardia","Peri-operative hyperthermia","§Airway & oxygenation","Failed intubation / CICO","Laryngospasm & stridor","Bronchospasm","Anaphylaxis","§Circulation & cardiac arrest","Cardiac arrest","After cardiac arrest: neuroprotection","Massive blood loss","Circulatory embolus","Cardiac tamponade","Cardiac ischaemia","Sepsis","§Drug-related & metabolic","LA toxicity (LAST)","Malignant hyperthermia","Hyperkalaemia","Latex allergy","§Neuraxial & obstetric","High / total spinal","Hypotension after spinal","Massive obstetric haemorrhage","Eclampsia","§Theatre & equipment","Patient fire","Mains oxygen failure","Mains electricity failure","Emergency evacuation"];
-const EMERG_PAEDS = ["§Airway & breathing","Paeds hypoxia / desaturation","Laryngospasm","Paeds bronchospasm","Paeds difficult airway / CICO","Post-tonsillectomy bleed","§Circulation","Paeds cardiac arrest","Paeds anaphylaxis","Cyanotic heart disease / Fallot spell","Paeds massive transfusion","§Drug-related","Paeds LA toxicity (LAST)","Paeds malignant hyperthermia","Latex allergy","§Recovery","Paeds PACU crises"];
+const EMERG_PAEDS = ["§Airway & breathing","Paeds hypoxia / desaturation","Laryngospasm","Paeds bronchospasm","Paeds difficult airway / CICO","Post-tonsillectomy bleed","§Circulation","Paeds cardiac arrest","Paeds anaphylaxis","Cyanotic heart disease / Fallot spell","Paeds massive transfusion","§Drug-related","Paeds LA toxicity (LAST)","Paeds malignant hyperthermia","Latex allergy","§Recovery","Paeds PACU crises"]
+  .map(t => typeof t === "string" && /^Paeds /.test(t) ? [t, t.slice(6, 7).toUpperCase() + t.slice(7)] : t);   // v2.207: the tab already says Paeds — shown without it (card keys unchanged)
 /* ---------- PRINT PLAN SHEETS (paper copy for theatre) ---------- */
 const PRINT_CHECKED = true;
 const PR_KEYS = {paeds:["pw","pY"], tx:["aw","height","k","hb"]};
@@ -7699,9 +7701,9 @@ const GROUPS = [
    {id:"safety", label:"Safety", input:()=>gaInputs(), hint:"Before every block: dose limits, checklist, anticoagulants.",
     cards:[["LA dose calculator","1. LA dose calculator"],["Stop Before You Block & safe injection","2. Stop Before You Block"],["Neuraxial & deep blocks: anticoagulant timing","3. Anticoagulant timing"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
-   {id:"neuraxial", label:"Neuraxial", input:()=>gaInputs(), hint:"Spinal dose (0); then epidural, CSE and problems.",
+   {id:"neuraxial", label:"Neuraxial", input:()=>gaInputs(), hint:"Spinal dose first; then epidural, CSE and problems.",
     see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"],["regional-safety-anticoagulants","Anticoagulant timing"]], seeLabel:"Safety",
-    cards:[["Spinal dose: non-obstetric","0. Spinal dose (non-obstetric)"],["Epidural (adult)","1. Epidural"],["CSE (combined spinal–epidural)","2. CSE"],["Adjuncts","3. Adjuncts"],["Failed or patchy block","4. Failed or patchy block"],["Post-dural puncture headache","5. Post-dural puncture headache"],["Dermatomes & block height","6. Dermatomes & block height"]],
+    cards:[["Spinal dose: non-obstetric","1. Spinal dose (non-obstetric)"],["Epidural (adult)","2. Epidural"],["CSE (combined spinal–epidural)","3. CSE"],["Adjuncts","4. Adjuncts"],["Failed or patchy block","5. Failed or patchy block"],["Post-dural puncture headache","6. Post-dural puncture headache"],["Dermatomes & block height","7. Dermatomes & block height"]],
     links:[["High / total spinal","adult","High / total spinal"],["Hypotension after spinal","adult","Hypotension"],["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"upper", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Upper", input:()=>gaInputs(), hint:"Shoulder → hand.", cards:[["Interscalene","1. Interscalene"],["Supraclavicular","2. Supraclavicular"],["Axillary","3. Axillary"],["Superficial cervical plexus","4. Superficial cervical plexus"],["Infraclavicular","5. Infraclavicular"],["Suprascapular","6. Suprascapular"],["Wrist block","7. Wrist block"],["Phrenic-sparing shoulder options","8. Phrenic-sparing shoulder options"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
@@ -7713,13 +7715,13 @@ const GROUPS = [
     cards:[["Block finder","1. Block finder"]], links:[["LA toxicity (LAST)","adult","LA toxicity"]]}] : [])], cards:[]},
  {id:"paeds", name:"Paediatric", sub:"Pre-op · Induction · Intra-op · Blocks · Post-op · Clinical Scenarios", tabKey:"pTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>pInputs(), hint:"Assess the child: fasting, premed, airway, OSA, URTI, ex-prem, syndromes.",
-    cards:[["Paeds fasting","1. Fasting (child)"],["Paeds premedication","2. Premedication"],["Paeds airway score (PAAS)","3. Airway score (PAAS)"],["OSA screen (STBUR)","4. OSA screen (STBUR)"],["URTI & asthma: go or delay","5. URTI & asthma: go or delay"],
+    cards:[["Paeds fasting","1. Fasting"],["Paeds premedication","2. Premedication"],["Paeds airway score (PAAS)","3. Airway score (PAAS)"],["OSA screen (STBUR)","4. OSA screen (STBUR)"],["URTI & asthma: go or delay","5. URTI & asthma: go or delay"],
       ["Ex-prem: apnoea risk & admission","6. Ex-prem: apnoea risk & admission"],["Congenital conditions (A–Z)","7. Congenital conditions (A–Z)"],["Dehydration (child)","8. Dehydration"]],
     links:[]},
    {id:"ind", label:"Induction", input:()=>pInputs(true), hint:"Airway kit → drugs & relaxants → RSI. Maintenance and lines are under Intra-op.",
     seeLabel:"Intra-op", see:[["paeds-intra-maintenance-4-2-1","Maintenance"],["paeds-ind-ketamine-anaesthesia","Ketamine short cases"],["paeds-ind-tiva-model-check","TIVA & propofol targets"],["paeds-ind-remifentanil","Remifentanil"],["paeds-ind-ventilation","Ventilation"],["paeds-ind-one-lung-ventilation-storz","One-lung ventilation"],["paeds-ind-double-lumen-cvc","Central line (CVC)"]],
     cards:["§Airway",["Paeds ETT","1. Tube: size, depth, blade, suction"],["Paeds airway kit: NPA, HMEF, bag","2. Airway kit: NPA, HMEF, bag"],
-      "§Drugs",["Paeds induction drugs & relaxants","3. Induction drugs & relaxants"],["RSI (child)","4. RSI (child)"],"§No IV access",["Paeds IM doses (no IV access)","5. No IV access: IM doses"]],
+      "§Drugs",["Paeds induction drugs & relaxants","3. Induction drugs & relaxants"],["RSI (child)","4. RSI"],"§No IV access",["Paeds IM doses (no IV access)","5. No IV access: IM doses"]],
     links:[["Laryngospasm","paeds","Laryngospasm"],["Paeds bronchospasm","paeds","Bronchospasm"],["Paeds anaphylaxis","paeds","Anaphylaxis"]]},
    {id:"intra", label:"Intra-op", input:()=>pInputs(), hint:"Maintenance → ventilation → access → fluids and blood → drugs → warmth.", seeLabel:"Also", see:[["paeds-post-im-doses-no-iv-access","No IV access: IM doses"]],
     cards:["§Maintenance",["TCI model check","1. TIVA: model & propofol targets"],["Remifentanil 10 mcg/mL","2. Remifentanil"],
@@ -7731,7 +7733,7 @@ const GROUPS = [
       "§Other",["Keeping warm","14. Keeping warm"]],
     links:[["Paeds massive transfusion","paeds","Massive transfusion"],["Paeds malignant hyperthermia","paeds","Malignant hyperthermia"],["Paeds cardiac arrest","paeds","Cardiac arrest"]]},
    {id:"blocks", label:"Blocks", safety:"Blocks add up: check the LA maximum first.", input:()=>pInputs(), hint:"Check the LA maximum first; doses from several blocks add up.",
-    cards:["§Plan",["Paeds LA dose calculator","1. LA dose calculator (child)"],["Which block (paeds)","2. Which block"],
+    cards:["§Plan",["Paeds LA dose calculator","1. LA dose calculator"],["Which block (paeds)","2. Which block"],
       "§Central",["Caudal block","3. Caudal"],["Paeds lumbar / thoracic epidural","4. Lumbar / thoracic epidural"],["Neonatal / infant spinal","5. Neonatal / infant spinal"],
       "§Peripheral",["Ilioinguinal block","6. Ilioinguinal"],["Penile block","7. Penile"],["Block volumes (paeds)","8. Volumes for other blocks"],["Intrapleural block","9. Intrapleural"]],
     links:[["Paeds LA toxicity (LAST)","paeds","LA toxicity"]]},
@@ -7750,7 +7752,7 @@ const GROUPS = [
  {id:"obs", name:"Obstetric", sub:"Labour · Caesarean · After delivery", tabKey:"obTab", tabs:[
    {id:"labour", label:"Labour", hint:"Epidural, in the order you do it.",
     top:()=>`<button class="homebtn" data-open="1. Anaesthetic plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Plan &amp; notes ›</button>`,
-    cards:["1. Start: test, bolus & loading","2. Maintain: infusion recipes",["Maintain: pump settings","3. Maintain: pump settings"],["Top-up: breakthrough pain","4. Top-up: breakthrough pain"],["Problem: accidental dural puncture","5. Problem: accidental dural puncture"],["Problems: catheter troubleshooting","6. Problems: catheter troubleshooting"],["No epidural: IV PCA","7. No epidural: IV PCA"]],
+    cards:["1. Start: test, bolus & loading","2. Maintain: infusion recipes",["Maintain: pump settings","3. Maintain: pump settings"],["Top-up: breakthrough pain","4. Top-up: breakthrough pain"],["Problem: accidental dural puncture","5. Problem: accidental dural puncture"],["Problems: catheter troubleshooting","6. Problem: catheter troubleshooting"],["No epidural: IV PCA","7. No epidural: IV PCA"]],
     links:[["High / total spinal","adult","High block"],["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"lscs", label:"Caesarean", hint:"Pick your route: A spinal · B epidural top-up · C dural puncture catheter · GA (below) · D uterotonics.", seeLabel:"If GA",
     see:[["ga-ind-induction-drugs","Induction drugs"],["ga-ind-rsi","RSI"],["ga-intra-ventilation-strategies","Ventilation (pregnancy)"],["ga-post-extubation-criteria","Extubation"],["obs-after-pca-morphine-after-ga","PCA after GA"]],
@@ -8230,10 +8232,11 @@ function markDoses(root, id){
       frag.append(txt.slice(last, m.index)); const sp = doc.createElement("span"); sp.className = big && !recipe ? "nw dzb" : "nw"; sp.textContent = m[0]; frag.append(sp); last = m.index + m[0].length; }
     if (last) { frag.append(txt.slice(last)); t.replaceWith(frag); } }
 }
+function keyLabel(k){ for (const g of GROUPS) for (const t of g.tabs || []) for (const it of t.cards || []) if (Array.isArray(it) && it[0] === k) return it[1]; return null; }
 function accordion(c, t, gid, label, tab, id){
   const cl = c.cloneNode(true), h = cl.querySelector("h2"), sum = label ? esc(label) : h.innerHTML; h.remove();
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
-  const mm = sum.match(/^([A-C]?\d+[a-z]?)\.\s+(.*)$/s);
+  const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
   const summ = mm ? `<span class="stepno">${mm[1]}</span><span class="st">${mm[2]}</span>` : `<span class="st">${sum}</span>`;
   return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${cl.innerHTML}${relLinks(gid, tab, id)}</details>`;
 }
@@ -8282,7 +8285,7 @@ function groupScreen(g){
     const acx = activeCase(), childWarn = acx && acx.y < 16 && ["premed","ga","regional","tx"].includes(g.id) ? `<div class="danger"><b>Child case active (${caseAgeTxt(acx)}, ${sig(acx.w)} kg).</b> This section is for adults — use Paediatric for doses. Notes here use the case age.</div>` : "";
     const fw = g.id === "regional" && tab.id === "finder" && window.matchMedia("(min-width: 700px)").matches;   // v2.128: Finder tab on wide screens — full width, patient as a one-line strip
     const ab = childWarn + (g.id==="paeds" && !PREV_CHECKED ? `<div class="warn">DRAFT — paediatric revisions (Nov 2026): auto-calculations and dose caps. Tick on the Values sheet.</div>` : "") + activeBar() + (fw ? "" : sampleWarn(SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : []));
-    const links = (tab.links||[]).map(([t,tb,label])=>`<button class="emlink" data-open="${esc(t)}" data-g="emerg" data-tab="${tb}">⚠ ${esc(label)} ›</button>`).join("");
+    const links = (tab.links||[]).map(([t,tb,label])=>`<button class="emlink" data-open="${esc(keyLabel(t) || t)}" data-g="emerg" data-tab="${tb}">⚠ ${esc(label)} ›</button>`).join("");
     const keys = SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : [];
     const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = filled && !S.ptEditing;
     const side = ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled)}</div>`) : "") + printBtn(g.id, tab.id);
@@ -8388,6 +8391,7 @@ function renderNow(){
   tickerInit();
   restoredAt = performance.now();
   if (isWide() && S.openSet) S.openSet.forEach(t => { const d = app.querySelector(`details[data-t="${CSS.escape(t)}"]`); if (d) d.open = true; });
+  if (S.open && !app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`)){ const l = keyLabel(S.open); if (l) S.open = l; }   // v2.207: a link may name the card key
   if (S.open){ const d = app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`); if (d){ d.open = true; if (S.scrollTo){ d.scrollIntoView({block:"start"}); }
     if (S.anchor){ const a = d.querySelector(`[data-anchor="${S.anchor}"]`); if (a) a.scrollIntoView({block:"start"}); } } }
   S.anchor = null;
