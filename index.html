@@ -503,7 +503,7 @@ details.catgrp>summary::-webkit-details-marker{display:none}details.catgrp>summa
 .homebtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-align:center}
 .step.sample input{color:var(--muted);font-style:italic;border-style:dashed}
 .stag{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;margin-left:4px;font-style:normal;vertical-align:1px}
-.samplewarn.swdone{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-ink)}
+.samplewarn.swdone{background:color-mix(in srgb,var(--g-paeds,#16a34a) 14%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--g-paeds,#16a34a) 55%,var(--card))}.samplewarn.swdone b{color:var(--g-paeds,#16a34a)}
 .samplewarn{box-sizing:border-box;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:0 0 var(--s3);font-size:var(--fs-sm)}
 .updbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;padding:var(--s3);border-radius:var(--r);border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-base);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .namebtn{background:none;border:0;color:var(--mon-muted);font-size:var(--fs-base);cursor:pointer;padding:0 4px;vertical-align:2px}
@@ -1028,7 +1028,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.193.0";
+const APP_VERSION = "2.193.1";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
