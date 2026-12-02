@@ -1042,7 +1042,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.199.0";
+const APP_VERSION = "2.200.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6427,7 +6427,7 @@ function dermCard(){
   <h3>Bromage score (motor block)</h3>
   <table><tr><td class="hl">0</td><td>Full movement of legs and feet</td></tr><tr><td class="hl">1</td><td>Cannot raise extended leg; can move knees and feet</td></tr>
   <tr><td class="hl">2</td><td>Cannot raise leg or flex knee; can move feet</td></tr><tr><td class="hl">3</td><td>Cannot move legs or feet (complete)</td></tr></table>
-  <p class="sub">Schematic diagram: band shapes are simplified; dots are the ASIA key sensory points (patient's right on the left of each figure). Tap the body to pick a level.</p>
+  <p class="sub">Tap the body to pick a level.</p> <details class="ndet"><summary>About the diagram</summary> <p class="sub">Schematic diagram: band shapes are simplified; dots are the ASIA key sensory points (patient's right on the left of each figure).</p></details>
   ${src("ASIA/ISNCSCI 2019; Bromage 1965; Miller's Anesthesia; OAA.")}`;
 }
 /* the block spreads: bands colour in one after another from the feet up (≈1 s), or recede from the top (≈0.6 s). Display only. */
@@ -7178,6 +7178,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.200","Dermatomes: the note about how the diagram is drawn is now under \"About the diagram\"; \"Tap the body to pick a level\" stays visible."],
   ["2.199","Pre-op note: the list of what fills in by itself is now under \"What fills in by itself\"; the never-type-identifiers line stays visible."],
   ["2.198","ASA physical status: the long child example lists now sit under \"Child examples\" below the table, so the adult classes fit on one screen."],
   ["2.197","Tidier cards: sources are now one grey line at the bottom of each card; a table label (\"Doses · the weight used…\", \"Doses for 10 kg\", \"Equipment\") shows once per card; tube sizes show the unit on the number (7.0–7.5 mm)."],
