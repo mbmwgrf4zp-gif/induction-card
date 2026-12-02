@@ -183,7 +183,7 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .seg button{flex:1 1 auto;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 var(--s3);font-size:var(--fs-sm);font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--gc);color:var(--on);border-color:var(--gc);font-weight:700}
 .emtabs{margin-top:0;flex-wrap:nowrap}
-/* v2.204 (owner-picked mock A, 2 Dec 2026): optional "Glass look" (About → Preferences, off by default). Only the section tabs:
+/* v2.204 (owner-picked mock A, 2 Dec 2026): optional "Glass look" (Customise → Glass look since v2.205, off by default). Only the section tabs:
    a frosted pill bar that stays at the top while the card scrolls under it. Cards and doses stay solid.
    Solid again if the phone asks for Reduce Transparency or the browser cannot blur. */
 :root{--glass-bg:color-mix(in srgb,var(--card) 62%,transparent);--glass-edge:rgba(255,255,255,.6);--glass-hi:rgba(255,255,255,.75);--glass-sh:0 8px 24px rgba(0,0,0,.10)}
@@ -1066,7 +1066,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.204.0";
+const APP_VERSION = "2.205.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6203,7 +6203,11 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
   ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}</div>
   <div class="card"><h2>3D figures</h2><p class="cnow">Now: <b>${!can3 ? "not available on this device" : bf3d() ? "on" : "off"}</b></p><p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>
     ${can3 ? `<div class="seg"><button data-bf3d="on" aria-pressed="${bf3d()}">On</button><button data-bf3d="off" aria-pressed="${!bf3d()}">Off</button></div>` : ""}</div>
-  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips and 3D. Your cases and Values-sheet ticks are kept.</p>
+  <div class="card"><h2>Vibration</h2><p class="cnow">Now: <b>${store.get("haptic", true) ? "on" : "off"}</b></p><p class="sub">A small tick on each − / + tap (Android; iPhone with iOS 18 or later).</p>
+    <div class="seg"><button data-hapticset="on" aria-pressed="${!!store.get("haptic", true)}">On</button><button data-hapticset="off" aria-pressed="${!store.get("haptic", true)}">Off</button></div></div>
+  <div class="card"><h2>Glass look</h2><p class="cnow">Now: <b>${store.get("glass", false) ? "on" : "off"}</b></p><p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>
+    <div class="seg"><button data-glassset="on" aria-pressed="${!!store.get("glass", false)}">On</button><button data-glassset="off" aria-pressed="${!store.get("glass", false)}">Off</button></div></div>
+  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration and glass look. Your cases and Values-sheet ticks are kept.</p>
     ${S.resetArm ? `<button class="homebtn danger" data-resetall="2">Tap again to reset everything</button> <button class="linkbtn" data-resetall="0">Cancel</button>` : `<button class="homebtn" data-resetall="1">Reset all to default</button>`}</div>` + disc; };
 
 /* ---------- DERMATOMES (schematic) — DRAFT: ASIA/ISNCSCI 2019 key sensory points ---------- */
@@ -7214,6 +7218,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.205","Vibration and Glass look moved from About to Customise (with the other look settings). Reset all now also resets them."],
   ["2.204","New option: About → Preferences → Glass look. Turns the section tabs into a frosted bar that stays at the top while you scroll the card. Off by default; cards and doses stay solid."],
   ["2.203","LSCS spinal syringe now looks 3D: a shaded glass barrel and a rubber stopper with its plunger that slides with the total volume when you change the height. Same numbers."],
   ["2.202","Block finder: List and Hide 3D now sit on the 3D figure (bottom left), the schematic note is a caption on the figure, \"Tap where you operate\" shows in a dashed box with a hand icon, and the child link is a tidy row."],
@@ -7426,7 +7431,6 @@ screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.
   <section class="ahero"><div class="ahtop"><span class="ahico">${svg("capno")}</span><div><div class="ahname">Induction Card</div><div class="ahtag">Every dose for your patient — offline</div></div><span class="ahver mono">v${APP_VERSION}</span></div>
     <div class="ahmon"><div style="--c:#f472b6"><span>LSCS spinal</span><b>2.2</b></div><div style="--c:#22d3ee"><span>LA max</span><b>140</b></div><div style="--c:#fbbf24"><span>Adult ETT</span><b>7.0</b></div></div>
     <p class="ahnote">Sample readings</p></section>
-  <section class="card"><h2>Preferences</h2><label class="twake"><input type="checkbox" data-haptic="1" ${store.get("haptic", true) ? "checked" : ""}> Vibrate on each − / + tap <span class="sub">(Android; iPhone with iOS 18 or later)</span></label><label class="twake"><input type="checkbox" data-glass="1" ${store.get("glass", false) ? "checked" : ""}> Glass look <span class="sub">(frosted section tabs that stay at the top while you scroll)</span></label></section>
   <div class="aind"><span>✓ Works offline</span><span>✓ Private by design</span><span>✓ Free, no login</span></div>
   <p class="afacts">${aboutFacts()}</p>
   <p class="aintro">A patient-specific reference for anaesthetists through the whole peri-operative journey — calculations, drug doses, crisis steps and practical guidance in one offline app, adapted to Malaysian practice.</p>
@@ -8464,8 +8468,6 @@ document.addEventListener("change", e => { const el = e.target; if (!el.dataset)
   if (el.hasAttribute("data-pa-ideal") && S.paDose){ S.paDose.ideal = Number(el.value); delete S.paDose.specialist; render(); return; }
   if (el.dataset.tmrremind){ const t = tmrState(); t.nm.remind = +el.value || 0; tmrSave(t); render(); }
   if (el.dataset.tmrwake){ store.set("wake", el.checked); tmrWake(); }
-  if (el.dataset.haptic){ store.set("haptic", el.checked); if (el.checked) HAPTIC(); }
-  if (el.dataset.glass){ store.set("glass", el.checked); applyGlass(); }
   if (el.dataset.tmrshow){ const v = store.get("timerShow", {}); v[el.dataset.tmrshow] = el.checked; store.set("timerShow", v); render(); }
   if (el.dataset.abxmin){ store.set("abxMin", +el.value); render(); } });
 document.addEventListener("click", e => {const b=e.target.closest&&e.target.closest("[data-nfconfirm],[data-nfreset],[data-nfnorx]");if(!b)return;if(b.dataset.nfreset)S.nf={};else if(b.dataset.nfnorx){const f=S.nf=S.nf||{};f.noRx=!f.noRx;if(f.noRx)delete f.rx;}else if(isNeo()&&!S.pwEst){(S.nf=S.nf||{}).confirm=nfFingerprint();}render();});
@@ -8602,11 +8604,13 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else location.hash = "#about"; return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
+  if (d.hapticset){ store.set("haptic", d.hapticset === "on"); if (d.hapticset === "on") HAPTIC(); render(); return; }   // v2.205: moved from About to Customise
+  if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
   if (d.dermback){ S.dermBack = !S.dermBack; render(); return; }
   if (d.open === "1. Block finder") S.bfView = d.bfview || "op";
   if (d.dmview) S.dmView = d.dmview;   // the Block finder always opens on Operation, unless the link asks for Nerves
