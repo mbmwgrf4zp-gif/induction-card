@@ -503,7 +503,8 @@ details.catgrp>summary::-webkit-details-marker{display:none}details.catgrp>summa
 .homebtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-align:center}
 .step.sample input{color:var(--muted);font-style:italic;border-style:dashed}
 .stag{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;margin-left:4px;font-style:normal;vertical-align:1px}
-.samplewarn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:0 0 var(--s3);font-size:var(--fs-sm)}
+.samplewarn.swdone{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-ink)}
+.samplewarn{box-sizing:border-box;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:0 0 var(--s3);font-size:var(--fs-sm)}
 .updbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;padding:var(--s3);border-radius:var(--r);border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-base);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .namebtn{background:none;border:0;color:var(--mon-muted);font-size:var(--fs-base);cursor:pointer;padding:0 4px;vertical-align:2px}
 .abxopt{margin:var(--s1) 0}
@@ -1027,7 +1028,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.192.0";
+const APP_VERSION = "2.193.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6943,9 +6944,14 @@ function applyCase(c){
   S.ptEditing = false;
 }
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age","k","hb"], ind:["sex","aw","height","k"], intra:["aw","k","hb"], post:["sex","aw","height"], don:["aw"]}};
-function sampleWarn(keys){ const k = keys.filter(isSample); if (!k.length) return "";
+// v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
+// it keeps its tallest height for the editing session and turns green when everything is entered; it goes on Done.
+function sampleWarn(keys){ const k = keys.filter(isSample), mh = S.swH ? ` style="min-height:${S.swH}px"` : "";
+  if (!k.length){ if (S.ptEditing && S.swH) return `<div class="samplewarn swdone"${mh}>✓ <b>Patient entered</b> — tap Done.</div>`; S.swH = 0; return ""; }
+  return sampleWarnTxt(k, mh); }
+function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
-  return `<div class="samplewarn"><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
+  return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
 const CLIN = ["apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
@@ -7128,6 +7134,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.193","The yellow \"Sample values\" box above the patient no longer disappears as you enter the last value (which made the boxes jump up): it keeps its size and turns green — \"Patient entered — tap Done\" — and goes when you tap Done."],
   ["2.192","Patient boxes no longer jump: children always have one extra row (Born at, or Day · Gestation · Birth wt for a neonate) and one note line whose text changes in place, including the > 40 kg warning. − / + gives a light vibration tick (switch it off in About). Press-and-hold is protected from the iPhone text magnifier."],
   ["2.191","Tabs no longer open with a grey hint line repeating the card order, so the first card sits higher. Paediatric Blocks and Regional Trunk keep one yellow line: \"Blocks add up: check the LA maximum first.\" Paediatric Induction links to Maintenance."],
   ["2.190","On phones, the \"Also here\" links at the top of a tab (Also, Safety, Intra-op, If GA, Prepare, During) are one row you swipe sideways, so the cards start higher. A › at the right shows there are more."],
@@ -8297,6 +8304,7 @@ function renderNow(){
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
   seeMore();
+  { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
 // v2.190: show the "›" fade only while more links are hidden to the right
 function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
