@@ -256,7 +256,7 @@ td.hl .gml,td.hl .gml .nw{font-size:1rem}td.hl .sub .nw{font-size:1rem}   /* v2.
 .dfor{display:none}
 @media screen and (max-width:699px){
   .dfor{display:block;margin:var(--s2) 2px 0;font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
-  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}
+  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}.dfor.dforrep{display:none}
   table.dt,table.dt>tbody{display:block}
   table.dt tr.dth{display:none}
   table.dt tr[data-dr]{display:grid;grid-template-columns:minmax(38%,1fr) minmax(0,max-content);grid-template-areas:"name dose" "rule rule" "note note";column-gap:var(--s3);padding:var(--s3) var(--s1);border-bottom:1px solid var(--line)}
@@ -1042,7 +1042,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.196.0";
+const APP_VERSION = "2.197.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1494,7 +1494,7 @@ const ettCalc = (adultOnly, noInputs) => {
     const h = S.height, depth = r05(4 + h/10);
     const sz = S.sex==="F" ? ["6.0","6.5 – 7.0","7.5"] : ["6.5","7.0 – 7.5","8.0"];
     out = `${f6Draft()}${ET([
-      EQ("Tube ID (mm)", `have ${sz[0]} and ${sz[2]} ready`, sz[1], null),
+      EQ("Tube ID", `have ${sz[0]} and ${sz[2]} ready`, `${sz[1]} mm`, null),   // v2.197: unit on the number
       EQ("Oral depth at mouth corner", `4 + height/10 = 4 + ${h}/10`, `${f1(depth)} cm`, `Western 21/23 rule would give ${S.sex==="F"?"21":"23"} cm (21/23 is measured at the incisors).`)])}
       ${src("Depth: Chula formula (Thai adults; measured at the upper canine ≈ mouth corner). Size: my practice, Malaysian adults.")}`;
   } else {
@@ -2040,7 +2040,7 @@ function ettBlock(e){
   const main = e.useCuff ? e.cuffed : e.plain;
   const mainTxt = e.useCuff ? f1(e.cuffed) : e.plainTxt;
   return `${f6Draft()}${ET([
-    EQ(e.useCuff?"Cuffed ID (mm) — weight > 5 kg":"Plain (uncuffed) ID (mm)", `have ${f1(main-0.5)} and ${f1(main+0.5)} ready`, mainTxt, e.useCuff?`Plain alternative: <b>${e.plainTxt}</b>`:null),
+    EQ(e.useCuff?"Cuffed ID — weight > 5 kg":"Plain (uncuffed) ID", `have ${f1(main-0.5)} and ${f1(main+0.5)} ready`, `${mainTxt} mm`, e.useCuff?`Plain alternative: <b>${e.plainTxt}</b>`:null),
     EQ("Oral depth (anchor)", e.depthRule, `${fmt(e.depth)} cm`, null),
     EQ("Nasal", "oral + 2–3 cm", `${fmt(e.depth+2)}–${fmt(e.depth+3)} cm`, null),
     EQ("Suction catheter", "2 × ETT", `${fmt(2*main)} Fr`, `Cross-check 3 × ETT = ${fmt(3*main)} cm`),
@@ -7177,6 +7177,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.197","Tidier cards: sources are now one grey line at the bottom of each card; a table label (\"Doses · the weight used…\", \"Doses for 10 kg\", \"Equipment\") shows once per card; tube sizes show the unit on the number (7.0–7.5 mm)."],
   ["2.196","Easier to read: the grey rule line under each drug is no longer bold (the weight used stays bold); desktop text now grows evenly; desktop and iPad tables line up their columns; MAC-by-age label no longer cut off on iPhone; small buttons and links are easier to tap; one line spacing and heading size across cards."],
   ["2.195","Quick tiles: 10 more to choose from (Edit next to Quick) — ABG analysis, tranexamic acid, noradrenaline, phenylephrine, allowable blood loss, PONV (Apfel), paeds RSI, uterotonics, fasting and opioid conversion. Each shows the same number as its card and opens it. (checked)"],
   ["2.194","Home: you can now pick up to 9 Quick tiles (Edit next to Quick). On a phone 3 show at once with a slice of the next one and a › at the edge — swipe sideways for the rest. iPad shows up to 6 per row, desktop up to 5. With 3 tiles nothing changes."],
@@ -8350,10 +8351,21 @@ function renderNow(){
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
   { const qs = app.querySelector(".quick.qs"); if (qs && S.qScroll) qs.scrollLeft = S.qScroll; }
+  tidyCards(app);
   seeMore();
   { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
 // v2.190: show the "›" fade only while more links are hidden to the right
+/* v2.197 (owner-approved 2 Dec 2026): in every open card, sources become one grey line at the very bottom (joined with " · "),
+   and a repeated table label ("Doses · the weight used is under each drug", "Doses for 10 kg", "Equipment") shows only once. Layout only: no words removed. */
+function tidyCards(root){
+  root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return;
+    const seen = new Set(); d.querySelectorAll(".dfor").forEach(f => { const k = f.className + "|" + (f.dataset.w || ""); f.classList.toggle("dforrep", seen.has(k)); seen.add(k); });
+    const ss = [...d.querySelectorAll(".src")].filter(x => !x.closest("details.ndet, .warn, .danger, table, .srcall"));
+    if (!ss.length) return; const all = [...d.children].filter(x => x.tagName !== "SUMMARY");
+    if (ss.length === 1 && all[all.length - 1] === ss[0]) return;
+    const parts = ss.map(x => x.innerHTML.replace(/^\s*Sources?:\s*/, "").trim()).filter(Boolean);
+    ss.forEach(x => x.remove()); const n = document.createElement("div"); n.className = "src srcall"; n.innerHTML = "Source: " + [...new Set(parts)].join(" · "); d.appendChild(n); }); }
 function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); });
   document.querySelectorAll(".qwrap").forEach(r => { const sc = r.querySelector(".quick"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
 document.addEventListener("scroll", e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains("quick")) S.qScroll = e.target.scrollLeft; if (c.contains("seesc") || c.contains("quick")) seeMore(); }, true);
