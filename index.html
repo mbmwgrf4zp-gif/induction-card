@@ -1032,7 +1032,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.194.0";
+const APP_VERSION = "2.195.1";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1340,7 +1340,31 @@ const QT = (() => {
   abx:{lab:"Antibiotic prophylaxis", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["1. Antibiotic prophylaxis","ga","maint"],
     ans:()=>sm("2 g", S.aw>=120 ? "cefazolin IV (NAG 2024; ASHP 3 g ≥ 120 kg) · 60 min before · redose 4 h" : "cefazolin IV (NAG 2024) · 60 min before · redose 4 h")},
   lac:{lab:"LA dose calc", ic:"spinal", cls:"t-regional", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["1. LA dose calculator","regional","safety"],
-    ans:()=>{ const n = (S.laA||[]).length; return n ? sm(`${n} added`,"tap to see the total") : sm("Add","tap to total your blocks"); }}};
+    ans:()=>{ const n = (S.laA||[]).length; return n ? sm(`${n} added`,"tap to see the total") : sm("Add","tap to total your blocks"); }},
+  /* v2.195 (owner-approved 2 Dec 2026): 10 more tiles. Each shows only what its card already shows, from the card's own code;
+     tests/quick-tiles-match.test.js checks tile = card for several patients. */
+  abg:{lab:"ABG analysis", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>{ const o = S.abg || {}; return numV(o,"ph") != null ? `pH ${o.ph} · PaCO₂ ${o.pco2 ?? "—"} · HCO₃⁻ ${o.hco3 ?? "—"}` : "shortcut"; }, open:["11. ABG analysis","ga","maint"],
+    ans:()=>{ const o = S.abg || {}; if (!["ph","pco2","hco3"].every(k => numV(o,k) != null)) return sm("Analyse","tap to enter gas"); const r = abgEval(o, S.age);
+      if (r.err.length) return sm("Check","values out of range — open card"); const [h, rest] = r.prim.split(" — ");
+      return sm(h.replace(/Metabolic/g,"Met").replace(/metabolic/g,"met").replace(/Respiratory/g,"Resp").replace(/respiratory/g,"resp"), rest || (r.comp.length + r.extra.length + r.oxy.length ? "more findings — tap" : "tap for details")); }},
+  txa:{lab:"Tranexamic acid", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["2. Tranexamic acid","ga","maint"],
+    ans:()=>sm("1",`g IV over 10 min · or 15 mg/kg = ${dz(15*S.aw,"mg")} mg`)},
+  nor:{lab:"Noradrenaline", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["9. Vasopressors & inotropes","ga","maint"],
+    ans:()=>sm(pressRate(0.05,0.5,80).replace(" mL/h",""),"mL/h · 4 mg/50 mL (80 mcg/mL) · 0.05–0.5 mcg/kg/min")},
+  phe:{lab:"Phenylephrine", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>"10 mg in 100 mL", open:["9. Vasopressors & inotropes","ga","maint"],
+    ans:()=>sm("50–100","mcg bolus = 0.5–1 mL of 100 mcg/mL")},
+  abl:{lab:"Allowable blood loss", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["10. Blood management","ga","maint"],
+    ans:()=>{ const c = ablCalc(); return c.abl == null ? sm("—", c.msg === "Enter Hb" ? "enter Hb now & lowest in the card" : c.msg) : sm(dz(c.abl,"mL"),"mL · estimate; not in fast bleeding"); }},
+  apf:{lab:"PONV (Apfel)", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>S.apfelConfirmed ? "confirmed" : "shortcut", open:["3. PONV: Apfel score","ga","maint"],
+    ans:()=>{ if (!S.apfelConfirmed) return sm("Score","tap to assess"); const m = apfelSummary().match(/(\d+)%/); return sm(`${apfelCount()} of 4`,`${m ? m[1] : "—"}% PONV risk`); }},
+  prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI (child)","paeds","ind"],
+    ans:()=>{ const w = S.pw, mo = AGEM(), k = mo < 1 ? 3 : mo < 12 ? 2 : 1.5; return sm(dz(Math.min(k*w,150),"mg",150),`mg sux (${k}/kg${k*w > 150 ? ", max 150" : ""}) · roc ${dz(1.2*w,"mg")} mg`); }},
+  uter:{lab:"Uterotonics", ic:"obs", cls:"t-obs", kind:"obs", txt:true, keys:[], inp:()=>"shortcut", open:["D. Uterotonics at delivery","obs","lscs"],
+    ans:()=>sm("Delivery","oxytocin · carbetocin · second line")},
+  fast:{lab:"Fasting", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"adult", open:["5. Fasting","premed","prepare"],
+    ans:()=>sm(FAST_ADULT.map(r => r[1]).join(" · "), "h · " + FAST_ADULT.map(r => r[0].split(/[ ,/]/)[0].toLowerCase()).join(" · "))},
+  opc:{lab:"Opioid conversion", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["7. Opioid conversion","ga","post"],
+    ans:()=>{ const m = ocResult().match(/Oral morphine equivalent<\/div><div class="big">([^<]+) mg\/day/); return m ? sm(m[1],"mg/day oral morphine equivalent") : sm("Convert","tap to add current opioids"); }}};
 })();
 /* mini mannequin for the Block finder tile: flat picture, the chosen region in its body-map colour (patient's right on the viewer's left) */
 function bfMini(sel){
@@ -1380,7 +1404,7 @@ const qSaved = () => { const q = store.get("quick", null); return (Array.isArray
 function quickPicker(){ const sel = qSaved();
   return `<p>Choose up to <b>9</b> tiles for the home screen. Tap to add or remove; they appear in the order you pick. On a phone 3 show at once — swipe the row for the rest. Saved on this phone only.</p>
     <p class="sub">Chosen: <b>${sel.map(id=>QT[id].lab).join(" · ") || "none"}</b>${sel.length<3?` — pick at least ${3-sel.length} more (empty slots show a default)`:` (${sel.length} of 9)`}</p>
-    ${(() => { const SHORT = ["cons","psum","prp","prt"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ({"t-ga":"Adult","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
+    ${(() => { const SHORT = ["cons","psum","prp","prt","abg","fast","opc"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ({"t-ga":"Adult","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
       return ["Emergency","Adult","Obstetric","Regional","Paeds","Transplant","Shortcuts","Other"].map(g => { const items = Object.entries(QT).filter(([id, t]) => grp(id, t) === g); if (!items.length) return "";
         return `<h3>${g}</h3><div class="txck">${items.map(([id,t]) => { const n = sel.indexOf(id); return `<button class="txci ${n>=0?"on":""}" data-qpick="${id}" aria-pressed="${n>=0}"><span class="box">${n>=0?n+1:""}</span><span>${t.lab}</span></button>`; }).join("")}</div>`; }).join(""); })()}
     ${S.qmsg?`<div class="warn">${S.qmsg}</div>`:""}
@@ -3399,8 +3423,9 @@ const ftClock = (h) => { const t = /^(\d{1,2}):(\d{2})$/.exec(S.indT || ""); if 
 const fastTL = (rows, max) => `<div class="fti"><label>Induction time <input type="time" data-indt="1" value="${esc(S.indT || "")}"></label>${S.indT ? `<button class="linkish" data-indtclr="1">clear</button>` : `<span class="sub">optional — shows clock times</span>`}</div>
   <div class="ftax"><span>${max} h before</span><b>induction</b></div>
   ${rows.map(([name, h]) => `<div class="ftr"> <div class="ftn">${name}</div> <div class="ftb"><span class="ftok" style="width:${(1 - h/max)*100}%"></span><span class="ftno" style="width:${h/max*100}%"></span></div> <div class="ftv"><span class="hl">${h} h</span> <span class="sub">${ftClock(h)}</span></div></div>`).join("\n")}`;
+const FAST_ADULT = [["Clear fluids", 2], ["Light meal, milk", 6], ["Fatty / heavy meal", 8]];   // v2.195: shared with the Fasting Quick tile
 gaCards.fasting = () => `<div class="card"><h2>5. Fasting</h2>${gaDraft()}
-  ${fastTL([["Clear fluids", 2], ["Light meal, milk", 6], ["Fatty / heavy meal", 8]], 8)}
+  ${fastTL(FAST_ADULT, 8)}
   <h3>GLP-1 agonists (semaglutide, liraglutide…)</h3>${updNote("2024 multisociety GLP-1 guidance","AGA (gastro.org) + EMJ / News-Medical coverage of the guidance")}
   <ul><li><b>Most patients continue</b> the drug as prescribed; assess individual risk</li>
   <li><b>Higher risk</b> (dose-escalation phase, higher doses, GI symptoms, other causes of slow gastric emptying): <b>clear-liquid diet for 24 h</b> before; adjust the anaesthetic plan (e.g. RSI, gastric ultrasound); holding the drug may be considered, weighed against glycaemic risk; rarely, delay</li>
@@ -5104,7 +5129,9 @@ gaCards.opioid = () => {
   <li>Write PACU analgesia + PCA orders; PONV prophylaxis given</li></ul>
   <button class="homebtn" data-open="3. Analgesia ladder & PCA" data-g="ga" data-tab="post">Post-op ladder & PCA → General › Post-op ›</button></div>
   ${src("Foo et al. Anaesthesia 2021 (IV lidocaine consensus); ASRA/AAPM/ASA ketamine guideline 2018; PROSPECT (ESRA) procedure recommendations; dexmedetomidine and magnesium trials; product labels.")}</div>`; };
-gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => `${dz(lo*w*60/conc,"mL/h")}–${dz(hi*w*60/conc,"mL/h")} mL/h`;
+/* v2.195: shared with the Noradrenaline Quick tile */
+const pressRate = (lo,hi,conc,w = S.aw) => `${dz(lo*w*60/conc,"mL/h")}–${dz(hi*w*60/conc,"mL/h")} mL/h`;
+gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => pressRate(lo,hi,conc,w);
   return `<div class="card"><h2>9. Vasopressors &amp; inotropes</h2>${gaDraft()}
   <div class="dfor" data-w="${sig(w)}"></div><div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug · mix</th><th>Dose</th><th>For ${sig(w)} kg</th></tr>
   <tr data-dr="1"><td><span class="dn">Ephedrine</span><div class="sub dnote">30 mg in 5 mL = 6 mg/mL</div></td><td>3–6 mg bolus</td><td class="hl">0.5–1 mL</td></tr>
@@ -7138,6 +7165,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.195","Quick tiles: 10 more to choose from (Edit next to Quick) — ABG analysis, tranexamic acid, noradrenaline, phenylephrine, allowable blood loss, PONV (Apfel), paeds RSI, uterotonics, fasting and opioid conversion. Each shows the same number as its card and opens it. (checked)"],
   ["2.194","Home: you can now pick up to 9 Quick tiles (Edit next to Quick). On a phone 3 show at once with a slice of the next one and a › at the edge — swipe sideways for the rest. iPad shows up to 6 per row, desktop up to 5. With 3 tiles nothing changes."],
   ["2.193","The yellow \"Sample values\" box above the patient no longer disappears as you enter the last value (which made the boxes jump up): it keeps its size and turns green — \"Patient entered — tap Done\" — and goes when you tap Done."],
   ["2.192","Patient boxes no longer jump: children always have one extra row (Born at, or Day · Gestation · Birth wt for a neonate) and one note line whose text changes in place, including the > 40 kg warning. − / + gives a light vibration tick (switch it off in About). Press-and-hold is protected from the iPhone text magnifier."],
