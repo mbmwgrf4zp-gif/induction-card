@@ -207,7 +207,8 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .ptile input:focus{outline:2px solid var(--gc,var(--accent));background:var(--field)}
 .ptile .u{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
 .ptile .pm{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;margin-top:2px}
-.ptile .pm button{height:36px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;font-size:1.15rem;line-height:1;cursor:pointer;touch-action:manipulation}
+.ptile .pm button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:36px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;font-size:1.15rem;line-height:1;cursor:pointer;touch-action:manipulation}
+.ptnote{box-sizing:content-box;min-height:calc(2 * 1.45em);margin-top:6px;font-size:var(--fs-xs);color:var(--muted);line-height:1.45}.ptnote.kid{min-height:calc(3 * 1.45em)}.ptnote .ptwarn{color:var(--warn-ink);font-weight:600}.ptnote .iconbtn{height:1.3em!important;min-height:0;padding:0 8px!important;font-size:var(--fs-xs);vertical-align:middle;line-height:1;margin:0}.ptrow2 .ptiles{margin-top:6px}.ptrow2 .ptiles+.smpnote{display:none}
 .dline{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2);font-variant-numeric:tabular-nums}
 .dline b{color:var(--ink)}
 .ptbar .pbm{display:block;font-weight:700}
@@ -1026,7 +1027,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.191.0";
+const APP_VERSION = "2.192.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1956,12 +1957,17 @@ function aplsEst(){ const y = S.pY, mo = AGEM();   // APLS estimated weight (mov
   return mo < 1 ? null : y < 1 ? [0.5*mo+4, "0.5 × months + 4"] : y <= 5 ? [2*y+8, "2 × age + 8"] : y <= 12 ? [3*y+7, "3 × age + 7"] : null; }
 function pInputs(forEtt){
   const est = aplsEst();
-  return `<div class="pthead"><span class="t">Child</span></div>${ptiles([ptile("pw","Weight","kg",0.4,90,0.5), ptile("pY","Age","y",0,16,1), ptile("pM","Months","m",0,11,1), ptile("pHt","Height","cm",30,190,1), ...(AGEM() >= 1 && AGEM() < 14 ? [ptile("gaB","Born at","wk",22,42,1)] : [])])}
-    ${est?`<div class="sub">Estimated weight (APLS): ${est[1]} = <b>${sig(est[0])} kg</b> <button class="iconbtn" style="height:34px;min-width:0" data-setw="${sig(est[0])}">Use</button></div>`:""}
-    ${W()>40?`<div class="warn" style="margin-bottom:0">Weight &gt; 40 kg: doses are capped at adult maximums — consider the General (adult) section.</div>`:""}
-    ${AGEM() < 1 ? `<div class="pthead" style="margin:8px 0"><span class="t">Neonate</span></div>${ptiles([ptile("pD","Day","d",0,28,1), ptile("gaB","Gestation","wk",22,42,1), ptile("bw","Birth wt","kg",0.4,5,0.1)])}
-      <div class="sub">${neoAgeTxt()}${S.touched.bw ? "" : " · birth weight = current weight until entered"}</div>`
-      : AGEM() < 14 ? (isPreterm() ? `<div class="sub" style="margin-top:6px">Born at ${S.gaB} wk · PMA <b>${sig(pmaWk())} wk</b></div>` : "") : `<div class="sub" style="margin-top:4px">Neonate: set 0 y 0 m.</div>`}`;
+  // v2.192 (owner-approved 2 Dec 2026): no jumping — one fixed extra row (Born at, or Day · Gestation · Birth wt at 0 months)
+  // and one fixed note slot (2 lines reserved) whose text changes instead of boxes appearing or disappearing.
+  const neo = AGEM() < 1, notes = [];
+  if (W() > 40) notes.push(`<span class="ptwarn">Weight &gt; 40 kg: doses capped at adult maximums — consider the General (adult) section.</span>`);
+  if (est) notes.push(`Estimated weight (APLS): ${est[1]} = <b>${sig(est[0])} kg</b> <button class="iconbtn" style="min-width:0" data-setw="${sig(est[0])}">Use</button>`);
+  if (neo) notes.push(`${neoAgeTxt()}${S.touched.bw ? "" : " · birth weight = current weight until entered"}`);
+  else if (AGEM() < 14 && isPreterm()) notes.push(`Born at ${S.gaB} wk · PMA <b>${sig(pmaWk())} wk</b>`);
+  else if (AGEM() >= 14 && W() <= 40) notes.push(`Neonate: set 0 y 0 m.`);   // the > 40 kg warning takes the slot instead
+  return `<div class="pthead"><span class="t">Child</span></div>${ptiles([ptile("pw","Weight","kg",0.4,90,0.5), ptile("pY","Age","y",0,16,1), ptile("pM","Months","m",0,11,1), ptile("pHt","Height","cm",30,190,1)])}
+    <div class="ptrow2">${neo ? ptiles([ptile("pD","Day","d",0,28,1), ptile("gaB","Gestation","wk",22,42,1), ptile("bw","Birth wt","kg",0.4,5,0.1)]) : ptiles([ptile("gaB","Born at","wk",22,42,1)])}</div>
+    <div class="ptnote kid">${notes.join(" · ")}</div>`;
 }
 
 function paedEtt(){
@@ -3377,7 +3383,7 @@ const awStep = () => S.aw < 40 ? 0.5 : 1;
 function gaInputs(){
   const W2 = wts();
   return sexMini() + ptiles([ptile("height","Height","cm",130,210,1), ptile("aw","Weight","kg",30,250,awStep()), ptile("age","Age","y",16,100,1)]) + dLine(W2) +
-    `${S.aw < W2.ibwRaw ? `<div class="sub" style="margin-top:4px">Actual weight below ideal: actual weight used for IBW / AdjBW doses. PBW (for tidal volume) stays height-based.</div>` : ""}`;
+    `<div class="ptnote">${S.aw < W2.ibwRaw ? `Below ideal weight: IBW / AdjBW doses use actual weight; PBW (tidal volume) stays height-based.` : ""}</div>`;   // v2.192: fixed slot, no jumping
 }
 
 const MEDS3_CHECKED = true;   // checked by author 25 Nov 2026;   // v2.141 ACEi / ARB / diuretics, insulin pump, adrenal insufficiency lines
@@ -7122,6 +7128,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.192","Patient boxes no longer jump: children always have one extra row (Born at, or Day · Gestation · Birth wt for a neonate) and one note line whose text changes in place, including the > 40 kg warning. − / + gives a light vibration tick (switch it off in About). Press-and-hold is protected from the iPhone text magnifier."],
   ["2.191","Tabs no longer open with a grey hint line repeating the card order, so the first card sits higher. Paediatric Blocks and Regional Trunk keep one yellow line: \"Blocks add up: check the LA maximum first.\" Paediatric Induction links to Maintenance."],
   ["2.190","On phones, the \"Also here\" links at the top of a tab (Also, Safety, Intra-op, If GA, Prepare, During) are one row you swipe sideways, so the cards start higher. A › at the right shows there are more."],
   ["2.189","Safety fixes: every maximum, ceiling or \"up to\" figure is rounded down, never up (13 figures); paediatric analgesia keeps obesity dosing for the case when patient details change, holding doses until you re-enter the ideal weight (checked)."],
@@ -7321,6 +7328,7 @@ screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.
   <section class="ahero"><div class="ahtop"><span class="ahico">${svg("capno")}</span><div><div class="ahname">Induction Card</div><div class="ahtag">Every dose for your patient — offline</div></div><span class="ahver mono">v${APP_VERSION}</span></div>
     <div class="ahmon"><div style="--c:#f472b6"><span>LSCS spinal</span><b>2.2</b></div><div style="--c:#22d3ee"><span>LA max</span><b>140</b></div><div style="--c:#fbbf24"><span>Adult ETT</span><b>7.0</b></div></div>
     <p class="ahnote">Sample readings</p></section>
+  <section class="card"><h2>Preferences</h2><label class="twake"><input type="checkbox" data-haptic="1" ${store.get("haptic", true) ? "checked" : ""}> Vibrate on each − / + tap <span class="sub">(Android; iPhone with iOS 18 or later)</span></label></section>
   <div class="aind"><span>✓ Works offline</span><span>✓ Private by design</span><span>✓ Free, no login</span></div>
   <p class="afacts">${aboutFacts()}</p>
   <p class="aintro">A patient-specific reference for anaesthetists through the whole peri-operative journey — calculations, drug doses, crisis steps and practical guidance in one offline app, adapted to Malaysian practice.</p>
@@ -8178,7 +8186,7 @@ function groupScreen(g){
     const see = (tab.see||[]).map(([id, lab]) => shortcut(id, lab, g.id, tab.id, tab.seeLabel)).join("");
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
-    const rows = (neo ? `<details class="ndet neo-quick" ${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
+    const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain">` + (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
@@ -8344,6 +8352,7 @@ document.addEventListener("change", e => { const el = e.target; if (!el.dataset)
   if (el.hasAttribute("data-pa-ideal") && S.paDose){ S.paDose.ideal = Number(el.value); delete S.paDose.specialist; render(); return; }
   if (el.dataset.tmrremind){ const t = tmrState(); t.nm.remind = +el.value || 0; tmrSave(t); render(); }
   if (el.dataset.tmrwake){ store.set("wake", el.checked); tmrWake(); }
+  if (el.dataset.haptic){ store.set("haptic", el.checked); if (el.checked) HAPTIC(); }
   if (el.dataset.tmrshow){ const v = store.get("timerShow", {}); v[el.dataset.tmrshow] = el.checked; store.set("timerShow", v); render(); }
   if (el.dataset.abxmin){ store.set("abxMin", +el.value); render(); } });
 document.addEventListener("click", e => {const b=e.target.closest&&e.target.closest("[data-nfconfirm],[data-nfreset],[data-nfnorx]");if(!b)return;if(b.dataset.nfreset)S.nf={};else if(b.dataset.nfnorx){const f=S.nf=S.nf||{};f.noRx=!f.noRx;if(f.noRx)delete f.rx;}else if(isNeo()&&!S.pwEst){(S.nf=S.nf||{}).confirm=nfFingerprint();}render();});
@@ -8401,10 +8410,16 @@ document.addEventListener("input", e => {
   output.innerHTML = bloodResult(loss);
 });
 function clamp(v,min,max){ return Math.min(max, Math.max(min, v)); }
+/* v2.192 haptic tick on each − / + step (owner-approved 2 Dec 2026). Android: Vibration API. iPhone (iOS 18+): toggling a hidden
+   native switch gives a light system haptic — undocumented by Apple; if it stops working nothing breaks. Off switch in About. */
+const HAPTIC = (() => { let sw = null; return () => { if (!store.get("haptic", true)) return;
+  try { if (navigator.vibrate) { navigator.vibrate(10); return; } } catch (e) {}
+  try { if (!sw) { sw = document.createElement("label"); sw.setAttribute("aria-hidden", "true"); sw.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none";
+      sw.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(sw); } sw.click(); } catch (e) {} }; })();
 /* hold − / + : repeat, speeding up; the click after a hold is ignored */
 (() => { let tm = null, n = 0, held = false, key = null, dd = 0, mn = 0, mx = 0;
   const tick = () => { n++; const st = dd * (n > 15 ? 5 : n > 6 ? 2 : 1); S.ptEditing = true; S.touched[key] = true; if (key === "pw") S.pwEst = false;
-    S[key] = clamp(Math.round(((parseFloat(S[key])||0) + st)*10)/10, mn, mx); render(); };
+    const v0 = S[key]; S[key] = clamp(Math.round(((parseFloat(S[key])||0) + st)*10)/10, mn, mx); if (S[key] !== v0) HAPTIC(); render(); };
   const stop = () => { clearTimeout(tm); clearInterval(tm); tm = null; };
   document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(".ptile [data-step]"); if (!b) return;
     held = false; n = 0; key = b.dataset.step; dd = parseFloat(b.dataset.d); mn = +b.dataset.min; mx = +b.dataset.max;
@@ -8539,7 +8554,7 @@ document.addEventListener("click", e => {
   if (d.seg==="quotesSet"){ store.set("quotes", d.val==="on"); render(); return; }
   if (d.seg && GROUPS.some(x=>x.tabKey===d.seg) && S[d.seg] !== d.val){ const og = GROUPS.find(x=>x.tabKey===d.seg), ids = og.tabs.map(t=>t.id), dir = ids.indexOf(d.val) > ids.indexOf(S[d.seg]) ? "tab-l" : "tab-r"; S.ptEditing = false; S.touched[d.seg]=true; S[d.seg] = d.val; transition(og.id==="emerg" ? "fast" : dir, () => render()); return; }
   if (d.seg){ if (GROUPS.some(x=>x.tabKey===d.seg)) S.ptEditing = false; else if (d.seg==='sex') S.ptEditing = true; S.touched[d.seg]=true; S[d.seg] = d.val; render(); return; }
-  if (d.step){ S.ptEditing = true; S.touched[d.step]=true; if (d.step==="pw") S.pwEst = false; const k=d.step, st=parseFloat(d.d); let v=parseFloat(S[k])||0; v=clamp(Math.round((v+st)*10)/10, +d.min, +d.max); S[k]=v; render(); return; }
+  if (d.step){ S.ptEditing = true; S.touched[d.step]=true; if (d.step==="pw") S.pwEst = false; const k=d.step, st=parseFloat(d.d); let v=parseFloat(S[k])||0; v=clamp(Math.round((v+st)*10)/10, +d.min, +d.max); if (v !== S[k]) HAPTIC(); S[k]=v; render(); return; }
   if (d.tick!==undefined){ const t=vTicks(); t[d.tick]=b.checked; store.set("ticks",t); render(); return; }
   if (b.hasAttribute("data-theme-toggle")){ const cur=store.get("theme","auto"); const nxt = cur==="auto"?"dark":cur==="dark"?"light":"auto"; store.set("theme",nxt); applyTheme(); render(); }
 });
