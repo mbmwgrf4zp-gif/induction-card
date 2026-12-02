@@ -1015,8 +1015,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.188.2";
-const APP_DATE = "1 Dec 2026";
+const APP_VERSION = "2.189.1";
+const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -1551,6 +1551,10 @@ const MINE = "My practice (personal notes).";
 const LOC_CHECKED = true;
 const PREV_CHECKED = true;
 const IOA_LAMAX_CHECKED = true;   // checked by author 1 Dec 2026;
+const LIM_DOWN_CHECKED = true;   // checked by author 2 Dec 2026;
+const limD = () => LIM_DOWN_CHECKED ? "" : ` <span class="warn limd" style="display:inline-block;margin:0;padding:0 6px;font-size:13px;font-weight:600">draft: rounded down</span>`;
+const sigDn = x => { if (!(x > 0)) return sig(x); const p = 10 ** (Math.floor(Math.log10(x)) - 2); return Number((Math.floor(x / p + 1e-9) * p).toPrecision(3)); };   // 3 significant figures, never up
+const PA_OBESE_KEEP_CHECKED = true;   // checked by author 2 Dec 2026;
 const PA_DEFAULT_CHECKED = true;   // checked by author 1 Dec 2026;
 const LA_MAXML_CHECKED = true;   // checked by author 1 Dec 2026;
 const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
@@ -1766,6 +1770,10 @@ function paedAnalgesiaContext(){
   const months = AGEM(), weight = W(), neonatal = months === 0;
   const known = !isSample("pw") && !isSample("pY") && (months >= 12 || !isSample("pM"));
   const patient = [store.get("active", ""), weight, months, S.pD, S.gaB, S.pHt].join("|");
+  // v2.189 (draft): within the same case, a chosen obesity dosing is kept when weight, age, height or gestation change;
+  // only the ideal weight (and any specialist confirmation) is cleared, so doses are held until it is re-entered — never a silent fall-back to actual weight.
+  const prev = S.paDose || {}, sameCase = prev.patient != null && String(prev.patient).split("|")[0] === String(store.get("active", ""));
+  if (prev.patient !== patient && sameCase && prev.weightMode === "ideal") S.paDose = {patient, weightMode: "ideal"};
   const settings = S.paDose?.patient === patient ? S.paDose : {};
   const ideal = Number(settings.ideal);
   const mode = settings.weightMode || "actual";   // v2.184 (option C): actual weight unless obesity dosing is chosen
@@ -1821,6 +1829,7 @@ function paedAnalgesia(){
   } else {
     const setWeight = mode => '<button data-pa-mode="'+mode+'" aria-pressed="'+(settings.weightMode===mode)+'">'+(mode==="actual"?"Actual weight":"Obesity dosing")+'</button>';
     controls = '<div class="seg" aria-label="Dosing weight">'+setWeight("actual")+setWeight("ideal")+'</div>';
+    if (obese && !PA_OBESE_KEEP_CHECKED) controls += '<div class="warn" style="margin:6px 0">DRAFT — obesity dosing now stays on when the patient details change; re-enter the ideal weight (v2.189). Not yet ticked by you.</div>';
     if (obese) controls += '<label>Confirmed ideal weight (kg) <input type="number" inputmode="decimal" min="0" step="any" data-pa-ideal value="'+(validIdeal?ideal:"")+'"></label>';
     if (!weightReady) controls += '<p class="sub">Confirm the dosing weight to show calculated doses.</p>';
     if (weightReady && !obese) controls = (PA_DEFAULT_CHECKED ? "" : '<div class="warn" style="margin:6px 0 0">DRAFT — doses now show on actual weight without the confirm tap (v2.184). Not yet ticked by you.</div>')
@@ -2088,7 +2097,7 @@ pCards.tiva = () => {
   <p>Flexible scope: vocal cord movement, tracheomalacia. Maintain spontaneous breathing — <b>no paralysis</b>.<br>Airway options: NPO₂ with capno; nasal airway to universal port.</p>
   ${T([DR("Glycopyrrolate","4","mcg",null,200,"IV"), DR("Ketamine (optional)",[1,2],"mg",null,null,"IV"),
     R("Remifentanil (mass rate)","0.05–0.3 mcg/kg/min; induction 0.1, maintenance 0.05",`${mlh10(0.05,W())}–${mlh10(0.3,W())} mL/h at 10 mcg/mL`,"run with Sterofundin 50 mL/h; consider lower concentration for faster rate","IV infusion"),
-    R("Lignocaine 2% spray (cords, carina)","max 4 mg/kg",`${sig(dz(4*W()/20,"mL")*20)} mg = ${dz(4*W()/20,"mL")} mL`,"ideally by surgeon; consider atomiser","topical")])}
+    R("Lignocaine 2% spray (cords, carina)","max 4 mg/kg",`${sigDn(dz(4*W()/20,"mL",4*W()/20)*20)} mg = ${dz(4*W()/20,"mL",4*W()/20)} mL${limD()}`,"ideally by surgeon; consider atomiser","topical")])}
   <div class="warn">Remi max 1 mcg/kg/min. Above 0.3 mcg/kg/min may cause apnoea.</div>
   <ol><li>Sevoflurane down, then TIVA (TCI propofol Paedfusor 2.5–4 mcg/mL)</li><li>Jaw thrust to assess depth</li><li>Once deep, spray cords and carina</li><li>Taper sevoflurane</li><li>Once breathing spontaneously, insert NPA (preferably right nostril), connect to circuit, hold circuit to avoid kinking</li><li>Ensure spontaneous breathing (chest movement); bag if desaturating</li></ol>
   <p>Unable to oxygenate: consider LMA — smallest size 1.5 to allow flexible bronchoscope.</p>
@@ -2167,7 +2176,7 @@ pCards.drugs = () => {
   <h3 class="irh" data-anchor="haem">Haemostasis</h3>${T([
     pdRow("pd-0", R("Tranexamic acid","15 mg/kg over 30 min, then 2–5 mg/kg/h",`${pk(15,"mg",1000)}, then ${pk([2,5],"mg")}/h`,"bolus: &gt; 1 y laparotomy; infusion: craniofacial, scoliosis","IV"))])}
   <h3 class="irh" data-anchor="steroid">Steroids</h3>${T([
-    pdRow("pd-1", R("Dexamethasone (oedema)","0.2 mg/kg (up to 0.6)",`${pk(0.2,"mg")} (up to ${dz(0.6*w,"mg")} mg)`,"watch for tumour lysis syndrome","IV")),
+    pdRow("pd-1", R("Dexamethasone (oedema)","0.2 mg/kg (up to 0.6)",`${pk(0.2,"mg")} (up to ${sigDn(0.6*w)} mg${limD()})`,"watch for tumour lysis syndrome","IV")),
     pdRow("pd-2", DR("Hydrocortisone",[2,4],"mg","max 200 mg (local manual)",200,"IV"))])}
   <h3 class="irh" data-anchor="electrolyte">Electrolytes &amp; metabolic</h3>${T([
     pdRow("pd-3", R("Calcium gluconate 10%","0.5 mL/kg over 30–60 min, max 20 mL",pk(0.5,"mL",20),`replacement rate${AUD_CHECKED?"":" · DRAFT"} · <b>hyperkalaemia with ECG changes or arrest: over 5–10 min</b> (RCUK 2025: 0.5 mL/kg, max 30 mL)`,"IV")),
@@ -2291,7 +2300,7 @@ pCards.fluids = () => {
   <tr><td>Moderate</td><td class="hl">4 mL/kg/h = ${dz(4*w,"mL/h")} mL/h</td></tr><tr><td>Major</td><td class="hl">&gt; 10 mL/kg/h = &gt; ${dz(10*w,"mL/h")} mL/h</td></tr></table>
   <p><b>Exposed bowel:</b> insensible loss 10–20 mL/kg/h (${dz(10*w,"mL/h")}–${dz(20*w,"mL/h")} mL/h), up to 30 if losses high, until bowel back inside. Guide by HR, CRT, urine.</p>
   <h3>Fluid choice</h3><ul><li>Neuro: Sterofundin maintenance (less sodium); neonatal fluid choice is individualised in neonatal mode.</li><li>Replacement: Hartmann's (HM); paeds can use Hartmann's</li></ul>
-  <h3>Tips</h3><ul><li>Duhamel: replace deficit from start (7 kg ≈ 200 mL/h), then taper to losses</li><li>Crystalloid &gt; 20 mL/kg/h (${dz(20*w,"mL/h")} mL/h): consider albumin 5%</li><li>Max Gelofusine 25 mL/kg = <b>${dz(25*w,"mL")} mL</b>; albumin unlimited</li><li>FFP for coagulopathy / volume to replace loss</li><li>Major op: at least blue cannula — 1 deficit, 1 replacement, 1 inotrope</li></ul>${psrc()}`}</div>
+  <h3>Tips</h3><ul><li>Duhamel: replace deficit from start (7 kg ≈ 200 mL/h), then taper to losses</li><li>Crystalloid &gt; 20 mL/kg/h (${dz(20*w,"mL/h")} mL/h): consider albumin 5%</li><li>Max Gelofusine 25 mL/kg = <b>${dz(25*w,"mL",25*w)} mL</b>${limD()}; albumin unlimited</li><li>FFP for coagulopathy / volume to replace loss</li><li>Major op: at least blue cannula — 1 deficit, 1 replacement, 1 inotrope</li></ul>${psrc()}`}</div>
   <div class="card"><h2>Glucose (neonate / paeds)</h2>${pindDraft()}<p>Check glucose in neonates, infants, long fasts and long cases.</p>
   ${(()=>{ const g = AGEM()<1?0:1; const h=i=>i===g?' class="hl"':"";
     return `<table><tr${h(0)}><td>Neonate</td><td>keep &gt; 2.6 mmol/L</td></tr><tr${h(1)}><td>Infant and child</td><td>keep 4–10 mmol/L</td></tr></table>`; })()}
@@ -2665,7 +2674,7 @@ function bloodResult(loss){
   return `<b>${dz(ml,"mL")} mL</b>`;
 }
 // Max rate and the hyperkalaemia warning stay visible in the open Red cells row (v2.181.8).
-const rbcRate = w => T([R("Max transfusion rate","0.5–1 mL/kg/min",`${dz(30*w,"mL/h")}–${dz(60*w,"mL/h")} mL/h`,"higher rate → hyperkalaemia; start calcium gluconate","IV"),
+const rbcRate = w => T([R("Max transfusion rate","0.5–1 mL/kg/min",`${dz(30*w,"mL/h")}–${dz(60*w,"mL/h",60*w)} mL/h${limD()}`,"higher rate → hyperkalaemia; start calcium gluconate","IV"),
     R("Packed cells","10–20 mL/kg (4 mL/kg ↑ Hb ≈ 1 g/dL)",pk([10,20],"mL"),null,"IV")]);
 function pTransfusionProtocol(){
   const {known,neonatal,ebv,factor} = paedBloodContext(), w = W();
@@ -2759,7 +2768,7 @@ pCards.pdrug = () => { const w = W(), mo = AGEM(), y = S.pY, neo = mo < 1, lt2 =
   R("Parecoxib",y<2?"Not &lt; 2 y":"&gt; 2 y: single dose 0.5–1 mg/kg (max 40 mg), in theatre; no NSAID for 24 h after",y<2?"—":pk([0.5,1],"mg",40),null,"IV"),
   R("Tramadol",mo<12?"Not &lt; 1 y":"0.5–1 mg/kg 4–6-hourly (max 100 mg/dose, 400 mg/day); tonsillectomy max 1 mg/kg 6–8-hourly, caution OSA",mo<12?"—":pk([0.5,1],"mg",100),AUD_CHECKED?"US FDA 2017: contraindicated &lt; 12 y and &lt; 18 y after tonsillectomy / adenoidectomy; local protocol allows — check NPRA status with pharmacy":"DRAFT · US FDA 2017: contraindicated &lt; 12 y and &lt; 18 y after tonsillectomy / adenoidectomy (CYP2D6 ultra-rapid metabolisers); local protocol allows — check NPRA status with pharmacy","PO / IV"),
   R("Oxycodone IR",mo<1?"Not &lt; 1 month":"0.1–0.2 mg/kg 4–6-hourly PRN (max 5 mg/dose)",mo<1?"—":pk([0.1,0.2],"mg",5),null,"PO"),
-  R("Morphine titration",neo?"Term: 0.05–0.1 mg/kg over 5 min, ≥ 4 h apart (preterm 0.025–0.05)":mo<6?"0.02 mg/kg each, max 0.1 mg/kg, ≥ 6 h apart":w<50?"0.05 mg/kg each, max 0.2 mg/kg, ≥ 4 h apart":"1–2 mg each, max 5–10 mg, ≥ 4 h apart",neo?pk([0.05,0.1],"mg"):mo<6?`${pk(0.02,"mg")} (max ${sig(0.1*w)})`:w<50?`${pk(0.05,"mg")} (max ${sig(0.2*w)})`:"1–2 mg",null,"IV"),
+  R("Morphine titration",neo?"Term: 0.05–0.1 mg/kg over 5 min, ≥ 4 h apart (preterm 0.025–0.05)":mo<6?"0.02 mg/kg each, max 0.1 mg/kg, ≥ 6 h apart":w<50?"0.05 mg/kg each, max 0.2 mg/kg, ≥ 4 h apart":"1–2 mg each, max 5–10 mg, ≥ 4 h apart",neo?pk([0.05,0.1],"mg"):mo<6?`${pk(0.02,"mg")} (max ${sigDn(0.1*w)}${limD()})`:w<50?`${pk(0.05,"mg")} (max ${sigDn(0.2*w)}${limD()})`:"1–2 mg",null,"IV"),
   R("Fentanyl",neo?"0.5–3 mcg/kg over 3–5 min, 2–4-hourly":"1–2 mcg/kg; total ≤ 4 mcg/kg (halve with sedatives)",neo?pk([0.5,3],"mcg"):pk([1,2],"mcg"),null,"IV"),
   R("Fentanyl (no IV access)",mo<12?"Not &lt; 1 y":"1–1.5 mcg/kg",mo<12?"—":pk([1,1.5],"mcg"),null,"IN"),
   R("Ketamine analgesia",mo<3?"Not &lt; 3 months by untrained staff":"0.2–0.5 mg/kg",pk([0.2,0.5],"mg"),null,"IV"),
@@ -2776,7 +2785,7 @@ pCards.pinf = () => { const w = W(), mo = AGEM(), big = w >= 50 || S.pY >= 12;
   <tr><th>Ketamine</th><td>5 mg/kg = <b>${dz(ket,"mg")} mg</b> in 50 mL NS (max 250 mg) → 1 mL/h = 0.1 mg/kg/h<br>Run <b>0.5–2 mL/h</b> (max 4 mL/h)${w>=50?" · ≥ 50 kg: 2.5–10 mg/h":""}</td></tr></table>
   <h3>PCA (no loading dose; lockout 5 min)</h3><table>
   <tr><th>Morphine</th><td>0.5 mg/kg in 50 mL (bigger child 1 mg/kg = 20 mcg/kg/mL). Bolus 10–20 mcg/kg = <b>${dz(10*w/1000,"mg")}–${dz(20*w/1000,"mg")} mg</b>; background 0–20 mcg/kg/h. 4-h max: ${big?"<b>40 mg</b> (≥ 12 y or ≥ 50 kg)":`0.4 mg/kg = <b>${dz(0.4*w,"mg")} mg</b>`}</td></tr>
-  <tr><th>Fentanyl</th><td>20 mcg/kg in 50 mL. Bolus 0.4–0.8 mcg/kg = <b>${dz(0.4*w,"mcg")}–${dz(0.8*w,"mcg")} mcg</b>; background 0–0.8 mcg/kg/h. 4-h max: ${big?"<b>400 mcg</b>":`20 mcg/kg = <b>${dz(20*w,"mcg")} mcg</b>`}</td></tr>
+  <tr><th>Fentanyl</th><td>20 mcg/kg in 50 mL. Bolus 0.4–0.8 mcg/kg = <b>${dz(0.4*w,"mcg")}–${dz(0.8*w,"mcg")} mcg</b>; background 0–0.8 mcg/kg/h. 4-h max: ${big?"<b>400 mcg</b>":`20 mcg/kg = <b>${dz(20*w,"mcg",20*w)} mcg</b>${limD()}`}</td></tr>
   ${S.pY>12?`<tr><th>Oxycodone (&gt; 12 y)</th><td>1 mg/kg in 50 mL (max 50 mg). Bolus 10–20 mcg/kg = <b>${dz(10*w/1000,"mg")}–${dz(20*w/1000,"mg")} mg</b>; background 0–20 mcg/kg/h; max 20 mg in 4 h</td></tr>`:""}</table>
   <ul><li>Set up by a doctor only; dedicated line or anti-reflux tubing</li><li>No other opioid / sedative while PCA runs</li><li>Hypoventilation: stop infusion, O₂ ± bag, <b>naloxone 0.01 mg/kg = ${dz(Math.min(0.01*w,0.4),"mg")} mg</b></li></ul>
   ${src(PLOC+".")}</div>`; };
@@ -3955,7 +3964,7 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
   ${e.asp.length ? `<div class="warn"><b>Aspiration risk:</b> RSI suggested — tick it in Plan &amp; consent if you choose it.${awOn("glp") ? ` <b>GLP-1 agonist:</b> the stomach may not be empty despite normal fasting. Follow local policy on withholding; consider gastric ultrasound, or treat as a full stomach.` : ""} <span class="sub">GLP-1 agonist alone, no symptoms: not ticked here — see Prepare › Fasting.</span></div>` : ""}
   <p class="sub">The tier is advice; the plan is yours. "Anticipated difficult" also suggests the Difficult airway risk in the consent note.</p>
   <h3>Plan before induction</h3>
-  <ul><li>State plans A → D to the team (DAS)</li><li>Preoxygenate to EtO₂ &gt; 0.9; consider high-flow nasal O₂</li><li>Ramp position if obese</li><li>Awake tracheal intubation: topical lignocaine max <b>9 mg/kg LBW = ${dz(9*wts().lbw,"mg")} mg</b></li></ul>
+  <ul><li>State plans A → D to the team (DAS)</li><li>Preoxygenate to EtO₂ &gt; 0.9; consider high-flow nasal O₂</li><li>Ramp position if obese</li><li>Awake tracheal intubation: topical lignocaine max <b>9 mg/kg LBW = ${dz(9*wts().lbw,"mg",9*wts().lbw)} mg</b>${limD()}</li></ul>
   ${src("DAS 2015 / DAS awake tracheal intubation 2020; LEMON (Reed 2005) and MOANS (Langeron 2000) predictors; Association of Anaesthetists / multi-society GLP-1 agonist guidance 2024.")}</div>`; };
 
 /* ---------- GENERAL PRE-OP: risk scores, tests, conditions — DRAFT ---------- */
@@ -4659,7 +4668,7 @@ txCards.bp = () => `<div class="card"><h2>Kidney: BP target &amp; pressors</h2>$
 txCards.fluid = () => { const w = txW(), hi = kHigh();
   return `<div class="card"><h2>Kidney: fluids &amp; blood</h2>${tx2Draft()}
   <table><tr><th>Fluid now</th><td class="hl">${hi?`<b>0.9% saline</b> (${kTxt()}${isSample("k")?"":" ≥ 5.5"})`:`<b>Sterofundin / balanced</b> (${kTxt()})`}</td></tr>
-  <tr><th>Ceiling</th><td>Up to 30 mL/kg/h = <b>${dz(30*w,"mL/h")} mL/h</b></td></tr>
+  <tr><th>Ceiling</th><td>Up to 30 mL/kg/h = <b>${dz(30*w,"mL/h",30*w)} mL/h</b>${limD()}</td></tr>
   <tr><th>Albumin 5%</th><td>250 mL bolus if hypoalbuminaemic / during resuscitation</td></tr>
   <tr><th>Urine output aim</th><td>&gt; 1 mL/kg/h = <b>${dz(w,"mL/h")} mL/h</b></td></tr></table>
   <ul><li><b>As much as required, as little as possible</b>; EF &lt; 40% / pulmonary hypertension → cardiac-output-guided</li>
@@ -4725,7 +4734,7 @@ txCards.dintra = () => { const w = txW();
   <table><tr><th>Anaesthesia</th><td>Standard induction and intubation, IPPV, NG tube, 2 venous access, catheter; ± invasive BP</td></tr>
   <tr><th>Position</th><td>Left / right lateral (pad, check eyes, pressure points)</td></tr>
   <tr><th>BP</th><td>Maintain baseline MAP; vasopressor boluses as needed</td></tr>
-  <tr><th>Fluid</th><td>Crystalloid / colloid up to 20 mL/kg/h = <b>${dz(20*w,"mL/h")} mL/h</b></td></tr>
+  <tr><th>Fluid</th><td>Crystalloid / colloid up to 20 mL/kg/h = <b>${dz(20*w,"mL/h",20*w)} mL/h</b>${limD()}</td></tr>
   <tr><th>Urine output aim</th><td>&gt; 1 mL/kg/h = <b>${dz(w,"mL/h")} mL/h</b></td></tr>
   <tr><th>Analgesia</th><td>Opioid + paracetamol</td></tr></table>
   ${f4Draft()}${GT([
@@ -5050,7 +5059,7 @@ gaCards.opioid = () => {
     preg ? R("Ketamine","","<b>Avoid</b> (pregnancy: uterine tone)",null,"nd") : R("Ketamine — bolus","0.15–0.35 mg/kg IBW",`${dz(0.15*W2.ibw,"mg")}–${dz(0.35*W2.ibw,"mg")} mg`,"2 mg/mL (100 mg / 50 mL)","IV"),
     ...(preg ? [] : [R("then","0.1–0.5 mg/kg/h (max 1 mg/kg/h)",`${dz(0.1*W2.ibw/2,"mL/h")}–${dz(0.5*W2.ibw/2,"mL/h")} mL/h`,"Stop 30–60 min before end; hallucinations, ↑ secretions","IV infusion")]),
     R("Lignocaine IV — bolus","1.5 mg/kg IBW over 10 min",`${sig(dz(1.5*W2.ibw/20,"mL")*20)} mg (${dz(1.5*W2.ibw/20,"mL")} mL)`,`${liver?"<b>Reduce / avoid (liver).</b> ":""}2% = 20 mg/mL`,"IV"),
-    R("then","≤ 1.5 mg/kg/h, ≤ 24 h",`≤ ${dz(1.5*W2.ibw/20,"mL/h")} mL/h`,"<b>Not within 4 h of a nerve block</b> (or 4 h after stopping); counts toward LA toxicity","IV infusion"),
+    R("then","≤ 1.5 mg/kg/h, ≤ 24 h",`≤ ${dz(1.5*W2.ibw/20,"mL/h",1.5*W2.ibw/20)} mL/h${limD()}`,"<b>Not within 4 h of a nerve block</b> (or 4 h after stopping); counts toward LA toxicity","IV infusion"),
     R("Magnesium — bolus","30–50 mg/kg IBW over 15–20 min",`${dz(30*W2.ibw,"mg")}–${dz(Math.min(50*W2.ibw,4000),"mg")} mg`,`${renal?"<b>Kidney: reduce / check levels.</b> ":""}100 mg/mL (5 g / 50 mL)`,"IV"),
     R("then","10–15 mg/kg/h",`${dz(10*W2.ibw/100,"mL/h")}–${dz(15*W2.ibw/100,"mL/h")} mL/h`,"Potentiates NMB — monitor TOF","IV infusion"),
     R("Dexmedetomidine — bolus","0.5–1 mcg/kg over 10 min",`${dz(0.5*W2.ibw,"mcg")}–${dz(W2.ibw,"mcg")} mcg`,"4 mcg/mL (200 mcg / 50 mL)","IV"),
@@ -5145,7 +5154,7 @@ gaCards.analgesia = () => { const W2 = wts(), w = S.aw;
     R("NSAID: parecoxib","","40 mg",null,"IV"),
     R("or diclofenac","8-hourly","50 mg","(max 150 mg/day)","PO / PR"),
     R("Weak opioid: tramadol","6-hourly","50–100 mg","(max 400 mg/day)","IV / PO"),
-    R("PACU morphine","every 5 min, titrate","1–2 mg",`usual max 0.1–0.15 mg/kg IBW = ${dz(0.1*W2.ibw,"mg")}–${dz(0.15*W2.ibw,"mg")} mg`,"IV")])}
+    R("PACU morphine","every 5 min, titrate","1–2 mg",`usual max 0.1–0.15 mg/kg IBW = ${dz(0.1*W2.ibw,"mg",0.1*W2.ibw)}–${dz(0.15*W2.ibw,"mg",0.15*W2.ibw)} mg${limD()}`,"IV")])}
   <h3>Adult PCA</h3>
   <table><tr><th>Morphine 1 mg/mL</th><td>Bolus 1 mg, lockout 5 min, no background</td></tr>
   <tr><th>Fentanyl 10 mcg/mL</th><td>Bolus 10–20 mcg, lockout 5 min, no background</td></tr></table>
@@ -6531,6 +6540,8 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Echo report: what matters", "18 No
   "Goals: AS HR 50–70 sinus, preload ↑, SVR ↑, art line pre-induction, no single-shot spinal; MS HR ↓, avoid PVR rise; AR / MR HR normal–high, afterload ↓; PH SVR > PVR; HOCM HR ↓ preload ↑ afterload ↑ contractility ↓, no inotropes; tamponade fast full tight, drain under LA"]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia", "27 Nov 2026", ["Both cards: post-neonatal IV paracetamol below 10 kg, 7.5 mg/kg every 6–8 h, maximum 30 mg/kg/day across all routes (MOH Paediatric Pain Management Guidelines 2023).", "Age-specific drug rows, neonatal regimens, individual dosing weights and repeat limits. See the intra-op drug card for dose rules and sources."]]);
 VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia: dosing weight", "1 Dec 2026", ["Doses show on actual weight straight away; a visible line offers \"Switch to obesity dosing\" (BMI ≥ 95th percentile for age → opioids on IBW, paracetamol and NSAIDs on adjusted weight). Replaces the v2.177.6 confirm-the-weight tap. Neonatal IV paracetamol still needs specialist confirmation."]]);
+VGROUPS.find(g => g[0]==="General")[1].push(["Limits never rounded up (13 figures)", "2 Dec 2026", ["Every figure shown as a maximum, ceiling, \"up to\" or \"≤\" is now rounded down, never up: paeds lignocaine spray max, dexamethasone (oedema) up to, Gelofusine max, max transfusion rate, paeds morphine increment max, 4-h max (dexmedetomidine), topical lignocaine max, two fluid ceilings, IV lignocaine infusion ≤, usual max (morphine), printed LA maximum and printed fluid ceiling. E.g. dexamethasone (oedema) 3 kg: up to 1.8 mg (was shown 2); 2.1 kg: 1.26 mg (was 1.5). Topical lignocaine 72 kg: 390 mg (was 395)."]]);
+VGROUPS.find(g => g[0]==="Paediatric")[1].push(["Intra-op analgesia: obesity dosing kept within a case", "2 Dec 2026", ["Once obesity dosing is chosen, it stays on for that case when weight, age, height or gestation change; the ideal weight (and any specialist confirmation) is cleared so doses are held until it is re-entered. A new patient starts on actual weight."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Intra-op analgesia: wound infiltration maximum", "1 Dec 2026", ["Bupivacaine / levobupivacaine 0.25% max now rounded down, matching the LA calculator (v2.137 rule): 72 kg → 140 mg = 57.5 mL (was shown 145 mg = 57.5 mL)."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["LA dose calculator: maximum in mL", "1 Dec 2026", ["For the drug and % selected: Max = maximum mg ÷ (% × 10) mL, rounded down (e.g. 72 kg bupi 0.5%: 140 mg = 28.5 mL). Same maximums and weights as before (LBW when BMI ≥ 30; paeds weight in the child calculator)."]]);
 VGROUPS.find(g => g[0]==="Obstetric")[1].push(["Labour epidural: \"Before loading\" line", "1 Dec 2026", ["Before loading · Check consent, contraindications and indicated blood tests (added v2.181.5; summarises the departmental contraindications and bloods list)."]]);
@@ -7100,6 +7111,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.189","Safety fixes: every maximum, ceiling or \"up to\" figure is rounded down, never up (13 figures); paediatric analgesia keeps obesity dosing for the case when patient details change, holding doses until you re-enter the ideal weight (checked)."],
   ["2.188","Intra-op analgesia, Regional tab: the bupivacaine maximum is now rounded down like the LA calculator (72 kg: 140 mg, was shown 145 mg) (checked)."],
   ["2.187","Intra-op analgesia uses tabs: Base, Opioid, Adjuncts, Regional, Waking. The patient-factors matrix is in a section you open. Everything is kept."],
   ["2.186","Ventilation strategies opens with tiles for the chosen scenario (tidal volume, PEEP, rate, CO₂ target) and a one-line limits reminder. Everything else is kept in the sections below."],
@@ -7432,7 +7444,7 @@ function prPaeds(){
     prRow("Ondansetron", neo?"not &lt; 1 month":"0.15 mg/kg, max 4", neo?"—":pq(w,0.15,"mg",4)),
     prRow("Dexamethasone", "0.15 mg/kg, max 5", pq(w,0.15,"mg",5)),
     prRow("Cefazolin", neo?"30 mg/kg (neonate: longer redose interval)":"30 mg/kg, max 2 g", pq(w,30,"mg",2000)),
-    prRow("LA maximum", `bupi ${bmax} mg/kg${mo<4?" (&lt; 4 m)":""}`, `<b>${sig(dz(bmax*w/2.5,"mL")*2.5)} mg</b> = ${dz(bmax*w/2.5,"mL")} mL 0.25%`)])}
+    prRow("LA maximum", `bupi ${bmax} mg/kg${mo<4?" (&lt; 4 m)":""}`, `<b>${sigDn(dz(bmax*w/2.5,"mL",bmax*w/2.5)*2.5)} mg</b> = ${dz(bmax*w/2.5,"mL",bmax*w/2.5)} mL 0.25%${limD()}`)])}
   <div class="pr-sec"><h3>Fluids &amp; blood</h3><table>
     ${neo ? (() => { const n=nfCalc(); return `${NEO_FLUID_CHECKED?"":'<tr><td colspan="3"><b>DRAFT: neonatal fluid management. Awaiting clinical sign-off; not for patient care.</b></td></tr>'}<tr><td>NICU prescription</td><td class="pr-rule">${nfFmt(n.rx,"mL/kg/day")}</td><td>${nfFmt(n.rxRate,"mL/h")}</td></tr><tr><td>Planned intake</td><td>${nfFmt(n.tfi,"mL/kg/day")}</td><td>${nfFmt(n.total,"mL/h")}</td></tr><tr><td>IV GIR</td><td colspan="2">${nfFmt(n.gir,"mg/kg/min")} · individualise; no routine fasting deficit.</td></tr>`; })()
     : `<tr><td>Maintenance</td><td class="pr-rule">4/2/1, max 100</td><td><b>${dz(maint,"mL/h")} mL/h</b></td></tr>
@@ -7481,7 +7493,7 @@ function prTx(){
     prRow("Fentanyl 10 mcg/mL", "0.5–2 mcg/kg/h LBW", `<b>${dz(0.05*W2.lbw,"mL/h")}–${dz(0.2*W2.lbw,"mL/h")} mL/h</b>`),
     prRow("Atracurium 10 mg/mL", "0.3–0.6 mg/kg/h", `<b>${dz(0.03*w,"mL/h")}–${dz(0.06*w,"mL/h")} mL/h</b>`),
     prRow("Noradrenaline 4 mg/50 mL", "0.05–0.3 mcg/kg/min", `<b>${nor(0.05,0.3)}</b>`),
-    prRow("Fluid", hi ? "K⁺ ≥ 5.5: saline" : "balanced", `<b>${hi?"0.9% saline":"Sterofundin / balanced"}</b> · up to ${dz(30*w,"mL/h")} mL/h`),
+    prRow("Fluid", hi ? "K⁺ ≥ 5.5: saline" : "balanced", `<b>${hi?"0.9% saline":"Sterofundin / balanced"}</b> · up to ${dz(30*w,"mL/h",30*w)} mL/h${limD()}`),
     prRow("Urine aim", "&gt; 1 mL/kg/h", `<b>&gt; ${dz(w,"mL/h")} mL/h</b>`)])}
   ${prChk("4 · Before reperfusion", [`Mannitol 20% ${dz(2.5*w,"mL")} mL (${dz(0.5*w,"g")} g) — started after induction, <b>complete</b>`, "Methylprednisolone 500 mg slow — <b>complete</b>", "Thymoglobulin / basiliximab as nephrologist prescribed (light-protected)", "BP at or above baseline before clamps off", "Fully relaxed"])}
   ${prChk("5 · After reperfusion", [`Furosemide ${dz(0.5*w,"mg")}–${dz(w,"mg")} mg (0.5–1 mg/kg)`, "ABG: K⁺, acid–base", "Keep relaxed until retractors out"])}
