@@ -473,6 +473,17 @@ table.blk th{width:32%;font-size:var(--fs-xs);text-transform:uppercase;letter-sp
 .jumprow{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}.jumprow .chip{min-height:40px}h3.irh{scroll-margin-top:72px}
 table.dt tr.rescue,table.dt tr.rescue>td{background:var(--danger-bg)}table.dt tr.rescue .dn,table.dt tr.rescue>td.hl{color:var(--danger-ink)}table.dt tr.dim{opacity:.45}
 .seerow.seeafter{margin-top:var(--s4)}.seerow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:0 0 var(--s3)}.seerow>.sub{flex-basis:100%;margin:0 2px}
+.seesc{display:flex;flex-wrap:wrap;gap:var(--s2);flex-basis:100%;min-width:0}
+@media (max-width:699px){
+  /* v2.190 (owner-chosen layout B, 2 Dec 2026): "Also here" links in one sideways-swipe row on phones */
+  .seerow.swipe{flex-wrap:nowrap;position:relative;gap:var(--s2);min-width:0;max-width:100%;overflow:hidden}
+  .seerow.swipe>.sub{flex:none;flex-basis:auto;font-size:var(--fs-sm)}
+  .seerow.swipe .seesc{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}
+  .seerow.swipe .seesc::-webkit-scrollbar{display:none}
+  .seerow.swipe .seechip{flex:none;min-height:40px;padding:4px 12px;white-space:nowrap;justify-content:center}
+  .seerow.swipe .seechip small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .seerow.swipe.more::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:40px;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;font-weight:700;font-size:20px;color:var(--muted);background:linear-gradient(to right,transparent,var(--bg) 65%);pointer-events:none}
+}
 .seechip,.rchip{display:flex;flex-direction:column;justify-content:center;min-height:44px;line-height:1.2}.seechip small,.rchip small{font-weight:400;color:var(--muted);font-size:var(--fs-xs)}
 .recent{margin:var(--s2) 0 var(--s3)}.recent .label{margin:0 2px var(--s1)}.rchips{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.rchips::-webkit-scrollbar{display:none}
 .rchip{flex:0 0 auto;max-width:70vw;white-space:nowrap}.rchip,.rchip small{overflow:hidden;text-overflow:ellipsis}
@@ -1015,7 +1026,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.189.1";
+const APP_VERSION = "2.190.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7111,6 +7122,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.190","On phones, the \"Also here\" links at the top of a tab (Also, Safety, Intra-op, If GA, Prepare, During) are one row you swipe sideways, so the cards start higher. A › at the right shows there are more."],
   ["2.189","Safety fixes: every maximum, ceiling or \"up to\" figure is rounded down, never up (13 figures); paediatric analgesia keeps obesity dosing for the case when patient details change, holding doses until you re-enter the ideal weight (checked)."],
   ["2.188","Intra-op analgesia, Regional tab: the bupivacaine maximum is now rounded down like the LA calculator (72 kg: 140 mg, was shown 145 mg) (checked)."],
   ["2.187","Intra-op analgesia uses tabs: Base, Opioid, Adjuncts, Regional, Waking. The patient-factors matrix is in a section you open. Everything is kept."],
@@ -8164,7 +8176,7 @@ function groupScreen(g){
     const side = ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled)}</div>`) : "") + printBtn(g.id, tab.id);
     const see = (tab.see||[]).map(([id, lab]) => shortcut(id, lab, g.id, tab.id, tab.seeLabel)).join("");
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
-    const seeRow = see ? `<div class="seerow${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span>${see}</div>` : "";
+    const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain">` + (tab.top ? tab.top() : "") +
@@ -8275,7 +8287,12 @@ function renderNow(){
   if (S.faqOpen != null && location.hash === "#about"){ const el = document.getElementById("faq-" + S.faqOpen); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.faqOpen = null; }
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
+  seeMore();
 }
+// v2.190: show the "›" fade only while more links are hidden to the right
+function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
+document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("seesc")) seeMore(); }, true);
+addEventListener("resize", seeMore);
 /* ---------- MOTION ---------- */
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
