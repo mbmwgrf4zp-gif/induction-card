@@ -382,7 +382,11 @@ details.acc[data-g="emerg"].anim>:not(summary){animation-duration:.1s;animation-
 .emlink{display:block;box-sizing:border-box;text-align:left;margin:var(--s2) 0;padding:var(--s3);border-radius:var(--r-sm);border:1px solid var(--danger-line);background:var(--danger-bg);color:var(--danger-ink);font-weight:700;font-size:var(--fs-sm);cursor:pointer}
 
 .themebtn{min-width:44px;width:44px;padding:0;font-size:var(--fs-lg)}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.quick{display:grid;grid-template-columns:repeat(var(--qc6,3),minmax(0,1fr));gap:var(--s2)}.qwrap{position:relative;min-width:0}
+/* v2.194: more than 3 Quick tiles — phone swipes sideways (3 tiles + a sliver of the next, fade + ›), iPad wraps up to 6 per row, desktop up to 5 */
+@media (min-width:1100px){.quick{grid-template-columns:repeat(var(--qc5,3),minmax(0,1fr))}}
+.quick.qn .lcd .qmini{display:none}.quick.qn .lcd .qlab{letter-spacing:.04em;min-height:2.4em}
+@media (max-width:699px){.quick.qs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.quick.qs::-webkit-scrollbar{display:none}.quick.qs>.qbtn{flex:none;width:calc((100% - 2 * var(--s2)) / 3.25);scroll-snap-align:start;padding:10px}.qwrap.more::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:30px;display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:22px;color:var(--muted);background:linear-gradient(to right,transparent,var(--bg) 55%);pointer-events:none}}
 .qbtn,.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);background:var(--card);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;color:var(--ink);text-align:center}
 .qbtn{padding:var(--s3) var(--s1);font-size:var(--fs-sm);font-weight:700;min-height:88px}
 .qi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--t-soft);color:var(--t)}
@@ -1028,7 +1032,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.193.1";
+const APP_VERSION = "2.194.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1372,10 +1376,10 @@ function quickTile(id){
   const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"`;
   return `<button class="qbtn lcd ${t.cls}${smp?" smp":""}${t.txt?" qtxt":""}" ${go}><span class="qlab"><span class="qi qmini">${svg(t.ic)}</span>${t.lab}</span><span class="qans">${blocked?na(blocked):smp?`—<small>enter ${[...new Set(t.keys.filter(isSample).map(k=>need[k]||k))].join(" & ")}</small>`:t.ans()}</span><span class="qin">${t.inp()}${smp?' <span class="stag">sample</span>':""}</span></button>`;
 }
-const qSaved = () => { const q = store.get("quick", null); return (Array.isArray(q) ? q : QDEF).filter(id => QT[id]).slice(0,3); };
+const qSaved = () => { const q = store.get("quick", null); return (Array.isArray(q) ? q : QDEF).filter(id => QT[id]).slice(0,9); };
 function quickPicker(){ const sel = qSaved();
-  return `<p>Choose the <b>3</b> tiles shown on the home screen. Tap to add or remove; they appear in the order you pick. Saved on this phone only.</p>
-    <p class="sub">Chosen: <b>${sel.map(id=>QT[id].lab).join(" · ") || "none"}</b>${sel.length<3?` — pick ${3-sel.length} more (empty slots show a default)`:""}</p>
+  return `<p>Choose up to <b>9</b> tiles for the home screen. Tap to add or remove; they appear in the order you pick. On a phone 3 show at once — swipe the row for the rest. Saved on this phone only.</p>
+    <p class="sub">Chosen: <b>${sel.map(id=>QT[id].lab).join(" · ") || "none"}</b>${sel.length<3?` — pick at least ${3-sel.length} more (empty slots show a default)`:` (${sel.length} of 9)`}</p>
     ${(() => { const SHORT = ["cons","psum","prp","prt"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ({"t-ga":"Adult","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
       return ["Emergency","Adult","Obstetric","Regional","Paeds","Transplant","Shortcuts","Other"].map(g => { const items = Object.entries(QT).filter(([id, t]) => grp(id, t) === g); if (!items.length) return "";
         return `<h3>${g}</h3><div class="txck">${items.map(([id,t]) => { const n = sel.indexOf(id); return `<button class="txci ${n>=0?"on":""}" data-qpick="${id}" aria-pressed="${n>=0}"><span class="box">${n>=0?n+1:""}</span><span>${t.lab}</span></button>`; }).join("")}</div>`; }).join(""); })()}
@@ -1439,7 +1443,7 @@ screens.home = () => {
   ${caseStrip()}
   <div class="toprow"><div class="tr-emerg"><div class="label wideonly" aria-hidden="true">&nbsp;</div>${tile("t-emerg","emerg","Emergencies","Crisis steps with doses",'data-go="g-emerg"')}</div><div class="tr-quick">
   <div class="label qhead"><span>Quick</span><button class="aboutlink" data-go="quick">Edit</button></div>
-  <div class="quick">${quickIds().map(quickTile).join("")}</div>
+  ${(() => { const ids = quickIds(), n = ids.length; return `<div class="qwrap"><div class="quick${n > 3 ? " qs qn" : ""}" style="--qc6:${Math.min(n, 6)};--qc5:${Math.min(n, 5)}">${ids.map(quickTile).join("")}</div></div>`; })()}
   </div></div>
   <div class="nolabel"></div>
   <div class="grid2 ts-${tileStyle()}">${secs.map(g=>secTile(g)).join("")}</div>` + discFull();
@@ -7134,6 +7138,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.194","Home: you can now pick up to 9 Quick tiles (Edit next to Quick). On a phone 3 show at once with a slice of the next one and a › at the edge — swipe sideways for the rest. iPad shows up to 6 per row, desktop up to 5. With 3 tiles nothing changes."],
   ["2.193","The yellow \"Sample values\" box above the patient no longer disappears as you enter the last value (which made the boxes jump up): it keeps its size and turns green — \"Patient entered — tap Done\" — and goes when you tap Done."],
   ["2.192","Patient boxes no longer jump: children always have one extra row (Born at, or Day · Gestation · Birth wt for a neonate) and one note line whose text changes in place, including the > 40 kg warning. − / + gives a light vibration tick (switch it off in About). Press-and-hold is protected from the iPhone text magnifier."],
   ["2.191","Tabs no longer open with a grey hint line repeating the card order, so the first card sits higher. Paediatric Blocks and Regional Trunk keep one yellow line: \"Blocks add up: check the LA maximum first.\" Paediatric Induction links to Maintenance."],
@@ -8303,12 +8308,14 @@ function renderNow(){
   if (S.faqOpen != null && location.hash === "#about"){ const el = document.getElementById("faq-" + S.faqOpen); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.faqOpen = null; }
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
+  { const qs = app.querySelector(".quick.qs"); if (qs && S.qScroll) qs.scrollLeft = S.qScroll; }
   seeMore();
   { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
 // v2.190: show the "›" fade only while more links are hidden to the right
-function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
-document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("seesc")) seeMore(); }, true);
+function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); });
+  document.querySelectorAll(".qwrap").forEach(r => { const sc = r.querySelector(".quick"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
+document.addEventListener("scroll", e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains("quick")) S.qScroll = e.target.scrollLeft; if (c.contains("seesc") || c.contains("quick")) seeMore(); }, true);
 addEventListener("resize", seeMore);
 /* ---------- MOTION ---------- */
 const EASE = "cubic-bezier(.2,.8,.2,1)";
@@ -8553,7 +8560,7 @@ document.addEventListener("click", e => {
   }
   if (d.setw){ S.pw = parseFloat(d.setw); S.touched.pw = true; S.pwEst = true; render(); return; }
   if (d.print){ try { window.print(); } catch (err) {} return; }
-  if (d.qpick){ S.qOpen = true; let c = qSaved(); S.qmsg = ""; if (c.includes(d.qpick)) c = c.filter(x=>x!==d.qpick); else if (c.length >= 3) S.qmsg = "Three are already chosen — remove one first."; else c = [...c, d.qpick]; store.set("quick", c); render(); return; }
+  if (d.qpick){ S.qOpen = true; let c = qSaved(); S.qmsg = ""; if (c.includes(d.qpick)) c = c.filter(x=>x!==d.qpick); else if (c.length >= 9) S.qmsg = "Nine are already chosen — remove one first."; else c = [...c, d.qpick]; store.set("quick", c); render(); return; }
   if (d.qreset){ store.set("quick", null); S.qmsg = ""; render(); return; }
   if (d.tilestyle){ store.set("tiles", d.tilestyle); render(); return; }
   if (d.lcdpick){ store.set("lcd", d.lcdpick); applyLcd(); render(); return; }
