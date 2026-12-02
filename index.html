@@ -1042,7 +1042,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.198.0";
+const APP_VERSION = "2.199.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3896,7 +3896,7 @@ const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 gaCards.pnote = () => { const txt = premedText();
   return `<div class="card"><h2>2. Pre-op note</h2>${pm2Draft()}
-  <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>. Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p>
+  <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p> <details class="ndet"><summary>What fills in by itself</summary><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
   ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}
   ${pnField("allergy")}${pnField("dent")}
   <div class="pnf"><span class="sub">Pain score · PONV history</span><div class="pnrow">${pnSmall("pain","Pain score","0–10")}<span class="pned"><span>PONV history</span>${seg("pnPonv",[["Y","Y"],["N","N"]])}</span></div></div>
@@ -7178,6 +7178,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.199","Pre-op note: the list of what fills in by itself is now under \"What fills in by itself\"; the never-type-identifiers line stays visible."],
   ["2.198","ASA physical status: the long child example lists now sit under \"Child examples\" below the table, so the adult classes fit on one screen."],
   ["2.197","Tidier cards: sources are now one grey line at the bottom of each card; a table label (\"Doses · the weight used…\", \"Doses for 10 kg\", \"Equipment\") shows once per card; tube sizes show the unit on the number (7.0–7.5 mm)."],
   ["2.196","Easier to read: the grey rule line under each drug is no longer bold (the weight used stays bold); desktop text now grows evenly; desktop and iPad tables line up their columns; MAC-by-age label no longer cut off on iPhone; small buttons and links are easier to tap; one line spacing and heading size across cards."],
