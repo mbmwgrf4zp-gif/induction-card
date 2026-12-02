@@ -183,6 +183,18 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .seg button{flex:1 1 auto;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 var(--s3);font-size:var(--fs-sm);font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--gc);color:var(--on);border-color:var(--gc);font-weight:700}
 .emtabs{margin-top:0;flex-wrap:nowrap}
+/* v2.204 (owner-picked mock A, 2 Dec 2026): optional "Glass look" (About → Preferences, off by default). Only the section tabs:
+   a frosted pill bar that stays at the top while the card scrolls under it. Cards and doses stay solid.
+   Solid again if the phone asks for Reduce Transparency or the browser cannot blur. */
+:root{--glass-bg:color-mix(in srgb,var(--card) 62%,transparent);--glass-edge:rgba(255,255,255,.6);--glass-hi:rgba(255,255,255,.75);--glass-sh:0 8px 24px rgba(0,0,0,.10)}
+:root[data-theme="dark"]{--glass-bg:color-mix(in srgb,var(--card) 60%,transparent);--glass-edge:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.18);--glass-sh:0 8px 24px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass-bg:color-mix(in srgb,var(--card) 60%,transparent);--glass-edge:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.18);--glass-sh:0 8px 24px rgba(0,0,0,.35)}}
+html.glass .seg.emtabs{position:sticky;top:8px;z-index:6;margin:0 4px var(--s3);padding:5px;gap:4px;border-radius:999px;background:var(--glass-bg);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)}
+html.glass .seg.emtabs button{border-radius:999px;background:transparent;border-color:transparent}
+html.glass .seg.emtabs button[aria-pressed="true"]{background:var(--gc);border-color:var(--gc)}
+html.glass .content:has(.seg.emtabs) .gside.slim{top:72px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.glass .seg.emtabs{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){html.glass .seg.emtabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .emtabs button{flex:1 1 0;padding:0 var(--s1);min-width:0}
 .emtabs button{min-height:48px;font-size:var(--fs-base)}
 .emtabs.six{flex-wrap:wrap}@media (min-width:700px){.emtabs.six{flex-wrap:nowrap}.emtabs.five.six button{flex:1 1 0}}.emtabs.five.six button{flex:1 1 30%;font-size:var(--fs-sm);padding:0 var(--s1)}.acchead{margin:var(--s4) 2px var(--s1)}.rellink{display:block;width:calc(100% - 2*var(--s4));box-sizing:border-box;text-align:left;margin-top:var(--s3);padding:var(--s2) var(--s3);border:1px dashed var(--line);border-radius:var(--r-sm);background:none;color:var(--muted);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer}.emtabs.five{gap:4px}.emtabs.five button{font-size:var(--fs-xs);padding:0 2px;letter-spacing:-.01em}
@@ -1054,7 +1066,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.203.0";
+const APP_VERSION = "2.204.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7202,6 +7214,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.204","New option: About → Preferences → Glass look. Turns the section tabs into a frosted bar that stays at the top while you scroll the card. Off by default; cards and doses stay solid."],
   ["2.203","LSCS spinal syringe now looks 3D: a shaded glass barrel and a rubber stopper with its plunger that slides with the total volume when you change the height. Same numbers."],
   ["2.202","Block finder: List and Hide 3D now sit on the 3D figure (bottom left), the schematic note is a caption on the figure, \"Tap where you operate\" shows in a dashed box with a hand icon, and the child link is a tidy row."],
   ["2.201","Epidural, CSE and Failed block cards: the \"Expected\" note is now under a collapsible so the complications list starts higher."],
@@ -7413,7 +7426,7 @@ screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.
   <section class="ahero"><div class="ahtop"><span class="ahico">${svg("capno")}</span><div><div class="ahname">Induction Card</div><div class="ahtag">Every dose for your patient — offline</div></div><span class="ahver mono">v${APP_VERSION}</span></div>
     <div class="ahmon"><div style="--c:#f472b6"><span>LSCS spinal</span><b>2.2</b></div><div style="--c:#22d3ee"><span>LA max</span><b>140</b></div><div style="--c:#fbbf24"><span>Adult ETT</span><b>7.0</b></div></div>
     <p class="ahnote">Sample readings</p></section>
-  <section class="card"><h2>Preferences</h2><label class="twake"><input type="checkbox" data-haptic="1" ${store.get("haptic", true) ? "checked" : ""}> Vibrate on each − / + tap <span class="sub">(Android; iPhone with iOS 18 or later)</span></label></section>
+  <section class="card"><h2>Preferences</h2><label class="twake"><input type="checkbox" data-haptic="1" ${store.get("haptic", true) ? "checked" : ""}> Vibrate on each − / + tap <span class="sub">(Android; iPhone with iOS 18 or later)</span></label><label class="twake"><input type="checkbox" data-glass="1" ${store.get("glass", false) ? "checked" : ""}> Glass look <span class="sub">(frosted section tabs that stay at the top while you scroll)</span></label></section>
   <div class="aind"><span>✓ Works offline</span><span>✓ Private by design</span><span>✓ Free, no login</span></div>
   <p class="afacts">${aboutFacts()}</p>
   <p class="aintro">A patient-specific reference for anaesthetists through the whole peri-operative journey — calculations, drug doses, crisis steps and practical guidance in one offline app, adapted to Malaysian practice.</p>
@@ -8452,6 +8465,7 @@ document.addEventListener("change", e => { const el = e.target; if (!el.dataset)
   if (el.dataset.tmrremind){ const t = tmrState(); t.nm.remind = +el.value || 0; tmrSave(t); render(); }
   if (el.dataset.tmrwake){ store.set("wake", el.checked); tmrWake(); }
   if (el.dataset.haptic){ store.set("haptic", el.checked); if (el.checked) HAPTIC(); }
+  if (el.dataset.glass){ store.set("glass", el.checked); applyGlass(); }
   if (el.dataset.tmrshow){ const v = store.get("timerShow", {}); v[el.dataset.tmrshow] = el.checked; store.set("timerShow", v); render(); }
   if (el.dataset.abxmin){ store.set("abxMin", +el.value); render(); } });
 document.addEventListener("click", e => {const b=e.target.closest&&e.target.closest("[data-nfconfirm],[data-nfreset],[data-nfnorx]");if(!b)return;if(b.dataset.nfreset)S.nf={};else if(b.dataset.nfnorx){const f=S.nf=S.nf||{};f.noRx=!f.noRx;if(f.noRx)delete f.rx;}else if(isNeo()&&!S.pwEst){(S.nf=S.nf||{}).confirm=nfFingerprint();}render();});
@@ -8588,7 +8602,7 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else location.hash = "#about"; return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
@@ -8665,6 +8679,7 @@ document.addEventListener("change", e => {
   if (isNaN(v)) v = S[k];
   S[k] = clamp(v, +el.dataset.min, +el.dataset.max); render();
 });
+function applyGlass(){ document.documentElement.classList.toggle("glass", !!store.get("glass", false)); }
 function applyTheme(){ const t=store.get("theme","auto"); if (t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
 window.addEventListener("hashchange", onHash);
 let wideNow = isWide(); window.addEventListener("resize", () => { if (isWide() !== wideNow){ wideNow = isWide(); render(); } });
@@ -8676,7 +8691,7 @@ document.addEventListener("keydown", e => {
     if ((location.hash||"#home") !== "#home") location.hash = "#home"; return; }
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
-applyTheme(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } render();
+applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } render();
 CLIN0 = clinSnap(); CLIN0.__t = {};
 if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) OFFLINE = "na";
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
