@@ -268,7 +268,7 @@ td.hl .gml,td.hl .gml .nw{font-size:1rem}td.hl .sub .nw{font-size:1rem}   /* v2.
 .dfor{display:none}
 @media screen and (max-width:699px){
   .dfor{display:block;margin:var(--s2) 2px 0;font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
-  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}.dfor.dforrep{display:none}
+  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}.dfor.dforrep{display:none}.content details.acc .protorev{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2)}
   table.dt,table.dt>tbody{display:block}
   table.dt tr.dth{display:none}
   table.dt tr[data-dr]{display:grid;grid-template-columns:minmax(38%,1fr) minmax(0,max-content);grid-template-areas:"name dose" "rule rule" "note note";column-gap:var(--s3);padding:var(--s3) var(--s1);border-bottom:1px solid var(--line)}
@@ -1066,7 +1066,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.205.0";
+const APP_VERSION = "2.206.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1091,7 +1091,7 @@ function protoSrc(inNotes){
   const past = new Date() > new Date(PROTO.review+"T00:00:00");
   if (inNotes) return past ? `<div class="sub">⚠ Protocol review date (1 Sep 2026) has passed — check for a newer version.</div>` : "";   // v2.161.1: shown inside Notes
   return src(esc(PROTO.name)+" · review due 1 Sep 2026") +
-    (past ? `<div class="warn">⚠ Protocol review date (1 Sep 2026) has passed — check for a newer version.</div>` : "");
+    (past ? `<div class="sub protorev">⚠ Protocol review date (1 Sep 2026) has passed — check for a newer version.</div>` : "");   // v2.206: small grey line next to the source (owner: not a safety box)
 }
 function unv(what, why){ return `<div class="unv"><b>UNVERIFIED — HIDDEN.</b> ${what}<br><span>${why}</span></div>`; }
 function seg(key, opts){
@@ -7218,6 +7218,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.206","The yellow \"Protocol review date has passed\" box is gone from each protocol card; the same words now sit as a small grey line by the source at the bottom."],
   ["2.205","Vibration and Glass look moved from About to Customise (with the other look settings). Reset all now also resets them."],
   ["2.204","New option: About → Preferences → Glass look. Turns the section tabs into a frosted bar that stays at the top while you scroll the card. Off by default; cards and doses stay solid."],
   ["2.203","LSCS spinal syringe now looks 3D: a shaded glass barrel and a rubber stopper with its plunger that slides with the total volume when you change the height. Same numbers."],
