@@ -882,7 +882,19 @@ select[data-stc]{font-size:0.9375rem;display:block;width:100%;max-width:100%;min
 .bfb{border-radius:var(--r-sm);padding:10px 12px;background:var(--bg);display:grid;gap:2px}.bfb.first{background:var(--gc-soft)}
 .bftag{font-size:0.8125rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gc)}.fbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.fbin{display:flex;flex-direction:column;gap:2px;font-size:0.875rem;color:var(--muted)}.fbin small{font-size:0.8125rem}.fbin input{font:inherit;font-size:1.0625rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%;box-sizing:border-box}.bfopl{margin:var(--s2) 0;padding:var(--s2) var(--s3);border-left:4px solid var(--gc);background:var(--card);border-radius:var(--r-sm)}.bfrole{display:block;font-size:0.8125rem;font-weight:700;color:var(--muted)}.bfrole.rs{color:var(--gc)}.bfrole.rx{color:var(--warn-ink)}
 .bfo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.bfn{font-weight:700;font-size:1rem;color:var(--gc);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.bfempty{margin:0;font-size:0.9375rem}.bfd{font-weight:700;font-size:1.25rem;white-space:nowrap}.bfw{font-size:0.875rem;color:var(--muted)}.bfw.bfc{color:var(--ink)}
+.bfn{font-weight:700;font-size:1rem;color:var(--gc);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.bfempty{margin:0;font-size:0.9375rem}
+/* v2.202 (owner-picked mock C, 2 Dec 2026): List / Hide 3D float on the figure, schematic note as a caption on it, empty state as a dashed box, child link as a row */
+.bfcap{position:absolute;left:12px;right:12px;top:6px;text-align:center;font-size:0.8125rem;line-height:1.35;color:var(--muted);pointer-events:none}
+.bfcap{transition:opacity .4s}.bfhint:not(.gone)~.bfcap{opacity:0}
+.bfbar{position:absolute;left:8px;bottom:8px;right:60px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;pointer-events:none}
+.bfbar>*{pointer-events:auto}.bfbar .bfwhole{position:static}
+.bfbtns{display:flex;gap:6px;flex-wrap:wrap}
+.bfov{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);font:600 0.875rem var(--font-sans);box-shadow:0 1px 3px rgba(0,0,0,.12);cursor:pointer}
+.bfov svg{color:var(--gc)}
+.bfempty{display:flex;gap:10px;align-items:center;border:1.5px dashed color-mix(in srgb,var(--gc) 45%,var(--line));border-radius:12px;padding:12px 14px;color:var(--ink)!important;background:color-mix(in srgb,var(--gc) 5%,var(--card))}
+.bfempty svg{flex:none;color:var(--gc)}
+.bfkid{display:flex!important;align-items:center;gap:10px;width:100%;margin-top:var(--s2);padding:10px 12px!important;border:1px solid var(--line)!important;border-radius:12px;color:var(--ink)!important;font-weight:600!important;font-size:0.9375rem!important;min-height:52px!important;background:var(--card)!important}
+.bfkid svg{flex:none;color:var(--g-paeds)}.bfkid small{display:block;font-weight:400;color:var(--muted);font-size:0.8125rem}.bfkid .bfch{margin-left:auto;color:var(--muted);font-size:1.0625rem}.bfd{font-weight:700;font-size:1.25rem;white-space:nowrap}.bfw{font-size:0.875rem;color:var(--muted)}.bfw.bfc{color:var(--ink)}
 /* v2.159.2 desktop: compact patient fields (wide screen + mouse / trackpad) */
 .ptile .stag.dsk{display:none}.smpnote{display:none;font-size:var(--fs-xs);color:var(--warn-ink);margin-top:4px}.smpnote::before{content:"Dashed = sample value \2014  type the patient\2019s own."}
 @media (min-width:900px) and (pointer:fine){
@@ -1042,7 +1054,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.201.0";
+const APP_VERSION = "2.202.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5600,8 +5612,8 @@ function bfOpsList(){ const q = (S.bfq || "").trim().toLowerCase(); if (!q) retu
   return hits.length ? hits.map(([o, i]) => `<button class="bfopb" data-bfop="${i}">${o[0]} <span class="sub">→ ${BF_REG[o[1]].t}</span></button>`).join("") : `<p class="sub" style="margin:4px 0">No match — tap the body or use the list.</p>`; }
 function bfPanel(){
   const sel = S.bf && BF_REG[S.bf.reg] ? S.bf : null;
-  if (!sel && BF.st.zone && bf3d()) return `<p class="sub bfempty">Now tap the exact spot on the ${BF.st.zone.z === "upper" ? "arm" : BF.st.zone.z === "lower" ? "leg" : "trunk"} — or Whole body to go back.</p>`;
-  if (!sel) return `<p class="sub bfempty">${bf3d() && glAvail() && !BF.st.nogl ? "Tap" : "Pick"} where you operate — the suggested blocks appear here.</p>`;
+  if (!sel && BF.st.zone && bf3d()) return `<p class="sub bfempty"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L5.5 14a2 2 0 0 1 3.2-2.4L9 12"/></svg><span>Now tap the exact spot on the ${BF.st.zone.z === "upper" ? "arm" : BF.st.zone.z === "lower" ? "leg" : "trunk"} — or Whole body to go back.</span></p>`;
+  if (!sel) return `<p class="sub bfempty"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L5.5 14a2 2 0 0 1 3.2-2.4L9 12"/></svg><span>${bf3d() && glAvail() && !BF.st.nogl ? "Tap" : "Pick"} where you operate — the suggested blocks appear here.</span></p>`;
   const r = BF_REG[sel.reg], side = sel.side ? sel.side + " " : "";
   const nx = r.nx && findEntry(CARD_IDS[r.nx[0]]), op = S.bfOp != null && BF_OPS[S.bfOp] && BF_OPS[S.bfOp][1] === sel.reg ? BF_OPS[S.bfOp] : null, matched = op?.[4] || [];
   const regional = r.blocks.filter(title => !matched.includes(title));
@@ -5621,15 +5633,15 @@ raCards.finder = () => { const can = glAvail() && !BF.st.nogl, on = can && bf3d(
   <div class="bfops"><div class="searchbox">${svg("search")}<input id="bfq" class="search" type="search" placeholder="Operation, e.g. TKA, mastectomy" autocomplete="off" value="${esc(S.bfq || "")}"></div><div id="bfopsr">${bfOpsList()}</div></div>
   <div class="bffig"><div class="bfin"><div class="bfleft">
   ${on ? `<div class="bfstage" id="bfstage"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body to zoom in</div>
-    <button class="bfwhole" data-bfwhole="1"${BF.st.zone || S.bf ? "" : " hidden"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Whole body</button>
-    <button class="bfturn" data-bfturn="1" aria-label="Turn the figure: front, side, back" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
-  <p class="sub bfschem">Schematic — not exact nerve boundaries or guaranteed block spread.</p>
-  <div class="bfrow bfquiet"><button class="bflink bfmute" data-bflist="1" aria-expanded="${!!S.bfList}">${S.bfList ? "Hide list" : "List"}</button><span class="bfsep">·</span><button class="bflink bfmute" data-bf3d="off">Hide 3D</button></div>`
+    <button class="bfturn" data-bfturn="1" aria-label="Turn the figure: front, side, back" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+    <div class="bfcap">Schematic — not exact nerve boundaries or guaranteed block spread.</div>
+    <div class="bfbar"><div class="bfbtns"><button class="bfov" data-bflist="1" aria-expanded="${!!S.bfList}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>${S.bfList ? "Hide list" : "List"}</button><button class="bfov" data-bf3d="off"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/><path d="M3 3l18 18"/></svg>Hide 3D</button></div>
+    <button class="bfwhole" data-bfwhole="1"${BF.st.zone || S.bf ? "" : " hidden"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Whole body</button></div></div>`
     : `${can ? `<div class="bfshowrow"><button class="bfshow" data-bf3d="on">Show 3D figure</button></div>` : ""}${fail ? `<p class="sub bfnote">3D turned off on this device after a problem.</p>` : ""}`}
   </div><div class="bfright">
   <div class="bfchips" id="bfchips"${on && !S.bfList ? " hidden" : ""}>${BF_ORDER.map(k => `<button data-bfreg="${k}" aria-pressed="${!!(S.bf && S.bf.reg === k)}"><span class="bfdot" style="background:${BF.regColor(k)}"></span>${BF_REG[k].t}</button>`).join("")}</div>
   <div class="bfpanel">${bfPanel()}</div>
-  <button class="rellink bfkid" data-id="paeds-blocks-which-block-paeds" data-open="2. Which block" data-g="paeds" data-tab="blocks">Child? → Paeds blocks (doses by weight) ›</button></div></div></div>
+  <button class="rellink bfkid" data-id="paeds-blocks-which-block-paeds" data-open="2. Which block" data-g="paeds" data-tab="blocks"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-4h12l-2 4v6"/></svg><span>Child? → Paeds blocks <small>(doses by weight)</small></span><span class="bfch">›</span></button></div></div></div>
   ${src("Each block card names the NYSORA page it was checked against. 3D body: MakeHuman base mesh (CC0), schematic.")}</div>`; };
 
 /* the figure: smooth-blended body parts (signed distance field) drawn in a WebGL shader; one canvas reused across redraws */
@@ -7178,6 +7190,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.202","Block finder: List and Hide 3D now sit on the 3D figure (bottom left), the schematic note is a caption on the figure, \"Tap where you operate\" shows in a dashed box with a hand icon, and the child link is a tidy row."],
   ["2.201","Epidural, CSE and Failed block cards: the \"Expected\" note is now under a collapsible so the complications list starts higher."],
   ["2.200","Dermatomes: the note about how the diagram is drawn is now under \"About the diagram\"; \"Tap the body to pick a level\" stays visible."],
   ["2.199","Pre-op note: the list of what fills in by itself is now under \"What fills in by itself\"; the never-type-identifiers line stays visible."],
