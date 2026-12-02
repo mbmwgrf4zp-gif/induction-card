@@ -1042,7 +1042,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.197.0";
+const APP_VERSION = "2.198.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4045,7 +4045,8 @@ const ASA_TXT = [["1","Healthy","Non-smoker, no or minimal alcohol"],["2","Mild 
 gaCards.asa = () => `<div class="card"><h2>ASA physical status</h2>${preDraft()}
   ${seg("asa", ASA_TXT.map(([n])=>[n,"ASA "+n]))}
   <div class="txck">${tog("pre","asaE","<b>E</b> — emergency (delay would increase threat to life or body part)")}</div>
-  <table>${ASA_TXT.map(([n,t,e])=>`<tr class="${S.asa===n?"hl":""}"><td><b>${n}</b></td><td>${t}${e?`<div class="sub">${e}</div>`:""}${ASA_CHILD[n]?`<div class="sub"><b>Child:</b> ${ASA_CHILD[n]}</div>`:""}</td></tr>`).join("")}</table>
+  <table>${ASA_TXT.map(([n,t,e])=>`<tr class="${S.asa===n?"hl":""}"><td><b>${n}</b></td><td>${t}${e?`<div class="sub">${e}</div>`:""}</td></tr>`).join("")}</table>
+  <details class="ndet"><summary>Child examples</summary>${ASA_TXT.filter(([n])=>ASA_CHILD[n]).map(([n])=>`<p class="sub"><b>ASA ${n} · Child:</b> ${ASA_CHILD[n]}</p>`).join(" ")} </details>
   ${src("ASA Physical Status Classification System (2020 adult and paediatric examples; local paediatric manual).")}</div>`;
 const METS = [["lt4","&lt; 4 METs","Self-care, walking indoors or slowly on the flat; cannot climb 2 flights of stairs"],["4","4–10 METs","Climbs 2 flights of stairs or walks uphill; heavy housework; golf, dancing, doubles tennis"],["gt10","&gt; 10 METs","Strenuous sport: swimming, singles tennis, football, running"]];
 const DASI = [["a","Take care of yourself (eat, dress, bathe, toilet)",2.75],["b","Walk indoors, such as around the house",1.75],["c","Walk a block or two on level ground",2.75],["d","Climb a flight of stairs or walk up a hill",5.5],["e","Run a short distance",8],
@@ -7177,6 +7178,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.198","ASA physical status: the long child example lists now sit under \"Child examples\" below the table, so the adult classes fit on one screen."],
   ["2.197","Tidier cards: sources are now one grey line at the bottom of each card; a table label (\"Doses · the weight used…\", \"Doses for 10 kg\", \"Equipment\") shows once per card; tube sizes show the unit on the number (7.0–7.5 mm)."],
   ["2.196","Easier to read: the grey rule line under each drug is no longer bold (the weight used stays bold); desktop text now grows evenly; desktop and iPad tables line up their columns; MAC-by-age label no longer cut off on iPhone; small buttons and links are easier to tap; one line spacing and heading size across cards."],
   ["2.195","Quick tiles: 10 more to choose from (Edit next to Quick) — ABG analysis, tranexamic acid, noradrenaline, phenylephrine, allowable blood loss, PONV (Apfel), paeds RSI, uterotonics, fasting and opioid conversion. Each shows the same number as its card and opens it. (checked)"],
