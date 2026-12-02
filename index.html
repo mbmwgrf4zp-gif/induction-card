@@ -1026,7 +1026,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.190.0";
+const APP_VERSION = "2.191.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7122,6 +7122,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.191","Tabs no longer open with a grey hint line repeating the card order, so the first card sits higher. Paediatric Blocks and Regional Trunk keep one yellow line: \"Blocks add up: check the LA maximum first.\" Paediatric Induction links to Maintenance."],
   ["2.190","On phones, the \"Also here\" links at the top of a tab (Also, Safety, Intra-op, If GA, Prepare, During) are one row you swipe sideways, so the cards start higher. A › at the right shows there are more."],
   ["2.189","Safety fixes: every maximum, ceiling or \"up to\" figure is rounded down, never up (13 figures); paediatric analgesia keeps obesity dosing for the case when patient details change, holding doses until you re-enter the ideal weight (checked)."],
   ["2.188","Intra-op analgesia, Regional tab: the bupivacaine maximum is now rounded down like the LA calculator (72 kg: 140 mg, was shown 145 mg) (checked)."],
@@ -7595,7 +7596,7 @@ const GROUPS = [
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"lower", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Lower", input:()=>gaInputs(), hint:"Hip → foot.", cards:[["Fascia iliaca (suprainguinal)","1. Fascia iliaca"],["PENG","2. PENG"],["Femoral","3. Femoral"],["Adductor canal","4. Adductor canal"],["Popliteal sciatic","5. Popliteal sciatic"],["iPACK","6. iPACK"],["Ankle block","7. Ankle block"],["Lateral femoral cutaneous (LFCN)","8. Lateral femoral cutaneous"],["Obturator","9. Obturator"],["Genicular","10. Genicular"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
-   {id:"trunk", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Trunk", input:()=>gaInputs(), hint:"Chest → abdomen. Bilateral blocks: check the calculator.", cards:[["Erector spinae (ESP)","1. Erector spinae (ESP)"],["Serratus anterior","2. Serratus anterior"],["Rectus sheath","3. Rectus sheath"],["TAP","4. TAP"],["PECS II","5. PECS II"],["Thoracic paravertebral","6. Thoracic paravertebral"],["Quadratus lumborum (QL)","7. Quadratus lumborum (QL)"],["Ilioinguinal / iliohypogastric","8. Ilioinguinal / iliohypogastric"]],
+   {id:"trunk", safety:"Blocks add up: check the LA maximum first.", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Trunk", input:()=>gaInputs(), hint:"Chest → abdomen. Bilateral blocks: check the calculator.", cards:[["Erector spinae (ESP)","1. Erector spinae (ESP)"],["Serratus anterior","2. Serratus anterior"],["Rectus sheath","3. Rectus sheath"],["TAP","4. TAP"],["PECS II","5. PECS II"],["Thoracic paravertebral","6. Thoracic paravertebral"],["Quadratus lumborum (QL)","7. Quadratus lumborum (QL)"],["Ilioinguinal / iliohypogastric","8. Ilioinguinal / iliohypogastric"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
    ...(FINDER_ON ? [{id:"finder", label:"Finder", input:()=>gaInputs(), autoOpen:true, noHint:true,
     cards:[["Block finder","1. Block finder"]], links:[["LA toxicity (LAST)","adult","LA toxicity"]]}] : [])], cards:[]},
@@ -7605,7 +7606,7 @@ const GROUPS = [
       ["Ex-prem: apnoea risk & admission","6. Ex-prem: apnoea risk & admission"],["Congenital conditions (A–Z)","7. Congenital conditions (A–Z)"],["Dehydration (child)","8. Dehydration"]],
     links:[]},
    {id:"ind", label:"Induction", input:()=>pInputs(true), hint:"Airway kit → drugs & relaxants → RSI. Maintenance and lines are under Intra-op.",
-    seeLabel:"Intra-op", see:[["paeds-ind-ketamine-anaesthesia","Ketamine short cases"],["paeds-ind-tiva-model-check","TIVA & propofol targets"],["paeds-ind-remifentanil","Remifentanil"],["paeds-ind-ventilation","Ventilation"],["paeds-ind-one-lung-ventilation-storz","One-lung ventilation"],["paeds-ind-double-lumen-cvc","Central line (CVC)"]],
+    seeLabel:"Intra-op", see:[["paeds-intra-maintenance-4-2-1","Maintenance"],["paeds-ind-ketamine-anaesthesia","Ketamine short cases"],["paeds-ind-tiva-model-check","TIVA & propofol targets"],["paeds-ind-remifentanil","Remifentanil"],["paeds-ind-ventilation","Ventilation"],["paeds-ind-one-lung-ventilation-storz","One-lung ventilation"],["paeds-ind-double-lumen-cvc","Central line (CVC)"]],
     cards:["§Airway",["Paeds ETT","1. Tube: size, depth, blade, suction"],["Paeds airway kit: NPA, HMEF, bag","2. Airway kit: NPA, HMEF, bag"],
       "§Drugs",["Paeds induction drugs & relaxants","3. Induction drugs & relaxants"],["RSI (child)","4. RSI (child)"],"§No IV access",["Paeds IM doses (no IV access)","5. No IV access: IM doses"]],
     links:[["Laryngospasm","paeds","Laryngospasm"],["Paeds bronchospasm","paeds","Bronchospasm"],["Paeds anaphylaxis","paeds","Anaphylaxis"]]},
@@ -7618,7 +7619,7 @@ const GROUPS = [
       "§Drugs",["Paeds intra-op drugs","10. Intra-op drugs"],["Inotropes (50 mL syringe)","11. BP, pressors & inotropes"],["Paeds resuscitation","12. Bicarbonate & resuscitation"],["Paeds antibiotic prophylaxis","13. Antibiotic prophylaxis"],
       "§Other",["Keeping warm","14. Keeping warm"]],
     links:[["Paeds massive transfusion","paeds","Massive transfusion"],["Paeds malignant hyperthermia","paeds","Malignant hyperthermia"],["Paeds cardiac arrest","paeds","Cardiac arrest"]]},
-   {id:"blocks", label:"Blocks", input:()=>pInputs(), hint:"Check the LA maximum first; doses from several blocks add up.",
+   {id:"blocks", label:"Blocks", safety:"Blocks add up: check the LA maximum first.", input:()=>pInputs(), hint:"Check the LA maximum first; doses from several blocks add up.",
     cards:["§Plan",["Paeds LA dose calculator","1. LA dose calculator (child)"],["Which block (paeds)","2. Which block"],
       "§Central",["Caudal block","3. Caudal"],["Paeds lumbar / thoracic epidural","4. Lumbar / thoracic epidural"],["Neonatal / infant spinal","5. Neonatal / infant spinal"],
       "§Peripheral",["Ilioinguinal block","6. Ilioinguinal"],["Penile block","7. Penile"],["Block volumes (paeds)","8. Volumes for other blocks"],["Intrapleural block","9. Intrapleural"]],
@@ -8180,11 +8181,11 @@ function groupScreen(g){
     const rows = (neo ? `<details class="ndet neo-quick" ${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain">` + (tab.top ? tab.top() : "") +
-      (tab.cards.length ? (tab.noHint ? "" : `<div class="hint">${tab.hint || "Tap a heading to open it."}${isWide()?" Several can be open at once.":""}</div>`) + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
+      (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + `</div></div>` + disc;
   }
   return head(g.name,"home",g.id) + sbox + (g.calc ? g.calc() : "") + (g.weight ? `<div class="card">${pInputs()}</div>` : "") +
-    (g.cards.length?`<div class="hint">Tap a heading to open it.</div>`:"") + acc(g.cards, null) + disc;
+    acc(g.cards, null) + disc;
 }
 const GKW = {premed:" premed pre-op preop pre-operative assessment clinic", ga:" ga general anaesthesia anesthesia", regional:" ra regional anaesthesia anesthesia block",
   paeds:" paeds paediatric pediatric child", obs:" obstetric obs pregnant pregnancy", tx:" kidney renal transplant ktx"};
