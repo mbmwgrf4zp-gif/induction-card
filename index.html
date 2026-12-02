@@ -1042,7 +1042,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.200.0";
+const APP_VERSION = "2.201.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5358,7 +5358,7 @@ raCards.sbyb = () => `<div class="card"><h2>Stop Before You Block &amp; safe inj
 // v2.136 neuraxial "When to escalate": shared by Epidural, CSE and Failed / patchy block
 const NEURAX_ESC_CHECKED = true;   // checked by author 25 Nov 2026;
 const neuraxEsc = () => `<div class="nxesc">${NEURAX_ESC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — When to escalate (v2.136). Compare with your references before use.</div>`}<h3 style="margin-top:0">When to escalate</h3>
-  <p class="sub"><b>Expected:</b> numbness and leg weakness within the planned levels that wear off as the drug should; some hypotension; itch or urinary retention with neuraxial opioid.</p>
+  <details class="ndet"><summary>Expected (not a complication)</summary> <p class="sub"><b>Expected:</b> numbness and leg weakness within the planned levels that wear off as the drug should; some hypotension; itch or urinary retention with neuraxial opioid.</p></details>
   <p style="margin:var(--s2) 0 var(--s1)"><b>Urgent review now — don't wait for it to wear off:</b></p>
   <ul><li>New, increasing or one-sided leg weakness, or a dense motor block on a low-dose analgesic infusion</li>
   <li>A block lasting longer than the drug should</li>
@@ -7178,6 +7178,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.201","Epidural, CSE and Failed block cards: the \"Expected\" note is now under a collapsible so the complications list starts higher."],
   ["2.200","Dermatomes: the note about how the diagram is drawn is now under \"About the diagram\"; \"Tap the body to pick a level\" stays visible."],
   ["2.199","Pre-op note: the list of what fills in by itself is now under \"What fills in by itself\"; the never-type-identifiers line stays visible."],
   ["2.198","ASA physical status: the long child example lists now sit under \"Child examples\" below the table, so the adult classes fit on one screen."],
