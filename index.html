@@ -183,6 +183,20 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .seg button{flex:1 1 auto;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 var(--s3);font-size:var(--fs-sm);font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--gc);color:var(--on);border-color:var(--gc);font-weight:700}
 .emtabs{margin-top:0;flex-wrap:nowrap}
+.content details.acc .protorev{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2)}
+/* v2.209: bolus→infusion boxes (all widths) */
+.content details.acc table.dt tr.thn>td.hl .nw{font-size:1rem}.content details.acc table.dt tr.thn .dn{color:var(--muted);font-size:.9375rem}
+@media (min-width:390px){.content details.acc table.dt tr.thn>td.hl{white-space:nowrap}}
+.content details.acc table.dt tr.pr1>td,.content details.acc table.dt tr.thn>td{background:color-mix(in srgb,var(--gc) 6%,var(--card))}
+.content details.acc table.dt tr.pr1>td{border-bottom:1px dashed color-mix(in srgb,var(--gc) 40%,var(--line))!important}
+.content details.acc table.dt tr.thn>td{border-bottom:8px solid var(--card)!important}
+.content details.acc table.dt tr.pr1>td:first-child{border-top-left-radius:12px}.content details.acc table.dt tr.pr1>td:last-child{border-top-right-radius:12px}
+.content details.acc table.dt tr.thn>td:first-child{border-bottom-left-radius:12px}.content details.acc table.dt tr.thn>td:last-child{border-bottom-right-radius:12px}
+@media (max-width:699px){.content details.acc table.dt tr.pr1,.content details.acc table.dt tr.thn{background:color-mix(in srgb,var(--gc) 6%,var(--card));padding-left:12px;padding-right:12px}
+  .content details.acc table.dt tr.pr1>td,.content details.acc table.dt tr.thn>td{background:none;border-radius:0!important}
+  .content details.acc table.dt tr.pr1{border-radius:12px 12px 0 0;margin-top:10px;border-bottom:1px dashed color-mix(in srgb,var(--gc) 40%,var(--line))!important}
+  .content details.acc table.dt tr.pr1>td{border-bottom:0!important}
+  .content details.acc table.dt tr.thn{border-radius:0 0 12px 12px;border-bottom:0!important;margin-bottom:4px}.content details.acc table.dt tr.thn>td{border-bottom:0!important}}
 /* v2.204 (owner-picked mock A, 2 Dec 2026): optional "Glass look" (Customise → Glass look since v2.205, off by default). Only the section tabs:
    a frosted pill bar that stays at the top while the card scrolls under it. Cards and doses stay solid.
    Solid again if the phone asks for Reduce Transparency or the browser cannot blur. */
@@ -268,7 +282,7 @@ td.hl .gml,td.hl .gml .nw{font-size:1rem}td.hl .sub .nw{font-size:1rem}   /* v2.
 .dfor{display:none}
 @media screen and (max-width:699px){
   .dfor{display:block;margin:var(--s2) 2px 0;font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
-  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}.dfor.dforrep{display:none}.content details.acc .protorev{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2)}
+  .dfor::before{content:"Doses for " attr(data-w) " kg"}.dfor.gtw::before{content:"Doses · the weight used is under each drug"}.dfor.fixw::before{content:"Fixed doses"}.dfor.eqw::before{content:"Equipment"}.dfor.dforrep{display:none}
   table.dt,table.dt>tbody{display:block}
   table.dt tr.dth{display:none}
   table.dt tr[data-dr]{display:grid;grid-template-columns:minmax(38%,1fr) minmax(0,max-content);grid-template-areas:"name dose" "rule rule" "note note";column-gap:var(--s3);padding:var(--s3) var(--s1);border-bottom:1px solid var(--line)}
@@ -1066,7 +1080,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.208.0";
+const APP_VERSION = "2.209.0";
 const APP_DATE = "2 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3436,7 +3450,17 @@ const f6Draft = () => F6_CHECKED ? "" : `<div class="warn" style="margin-top:0">
 const ET = rows => `<div class="dfor eqw"></div><div style="overflow-x:auto"><table class="dt dtx"><tr class="dth"><th>Item</th><th>Rule</th><th>Size</th></tr>${rows.join("")}</table></div>`;
 const EQ = (name, rule, val, note) => R(name, rule, val, note, "nd");
 const FT = rows => `${rtDraft()}<div class="dfor fixw"></div><div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug</th><th>When / how</th><th>Dose</th></tr>${rows.join("")}</table></div>`;
-const GT = rows => `${rtDraft()}<div class="dfor gtw"></div><div style="overflow-x:auto"><table class="dt gt dtx"><tr class="dth"><th>Drug</th><th>Rule · weight used</th><th>Dose</th></tr>${rows.join("")}</table></div>`;
+/* v2.209 (owner-picked mock B, 3 Dec 2026): a bolus row followed by a "then" infusion row is drawn as one box per drug —
+   bolus 20 px, infusion 16 px, the syringe strength moves under the infusion, badge reads "infusion". Same words and numbers. */
+const pairRows = rows => rows.map((r, i) => {
+  const isThen = x => typeof x === "string" && x.includes('<span class="dn">then</span>');
+  if (isThen(rows[i + 1])) return r.replace('<tr class="', '<tr class="pr1 ').replace(/<div class="sub dnote">[\s\S]*?<\/div>(?=<\/td>)/, "");
+  if (isThen(r)) { const mix = typeof rows[i - 1] === "string" && (rows[i - 1].match(/<div class="sub dnote">([\s\S]*?)<\/div>(?=<\/td>)/) || [])[1];
+    let t = r.replace('<tr class="', '<tr class="thn ').replace('<span class="rt">IV infusion</span>', '<span class="rt">infusion</span>');
+    if (mix) t = t.includes('<div class="sub dnote">') ? t.replace('<div class="sub dnote">', `<div class="sub dnote">${mix}<br>`) : t.replace('<span class="dn">then</span>', `<span class="dn">then</span><div class="sub dnote">${mix}</div>`);
+    return t; }
+  return r; });
+const GT = rows => `${rtDraft()}<div class="dfor gtw"></div><div style="overflow-x:auto"><table class="dt gt dtx"><tr class="dth"><th>Drug</th><th>Rule · weight used</th><th>Dose</th></tr>${pairRows(rows).join("")}</table></div>`;
 const GSRC = "Standard references: BNF, Association of Anaesthetists / SOBA obesity guidance, Miller.";
 
 function ptile(key, label, unit, min, max, stp){
@@ -7218,6 +7242,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.209","Intra-op analgesia › Adjuncts: each drug is now one box — bolus in big type, then the infusion underneath in smaller type with its syringe strength; the badge reads \"infusion\"."],
   ["2.208","FAQ no longer snaps shut when you touch or scroll: starting a scroll anywhere used to redraw the screen. FAQ also remembers which parts are open."],
   ["2.207","Consistent card labels: LSCS steps B, C and D now have the same badge as A1–A3; Neuraxial cards numbered 1–7 (was 0–6); \"Paeds\" and \"(child)\" dropped from names inside the Paeds section; \"Problem:\" used for both labour problem cards."],
   ["2.206","The yellow \"Protocol review date has passed\" box is gone from each protocol card; the same words now sit as a small grey line by the source at the bottom."],
