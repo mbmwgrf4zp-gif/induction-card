@@ -951,6 +951,10 @@ select[data-stc]{font-size:0.9375rem;display:block;width:100%;max-width:100%;min
 .nagsearch{margin:var(--s2) 0}.nagtabs{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line);margin:0 calc(-1*var(--s4)) var(--s2);padding:0 var(--s4);scrollbar-width:none}.nagtabs::-webkit-scrollbar{display:none}
 .nagtabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 8px;font-size:0.9375rem;color:var(--muted);min-height:44px}.nagtabs button.nagx{color:var(--ink)}.nagtabs button[aria-selected="true"]{color:var(--gc);border-bottom-color:var(--gc);font-weight:700}
 .naglist{display:grid;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.nagrow+.nagrow{border-top:1px solid var(--line)}.nagrt2{display:flex;align-items:stretch}.nagrt2 .nagrh{flex:1;min-width:0}.nagrt2 .favbtn{order:2;background:var(--card)}.nagrow.open .nagrt2 .favbtn{background:var(--gc-soft)}
+/* v2.219: "If it goes wrong" — solid emergency red, white buttons (owner-picked mock A); deep red / off-white in dark. Red here = route to the crisis cards (AGENTS.md 3a) */
+.emlinks{background:#b42318;border:0}.emlinks .sub{color:#fff;font-weight:700;letter-spacing:.02em}.emlinks .emlink{background:#fff;color:#b42318;border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+html[data-theme="dark"] .emlinks{background:#7f1d1d}html[data-theme="dark"] .emlinks .emlink{background:#f3eeee;color:#7f1d1d}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .emlinks{background:#7f1d1d}html:not([data-theme="light"]) .emlinks .emlink{background:#f3eeee;color:#7f1d1d}}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cfoot .shlink{margin:0;padding:0}
 .srcbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin:4px 0;border:1.5px dashed var(--muted);border-radius:999px;background:none;color:var(--muted);font:600 .8125rem var(--font-sans);cursor:pointer;position:relative}.srcbtn::after{content:"";position:absolute;inset:-4px 0}.srcbtn svg{width:16px;height:16px;flex:none}
@@ -1139,7 +1143,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.218.0";
+const APP_VERSION = "2.219.0";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7516,6 +7520,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.219","Footer strip now shows on cards opened by a tap too (it was missing). \"If it goes wrong\" box is solid red with white buttons (deep red in dark mode)."],
   ["2.218","Every open card now ends with a tinted strip: Share this card on the left, Sources on the right. Sources open as a list, one per line; Customise › Sources can show them always."],
   ["2.217","Sharing a card now sends a picture of it (card name, the chip you're on, what's inside) with a short link, e.g. …/#c/sedation-mac/kfol/tci. Older links still work. No patient details."],
   ["2.216","Card renamed \"13. Sedation – MAC\". Shared card links now say what they are, e.g. \"13. Sedation – MAC › Dexmed — Induction Card\", instead of only the app link."],
@@ -8783,6 +8788,8 @@ const shareAfterSrc = d => { if (d.querySelector(":scope > .cfoot")) return; con
     const list = document.createElement("div"); list.className = "srclist"; list.id = id; list.hidden = !open;
     list.innerHTML = `<span class="vh">Source:</span><ul>${parts.map(x => `<li>${x}</li>`).join("")}</ul>`; foot.append(list); src.remove(); }
   d.append(foot); };
+// v2.219: cards opened by a tap get the same tidy-up and footer strip as cards opened by a redraw
+document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.acc[open]") || d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }, true);
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
