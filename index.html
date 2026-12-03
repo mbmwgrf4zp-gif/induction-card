@@ -1135,7 +1135,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.216.0";
+const APP_VERSION = "2.217.0";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7509,6 +7509,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.217","Sharing a card now sends a picture of it (card name, the chip you're on, what's inside) with a short link, e.g. …/#c/sedation-mac/kfol/tci. Older links still work. No patient details."],
   ["2.216","Card renamed \"13. Sedation – MAC\". Shared card links now say what they are, e.g. \"13. Sedation – MAC › Dexmed — Induction Card\", instead of only the app link."],
   ["2.215","Sedation › Ketofol: Prepare | Mid-case. Mid-case asks only for the volume infused (and the rate, optional) and shows ketamine so far (mg, mg/kg), real propofol so far (vs what the pump shows) and ketamine now. Pump check gives the display factor (e.g. ×0.96: pump Ce 2.0 ≈ 1.92 real). Each ratio shows the ketamine that comes with propofol 1.5–4.5 mg/kg/h. Shorter wording. (checked)"],
   ["2.214","Share one card: open a card and tap \"Share this card\" at the bottom — sends a link that opens that card (and the chip you were on) on your friend's phone. No patient details in the link. Sedation › Propofol: load mL now matches the rounded mg (e.g. 74 kg: 37–70 mg = 3.7–7 mL, was 3.7–7.4 mL); Dexmed load no longer shows an mL/h rate before a real weight is entered. (checked)"],
@@ -7683,17 +7684,54 @@ const SRC_LINKS = [   // v2.154: grouped by topic; "" = no public link (summaris
 const LOCAL_SRC = ["Local blood bank guideline","Local OAS (pain service) guideline","Departmental obstetric anaesthesia protocol","Main OT departmental protocol","Local paediatric anaesthesia manual & pain / regional protocol (Nov 2025)","Local renal transplant protocol (1st ed.)","Author's own practice notes"];
 /* ---------- SHARE THIS APP ---------- */
 const APP_URL = "https://mbmwgrf4zp-gif.github.io/induction-card/";
-// v2.214: share one card. Link = APP_URL#c=<card id>[&view keys]; never any patient details. Opening it shows that card (and the chip / tab that was on screen).
-const SHARE_VIEW = {"ga-intra-sedation-mac": ["sedDrug", "kfMode"], "ga-intra-analgesia": ["ioaTab"]};
-const shareUrl = id => { const q = new URLSearchParams({c: id}); (SHARE_VIEW[id] || []).forEach(k => { if (S[k] != null && S[k] !== "") q.set(k, S[k]); }); return APP_URL + "#" + q.toString(); };
-// v2.216: what is being shared, e.g. "13. Sedation – MAC › Dexmed" (card title + the chip / tab on screen)
-const shareDesc = (id, card) => { const e = findEntry(id), t = e ? e.label : id; const sub = (SHARE_VIEW[id] || []).map(k => { const b = card && card.querySelector(`[data-seg="${k}"][aria-pressed="true"]`); return b && !b.closest("[hidden]") ? b.textContent.replace(/ref$/, "").trim() : ""; }).filter(Boolean);
+// v2.214: share one card; never any patient details. v2.217: short link #c/<short id>/<view values> (old #c=… links still open),
+// a picture of the card (owner-picked mock A, drawn here, offline) with the card name, contents and link as the caption.
+const SHARE_VIEW = {"ga-intra-sedation-mac": ["sedDrug", "kfMode", "kfStep"], "ga-intra-analgesia": ["ioaTab"]};
+const shareShort = id => { const parts = id.split("-"); for (let i = 2; i < parts.length; i++){ const s = parts.slice(i).join("-"); if (s.length < 4) break;
+    if (navEntries().filter(e => e.id === s || e.id.endsWith("-" + s)).map(e => e.id).filter((v, j, a) => a.indexOf(v) === j).length === 1) return s; }
+  return id; };
+const shareFromShort = s => { if (findEntry(s)) return findEntry(s); const ids = [...new Set(navEntries().filter(e => e.id.endsWith("-" + s)).map(e => e.id))]; return ids.length === 1 ? findEntry(ids[0]) : null; };
+const shareVis = (id, card) => (SHARE_VIEW[id] || []).map(k => { const b = card && card.querySelector(`[data-seg="${k}"][aria-pressed="true"]`); return b && !b.closest("[hidden]") ? b : null; });
+const shareUrl = (id, card) => { const vs = shareVis(id, card || document.querySelector(`details.acc[data-id="${id}"]`)).map(b => b ? b.dataset.val : "-");
+  while (vs.length && vs[vs.length - 1] === "-") vs.pop(); return APP_URL + "#c/" + [shareShort(id), ...vs].join("/"); };
+const shareDesc = (id, card) => { const e = findEntry(id), t = e ? e.label : id; const sub = shareVis(id, card).filter(Boolean).map(b => b.textContent.replace(/ref$/, "").trim());
   return t + (sub.length ? " › " + sub.join(" › ") : ""); };
-function openShared(){ const h = location.hash || ""; if (!h.startsWith("#c=")) return false;
-  const q = new URLSearchParams(h.slice(1)), e = findEntry(q.get("c") || "");
+// what is inside: the card's first chip / tab row, else its headings (max 8)
+const shareItems = card => { if (!card) return []; const row = card.querySelector(".sedchips, .seg, [role=tablist]");
+  let it = row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "").trim()) : [];
+  if (it.length < 2) it = [...card.querySelectorAll("h3")].filter(h => !h.closest("details.ndet, [hidden]")).map(h => (h.childNodes[0] && h.childNodes[0].textContent || h.textContent).trim());
+  return [...new Set(it.filter(t => t && t.length <= 32))].slice(0, 8); };
+const shareWhere = id => { const e = findEntry(id); if (!e) return ""; const g = GROUPS.find(x => x.id === e.g), tb = tabOf(e.g, e.tab); return (g ? g.name : "") + (tb ? " · " + tb.label : ""); };
+let SHARE_ICON = null; const shareIcon = () => { if (!SHARE_ICON){ SHARE_ICON = new Image(); SHARE_ICON.src = "icon-512.png"; } return SHARE_ICON; };
+function sharePicture(id, card, noIcon){   // 1200 × 630 PNG, synchronous so the share sheet keeps the tap
+  const e = findEntry(id), title = e ? bareLabel(e.label) : id, view = shareVis(id, card).filter(Boolean).map(b => b.textContent.replace(/ref$/, "").trim()).join(" › ");
+  const items = shareItems(card), where = shareWhere(id), col = (card && getComputedStyle(card).getPropertyValue("--gc").trim()) || "#0e7490";
+  const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const F = (w, s) => `${w} ${s}px 'IBM Plex Sans', sans-serif`;
+  x.fillStyle = "#0f1a1c"; x.fillRect(0, 0, W, H); x.strokeStyle = "rgba(255,255,255,.05)"; x.lineWidth = 1;
+  for (let i = 0; i < W; i += 30){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let j = 0; j < H; j += 30){ x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
+  x.fillStyle = col; x.fillRect(0, 0, 14, H);
+  const ic = shareIcon(); if (!noIcon && ic.complete && ic.naturalWidth) x.drawImage(ic, 60, 52, 64, 64);
+  x.fillStyle = "#e6f0ee"; x.font = F(700, 30); x.fillText("Induction Card", 142, 82); x.fillStyle = "#9fb3b0"; x.font = F(400, 22); x.fillText(where, 142, 112);
+  let ts = 66; x.font = F(700, ts); while (x.measureText(title).width > W - 120 && ts > 36){ ts -= 4; x.font = F(700, ts); }
+  x.fillStyle = "#fff"; x.fillText(title, 60, 210);
+  let y = 230; if (view){ x.fillStyle = "#f5b971"; x.font = F(600, 34); x.fillText(view, 60, 262); y = 300; } else y = 250;
+  x.font = F(600, 24); let cx = 60, cy = y; const ph = 24 + 25;
+  for (const t of items){ const w = x.measureText(t).width + 36; if (cx + w > W - 60){ cx = 60; cy += ph + 12; } if (cy + ph > H - 100) break;
+    x.fillStyle = "rgba(255,255,255,.06)"; x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 2; x.beginPath(); x.roundRect(cx, cy, w, ph, ph / 2); x.fill(); x.stroke();
+    x.fillStyle = "#d7e3e1"; x.fillText(t, cx + 18, cy + ph / 2 + 8.5); cx += w + 12; }
+  x.fillStyle = "#7dd3c8"; x.font = F(600, 24); x.fillText("Open the link — doses for your patient · works offline", 60, H - 50);
+  let du; try { du = c.toDataURL("image/png"); } catch (er) { if (!noIcon) return sharePicture(id, card, true); throw er; }   // file:// pages: icon taints the canvas
+  const bin = atob(du.split(",")[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new File([u], "induction-card-" + shareShort(id) + ".png", {type: "image/png"}); }
+const shareText = (id, card) => { const items = shareItems(card); return shareDesc(id, card) + " — Induction Card" + (items.length ? "\n" + items.join(" · ") : "") + "\n" + shareUrl(id, card); };
+function openShared(){ const h = location.hash || ""; let e = null, vals = {};
+  if (h.startsWith("#c=")){ const q = new URLSearchParams(h.slice(1)); e = findEntry(q.get("c") || ""); if (e) (SHARE_VIEW[e.id] || []).forEach(k => { vals[k] = q.get(k); }); }
+  else if (h.startsWith("#c/")){ const p = h.slice(3).split("/").map(decodeURIComponent); e = shareFromShort(p[0] || ""); if (e) (SHARE_VIEW[e.id] || []).forEach((k, i) => { vals[k] = p[i + 1]; }); }
+  else return false;
   if (!e){ history.replaceState(null, "", "#home"); return false; }
   const og = GROUPS.find(x => x.id === e.g); if (og && og.tabs && e.tab) S[og.tabKey] = e.tab;
-  (SHARE_VIEW[e.id] || []).forEach(k => { const v = q.get(k); if (v != null && /^[a-z0-9]{1,12}$/i.test(v)) S[k] = v; });
+  Object.entries(vals).forEach(([k, v]) => { if (v != null && v !== "-" && /^[a-z0-9]{1,12}$/i.test(v)) S[k] = v; });
   S.open = e.label; S.scrollTo = true; history.replaceState(null, "", "#g-" + e.g); return true; }
 // what a colleague receives (v2.103): the selling points first, link last
 const SHARE_TEXT = `Induction Card — free offline anaesthesia app for anaesthetists.
@@ -8882,10 +8920,12 @@ document.addEventListener("click", e => {
   if (d.restno){ const id = d.restno, keys = (id === "rcri" ? RCRI : SB_MAN).map(x => x[0]), st = S.sc[id] = S.sc[id] || {}; keys.forEach(k => { if (st[k] !== 1) st[k] = 0; }); render(); return; }
   if (d.score){ const [id,k,v] = d.score.split(":"); (S.sc[id] = S.sc[id] || {})[k] = +v; render(); return; }
   if (d.txck!==undefined){ S.txck[d.txck] = !S.txck[d.txck]; render(); return; }
-  if (d.sharecard){ const e2 = findEntry(d.sharecard), url = shareUrl(d.sharecard), sb = b, desc = shareDesc(d.sharecard, b.closest("details.acc")), msg = desc + " — Induction Card";
+  if (d.sharecard){ const card = b.closest("details.acc"), id = d.sharecard, sb = b, text = shareText(id, card);
     const done = () => { sb.dataset.done = "1"; setTimeout(() => { delete sb.dataset.done; }, 1500); };
-    const copy = () => { try { navigator.clipboard.writeText(msg + "\n" + url).then(done, () => {}); } catch (err) {} };
-    if (navigator.share) navigator.share({title: msg, text: msg, url}).catch(er => { if (er && er.name !== "AbortError") copy(); });
+    const copy = () => { try { navigator.clipboard.writeText(text).then(done, () => {}); } catch (err) {} };
+    let file = null; try { file = sharePicture(id, card); } catch (er) {}
+    const data = file && navigator.canShare && navigator.canShare({files: [file]}) ? {files: [file], text} : {text};
+    if (navigator.share) navigator.share(data).catch(er => { if (er && er.name !== "AbortError") copy(); });
     else copy(); return; }
   if (d.shareapp){ const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
@@ -9026,7 +9066,7 @@ document.addEventListener("keydown", e => {
     if ((location.hash||"#home") !== "#home") location.hash = "#home"; return; }
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
-applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render();
+applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render(); shareIcon();
 CLIN0 = clinSnap(); CLIN0.__t = {};
 if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) OFFLINE = "na";
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
