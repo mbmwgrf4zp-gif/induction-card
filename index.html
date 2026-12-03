@@ -1150,7 +1150,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.224.0";
+const APP_VERSION = "2.225.0";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1536,7 +1536,7 @@ const monWave = id => { const m = MON_SEG[id];
   const d = m ? `M0 ${m[0]}${m[1].repeat(5)}` : "M0 26h15v-3h15v-2h15v-3h15v-2h15v-3h15v-2h15v-3h15";   // transplant: hourly urine output, still
   return `<svg class="mw" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><g class="${m ? "mwv" : ""}"><path d="${d}"/></g></svg>`; };
 const TILE_STYLES = [["chart","Chart paper"],["monitor","Monitor"],["vap","Vaporiser dial"],["bag","Breathing bag"],["pump","Infusion pump"],["flow","Flowmeter"]];   // v2.223: ECG paper, Editorial, Classic removed (owner)
-const tileStyle = () => { const v = store.get("tiles","chart"); return TILE_STYLES.some(x=>x[0]===v) ? v : "chart"; };
+const tileStyle = () => { const v = store.get("tiles","vap"); return TILE_STYLES.some(x=>x[0]===v) ? v : "vap"; };   // v2.225: default Vaporiser dial (owner)
 const SEC_SHORT = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
 const secSub = g => ({paeds:"Pre-op · Induction · Blocks · Scenarios", tx:"Kidney recipient &amp; donor"})[g.id] || g.tabs.map(t=>t.label).join(" · ");
 // anaesthetic-record marks: systolic ∨ and diastolic ∧ (red), heart rate dots (section ink). Decoration only.
@@ -7559,6 +7559,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.225","Home tiles now start as Vaporiser dial. If you picked a style yourself, it stays."],
   ["2.224","Vaporiser dial tiles now drift gently, like a live vaporiser (still if your phone has Reduce motion on)."],
   ["2.223","Home tile styles: new Vaporiser dial and Breathing bag (gently inflating; still if your phone has Reduce motion on). ECG paper, Editorial and Classic removed — if you used one, Home shows Chart paper."],
   ["2.222","Obese adults (BMI ≥ 30 or ≥ 130% of ideal weight): rocuronium and sugammadex keep their current doses, with the other regimens folded underneath and labelled by source — NPRA Esmeron (RSI 1.0 mg/kg IBW), SOBA 2025 (1.2 mg/kg lean weight), NPRA Bridion (actual weight), CBW40 for routine reversal only. Obese reversal adds: keep quantitative TOF on, TOF ≥ 0.9 before extubation, repeat 4 mg/kg if block returns. Kidney RSI shows the same. (checked)"],
