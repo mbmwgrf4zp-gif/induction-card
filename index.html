@@ -951,6 +951,10 @@ select[data-stc]{font-size:0.9375rem;display:block;width:100%;max-width:100%;min
 .nagsearch{margin:var(--s2) 0}.nagtabs{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line);margin:0 calc(-1*var(--s4)) var(--s2);padding:0 var(--s4);scrollbar-width:none}.nagtabs::-webkit-scrollbar{display:none}
 .nagtabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 8px;font-size:0.9375rem;color:var(--muted);min-height:44px}.nagtabs button.nagx{color:var(--ink)}.nagtabs button[aria-selected="true"]{color:var(--gc);border-bottom-color:var(--gc);font-weight:700}
 .naglist{display:grid;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.nagrow+.nagrow{border-top:1px solid var(--line)}.nagrt2{display:flex;align-items:stretch}.nagrt2 .nagrh{flex:1;min-width:0}.nagrt2 .favbtn{order:2;background:var(--card)}.nagrow.open .nagrt2 .favbtn{background:var(--gc-soft)}
+.acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+.cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cfoot .shlink{margin:0;padding:0}
+.srcbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin:4px 0;border:1.5px dashed var(--muted);border-radius:999px;background:none;color:var(--muted);font:600 .8125rem var(--font-sans);cursor:pointer;position:relative}.srcbtn::after{content:"";position:absolute;inset:-4px 0}.srcbtn svg{width:16px;height:16px;flex:none}
+.srclist ul{margin:2px 0 var(--s3);padding-left:18px;font-size:var(--fs-xs);color:var(--muted);line-height:1.45}.srclist li{margin:2px 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .shlink{display:flex;align-items:center;gap:6px;color:var(--gc,var(--accent));font:600 .8125rem var(--font-sans);min-height:44px;border:0;background:none;padding:0;margin:0 0 var(--s2);cursor:pointer}.shlink svg{width:16px;height:16px;flex:none}.shlink::after{content:"Share this card"}.shlink[data-done]::after{content:"Link copied ✓"}
 .favbtn{flex:0 0 auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.375rem;line-height:1;padding:0 8px;cursor:pointer}.favbtn[aria-pressed="true"]{color:#e0a100}summary .favbtn{margin-left:auto}
 .herobtn.favhome{color:var(--etco2);border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);font-size:1.375rem}.favs{padding:0 var(--s4) var(--s5)}.favrow{display:flex;align-items:stretch;gap:6px;margin:6px 0}.favgo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:left}.favgo small{font-weight:400;color:var(--muted);font-size:0.8125rem}.favx{min-width:44px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--muted);font-size:1rem}
@@ -1135,7 +1139,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.217.0";
+const APP_VERSION = "2.218.0";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1192,6 +1196,7 @@ function banner(){
     : `<div class="draft">DRAFT – not checked. Do not rely on these values yet.</div>`;
 }
 const ICONS = {
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
   emerg:'<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>',
   obs:'<circle cx="11" cy="3.8" r="2.3" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M9.4 7.2h2.6c1 0 1.7.7 1.8 1.6l.2 1.3c2.5.9 4 2.9 4 5.1 0 2-1.5 3.5-3.8 3.8l-.4 3.5h-2.3l-.2-3.4h-.5l-.4 3.4H8.1l.4-6.6-.8-4.5c-.2-1.2.5-2.2 1.7-2.2z"/>',
   paeds:'<circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c0-1.7 1.3-2.7 2.8-2.2"/><circle cx="9.3" cy="12.5" r=".9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.5" r=".9" fill="currentColor" stroke="none"/><path d="M9.8 16c1.3 1.1 3.1 1.1 4.4 0"/>',
@@ -6493,7 +6498,9 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
     <div class="seg"><button data-hapticset="on" aria-pressed="${!!store.get("haptic", true)}">On</button><button data-hapticset="off" aria-pressed="${!store.get("haptic", true)}">Off</button></div></div>
   <div class="card"><h2>Glass look</h2><p class="cnow">Now: <b>${store.get("glass", false) ? "on" : "off"}</b></p><p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>
     <div class="seg"><button data-glassset="on" aria-pressed="${!!store.get("glass", false)}">On</button><button data-glassset="off" aria-pressed="${!store.get("glass", false)}">Off</button></div></div>
-  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration and glass look. Your cases and Values-sheet ticks are kept.</p>
+  <div class="card"><h2>Sources</h2><p class="cnow">Now: <b>${store.get("srcShow", false) ? "always shown" : "one tap away"}</b></p><p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>
+    <div class="seg"><button data-srcset="on" aria-pressed="${!!store.get("srcShow", false)}">Always show</button><button data-srcset="off" aria-pressed="${!store.get("srcShow", false)}">One tap away</button></div></div>
+  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look and sources. Your cases and Values-sheet ticks are kept.</p>
     ${S.resetArm ? `<button class="homebtn danger" data-resetall="2">Tap again to reset everything</button> <button class="linkbtn" data-resetall="0">Cancel</button>` : `<button class="homebtn" data-resetall="1">Reset all to default</button>`}</div>` + disc; };
 
 /* ---------- DERMATOMES (schematic) — DRAFT: ASIA/ISNCSCI 2019 key sensory points ---------- */
@@ -7509,6 +7516,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.218","Every open card now ends with a tinted strip: Share this card on the left, Sources on the right. Sources open as a list, one per line; Customise › Sources can show them always."],
   ["2.217","Sharing a card now sends a picture of it (card name, the chip you're on, what's inside) with a short link, e.g. …/#c/sedation-mac/kfol/tci. Older links still work. No patient details."],
   ["2.216","Card renamed \"13. Sedation – MAC\". Shared card links now say what they are, e.g. \"13. Sedation – MAC › Dexmed — Induction Card\", instead of only the app link."],
   ["2.215","Sedation › Ketofol: Prepare | Mid-case. Mid-case asks only for the volume infused (and the rate, optional) and shows ketamine so far (mg, mg/kg), real propofol so far (vs what the pump shows) and ketamine now. Pump check gives the display factor (e.g. ×0.96: pump Ce 2.0 ≈ 1.92 real). Each ratio shows the ketamine that comes with propofol 1.5–4.5 mg/kg/h. Shorter wording. (checked)"],
@@ -8765,7 +8773,16 @@ function renderNow(){
 // v2.190: show the "›" fade only while more links are hidden to the right
 /* v2.197 (owner-approved 2 Dec 2026): in every open card, sources become one grey line at the very bottom (joined with " · "),
    and a repeated table label ("Doses · the weight used is under each drug", "Doses for 10 kg", "Equipment") shows only once. Layout only: no words removed. */
-const shareAfterSrc = d => { const sh = d.querySelector(":scope > .shlink"), last = [...d.querySelectorAll(":scope > .src")].pop(); if (sh && last && last.nextElementSibling !== sh) last.after(sh); };   // v2.214: "Share this card" sits under the source line
+// v2.218: card footer strip (owner-picked mock B): section-tinted, closes the card; Share on the left, Sources (dotted pill, one per line) on the right
+const shareAfterSrc = d => { if (d.querySelector(":scope > .cfoot")) return; const sh = d.querySelector(":scope > .shlink"); if (!sh) return;
+  const src = [...d.querySelectorAll(":scope > .src")].pop(), foot = document.createElement("div"); foot.className = "cfoot";
+  const row = document.createElement("div"); row.className = "cfrow"; row.append(sh); foot.append(row);
+  if (src){ const html = src.innerHTML.replace(/^\s*Sources?:\s*/i, "").trim(), parts = html.split(/(?<!&[a-z0-9#]+);\s+|\s·\s/i).map(x => x.trim().replace(/\.$/, "")).filter(Boolean);
+    const open = !!store.get("srcShow", false), id = "src-" + (d.dataset.id || Math.random().toString(36).slice(2));
+    row.insertAdjacentHTML("beforeend", `<button class="srcbtn" data-srctog="1" aria-expanded="${open}" aria-controls="${id}">${svg("book")}<span>Sources · ${parts.length}</span><span class="car" aria-hidden="true">${open ? "▴" : "▾"}</span></button>`);
+    const list = document.createElement("div"); list.className = "srclist"; list.id = id; list.hidden = !open;
+    list.innerHTML = `<span class="vh">Source:</span><ul>${parts.map(x => `<li>${x}</li>`).join("")}</ul>`; foot.append(list); src.remove(); }
+  d.append(foot); };
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
@@ -8920,6 +8937,7 @@ document.addEventListener("click", e => {
   if (d.restno){ const id = d.restno, keys = (id === "rcri" ? RCRI : SB_MAN).map(x => x[0]), st = S.sc[id] = S.sc[id] || {}; keys.forEach(k => { if (st[k] !== 1) st[k] = 0; }); render(); return; }
   if (d.score){ const [id,k,v] = d.score.split(":"); (S.sc[id] = S.sc[id] || {})[k] = +v; render(); return; }
   if (d.txck!==undefined){ S.txck[d.txck] = !S.txck[d.txck]; render(); return; }
+  if (d.srctog){ const f = b.closest(".cfoot"), l = f && f.querySelector(".srclist"); if (l){ l.hidden = !l.hidden; b.setAttribute("aria-expanded", String(!l.hidden)); const c = b.querySelector(".car"); if (c) c.textContent = l.hidden ? "▾" : "▴"; } return; }
   if (d.sharecard){ const card = b.closest("details.acc"), id = d.sharecard, sb = b, text = shareText(id, card);
     const done = () => { sb.dataset.done = "1"; setTimeout(() => { delete sb.dataset.done; }, 1500); };
     const copy = () => { try { navigator.clipboard.writeText(text).then(done, () => {}); } catch (err) {} };
@@ -8974,12 +8992,13 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else location.hash = "#about"; return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
   if (d.hapticset){ store.set("haptic", d.hapticset === "on"); if (d.hapticset === "on") HAPTIC(); render(); return; }   // v2.205: moved from About to Customise
+  if (d.srcset){ store.set("srcShow", d.srcset === "on"); render(); return; }
   if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
   if (d.dermback){ S.dermBack = !S.dermBack; render(); return; }
   if (d.open === "1. Block finder") S.bfView = d.bfview || "op";
