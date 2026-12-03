@@ -946,6 +946,7 @@ select[data-stc]{font-size:0.9375rem;display:block;width:100%;max-width:100%;min
 .nagsearch{margin:var(--s2) 0}.nagtabs{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line);margin:0 calc(-1*var(--s4)) var(--s2);padding:0 var(--s4);scrollbar-width:none}.nagtabs::-webkit-scrollbar{display:none}
 .nagtabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 8px;font-size:0.9375rem;color:var(--muted);min-height:44px}.nagtabs button.nagx{color:var(--ink)}.nagtabs button[aria-selected="true"]{color:var(--gc);border-bottom-color:var(--gc);font-weight:700}
 .naglist{display:grid;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.nagrow+.nagrow{border-top:1px solid var(--line)}.nagrt2{display:flex;align-items:stretch}.nagrt2 .nagrh{flex:1;min-width:0}.nagrt2 .favbtn{order:2;background:var(--card)}.nagrow.open .nagrt2 .favbtn{background:var(--gc-soft)}
+.shlink{display:flex;align-items:center;gap:6px;color:var(--gc,var(--accent));font:600 .8125rem var(--font-sans);min-height:44px;border:0;background:none;padding:0;margin:0 0 var(--s2);cursor:pointer}.shlink svg{width:16px;height:16px;flex:none}.shlink::after{content:"Share this card"}.shlink[data-done]::after{content:"Link copied ✓"}
 .favbtn{flex:0 0 auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.375rem;line-height:1;padding:0 8px;cursor:pointer}.favbtn[aria-pressed="true"]{color:#e0a100}summary .favbtn{margin-left:auto}
 .herobtn.favhome{color:var(--etco2);border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);font-size:1.375rem}.favs{padding:0 var(--s4) var(--s5)}.favrow{display:flex;align-items:stretch;gap:6px;margin:6px 0}.favgo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:left}.favgo small{font-weight:400;color:var(--muted);font-size:0.8125rem}.favx{min-width:44px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--muted);font-size:1rem}
 .nagpage{padding:var(--s2) var(--s3)}.nagpage ul{margin-top:0}.nagpage table{margin-left:calc(-1*var(--s3));width:calc(100% + 2*var(--s3))}
@@ -1129,7 +1130,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.213.2";
+const APP_VERSION = "2.214.1";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5192,6 +5193,7 @@ const IOA_MOD = [["preg","Pregnant"],["renal","Kidney impairment"],["liver","Liv
    M5 NPRA Propofol-Lipuro 2%; I1 ASA 2018; I2–I5 US labels; T1–T6 TCI; K1–K5 ketofol. No GA / ICU / paeds doses carried over.
    Ketofol and TCI targets are reference only (no calculation). */
 const SED_CHECKED = true;   // checked by author 3 Dec 2026;
+const SEDLOAD_CHECKED = true;   // checked by author 3 Dec 2026; v2.214: propofol load mL follows the rounded mg
 const KFTCI_CHECKED = true;   // checked by author 3 Dec 2026; v2.213: ketofol mix + TCI pump-check + delivery calculator (arithmetic only)
 const KFOL_CHECKED = true;   // checked by author 3 Dec 2026; v2.212: ketofol reframed for MAC — Badrinath 2000, Mortero 2001, Izgi 2018, Donnelly 2008, Choi 2023
 const sedCalc = {   // pure arithmetic from the source pack §6 (tested with its worked examples)
@@ -5280,7 +5282,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const tiles = (...t) => `<div class="sedts">${t.join("")}</div>`;
   const pill = (key, cur, opts) => `<span class="sedpl">${opts.map(([v, l]) => `<button data-seg="${key}" data-val="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</span>`;
   // propofol (M5 local label)
-  const pLoad = rng2(0.5*w, w, (x, top) => top ? dz(x,"mg",x) : dz(x,"mg")) + " mg", pLoadMl = rng2(0.5*w/pc, w/pc, ml) + " mL";
+  const pLo = dz(0.5*w,"mg"), pHi = dz(w,"mg",w), pLoad = `${pLo}–${pHi} mg`, pLoadMl = `${sig(pLo/pc)}–${sig(pHi/pc)} mL`;   // v2.214: mL from the rounded mg (74 kg: 37–70 mg = 3.7–7 mL, was 3.7–7.4)
   const pMaint = rng2(sedCalc.mgkgh(1.5,w,pc), sedCalc.mgkgh(4.5,w,pc), mlh);
   // dexmedetomidine 4 mcg/mL (M3, M2); gentler load picked automatically over 65 unless changed
   const dlv = S.sedDl === "1" || S.sedDl === "0.5" ? S.sedDl : (old ? "0.5" : "1"), dp = +dlv, dl = sedCalc.load(dp, w, 4, 10);
@@ -5299,7 +5301,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   return `<div class="card sedcard"><h2>13. Sedation (monitored anaesthesia care)</h2>
   ${SED_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — new card from your MAC source pack (3 Dec 2026). Not yet checked by you; ketofol and TCI stay reference-only.</div>`}
   ${chips}
-   ${D("prop")}${wLine}<h3 class="sedh">Propofol <span class="sedsl">manual infusion · NPRA label</span></h3>
+   ${D("prop")}${SEDLOAD_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — load volume now matches the rounded mg; Dexmed load rate hidden until a real weight (3 Dec 2026). Not yet checked by you.</div>`}${wLine}<h3 class="sedh">Propofol <span class="sedsl">manual infusion · NPRA label</span></h3>
     <p class="sedsl">${pill("sedPc", String(pc), [["10","1% = 10 mg/mL"],["20","2% = 20 mg/mL"]])}</p>
     ${tiles(tile("Onset — load", "IV", pLoad, pLoadMl, "0.5–1 mg/kg over 1–5 min"),
       tile("then infusion", "IV infusion", pMaint, "mL/h", `1.5–4.5 mg/kg/h (= 25–75 mcg/kg/min) · ${pc === 20 ? "2% = 20 mg/mL" : "1% = 10 mg/mL"} · Lower / slower if &gt; 55 y or ASA III–IV`))}
@@ -5307,7 +5309,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     ${more("US label alternative (not merged)", `<p class="sub">Slow infusion 100–150 mcg/kg/min for 3–5 min <b>or</b> about 0.5 mg/kg over 3–5 min, then 25–75 mcg/kg/min, often down to 25–50 mcg/kg/min. Label describes 10–20 mg maintenance boluses; avoid rapid / repeated boluses in elderly, frail or ASA III–IV. Do not combine loading methods.</p>`)}
    </div>
    ${D("dex")}${wLine}<h3 class="sedh">Dexmedetomidine <span class="sedsl">4 mcg/mL · Precedex · NPRA label · FUKKM</span></h3>
-    ${tiles(tile(`Load ${pill("sedDl", dlv, [["1","1"],["0.5","0.5"]])}`, "IV", `${sigDn(dl.mass)} mcg`, `${mlx(dl.vol)} mL`, `${dp} mcg/kg over 10 min = ${mlx(dl.rate)} mL/h for 10 min only · never IV push${dp === 0.5 ? ` · gentler: age &gt; 65 or less invasive procedure${old ? " ← age &gt; 65" : ""}` : " · gentler 0.5: age &gt; 65 or less invasive procedure"}`),
+    ${tiles(tile(`Load ${pill("sedDl", dlv, [["1","1"],["0.5","0.5"]])}`, "IV", `${sigDn(dl.mass)} mcg`, `${mlx(dl.vol)} mL`, `${dp} mcg/kg over 10 min${calc ? ` = ${mlx(dl.rate)} mL/h for 10 min only` : ""} · never IV push${dp === 0.5 ? ` · gentler: age &gt; 65 or less invasive procedure${old ? " ← age &gt; 65" : ""}` : " · gentler 0.5: age &gt; 65 or less invasive procedure"}`),
       tile("then infusion", "IV infusion", dM(0.2,0.7), "mL/h", "0.2–0.7 mcg/kg/h · MOH-context range (FUKKM) · not more than 24 h"))}
     ${watch("bradycardia, hypotension, hypertension while loading · obstruction / apnoea still possible")}
     ${more("mixing, sources differ, full hazards", `<p class="sedmix">4 mcg/mL = 200 mcg (2 mL) + 48 mL NS = 50 mL. Ready-to-use 4 mcg/mL: do not dilute again.</p>
@@ -6823,8 +6825,9 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["General",[["Adult ETT","",["Depth (oral, at mouth corner ≈ upper canine) = 4 + height(cm)/10, rounded to 0.5 cm — Chula formula","Female size 6.5–7.0 mm (shown with 6.0 / 7.5)","Male size 7.0–7.5 mm (shown with 6.5 / 8.0)","21/23 cm shown for comparison only"]],
  ["Standard references","",["Weights: IBW Devine; LBW Janmahasatian; AdjBW = IBW + 0.4 × (TBW − IBW); actual used if below ideal","Fasting 2 h clear / 6 h light / 8 h fatty; GLP-1 weekly hold 1 week, daily hold on day","Drugs: continue β-blocker/statin etc; omit ACEi/ARB, diuretics, SU on morning; SGLT2i stop 3 days (ertugliflozin 4); basal insulin 80%","Steroid cover: hydrocortisone 100 mg at induction then 200 mg/24 h (major)","Induction (LBW): propofol 1.5–2.5, thiopentone 3–5, ketamine 1–2, etomidate 0.2–0.3 mg/kg; fentanyl 1–3 mcg/kg","Relaxants: sux 1–1.5 mg/kg TBW (RSI 1.5); roc 0.6 / RSI 1.2 mg/kg IBW; atracurium 0.5, cis 0.15, vec 0.1 mg/kg IBW","Sugammadex TBW 2 / 4 / 16 mg/kg; neostigmine 0.05 mg/kg IBW max 5 mg + glyco 0.2 mg per mg","SAD: LMA 3 = 30–50, 4 = 50–70, 5 = 70–100 kg; i-gel 3 = 30–60, 4 = 50–90, 5 = >90 kg","TIVA: Marsh Cp 4–6 / 3–6 (AdjBW if obese); Schnider Ce 3–5 / 2.5–5; Minto 4–6 / 2–8 ng/mL; remi 0.05–0.25 mcg/kg/min LBW at 50 mcg/mL","MAC 40 y: sevo 2.1, iso 1.17, des 6.6% with Mapleson age correction","Pressors: ephedrine 6 mg/mL; phenylephrine 100 mcg/mL; NA/adrenaline 4 mg/50 mL; dobutamine 250 mg/50 mL","Antibiotics: cefazolin 2 g (3 g ≥120 kg), redose 4 h; vancomycin 15 mg/kg (max 2 g); TXA 1 g","PONV: Apfel 10/21/39/61/79%; dex 4–8 mg, ondansetron 4 mg, granisetron 1 mg, droperidol 0.625–1.25 mg","Analgesia: paracetamol 1 g (15 mg/kg <50 kg); parecoxib 40 mg; tramadol 50–100 mg; PCA morphine 1 mg/5 min; fentanyl 10–20 mcg/5 min","Anticoagulant timing (ASRA 2018) table as shown in Regional › Anticoagulants; platelets ≥80 (obstetric ≥70)"]],
  ["Sedation (MAC)","3 Dec 2026",["Propofol (NPRA Propofol-Lipuro 2%): onset 0.5–1 mg/kg over 1–5 min; 1.5–4.5 mg/kg/h (25–75 mcg/kg/min); lower if > 55 y / ASA III–IV","Dexmedetomidine (NPRA Precedex / FUKKM): load 1 mcg/kg over 10 min (0.5 if > 65 or less invasive); 0.2–0.7 mcg/kg/h (insert 0.2–1, typical 0.6); 4 mcg/mL; ≤ 24 h","Remifentanil (US label; off-label MAC in Malaysia): 0.1 mcg/kg/min 5 min pre-block, 0.05 after; 0.025–0.2 by 0.025 every 5 min; half if > 65; IBW if > 30% above IBW; 50 mcg/mL","Midazolam (US label): < 60 y start ≤ 2.5 mg over ≥ 2 min, total > 5 mg usually unnecessary; ≥ 60 / debilitated ≤ 1.5 mg then ≤ 1 mg, total > 3.5 mg usually unnecessary","TCI (Marsh / Schnider / Eleveld) and ketofol ratios: reference only, no calculation"]],
- ["Ketofol for MAC","3 Dec 2026",["Ratios ketamine : propofol by mass; reference only, no dose / rate / recipe until pharmacy-approved; separate syringes","Adult MAC trials: 1:10 (Mortero 2001: ketamine 0.98 + propofol 9.8 mg/mL, mean ketamine 0.2 ± 0.1, propofol 2.0 ± 0.8 mg/kg/h) and 1:10–1:5 (Badrinath 2000: propofol 9.4 + ketamine 0.94–1.88 mg/mL, midazolam 2 mg)","Ketamine share: 1:10 = 9%, 1:5 = 17%, 1:4 = 20%, 1:2 = 33%, 1:1 = 50%","Stability: 1:5 and 1:6.7 for 6 h (Izgi 2018); 1:1 and 30:70 for 3 h (Donnelly 2008); none found for 1:10"]],
+ ["Ketofol for MAC","3 Dec 2026",["Ratios ketamine : propofol by mass; bedside mix by the anaesthetist (v2.213 calculator) — no dose, rate or target; or separate syringes","Adult MAC trials: 1:10 (Mortero 2001: ketamine 0.98 + propofol 9.8 mg/mL, mean ketamine 0.2 ± 0.1, propofol 2.0 ± 0.8 mg/kg/h) and 1:10–1:5 (Badrinath 2000: propofol 9.4 + ketamine 0.94–1.88 mg/mL, midazolam 2 mg)","Ketamine share: 1:10 = 9%, 1:5 = 17%, 1:4 = 20%, 1:2 = 33%, 1:1 = 50%","Stability: 1:5 and 1:6.7 for 6 h (Izgi 2018); 1:1 and 30:70 for 3 h (Donnelly 2008); none found for 1:10"]],
  ["Ketofol mix and TCI calculator","3 Dec 2026",["Bedside mix by the anaesthetist; off-label; arithmetic only — no dose, rate or target","Mix 1:n ketamine : propofol by mass; volumes rounded (propofol 1 mL, ketamine 0.1 mL); actual mg/mL and ratio from rounded volumes. Example 1:5, 50 mL, 1% + ketamine 50 mg/mL: 48 mL + 1.9 mL = 49.9 mL, propofol 9.62 mg/mL, ketamine 1.90 mg/mL, 1:5.05","TCI pump check: syringe propofol mg/mL vs pump setting; flagged if more than 5% off; never adjust the target to compensate","Delivery: rate × mg/mL; per kg on actual weight; so far = volume infused on the pump × mg/mL"]],
+ ["Propofol MAC load volume","3 Dec 2026",["Load 0.5–1 mg/kg: mg rounded (top rounded down), mL worked out from the rounded mg — 74 kg, 1%: 37–70 mg = 3.7–7 mL"]],
  ["Antibiotic prophylaxis","",["Adult: cefazolin 2 g (3 g ≥120 kg) redose 4 h; cefuroxime 1.5 g 4 h; Unasyn 3 g 2 h; Augmentin 1.2 g 2 h; metronidazole 500 mg; gentamicin 5 mg/kg (AdjBW if >120% IBW); clindamycin 900 mg 6 h; vancomycin 15 mg/kg max 2 g; azithromycin 500 mg","Paeds: cefazolin 30 mg/kg (max 2 g); cefuroxime 50 (1.5 g); Unasyn 75 mg/kg combined (3 g); Augmentin 30 (1.2 g); metronidazole 15 (500 mg); gentamicin 2.5; clindamycin 10 (900 mg); vancomycin 15 (2 g); azithromycin 10 (500 mg)","General/upper GI: cefazolin; allergy clinda + gent","HPB: cefazolin or Unasyn; allergy clinda + gent; low-risk lap chole none","Colorectal/appendix: cefazolin + metronidazole or Unasyn; allergy clinda + gent or metronidazole + gent","Urology: cefazolin or gentamicin; bowel opened add metronidazole","Gynae: cefazolin; LSCS cefazolin before incision + azithromycin if labour/ROM","Ortho: cefazolin; allergy/MRSA vancomycin or clinda; open fracture ± gentamicin","Dental/maxfax/H&N clean-contaminated: cefazolin + metronidazole, Unasyn or Augmentin; allergy clinda","Clean with implant/mesh: cefazolin; neuro/vascular/cardiac: cefazolin or cefuroxime","Timing ≤60 min before incision; redose also after 1.5 L (paeds 25 mL/kg) blood loss; stop ≤24 h","Endocarditis (AHA 2021): amoxicillin/ampicillin 2 g (50 mg/kg), cefazolin 1 g (50 mg/kg), azithromycin 500 mg (15 mg/kg)"]],
  ["Discharge criteria","",["Recovery: modified Aldrete (activity, breathing, circulation, consciousness, SpO₂) ≥ 9 with no zero; ≥ 30 min after last IV opioid; temp > 36 °C","Home: PADSS (vital signs, walking, PONV, pain, bleeding) ≥ 9 with no zero; escort + adult at home 24 h; no driving 24 h","Spinal: voiding required only if high risk (hernia, anorectal, urology, pelvic, retention history)","Nerve block: home with protected numb limb; oral analgesia before block wears off","Paeds: drinking not required; ex-prem < 60 weeks PCA overnight; tonsillectomy < 3 y / OSA overnight; paracetamol 15 mg/kg 6-hourly, ibuprofen 10 mg/kg 8-hourly"]],
  ["Ventilation & one-lung ventilation","15 Nov 2026",["PBW (ARDSNet/Devine) from sex + height: male 50, female 45.5 + 0.91 × (height − 152.4); TV never from actual weight","Start: TV 6–8 mL/kg PBW, PEEP 5 then individualise, RR 12–14 to EtCO₂ 35–45 mmHg, lowest FiO₂ for SpO₂ ≥ 94%","Limits: plateau < 30, driving pressure < 15 cmH₂O; mode default PCV-VG / PRVC","Laparoscopy: PEEP 8–10, RR 14–18, re-check after insufflation / position; Obese: PEEP 8–10, recruit, ramped","Asthma/COPD: RR 8–10, I:E 1:3–1:4, auto-PEEP → disconnect 10–30 s; ARDS: TV 4–6, ARDSNet lower-PEEP table (0.3→5 … 1.0→18–24), pH ≥ 7.25","Neuro: PaCO₂ 35–40 mmHg, no prophylactic hyperventilation (≤ 25 mmHg); Pregnancy GA: EtCO₂ 30–32 mmHg","Recruitment: 30–40 cmH₂O × 30 s or stepwise PEEP 5→10→15(→20); caution hypotension, pneumothorax, ICP","OLV: left DLT female <160 cm 35 / ≥160 37 Fr; male <170 cm 37 / ≥170 39 Fr; depth 12 + height/10 cm; confirm with fibreoptic","Blocker 9 Fr: ETT ≥ 7.5 (8.0 easier); 7 Fr: ETT ≥ 6.0","OLV settings: TV 4–6 mL/kg PBW, PEEP 5, FiO₂ 0.8–1.0 then lower, peak < 30, driving < 15; hypoxia: FiO₂ 1.0 → scope → suction → recruit/PEEP → CPAP 5–10 to non-ventilated lung → intermittent 2-lung → PA clamp"]],
@@ -7488,6 +7491,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.214","Share one card: open a card and tap \"Share this card\" at the bottom — sends a link that opens that card (and the chip you were on) on your friend's phone. No patient details in the link. Sedation › Propofol: load mL now matches the rounded mg (e.g. 74 kg: 37–70 mg = 3.7–7 mL, was 3.7–7.4 mL); Dexmed load no longer shows an mL/h rate before a real weight is entered. (checked)"],
   ["2.213.2","Ketofol delivery table no longer squeezes the drug name against the dose on phones."],
   ["2.213","Sedation › Ketofol: TCI · MCI · Separate switch. A mix calculator (ratio, propofol 1% / 2%, ketamine 10 / 50 mg/mL, syringe size) gives the volume of each drug and the real concentrations in the syringe; in TCI it checks the syringe against the strength the pump assumes and flags more than 5% off. Enter the pump rate and volume infused to see propofol and ketamine delivered per hour, per kg and so far. No doses or targets. The ratio ladder moved into More. (checked)"],
   ["2.212","Sedation › Ketofol reframed for MAC: a ratio ladder shows how much of each mix is ketamine (1:10 and 1:5 from the adult MAC trials first, 1:1 marked as ED deep-sedation evidence), a bold \"ketamine : propofol, by mass\" warning, and new More sections for the adult MAC studies and compatibility. Still reference only — no doses. (checked)"],
@@ -7659,6 +7663,15 @@ const SRC_LINKS = [   // v2.154: grouped by topic; "" = no public link (summaris
 const LOCAL_SRC = ["Local blood bank guideline","Local OAS (pain service) guideline","Departmental obstetric anaesthesia protocol","Main OT departmental protocol","Local paediatric anaesthesia manual & pain / regional protocol (Nov 2025)","Local renal transplant protocol (1st ed.)","Author's own practice notes"];
 /* ---------- SHARE THIS APP ---------- */
 const APP_URL = "https://mbmwgrf4zp-gif.github.io/induction-card/";
+// v2.214: share one card. Link = APP_URL#c=<card id>[&view keys]; never any patient details. Opening it shows that card (and the chip / tab that was on screen).
+const SHARE_VIEW = {"ga-intra-sedation-mac": ["sedDrug", "kfMode"], "ga-intra-analgesia": ["ioaTab"]};
+const shareUrl = id => { const q = new URLSearchParams({c: id}); (SHARE_VIEW[id] || []).forEach(k => { if (S[k] != null && S[k] !== "") q.set(k, S[k]); }); return APP_URL + "#" + q.toString(); };
+function openShared(){ const h = location.hash || ""; if (!h.startsWith("#c=")) return false;
+  const q = new URLSearchParams(h.slice(1)), e = findEntry(q.get("c") || "");
+  if (!e){ history.replaceState(null, "", "#home"); return false; }
+  const og = GROUPS.find(x => x.id === e.g); if (og && og.tabs && e.tab) S[og.tabKey] = e.tab;
+  (SHARE_VIEW[e.id] || []).forEach(k => { const v = q.get(k); if (v != null && /^[a-z0-9]{1,12}$/i.test(v)) S[k] = v; });
+  S.open = e.label; S.scrollTo = true; history.replaceState(null, "", "#g-" + e.g); return true; }
 // what a colleague receives (v2.103): the selling points first, link last
 const SHARE_TEXT = `Induction Card — free offline anaesthesia app for anaesthetists.
 Enter height & weight once: every drug dose, tube size and block volume is worked out for your patient (IBW / LBW / adjusted weight built in).
@@ -8518,7 +8531,7 @@ function accordion(c, t, gid, label, tab, id){
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
   const summ = mm ? `<span class="stepno">${mm[1]}</span><span class="st">${mm[2]}</span>` : `<span class="st">${sum}</span>`;
-  return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${cl.innerHTML}${relLinks(gid, tab, id)}</details>`;
+  return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
 }
 function ptScale(W2, P){   // P (v2.181): optional [[label, kg], …] — paeds passes APLS + actual
   const pts = (P || [["LBW", W2.lbw], ["IBW", W2.ibwRaw], ["AdjBW", W2.adj], ["actual", W2.tbw]]).sort((a, b) => a[1] - b[1]);
@@ -8691,14 +8704,16 @@ function renderNow(){
 // v2.190: show the "›" fade only while more links are hidden to the right
 /* v2.197 (owner-approved 2 Dec 2026): in every open card, sources become one grey line at the very bottom (joined with " · "),
    and a repeated table label ("Doses · the weight used is under each drug", "Doses for 10 kg", "Equipment") shows only once. Layout only: no words removed. */
+const shareAfterSrc = d => { const sh = d.querySelector(":scope > .shlink"), last = [...d.querySelectorAll(":scope > .src")].pop(); if (sh && last && last.nextElementSibling !== sh) last.after(sh); };   // v2.214: "Share this card" sits under the source line
 function tidyCards(root){
-  root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return;
+  root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
+function tidyOne(d){ {
     const seen = new Set(); d.querySelectorAll(".dfor").forEach(f => { const k = f.className + "|" + (f.dataset.w || ""); f.classList.toggle("dforrep", seen.has(k)); seen.add(k); });
     const ss = [...d.querySelectorAll(".src")].filter(x => !x.closest("details.ndet, .warn, .danger, table, .srcall"));
     if (!ss.length) return; const all = [...d.children].filter(x => x.tagName !== "SUMMARY");
     if (ss.length === 1 && all[all.length - 1] === ss[0]) return;
     const parts = ss.map(x => x.innerHTML.replace(/^\s*Sources?:\s*/, "").trim()).filter(Boolean);
-    ss.forEach(x => x.remove()); const n = document.createElement("div"); n.className = "src srcall"; n.innerHTML = "Source: " + [...new Set(parts)].join(" · "); d.appendChild(n); }); }
+    ss.forEach(x => x.remove()); const n = document.createElement("div"); n.className = "src srcall"; n.innerHTML = "Source: " + [...new Set(parts)].join(" · "); d.appendChild(n); } }
 function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { const sc = r.querySelector(".seesc"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); });
   document.querySelectorAll(".qwrap").forEach(r => { const sc = r.querySelector(".quick"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
 document.addEventListener("scroll", e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains("quick")) S.qScroll = e.target.scrollLeft; if (c.contains("seesc") || c.contains("quick")) seeMore(); }, true);
@@ -8719,6 +8734,7 @@ function transition(kind, update){
   catch(e){ delete root.dataset.nav; update(); }
 }
 function onHash(){
+  openShared();
   const to = location.hash || "#home", kind = navKind(lastHash, to); lastHash = to;
   transition(kind, () => { render(); if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });
 }
@@ -8843,6 +8859,11 @@ document.addEventListener("click", e => {
   if (d.restno){ const id = d.restno, keys = (id === "rcri" ? RCRI : SB_MAN).map(x => x[0]), st = S.sc[id] = S.sc[id] || {}; keys.forEach(k => { if (st[k] !== 1) st[k] = 0; }); render(); return; }
   if (d.score){ const [id,k,v] = d.score.split(":"); (S.sc[id] = S.sc[id] || {})[k] = +v; render(); return; }
   if (d.txck!==undefined){ S.txck[d.txck] = !S.txck[d.txck]; render(); return; }
+  if (d.sharecard){ const e2 = findEntry(d.sharecard), url = shareUrl(d.sharecard), sb = b;
+    const done = () => { sb.dataset.done = "1"; setTimeout(() => { delete sb.dataset.done; }, 1500); };
+    const copy = () => { try { navigator.clipboard.writeText(url).then(done, () => {}); } catch (err) {} };
+    if (navigator.share) navigator.share({title: "Induction Card — " + (e2 ? bareLabel(e2.label) : ""), url}).catch(er => { if (er && er.name !== "AbortError") copy(); });
+    else copy(); return; }
   if (d.shareapp){ const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
@@ -8982,7 +9003,7 @@ document.addEventListener("keydown", e => {
     if ((location.hash||"#home") !== "#home") location.hash = "#home"; return; }
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
-applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } render();
+applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render();
 CLIN0 = clinSnap(); CLIN0.__t = {};
 if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) OFFLINE = "na";
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
