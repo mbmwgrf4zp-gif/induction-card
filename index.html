@@ -955,6 +955,8 @@ select[data-stc]{font-size:0.9375rem;display:block;width:100%;max-width:100%;min
 .emlinks{background:#b42318;border:0}.emlinks .sub{color:#fff;font-weight:700;letter-spacing:.02em}.emlinks .emlink{background:#fff;color:#b42318;border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 html[data-theme="dark"] .emlinks{background:#7f1d1d}html[data-theme="dark"] .emlinks .emlink{background:#f3eeee;color:#7f1d1d}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .emlinks{background:#7f1d1d}html:not([data-theme="light"]) .emlinks .emlink{background:#f3eeee;color:#7f1d1d}}
+.obh{margin:8px 0 2px;font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}.obl{margin:0 0 6px;padding-left:18px;font-size:.875rem;line-height:1.45}
+details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(--card));border:0;border-radius:12px;padding:0 12px;margin:var(--s2) 0}details.ndet.obair>summary{min-height:48px;display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:400;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}details.ndet.obair>summary b{white-space:nowrap}details.ndet.obair>summary span{color:var(--muted)}details.ndet.obair[open]{padding-bottom:8px}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cfoot .shlink{margin:0;padding:0}
 .srcbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin:4px 0;border:1.5px dashed var(--muted);border-radius:999px;background:none;color:var(--muted);font:600 .8125rem var(--font-sans);cursor:pointer;position:relative}.srcbtn::after{content:"";position:absolute;inset:-4px 0}.srcbtn svg{width:16px;height:16px;flex:none}
@@ -1143,7 +1145,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.220.0";
+const APP_VERSION = "2.221.1";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4131,7 +4133,7 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
   const auto = [e.bmiHi ? "BMI ≥ 35 (from Patient)" : "", e.old ? "Age &gt; 55 (from Patient)" : ""].filter(Boolean);
   const row = ([k,l,m]) => tog("awc", k, `${l} ${awTags(m)}`);
   return `<div class="card"><h2>1. Airway assessment &amp; plan</h2>${awopDraft()}
-  <p class="sub">Tick what you find. Tags show what each finding predicts. Mallampati, TMD and neck movement are shared with the Pre-op note.</p>
+  <p class="sub">Tick what you find. Tags show what each finding predicts. Mallampati, TMD and neck movement are shared with the Pre-op note.</p>${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
   <h3>History</h3><div class="txck">${AW_HX.map(row).join("")}</div>
   <h3>Examination</h3>
   <div class="pnf"><span class="sub">Mallampati</span>${seg("pnMP",[["1","MP 1"],["2","MP 2"],["3","MP 3"],["4","MP 4"]])}</div>
@@ -4567,7 +4569,7 @@ gaCards.induction = () => `<div class="card"><h2>2. Induction drugs &amp; relaxa
   GD("Atracurium",0.5,"mg","ibw",10,"Hofmann — renal/liver failure",null,"IV"),
   GD("Cisatracurium",0.15,"mg","ibw",2,null,null,"IV"),
   GD("Vecuronium",0.1,"mg","ibw",1,"10 mg in 10 mL",null,"IV")])}
-  <p class="sub">Rocuronium and the other non-depolarising relaxants: IV only (IM onset slow and unreliable).</p>
+  <p class="sub">Rocuronium and the other non-depolarising relaxants: IV only (IM onset slow and unreliable).</p>${obRoc([["Rocuronium", 0.6], ["RSI", 1.2]])}
   <p class="sub">Top-ups: about ¼ of the intubating dose, guided by TOF.</p>
   ${irHead("noiv")}${GT([
   GD("Ketamine (no IV access)",[4,5],"mg","lbw",null,"onset 3–5 min · site IV once settled",500,"IM"),
@@ -4581,11 +4583,23 @@ gaCards.rsi = () => { const W2 = wts();
     R("Suxamethonium",`1.5 mg/kg · TBW ${sig(W2.tbw)} kg`,`${sig(dz(1.5*W2.tbw/50,"mL")*50)} mg`,`${dz(1.5*W2.tbw/50,"mL")} mL of 50 mg/mL`,"IV"),
     R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${sig(dz(1.2*W2.ibw/10,"mL")*10)} mg`,`${dz(1.2*W2.ibw/10,"mL")} mL of 10 mg/mL`,"IV"),
     trCls(R("<b>Rescue:</b> sugammadex","16 mg/kg TBW",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg`,`(${dz(16*W2.tbw/100,"mL")} mL)`,"IV"), "rescue")])}
-  <p class="sub">Sux: avoid in hyperkalaemia, burns &gt; 48 h, denervation, MH history.</p>${src(GSRC)}</div>`; };
+  <p class="sub">Sux: avoid in hyperkalaemia, burns &gt; 48 h, denervation, MH history.</p>${obRoc([["Rocuronium RSI", 1.2]])}${src(GSRC)}</div>`; };
+// v2.221 (draft): obesity airway, SOBA 2025 (McKechnie et al., Anaesthesia 2025; endorsed by DAS). International source — shown beside, never replacing, the current doses.
+const OBESE_CHECKED = true;   // checked by author 3 Dec 2026;
+const SOBA = "SOBA 2025 obesity airway recommendations (McKechnie et al., Anaesthesia 2025)";
+const obBmi = () => { const W2 = wts(); return S.age >= 18 && !isSample("aw") && !isSample("height") && isFinite(W2.bmi) ? W2.bmi : 0; };
+const obDraft = () => OBESE_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — obesity lines from SOBA 2025 (3 Dec 2026). Not yet checked by you.</div>`;
+const obRoc = (doses) => { const b = obBmi(); if (b < 30) return ""; const L = wts().lbw;
+  return `${obDraft()}<p class="sub obsob">BMI ${sig(b)} · SOBA 2025 doses non-depolarising relaxants on lean weight: ${doses.map(([lab, d]) => `${lab} ${d} mg/kg LBW ${sig(L)} kg = ${sig(dz(d*L/10,"mL")*10)} mg`).join(" · ")}. Sux stays on total weight.</p>`; };
+const obAirway = () => { const b = obBmi(); if (b < 40) return "";
+  const g = {"Before": ["Ramp ≥ 30° head-up; pre-oxygenate in theatre", "HFNO for peroxygenation (pre-ox + apnoeic)", "Intubate on the operating table, not the anaesthetic room", "Ultrasound-mark cricothyroid membrane before RSI", "Step for the intubator; state plan A–D to the team"],
+    "Intubation": ["Videolaryngoscope first (hyperangulated if trained)", "Full relaxant dose before laryngoscopy; bougie / stylet ready", "Mask hard → 2-person, adjuncts, or SAD between attempts"],
+    "SAD as main airway": ["2nd-generation only · head-up throughout", "Controlled ventilation; low threshold to intubate"]};
+  return `${obDraft()}<details class="ndet obair"><summary><b>BMI ${sig(b)}</b><span>Ramp · HFNO · on table · VL first</span></summary>${Object.entries(g).map(([h, a]) => `<p class="obh">${h}</p><ul class="obl">${a.map(x => `<li>${x}</li>`).join("")}</ul>`).join("")}<p class="src">Source: ${SOBA}.</p></details>`; };
 gaCards.kit = () => { const w = S.aw;
   const lma = w < 30 ? "2.5" : w < 50 ? "3" : w < 70 ? "4" : w <= 100 ? "5" : "5 (or 6 if available)";
   const igel = w < 30 ? "2.5" : w < 50 ? "3" : w < 90 ? "4" : "5";
-  return `<div class="card"><h2>1. Tube &amp; airway kit</h2>${ettCalc(true, true)}
+  return `<div class="card"><h2>1. Tube &amp; airway kit</h2>${obAirway()}${ettCalc(true, true)}
   <button class="homebtn" data-open="1. Tube: size, depth, blade, suction" data-g="paeds" data-tab="ind">Child or neonate? → Paediatric › Induction ›</button>
   <h3>Supraglottic airway for ${sig(w)} kg</h3>
   ${ET([EQ("LMA Classic / Supreme / ProSeal", "", `Size ${lma}`, null), EQ("i-gel", "", `Size ${igel}`, null)])}
@@ -5497,7 +5511,7 @@ gaCards.reversal = () => { const W2 = wts(); const neo = Math.min(0.05*W2.ibw, 5
   ${f1Draft()}${GT([
     R("TOF ≥ 2 twitches","2 mg/kg",`${sig(dz(2*W2.tbw/100,"mL")*100)} mg (${dz(2*W2.tbw/100,"mL")} mL)`,null,"IV"),
     R("1–2 post-tetanic counts","4 mg/kg",`${sig(dz(4*W2.tbw/100,"mL")*100)} mg (${dz(4*W2.tbw/100,"mL")} mL)`,null,"IV"),
-    R("Immediate (after RSI dose)","16 mg/kg",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg (${dz(16*W2.tbw/100,"mL")} mL)`,null,"IV")])}
+    R("Immediate (after RSI dose)","16 mg/kg",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg (${dz(16*W2.tbw/100,"mL")} mL)`,null,"IV")])}${obBmi() >= 30 ? `${obDraft()}<p class="sub obsob">BMI ${sig(obBmi())} · SOBA 2025: obese sugammadex dose unresolved — TBW vs IBW + 40%; titrate to quantitative TOF.</p>` : ""}
   <h3>Neostigmine + glycopyrrolate · IBW ${sig(W2.ibw)} kg</h3>
   ${GT([
     R("Neostigmine","0.05 mg/kg",`${sig(dz(neo/2.5,"mL")*2.5)} mg`,`(${dz(neo/2.5,"mL")} mL of 2.5 mg/mL, max 5 mg)`,"IV"),
@@ -5539,7 +5553,7 @@ gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   ${updNote("5th consensus PONV guidelines (2025)","NYSORA + UCT Medicines Information summaries")}${src("Apfel 1999 (still used in the 5th consensus); 5th consensus PONV guidelines 2025.")}</div>`; };
 gaCards.extub = () => `<div class="card"><h2>Extubation criteria</h2>${gaDraft()}
   <ul><li>Awake, obeys commands (or deep extubation planned)</li><li>TOF ratio ≥ 0.9</li><li>Regular breathing, RR &gt; 10, Vt &gt; 5 mL/kg</li><li>SpO₂ adequate on FiO₂ ≤ 0.4, normal EtCO₂</li><li>Haemodynamically stable, temperature &gt; 36 °C</li><li>Airway clear, suctioned; bite block</li></ul>
-  <p class="sub">At-risk airway: DAS extubation plan (exchange catheter, awake, ICU).</p>${src("DAS extubation guideline 2012.")}</div>`;
+  <p class="sub">At-risk airway: DAS extubation plan (exchange catheter, awake, ICU).</p>${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity</p><ul class="obl"><li>Head-up, high FiO₂, reversal confirmed on quantitative TOF</li><li>Consider extubating onto HFNO / CPAP</li><li>Re-intubation plan, kit and staff ready</li><li>Known or suspected OSA: plan level 2 bed early</li></ul>` : ""}${src("DAS extubation guideline 2012." + (obBmi() >= 40 ? " · " + SOBA + "." : ""))}</div>`;
 gaCards.analgesia = () => { const W2 = wts(), w = S.aw;
   return `<div class="card"><h2>3. Analgesia ladder &amp; PCA</h2>${gaDraft()}
   ${f1Draft()}${GT([
@@ -6857,6 +6871,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Ketofol mix and TCI calculator","3 Dec 2026",["Bedside mix by the anaesthetist; off-label; arithmetic only — no dose, rate or target","Mix 1:n ketamine : propofol by mass; volumes rounded (propofol 1 mL, ketamine 0.1 mL); actual mg/mL and ratio from rounded volumes. Example 1:5, 50 mL, 1% + ketamine 50 mg/mL: 48 mL + 1.9 mL = 49.9 mL, propofol 9.62 mg/mL, ketamine 1.90 mg/mL, 1:5.05","TCI pump check: syringe propofol mg/mL vs pump setting; flagged if more than 5% off; never adjust the target to compensate","Delivery: rate × mg/mL; per kg on actual weight; so far = volume infused on the pump × mg/mL"]],
  ["Propofol MAC load volume","3 Dec 2026",["Load 0.5–1 mg/kg: mg rounded (top rounded down), mL worked out from the rounded mg — 74 kg, 1%: 37–70 mg = 3.7–7 mL"]],
  ["Ketofol Prepare / Mid-case","3 Dec 2026",["Ratio line: propofol 1.5–4.5 mg/kg/h (NPRA) ÷ actual ratio = ketamine mg/kg/h (1:5 → 0.3–0.89); ICU ketamine ref 0.05–0.3, max 0.9 mg/kg/h (via K6) — not MAC","TCI display factor = syringe propofol mg/mL ÷ pump setting (linear models): shown Cp/Ce × factor = real (1:5, 1% + K50: ×0.96)","Mid-case: volume infused × mg/mL = ketamine and real propofol so far; pump-shown propofol = volume × pump setting; rate × ketamine mg/mL = ketamine now","Propofol-Lipuro 1% insert: diluted mix within 6 h of preparation; infusion system replaced by 12 h; mixing only with glucose 5%, NaCl 0.9%, glucose-saline, lidocaine 1%"]],
+ ["Obesity airway","3 Dec 2026",["SOBA 2025 (McKechnie, Anaesthesia 2025; DAS-endorsed). BMI ≥ 40 checklist on Tube & airway kit: ramp ≥ 30°, HFNO peroxygenation, intubate on table, US-mark CTM, step, VL first (hyperangulated if trained), full relaxant dose, SAD between attempts; SAD as main airway 2nd-gen, head-up, controlled ventilation","BMI ≥ 30: rocuronium on LBW per SOBA shown beside the IBW dose (0.6 / RSI 1.2 mg/kg); sux TBW unchanged","BMI ≥ 30: sugammadex dose in obesity unresolved (TBW vs IBW + 40%) — quantitative TOF","BMI ≥ 40: Pre-op (bring CPAP/NIV, flag list, consent) and Extubation (head-up, high FiO₂, quantitative TOF, HFNO/CPAP, re-intubation plan, level 2 if OSA)"]],
  ["Antibiotic prophylaxis","",["Adult: cefazolin 2 g (3 g ≥120 kg) redose 4 h; cefuroxime 1.5 g 4 h; Unasyn 3 g 2 h; Augmentin 1.2 g 2 h; metronidazole 500 mg; gentamicin 5 mg/kg (AdjBW if >120% IBW); clindamycin 900 mg 6 h; vancomycin 15 mg/kg max 2 g; azithromycin 500 mg","Paeds: cefazolin 30 mg/kg (max 2 g); cefuroxime 50 (1.5 g); Unasyn 75 mg/kg combined (3 g); Augmentin 30 (1.2 g); metronidazole 15 (500 mg); gentamicin 2.5; clindamycin 10 (900 mg); vancomycin 15 (2 g); azithromycin 10 (500 mg)","General/upper GI: cefazolin; allergy clinda + gent","HPB: cefazolin or Unasyn; allergy clinda + gent; low-risk lap chole none","Colorectal/appendix: cefazolin + metronidazole or Unasyn; allergy clinda + gent or metronidazole + gent","Urology: cefazolin or gentamicin; bowel opened add metronidazole","Gynae: cefazolin; LSCS cefazolin before incision + azithromycin if labour/ROM","Ortho: cefazolin; allergy/MRSA vancomycin or clinda; open fracture ± gentamicin","Dental/maxfax/H&N clean-contaminated: cefazolin + metronidazole, Unasyn or Augmentin; allergy clinda","Clean with implant/mesh: cefazolin; neuro/vascular/cardiac: cefazolin or cefuroxime","Timing ≤60 min before incision; redose also after 1.5 L (paeds 25 mL/kg) blood loss; stop ≤24 h","Endocarditis (AHA 2021): amoxicillin/ampicillin 2 g (50 mg/kg), cefazolin 1 g (50 mg/kg), azithromycin 500 mg (15 mg/kg)"]],
  ["Discharge criteria","",["Recovery: modified Aldrete (activity, breathing, circulation, consciousness, SpO₂) ≥ 9 with no zero; ≥ 30 min after last IV opioid; temp > 36 °C","Home: PADSS (vital signs, walking, PONV, pain, bleeding) ≥ 9 with no zero; escort + adult at home 24 h; no driving 24 h","Spinal: voiding required only if high risk (hernia, anorectal, urology, pelvic, retention history)","Nerve block: home with protected numb limb; oral analgesia before block wears off","Paeds: drinking not required; ex-prem < 60 weeks PCA overnight; tonsillectomy < 3 y / OSA overnight; paracetamol 15 mg/kg 6-hourly, ibuprofen 10 mg/kg 8-hourly"]],
  ["Ventilation & one-lung ventilation","15 Nov 2026",["PBW (ARDSNet/Devine) from sex + height: male 50, female 45.5 + 0.91 × (height − 152.4); TV never from actual weight","Start: TV 6–8 mL/kg PBW, PEEP 5 then individualise, RR 12–14 to EtCO₂ 35–45 mmHg, lowest FiO₂ for SpO₂ ≥ 94%","Limits: plateau < 30, driving pressure < 15 cmH₂O; mode default PCV-VG / PRVC","Laparoscopy: PEEP 8–10, RR 14–18, re-check after insufflation / position; Obese: PEEP 8–10, recruit, ramped","Asthma/COPD: RR 8–10, I:E 1:3–1:4, auto-PEEP → disconnect 10–30 s; ARDS: TV 4–6, ARDSNet lower-PEEP table (0.3→5 … 1.0→18–24), pH ≥ 7.25","Neuro: PaCO₂ 35–40 mmHg, no prophylactic hyperventilation (≤ 25 mmHg); Pregnancy GA: EtCO₂ 30–32 mmHg","Recruitment: 30–40 cmH₂O × 30 s or stepwise PEEP 5→10→15(→20); caution hypotension, pneumothorax, ICP","OLV: left DLT female <160 cm 35 / ≥160 37 Fr; male <170 cm 37 / ≥170 39 Fr; depth 12 + height/10 cm; confirm with fibreoptic","Blocker 9 Fr: ETT ≥ 7.5 (8.0 easier); 7 Fr: ETT ≥ 6.0","OLV settings: TV 4–6 mL/kg PBW, PEEP 5, FiO₂ 0.8–1.0 then lower, peak < 30, driving < 15; hypoxia: FiO₂ 1.0 → scope → suction → recruit/PEEP → CPAP 5–10 to non-ventilated lung → intermittent 2-lung → PA clamp"]],
@@ -7520,6 +7535,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.221","Obesity airway (SOBA 2025): BMI ≥ 40 shows a folded checklist on Tube & airway kit, plus lines on Airway assessment and Extubation criteria. BMI ≥ 30 shows the SOBA lean-weight rocuronium dose beside the current IBW dose, and the unresolved sugammadex dose question. (checked)"],
   ["2.220","General: Sedation – MAC moved to Induction (card 4). One-lung ventilation now sits under Maintenance after Ventilation; Intra-op renumbered 1–12. Also-links: TIVA on Induction, PONV score on Pre-op › Assess."],
   ["2.219","Footer strip now shows on cards opened by a tap too (it was missing). \"If it goes wrong\" box is solid red with white buttons (deep red in dark mode)."],
   ["2.218","Every open card now ends with a tinted strip: Share this card on the left, Sources on the right. Sources open as a list, one per line; Customise › Sources can show them always."],
@@ -8580,7 +8596,7 @@ const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".an-note, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".an-note, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
