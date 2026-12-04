@@ -1170,7 +1170,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.236.1";
+const APP_VERSION = "2.237.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7624,6 +7624,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.237","\"If it goes wrong\" boxes reviewed: none on Pre-op tabs (adult, paeds, kidney) or the Block finder; Massive obstetric haemorrhage off General › Intra-op, PACU crises off Paeds › Intra-op; Hypoxia and Hypotension added to General › Post-op. Each box is now a fixed list."],
   ["2.236","Sedation › Ketofol tidied: compatibility shown as one line (details folded), the four evidence sections in one \"Evidence & ratio choice\" fold. \"More —\" prefix dropped from Sedation folds. (checked)"],
   ["2.235","Section tabs inside cards (Intra-op analgesia, Paeds analgesia, Block finder, Dermatomes) now sit on a slim band in the section colour, all on one row."],
   ["2.234","Picker panel added to Epidural top-up for LSCS (DRUG: lignocaine 2% / ropivacaine 0.75%)."],
@@ -8164,30 +8165,30 @@ const GROUPS = [
       "§Score",["Functional capacity (METs / DASI)","3. Functional capacity (METs / DASI)"],["Cardiac risk (RCRI)","4. Cardiac risk (RCRI)"],["Lung risk (ARISCAT)","5. Lung risk (ARISCAT)"],["OSA screen (STOP-BANG)","6. OSA screen (STOP-BANG)"],["Frailty (Clinical Frailty Scale)","7. Frailty (CFS)"],["ASA physical status","8. ASA physical status"],
       "§Decide",["Which tests to order","9. Which tests to order"],"10. Optimise or postpone"],
     see:[["ga-post-ponv-apfel-score","PONV: Apfel score"]], seeLabel:"Also",
-    links:[["Failed intubation / CICO","adult","Failed intubation / CICO"]]},
+    links:[]},
    {id:"prepare", label:"Prepare", input:()=>gaInputs(), top:()=>ironTotal()===null?"":`<div class="card"><b>IV iron${ironSummary()}</b><div>${planPick(planOptions().find(item=>item.key==="iron"))}</div></div>`, hint:"Instructions for the patient and the ward.",
     see:[["regional-safety-anticoagulants","Neuraxial / deep-block anticoagulant timing"]],
     cards:["§Medications","1. Regular drugs: stop or continue","2. Anticoagulants & antiplatelets","3. Diabetes: day-of-surgery plan","4. Steroid cover",
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
    {id:"consent", label:"Plan & notes", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
     see:[["premed-assess-airway-assessment-and-plan","Airway assessment"],["premed-prepare-anticoagulants-and-antiplatelets","Anticoagulants"],["regional-safety-anticoagulants","Neuraxial anticoagulant timing"]],
-    cards:["§Plan",["Anaesthetic plan & consent","1. Anaesthetic plan & consent"],"§Notes","2. Pre-op note","3. Anaesthetic Notes"], links:[["Failed intubation / CICO","adult","Failed intubation / CICO"]]}], cards:[]},
+    cards:["§Plan",["Anaesthetic plan & consent","1. Anaesthetic plan & consent"],"§Notes","2. Pre-op note","3. Anaesthetic Notes"], links:[]}], cards:[]},
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
-    links:[["Failed intubation / CICO","adult","Failed intubation / CICO"],["Anaphylaxis","adult","Anaphylaxis"],["Bronchospasm","adult","Bronchospasm"]]},
+    links:[["Failed intubation / CICO","adult","Failed intubation / CICO"],["Anaphylaxis","adult","Anaphylaxis"],["Bronchospasm","adult","Bronchospasm"],["Hypoxia / desaturation","adult","Hypoxia / desaturation"],["Cardiac arrest","adult","Cardiac arrest"],["Hypotension","adult","Hypotension"]]},
    {id:"maint", label:"Intra-op", input:()=>gaInputs(), hint:"Before incision → maintain → analgesia → circulation (fluids, pressors, blood, ABG) → specialist.",
     cards:["§Before incision","1. Antibiotic prophylaxis","2. Tranexamic acid",["PONV: Apfel score","3. PONV: Apfel score"],
       "§Maintenance","4. Ventilation strategies","5. One-lung ventilation","6. TIVA","7. Volatile: MAC by age",
       "§Analgesia","8. Intra-op analgesia",
       "§Circulation & physiology","9. Fluid management","10. Vasopressors & inotropes","11. Blood management","12. ABG analysis"], see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
-    links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Malignant hyperthermia","adult","Malignant hyperthermia"],["LA toxicity (LAST)","adult","LA toxicity"],["Bradycardia","adult","Bradycardia"],["Cardiac arrest","adult","Cardiac arrest"]]},
+    links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Malignant hyperthermia","adult","Malignant hyperthermia"],["LA toxicity (LAST)","adult","LA toxicity"],["Bradycardia","adult","Bradycardia"],["Cardiac arrest","adult","Cardiac arrest"],["Massive blood loss","adult","Massive blood loss"],["Hyperkalaemia","adult","Hyperkalaemia"]]},
    {id:"post", label:"Post-op", input:()=>gaInputs(), hint:"Reverse → extubate → analgesia → discharge → IM doses. PONV prevention: Intra-op.",
     cards:["§Emergence","1. Reversal",["Extubation criteria","2. Extubation criteria"],
       "§Recovery","3. Analgesia ladder & PCA",["Discharge from recovery","4. Discharge from recovery"],
       "§Day case & ward",["Discharge home (daycare)","5. Discharge home (daycare)"],"6. IM doses (no IV access, or ward)",
       "§Conversions",["Opioid conversion","7. Opioid conversion"]], see:[["ga-post-ponv-apfel-score","PONV: Apfel score"]], seeLabel:"Also",
-    links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"]]}], cards:[]},
+    links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Hypoxia / desaturation","adult","Hypoxia / desaturation"],["Hypotension","adult","Hypotension"]]}], cards:[]},
  {id:"regional", name:"Regional", sub:"Safety · Neuraxial · Upper · Lower · Trunk" + (FINDER_ON ? " · Finder" : ""), tabKey:"raTab", tabs:[
    {id:"safety", label:"Safety", input:()=>gaInputs(), hint:"Before every block: dose limits, checklist, anticoagulants.",
     cards:[["LA dose calculator","1. LA dose calculator"],["Stop Before You Block & safe injection","2. Stop Before You Block"],["Neuraxial & deep blocks: anticoagulant timing","3. Anticoagulant timing"]],
@@ -8203,7 +8204,7 @@ const GROUPS = [
    {id:"trunk", safety:"Blocks add up: check the LA maximum first.", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Trunk", input:()=>gaInputs(), hint:"Chest → abdomen. Bilateral blocks: check the calculator.", cards:[["Erector spinae (ESP)","1. Erector spinae (ESP)"],["Serratus anterior","2. Serratus anterior"],["Rectus sheath","3. Rectus sheath"],["TAP","4. TAP"],["PECS II","5. PECS II"],["Thoracic paravertebral","6. Thoracic paravertebral"],["Quadratus lumborum (QL)","7. Quadratus lumborum (QL)"],["Ilioinguinal / iliohypogastric","8. Ilioinguinal / iliohypogastric"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
    ...(FINDER_ON ? [{id:"finder", label:"Finder", input:()=>gaInputs(), autoOpen:true, noHint:true,
-    cards:[["Block finder","1. Block finder"]], links:[["LA toxicity (LAST)","adult","LA toxicity"]]}] : [])], cards:[]},
+    cards:[["Block finder","1. Block finder"]], links:[]}] : [])], cards:[]},
  {id:"paeds", name:"Paediatric", sub:"Pre-op · Induction · Intra-op · Blocks · Post-op · Clinical Scenarios", tabKey:"pTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>pInputs(), hint:"Assess the child: fasting, premed, airway, OSA, URTI, ex-prem, syndromes.",
     cards:[["Paeds fasting","1. Fasting"],["Paeds premedication","2. Premedication"],["Paeds airway score (PAAS)","3. Airway score (PAAS)"],["OSA screen (STBUR)","4. OSA screen (STBUR)"],["URTI & asthma: go or delay","5. URTI & asthma: go or delay"],
@@ -8213,7 +8214,7 @@ const GROUPS = [
     seeLabel:"Intra-op", see:[["paeds-intra-maintenance-4-2-1","Maintenance"],["paeds-ind-ketamine-anaesthesia","Ketamine short cases"],["paeds-ind-tiva-model-check","TIVA & propofol targets"],["paeds-ind-remifentanil","Remifentanil"],["paeds-ind-ventilation","Ventilation"],["paeds-ind-one-lung-ventilation-storz","One-lung ventilation"],["paeds-ind-double-lumen-cvc","Central line (CVC)"]],
     cards:["§Airway",["Paeds ETT","1. Tube: size, depth, blade, suction"],["Paeds airway kit: NPA, HMEF, bag","2. Airway kit: NPA, HMEF, bag"],
       "§Drugs",["Paeds induction drugs & relaxants","3. Induction drugs & relaxants"],["RSI (child)","4. RSI"],"§No IV access",["Paeds IM doses (no IV access)","5. No IV access: IM doses"]],
-    links:[["Laryngospasm","paeds","Laryngospasm"],["Paeds bronchospasm","paeds","Bronchospasm"],["Paeds anaphylaxis","paeds","Anaphylaxis"]]},
+    links:[["Laryngospasm","paeds","Laryngospasm"],["Paeds bronchospasm","paeds","Bronchospasm"],["Paeds anaphylaxis","paeds","Anaphylaxis"],["Difficult airway / CICO","paeds","Difficult airway / CICO"]]},
    {id:"intra", label:"Intra-op", input:()=>pInputs(), hint:"Maintenance → ventilation → access → fluids and blood → drugs → warmth.", seeLabel:"Also", see:[["paeds-post-im-doses-no-iv-access","No IV access: IM doses"]],
     cards:["§Maintenance",["TCI model check","1. TIVA: model & propofol targets"],["Remifentanil 10 mcg/mL","2. Remifentanil"],
       "§Ventilation",["Paeds ventilation","3. Ventilation settings"],["One-lung ventilation (Storz)","4. One-lung ventilation (Storz)"],
@@ -8222,7 +8223,7 @@ const GROUPS = [
       "§Analgesia",["Paeds intra-op analgesia","9. Intra-op analgesia"],
       "§Drugs",["Paeds intra-op drugs","10. Intra-op drugs"],["Inotropes (50 mL syringe)","11. BP, pressors & inotropes"],["Paeds resuscitation","12. Bicarbonate & resuscitation"],["Paeds antibiotic prophylaxis","13. Antibiotic prophylaxis"],
       "§Other",["Keeping warm","14. Keeping warm"]],
-    links:[["Paeds massive transfusion","paeds","Massive transfusion"],["Paeds malignant hyperthermia","paeds","Malignant hyperthermia"],["Paeds cardiac arrest","paeds","Cardiac arrest"]]},
+    links:[["Paeds massive transfusion","paeds","Massive transfusion"],["Paeds malignant hyperthermia","paeds","Malignant hyperthermia"],["Paeds cardiac arrest","paeds","Cardiac arrest"],["Paeds anaphylaxis","paeds","Anaphylaxis"]]},
    {id:"blocks", label:"Blocks", safety:"Blocks add up: check the LA maximum first.", input:()=>pInputs(), hint:"Check the LA maximum first; doses from several blocks add up.",
     cards:["§Plan",["Paeds LA dose calculator","1. LA dose calculator"],["Which block (paeds)","2. Which block"],
       "§Central",["Caudal block","3. Caudal"],["Paeds lumbar / thoracic epidural","4. Lumbar / thoracic epidural"],["Neonatal / infant spinal","5. Neonatal / infant spinal"],
@@ -8255,7 +8256,7 @@ const GROUPS = [
  {id:"tx", name:"Kidney Transplant", sub:"Kidney: Pre-op · Induction · Intra-op · Post-op · Donor", tabKey:"txTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>txInputs(true), top:()=>txFlags(), see:[["tx-post-theatre-checklist","Theatre checklist"]], seeLabel:"Prepare", hint:"Kidney recipient: workup → dialysis → heart → airway → drugs.",
     cards:[["Kidney: workup checklist","1. Workup checklist"],["Kidney: dialysis & fluid status","2. Dialysis & fluid status"],["Kidney: cardiac risk","3. Cardiac risk"],["Kidney: airway & aspiration","4. Airway & aspiration"],["Kidney: drugs stop or continue","5. Drugs: stop or continue"],["Kidney: deceased-donor / emergency recipient","6. Deceased-donor / emergency"]],
-    links:[["Hyperkalaemia","adult","Hyperkalaemia"]]},
+    links:[]},
    {id:"ind", label:"Induction", input:()=>txInputs(false), hint:"Drugs → RSI plan by K⁺ → tube, NG, CVC → lines.",
     cards:[["Kidney: induction drugs","1. Drugs, renal-adjusted"],["Kidney: RSI & relaxant plan","2. RSI & relaxant plan"],["Kidney: tube, NG & CVC","3. Tube, NG & CVC"],["Kidney: lines, monitoring & antibiotic","4. Lines, monitoring & antibiotic"]],
     links:[["Failed intubation / CICO","adult","Failed intubation / CICO"],["Hyperkalaemia","adult","Hyperkalaemia"],["Anaphylaxis","adult","Anaphylaxis"]]},
@@ -8925,7 +8926,7 @@ function linkBar(d, foot){ if (foot.querySelector(".lbar")) return;
   const ls = [...d.querySelectorAll("button.homebtn, button.rellink, button.emlink, button.linkbtn")].filter(b => (b.dataset.open || b.dataset.id || b.dataset.go || b.dataset.catOpen) && b.closest("details.acc") === d
     && !b.matches(".primary") && !b.closest("table, li, p, .warn, .danger, details.ndet, summary, .seg, .sedchips, .sedgo, .npanel, .cfoot, .dfig, .emlinks"));   // primary action buttons and interactive panels keep their links
   if (!ls.length) return; const bar = document.createElement("div"); bar.className = "lbar";
-  const isEm = b => b.matches(".emlink, .relem") || b.dataset.g === "emerg";
+  const isEm = b => !b.classList.contains("emplain") && (b.matches(".emlink, .relem") || b.dataset.g === "emerg");
   ls.sort((x, y) => isEm(y) - isEm(x)).forEach(b => { const em = isEm(b), raw = b.textContent.trim(), par = b.parentElement; let {ctx, t} = lbLabel(raw);
     if (!ctx && !em && b.matches(".relsame") && GNAME[b.dataset.g]) ctx = GNAME[b.dataset.g];   // same topic in another section: say which
     b.setAttribute("aria-label", raw); b.classList.add("lchip"); if (em) b.classList.add("lem");
@@ -8946,14 +8947,12 @@ function emDedupe(root){ root.querySelectorAll(".gmain").forEach(m => { const bo
     if (see.has(id) || [...d.querySelectorAll("button[data-id], button[data-open]")].some(x => x !== b && (x.dataset.id === id || (x.dataset.open && bareLabel(x.dataset.open) === lab && x.dataset.g === b.dataset.g)))) b.remove(); })); }
 // v2.230: every link to a crisis card lives in the tab's red "If it goes wrong" box (owner, 4 Dec 2026). A card's own crisis link is moved there;
 // one inside a step (list, sentence, table, sedation crisis step) stays in the step and is also added to the box. Emergencies tabs have no box.
-function emPromote(root){ root.querySelectorAll(".gmain").forEach(m => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
-  const norm = x => bareLabel(x || "").toLowerCase().replace(/\s+/g, " ").trim();
-  const ems = [...m.querySelectorAll("details.acc button")].filter(b => (b.matches(".emlink, .relem") || b.dataset.g === "emerg") && (b.dataset.open || b.dataset.id)); if (!ems.length) return;
-  let box = m.querySelector(".card.emlinks");
-  const has = b => !!box && [...box.querySelectorAll("button.emlink")].some(x => norm(x.dataset.open) === norm(b.dataset.open) && (x.dataset.tab || "") === (b.dataset.tab || ""));
-  ems.forEach(b => { if (!has(b)){ if (!box){ box = document.createElement("div"); box.className = "card emlinks"; box.innerHTML = `<div class="sub">If it goes wrong</div>`; m.append(box); }
-      const n = document.createElement("button"); n.className = "emlink"; ["open", "g", "tab", "id"].forEach(k => { if (b.dataset[k]) n.dataset[k] = b.dataset[k]; }); n.textContent = `⚠ ${bareLabel(b.dataset.open || "")} ›`; box.append(n); }
-    if (!b.closest("table, li, p, .sedgo, .warn, .danger, details.ndet, .npanel, .dfig")) b.remove(); }); }); }
+function emPromote(root){ root.querySelectorAll(".gmain").forEach(m => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;   // v2.237: boxes are fixed lists (owner); nothing is added automatically
+  const norm = x => bareLabel(x || "").toLowerCase().replace(/\s+/g, " ").trim(), box = m.querySelector(".card.emlinks");
+  const red = box ? [...box.querySelectorAll("button.emlink")].map(x => norm(x.dataset.open) + "|" + (x.dataset.tab || "")) : [];
+  m.querySelectorAll("details.acc button").forEach(b => { if (!(b.matches(".emlink, .relem") || b.dataset.g === "emerg") || !(b.dataset.open || b.dataset.id)) return;
+    if (red.includes(norm(b.dataset.open) + "|" + (b.dataset.tab || ""))){ if (!b.closest("table, li, p, .sedgo, .warn, .danger, details.ndet, .npanel, .dfig")) b.remove(); }
+    else b.classList.add("emplain"); }); }); }   // a crisis card this tab does not list stays an ordinary link on its card
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
