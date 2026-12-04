@@ -965,6 +965,7 @@ details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(
 .content details.acc .txit thead th{font-weight:600;color:var(--muted);border-top:0}.content details.acc .txit td:first-child{font-weight:600}.txit td.in{background:color-mix(in srgb,var(--gc) 8%,transparent)}.txit td .sub{display:block;margin-top:2px}
 details.ndet.nmbalt>summary span{font-weight:400;color:var(--muted);font-size:.8125rem;margin-left:6px}details.ndet.nmbalt .obl li{margin:3px 0}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
 .cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .acc>.cfoot>.lbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 calc(-1 * var(--s4));padding:10px var(--s4) 8px;border-bottom:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line))}
 .acc>.cfoot>.lbar>button.lchip{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--gc,var(--accent));border:1px solid color-mix(in srgb,var(--gc,var(--accent)) 30%,var(--line));font:600 0.875rem/1.25 var(--font-sans);text-align:left;box-shadow:none;text-decoration:none}
@@ -1156,7 +1157,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.229.0";
+const APP_VERSION = "2.230.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3016,8 +3017,7 @@ pCards.latex = () => `<div class="card"><h2>Latex allergy</h2>${p3Draft()}<div c
   <li>Remove all latex items; wipe surfaces with non-latex gloves; cover table and arm boards with linen</li><li>Nitrile / neoprene gloves; latex-free airway, circuits, IV sets, 3-way taps, ECG leads, cuffs</li>
   <li><b>Drug vials with rubber stoppers: remove the stopper</b> (don't pierce) — e.g. ketamine, thiopentone, rocuronium, sugammadex, remifentanil, parecoxib, bupivacaine, many antibiotics, heparin, hydrocortisone, methylprednisolone</li>
   <li>Go straight to OT (skip holding bay); recover in OT if severe, or a latex-safe PACU</li></ul>
-  </section><section class="anaph-phase"><h3 class="em-layout-heading">Recognition and escalation</h3><div class="danger">Unexplained hypotension, bronchospasm, urticaria or collapse → <b>think latex anaphylaxis</b>.</div>
-  <button class="emlink" data-ctx="anaph" data-open="Anaphylaxis" data-g="emerg" data-tab="paeds">⚠ Paeds anaphylaxis → Emergencies</button>
+  </section><section class="anaph-phase"><h3 class="em-layout-heading">Recognition and escalation</h3><div class="danger">Unexplained hypotension, bronchospasm, urticaria or collapse → <button class="inlink ctxkeep" data-ctx="anaph" data-open="Anaphylaxis" data-g="emerg" data-tab="paeds"><b>think latex anaphylaxis</b> ›</button>.</div>
   </section></div>${src(PLOC+".")}</div>`;
 /* PONV by risk (replaces old paeds PONV card) */
 const PPF = [["hx","Previous PONV / POV, motion sickness, or relative with PONV"],["surg","Strabismus, tonsillectomy, ENT, middle ear, dental, laparoscopic, GU"],["dur","Surgery ≥ 30 min"],["pub","Post-pubertal girl"]];
@@ -7580,6 +7580,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.230","Every link to a crisis card now sits in the red \"If it goes wrong\" box of its tab (added where missing: General › Intra-op Hyperkalaemia, Massive blood loss, Massive obstetric haemorrhage; Paeds Difficult airway / CICO, Anaphylaxis, PACU crises; General › Induction Hypoxia, Hypotension). Latex allergy: tap \"think latex anaphylaxis\"."],
   ["2.229","Links to other cards now sit as chips on the coloured footer band at the end of each card, above Share and Sources. Emergency links stay red and come first. Links inside a sentence or step stay where they are."],
   ["2.228","Removed repeated emergency links inside cards when the same crisis card is already in the red \"If it goes wrong\" box at the bottom of that tab (15 cards), and \"Same topic\" links that repeat a link already on the card or in the tab's shortcut row (2 cards)."],
   ["2.227","Kidney transplant: Sterofundin is now the fluid shown when K⁺ is not entered (0.9% saline only if K⁺ is high). Fluids, BP, Reperfusion, Analgesia, PACU and Tube cards gain a folded \"Local vs international\" table (ASA, EAU, CARI, ERAS, SEN / ONT, Spanish review). Local protocol stays the plan. (checked)"],
@@ -8614,7 +8615,7 @@ function cardMeta(id){ const es = navEntries().filter(e => e.id===id); if (!es.l
 /* links whose target depends on where the card is opened (one card, several patient groups) */
 const CTX_LINKS = {anaph: {adult: ["emerg-adult-anaphylaxis", "⚠ Anaphylaxis (adult) → Emergencies"], child: ["emerg-paeds-anaphylaxis", "⚠ Paeds anaphylaxis → Emergencies"]}};
 function ctxLink(b, gid, tab){ const L = CTX_LINKS[b.dataset.ctx]; if (!L) return; const [id, txt] = ctxOf(gid, tab)==="child" ? L.child : L.adult, e = findEntry(id); if (!e) return;
-  b.dataset.id = id; b.dataset.open = e.label; b.dataset.g = e.g; b.dataset.tab = e.tab; b.textContent = txt; }
+  b.dataset.id = id; b.dataset.open = e.label; b.dataset.g = e.g; b.dataset.tab = e.tab; if (!b.classList.contains("ctxkeep")) b.textContent = txt; else b.setAttribute("aria-label", txt); }
 /* "Same topic elsewhere" links, by stable card id: [a, b, text on a's link to b, text on b's link to a] */
 const REL_PAIRS = [
   ["premed-prepare-fasting", "paeds-pre-fasting"],
@@ -8846,7 +8847,7 @@ function renderNow(){
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
   { const qs = app.querySelector(".quick.qs"); if (qs && S.qScroll) qs.scrollLeft = S.qScroll; }
-  tidyCards(app); emDedupe(app);
+  emPromote(app); tidyCards(app); emDedupe(app);
   seeMore();
   { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
@@ -8893,6 +8894,16 @@ function emDedupe(root){ root.querySelectorAll(".gmain").forEach(m => { const bo
   root.querySelectorAll("details.acc").forEach(d => d.querySelectorAll(":scope button.rellink.relsame:not(.relem)").forEach(b => { const id = b.dataset.id;
     const lab = bareLabel(b.dataset.open || "");
     if (see.has(id) || [...d.querySelectorAll("button[data-id], button[data-open]")].some(x => x !== b && (x.dataset.id === id || (x.dataset.open && bareLabel(x.dataset.open) === lab && x.dataset.g === b.dataset.g)))) b.remove(); })); }
+// v2.230: every link to a crisis card lives in the tab's red "If it goes wrong" box (owner, 4 Dec 2026). A card's own crisis link is moved there;
+// one inside a step (list, sentence, table, sedation crisis step) stays in the step and is also added to the box. Emergencies tabs have no box.
+function emPromote(root){ root.querySelectorAll(".gmain").forEach(m => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
+  const norm = x => bareLabel(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const ems = [...m.querySelectorAll("details.acc button")].filter(b => (b.matches(".emlink, .relem") || b.dataset.g === "emerg") && (b.dataset.open || b.dataset.id)); if (!ems.length) return;
+  let box = m.querySelector(".card.emlinks");
+  const has = b => !!box && [...box.querySelectorAll("button.emlink")].some(x => norm(x.dataset.open) === norm(b.dataset.open) && (x.dataset.tab || "") === (b.dataset.tab || ""));
+  ems.forEach(b => { if (!has(b)){ if (!box){ box = document.createElement("div"); box.className = "card emlinks"; box.innerHTML = `<div class="sub">If it goes wrong</div>`; m.append(box); }
+      const n = document.createElement("button"); n.className = "emlink"; ["open", "g", "tab", "id"].forEach(k => { if (b.dataset[k]) n.dataset[k] = b.dataset[k]; }); n.textContent = `⚠ ${bareLabel(b.dataset.open || "")} ›`; box.append(n); }
+    if (!b.closest("table, li, p, .sedgo, .warn, .danger, details.ndet, .npanel, .dfig")) b.remove(); }); }); }
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
