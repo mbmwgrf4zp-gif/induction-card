@@ -961,6 +961,8 @@ html[data-theme="dark"] .emlinks{background:#7f1d1d}html[data-theme="dark"] .eml
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .emlinks{background:#7f1d1d}html:not([data-theme="light"]) .emlinks .emlink{background:#f3eeee;color:#7f1d1d}}
 .obh{margin:8px 0 2px;font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}.obl{margin:0 0 6px;padding-left:18px;font-size:.875rem;line-height:1.45}
 details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(--card));border:0;border-radius:12px;padding:0 12px;margin:var(--s2) 0}details.ndet.obair>summary{min-height:48px;display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:400;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}details.ndet.obair>summary b{white-space:nowrap}details.ndet.obair>summary span{color:var(--muted)}details.ndet.obair[open]{padding-bottom:8px}
+.txit{width:100%;border-collapse:collapse;font-size:0.8125rem;margin:4px 0}.content details.acc .txit th,.content details.acc .txit td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-size:0.8125rem}
+.content details.acc .txit thead th{font-weight:600;color:var(--muted);border-top:0}.content details.acc .txit td:first-child{font-weight:600}.txit td.in{background:color-mix(in srgb,var(--gc) 8%,transparent)}.txit td .sub{display:block;margin-top:2px}
 details.ndet.nmbalt>summary span{font-weight:400;color:var(--muted);font-size:.8125rem;margin-left:6px}details.ndet.nmbalt .obl li{margin:3px 0}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cfoot .shlink{margin:0;padding:0}
@@ -1150,8 +1152,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.226.0";
-const APP_DATE = "3 Dec 2026";
+const APP_VERSION = "2.227.0";
+const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -4756,6 +4758,11 @@ const txBox = () => `<div class="warn"><b>Immunosuppressants:</b> the nephrologi
 const txW = () => S.aw;
 const kHigh = () => isSample("k") || S.k >= 5.5;           // unknown counts as high
 const kTxt = () => isSample("k") ? "K⁺ not entered" : `K⁺ ${S.k}`;
+const kHighF = () => !isSample("k") && S.k >= 5.5;   // v2.227 fluid only: Sterofundin is the usual fluid; saline only when K⁺ is known high (protocol §4; owner)
+// v2.227: local protocol stays the plan; international view side by side in a fold (owner picked mock B). Never merged.
+const TXINT_CHECKED = true;   // checked by author 4 Dec 2026;
+const TXI_SRC = {ASA:"ASA Committee on Transplant Anesthesia, fluid consensus (Transplantation 2021)", EAU:"EAU Guidelines on Renal Transplantation 2026", CARI:"CARI balanced electrolyte solutions guideline 2025", ERAS:"ERAS recommendations for kidney transplantation (BJS 2023)", Levine:"Levine, intraoperative diuretics (Can J Surg 2024; non-randomised)", IOH:"Intraoperative hypotension and DGF (2026 retrospective)", ESR:"Cifuentes García, anaesthetic management in kidney transplant, Rev Elect AnestesiaR 2022", SEN:"SEN / ONT recommendations for living-donor kidney transplantation (Nefrología 2022)"};
+const txIntl = rows => `<details class="ndet txi"><summary>Local vs international · ${rows.length}</summary><table class="txit"><thead><tr><th></th><th>Local</th><th>International</th></tr></thead>${rows.map(([k, lo, intl, srcs]) => `<tr><td>${k}</td><td>${lo}</td><td class="in">${intl}<span class="sub">${srcs}</span></td></tr>`).join("")}</table><p class="sub">Local protocol stays the plan.</p></details>`;
 const mann = w => `${dz(0.5*w,"g")} g = <b>${dz(2.5*w,"mL")} mL</b> of 20%`;
 const txCards = {};
 function txInputs(pre){
@@ -4808,7 +4815,7 @@ txCards.cardiac = () => `<div class="card"><h2>Kidney: cardiac risk</h2>${tx2Dra
   <tr><th>Continue</th><td>Beta-blocker, statin</td></tr></table>
   <p class="sub">ECG: LVH, ischaemia, hyperkalaemia changes (peaked T, wide QRS).</p>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Reading the echo report → General › Pre-op ›</button>
-  ${src(TXP+"; Mayhew BJA Education 2016.")}</div>`;
+  ${src(TXP+"; Mayhew BJA Education 2016; KDIGO kidney transplant candidate guideline 2020.")}</div>`;
 txCards.asp = () => `<div class="card"><h2>Kidney: airway &amp; aspiration</h2>${tx2Draft()}
   <ul><li>Diabetic / uraemic gastric delay → <b>RSI</b></li>
   <li>Fasting per GA rules (deceased-donor recipients often arrive non-fasted: RSI)</li>
@@ -4855,7 +4862,8 @@ txCards.tube = () => { const pe = sig(S.height/10);
   return `<div class="card"><h2>Kidney: tube, NG &amp; CVC</h2>${tx2Draft()}${ettCalc(true, true)}
   <h3>Also</h3>${ET([EQ("NG tube", "after intubation", "Size 14–16 Fr", null), EQ("CVC (triple-lumen, R-IJV)", "(Peres: height/10)", `≈ ${pe} cm at skin`, null)])}
   <p class="sub">Scan the IJV for thrombosis first. Formula tends to over-insert (less accurate in women and BMI &gt; 35): <b>confirm tip on CXR</b>. No double-lumen unless discussed with nephrologist.</p>
-  ${src("Chula formula; Peres 1990 + validation studies (Cureus 2022, BJA 2017).")}</div>`; };
+  ${txIntl([["NG tube", "After intubation", "Routine NG tube not required", "ERAS 2023"]])}
+  ${src("Chula formula; Peres 1990 + validation studies (Cureus 2022, BJA 2017). NG: "+TXP+". International: "+TXI_SRC.ERAS+".")}</div>`; };
 txCards.lines = () => `<div class="card"><h2>Kidney: lines, monitoring &amp; antibiotic</h2>${tx2Draft()}
   <table><tr><th>Arterial line</th><td>Invasive BP; <b>not on the fistula arm</b></td></tr>
   <tr><th>CVC</th><td>Triple-lumen, R-IJV preferred (scan); both IJVs thrombosed → <b>discuss with nephrologist / urologist</b> (femoral on the side opposite the graft)</td></tr>
@@ -4885,10 +4893,12 @@ txCards.bp = () => `<div class="card"><h2>Kidney: BP target &amp; pressors</h2>$
   <tr><th>First choice</th><td><b>Noradrenaline</b> (bolus or infusion) after depth and volume are optimised</td></tr>
   <tr><th>Why</th><td>Cold, ischaemic, vasospastic graft needs high perfusion pressure; a hypertensive donor's kidney expects a higher MAP</td></tr></table>
   <button class="homebtn" data-open="10. Vasopressors & inotropes" data-g="ga" data-tab="maint">Pressor doses → General › Intra-op ›</button>
-  ${src(TXP+"; Mayhew BJA Education 2016.")}</div>`;
-txCards.fluid = () => { const w = txW(), hi = kHigh();
+  ${txIntl([["MAP target", "Patient's own baseline; highest at reperfusion", "No agreed MAP target; avoid hypotension", "ASA 2021 · 2026 hypotension study"],
+    ["Dopamine", "Not in protocol", "No routine low-dose dopamine", "EAU 2026 · AnestesiaR 2022"]])}
+  ${src(TXP+"; Mayhew BJA Education 2016. International: "+[TXI_SRC.ASA, TXI_SRC.IOH, TXI_SRC.EAU, TXI_SRC.ESR].join("; ")+".")}</div>`;
+txCards.fluid = () => { const w = txW(), hi = kHighF();
   return `<div class="card"><h2>Kidney: fluids &amp; blood</h2>${tx2Draft()}
-  <table><tr><th>Fluid now</th><td class="hl">${hi?`<b>0.9% saline</b> (${kTxt()}${isSample("k")?"":" ≥ 5.5"})`:`<b>Sterofundin / balanced</b> (${kTxt()})`}</td></tr>
+  <table><tr><th>Fluid now</th><td class="hl">${hi?`<b>0.9% saline</b> (${kTxt()} ≥ 5.5)`:`<b>Sterofundin / balanced</b> (${kTxt()})${isSample("k")?`<span class="sub" style="display:block">0.9% saline if K⁺ high</span>`:""}`}</td></tr>
   <tr><th>Ceiling</th><td>Up to 30 mL/kg/h = <b>${dz(30*w,"mL/h",30*w)} mL/h</b>${limD()}</td></tr>
   <tr><th>Albumin 5%</th><td>250 mL bolus if hypoalbuminaemic / during resuscitation</td></tr>
   <tr><th>Urine output aim</th><td>&gt; 1 mL/kg/h = <b>${dz(w,"mL/h")} mL/h</b></td></tr></table>
@@ -4896,7 +4906,10 @@ txCards.fluid = () => { const w = txW(), hi = kHigh();
   <li>Large saline volumes: hyperchloraemic acidosis raises K⁺ and lowers graft perfusion — check ABG</li></ul>
   ${!isSample("hb") && S.hb < 7 ? `<div class="danger"><b>Hb ${S.hb} g/dL</b> — discuss transfusion with nephrology now.</div>` : ""}
   <div class="danger"><b>Blood: discuss with nephrology first.</b> Leucocyte filter (available in OT); irradiated if available. Rarely needed unless Hb &lt; 7 g/dL.</div>
-  ${src(TXP+"; Mayhew BJA Education 2016; Jaszczuk J Clin Med 2022.")}</div>`; };
+  ${txIntl([["Fluid", "Sterofundin; 0.9% saline if K⁺ high", "Balanced even if K⁺ high: less acidosis, no clear rise in K⁺. Strongest for deceased-donor grafts", "ASA 2021 · EAU 2026 · CARI 2025 · AnestesiaR 2022"],
+    ["Albumin", "5% bolus only (resuscitation / low albumin)", "No benefit from routine albumin or colloid; avoid starch", "ASA 2021 · AnestesiaR 2022"],
+    ["Fluid guide", "CVC; cardiac-output-guided if EF &lt; 40% / pulmonary hypertension", "CVP alone should not guide fluids; target-directed fluids. CVC for pressors / immunosuppressants, not needed in every patient", "ASA 2021 · EAU 2026 · ERAS 2023 · AnestesiaR 2022"]])}
+  ${src(TXP+"; Mayhew BJA Education 2016; Jaszczuk J Clin Med 2022. International: "+[TXI_SRC.ASA, TXI_SRC.EAU, TXI_SRC.CARI, TXI_SRC.ERAS, TXI_SRC.ESR].join("; ")+".")}</div>`; };
 txCards.reperf = () => { const w = txW();
   return `<div class="card"><h2>5. Anastomosis &amp; reperfusion</h2>${txDraft()}${gLinkId("tx-post-theatre-checklist","Open theatre checklist")}${txBox()}
   ${f4Draft()}${GT([
@@ -4909,7 +4922,8 @@ txCards.reperf = () => { const w = txW();
   <h3>At reperfusion</h3><ul><li>BP at or above baseline <b>before</b> clamps come off</li><li>Watch for <b>K⁺ rise</b> and hypotension from washout; ABG after reperfusion</li>
   <li>Keep the patient fully relaxed until retractors are out</li><li>Expect / allow a raised arterial pressure after graft reperfusion</li></ul>
   <button class="emlink" data-open="Hyperkalaemia" data-g="emerg" data-tab="adult">⚠ Hyperkalaemia → Emergencies</button>
-  ${src(TXP+".")}</div>`; };
+  ${txIntl([["Diuretics", "Mannitol before reperfusion, furosemide after", "Mixed: EAU finds little evidence for diuretics and none for mannitol; a review cites mannitol just before reperfusion as protective; furosemide lacks solid evidence. One non-randomised study: less delayed graft function with either", "EAU 2026 · AnestesiaR 2022 · Levine 2024"]])}
+  ${src(TXP+". International: "+[TXI_SRC.EAU, TXI_SRC.ESR, TXI_SRC.Levine].join("; ")+".")}</div>`; };
 /* Post-op */
 txCards.rev = () => { const W2 = wts(), neo = Math.min(0.05*W2.ibw, 5);
   return `<div class="card"><h2>Kidney: reversal</h2>${tx2Draft()}
@@ -4928,7 +4942,8 @@ txCards.analg = () => { const w = S.aw, W2 = wts();
     R("NSAIDs","","<b>None</b>",null,"nd"),
     R("PONV: ondansetron","","4 mg","<b>No extra dexamethasone</b> — methylprednisolone 500 mg already given","IV")])}
   <table><tr><th>PCA</th><td><b>Fentanyl 10 mcg/mL preferred</b>: bolus 10–20 mcg, lockout 5 min, no background. Morphine PCA only with caution (metabolites accumulate)</td></tr></table>
-  ${src(TXP+"; tramadol product label (renal dosing); acute pain service protocols.")}</div>`; };
+  ${txIntl([["Regional", "Not in protocol", "TAP block reduces opioid use (doses: Regional › Trunk › TAP)", "ERAS 2023"]])}
+  ${src(TXP+"; tramadol product label (renal dosing); acute pain service protocols. International: "+TXI_SRC.ERAS+".")}</div>`; };
 txCards.pacu = () => { const w = txW();
   return `<div class="card"><h2>Kidney: PACU &amp; urine output</h2>${tx2Draft()}
   <ul><li>Nurse in PACU; CXR for CVC position; ultrasound of graft perfusion in PACU</li>
@@ -4937,7 +4952,8 @@ txCards.pacu = () => { const w = txW();
   <li>Watch for <b>pulmonary oedema</b> from over-zealous fluid (cardiac dysfunction)</li>
   <li>Antibiotic 5–7 days</li></ul>
   <h3>Urine output falls or stops (&lt; ${dz(w,"mL/h")} mL/h)</h3><ul><li>Check catheter (blocked / clots) → BP vs baseline → volume status → tell the transplant team early (Doppler for graft vessels)</li></ul>
-  ${src(TXP+".")}</div>`; };
+  ${txIntl([["Antibiotic", "5–7 days", "Single perioperative dose in routine recipients", "EAU 2026 (strong) · SEN / ONT 2022 (grade A)"]])}
+  ${src(TXP+". International: "+[TXI_SRC.EAU, TXI_SRC.SEN].join("; ")+".")}</div>`; };
 const TX_CK = ["Pre-op electrolytes, Hb, last HD, UF","Protection of AV fistula","Venous access","Any requests from nephrology team? (communicate)","Methylprednisolone ± thymoglobulin","Mannitol before reperfusion, furosemide after","Good muscle relaxation (anastomosis, retractor removal)","Raised arterial pressure after graft reperfusion"];
 txCards.check = () => { const n = TX_CK.filter((_,i)=>S.txck[i]).length;
   return `<div class="card"><h2>Kidney: theatre checklist</h2>${txDraft()}
@@ -6895,6 +6911,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Propofol MAC load volume","3 Dec 2026",["Load 0.5–1 mg/kg: mg rounded (top rounded down), mL worked out from the rounded mg — 74 kg, 1%: 37–70 mg = 3.7–7 mL"]],
  ["Ketofol Prepare / Mid-case","3 Dec 2026",["Ratio line: propofol 1.5–4.5 mg/kg/h (NPRA) ÷ actual ratio = ketamine mg/kg/h (1:5 → 0.3–0.89); ICU ketamine ref 0.05–0.3, max 0.9 mg/kg/h (via K6) — not MAC","TCI display factor = syringe propofol mg/mL ÷ pump setting (linear models): shown Cp/Ce × factor = real (1:5, 1% + K50: ×0.96)","Mid-case: volume infused × mg/mL = ketamine and real propofol so far; pump-shown propofol = volume × pump setting; rate × ketamine mg/mL = ketamine now","Propofol-Lipuro 1% insert: diluted mix within 6 h of preparation; infusion system replaced by 12 h; mixing only with glucose 5%, NaCl 0.9%, glucose-saline, lidocaine 1%"]],
  ["Obesity airway","3 Dec 2026",["SOBA 2025 (McKechnie, Anaesthesia 2025; DAS-endorsed). BMI ≥ 40 checklist on Tube & airway kit: ramp ≥ 30°, HFNO peroxygenation, intubate on table, US-mark CTM, step, VL first (hyperangulated if trained), full relaxant dose, SAD between attempts; SAD as main airway 2nd-gen, head-up, controlled ventilation","BMI ≥ 30: rocuronium on LBW per SOBA shown beside the IBW dose (0.6 / RSI 1.2 mg/kg); sux TBW unchanged","BMI ≥ 30: sugammadex dose in obesity unresolved (TBW vs IBW + 40%) — quantitative TOF","BMI ≥ 40: Pre-op (bring CPAP/NIV, flag list, consent) and Extubation (head-up, high FiO₂, quantitative TOF, HFNO/CPAP, re-intubation plan, level 2 if OSA)"]],
+ ["Kidney transplant: local vs international","4 Dec 2026",["Fluid: Sterofundin is the usual fluid (also when K⁺ not entered); 0.9% saline only when K⁺ ≥ 5.5 (local protocol §4; owner)","Folds (local stays the plan): balanced even if K⁺ high (ASA 2021, EAU 2026 weak, CARI 2025 deceased donor); no routine albumin, avoid starch (ASA); CVP alone not for fluids, target-directed (ASA, EAU, ERAS 2023)","No agreed MAP target (ASA 2021; 2026 IOH study); no routine low-dose dopamine (EAU 2026)","Diuretics: little evidence (EAU 2026); non-randomised Levine 2024 less DGF","TAP block (ERAS 2023 2B); routine NG not required (ERAS); single-dose antibiotic (EAU strong; SEN / ONT 2022 grade A). Also AnestesiaR 2022 review (balanced fluids, no routine colloid / dopamine, CVC not routine). KDIGO 2020 cited on cardiac card"]],
  ["Obese relaxant / reversal alternatives","3 Dec 2026",["Obese = BMI ≥ 30 or TBW ≥ 130% IBW (Esmeron PI definition); adults with real height and weight","Rocuronium primary unchanged: 0.6 / RSI 1.2 mg/kg IBW (app regimen). Folded alternatives: NPRA Esmeron PI RSI 1.0 mg/kg IBW; SOBA 2025 RSI 1.2 mg/kg LBW (and 0.6 mg/kg LBW); maintenance 0.15 mg/kg IBW (PI) by quantitative TOF","Sugammadex primary unchanged: TBW 2 / 4 / 16 mg/kg (NPRA Bridion PI: obese on actual weight). Folded: CBW40 for 2 / 4 mg/kg only (Van Lancker 2011, SOBA app), not 16 mg/kg; Horrow 2021 RCT ABW faster than IBW","Sugammadex line (obese only): keep quantitative TOF on, TOF ≥ 0.9 before extubation, repeat 4 mg/kg if block returns (CrCl < 30 line already on card)","Example 175 cm 140 kg man: IBW 70.6, LBW 78.4, CBW40 98.3 kg; roc 1.0 IBW 71 mg, 1.2 IBW 85 mg, 1.2 LBW 94 mg; sugammadex 280 / 560 / 2250 mg (16 mg/kg rounded to 22.5 mL)"]],
  ["Antibiotic prophylaxis","",["Adult: cefazolin 2 g (3 g ≥120 kg) redose 4 h; cefuroxime 1.5 g 4 h; Unasyn 3 g 2 h; Augmentin 1.2 g 2 h; metronidazole 500 mg; gentamicin 5 mg/kg (AdjBW if >120% IBW); clindamycin 900 mg 6 h; vancomycin 15 mg/kg max 2 g; azithromycin 500 mg","Paeds: cefazolin 30 mg/kg (max 2 g); cefuroxime 50 (1.5 g); Unasyn 75 mg/kg combined (3 g); Augmentin 30 (1.2 g); metronidazole 15 (500 mg); gentamicin 2.5; clindamycin 10 (900 mg); vancomycin 15 (2 g); azithromycin 10 (500 mg)","General/upper GI: cefazolin; allergy clinda + gent","HPB: cefazolin or Unasyn; allergy clinda + gent; low-risk lap chole none","Colorectal/appendix: cefazolin + metronidazole or Unasyn; allergy clinda + gent or metronidazole + gent","Urology: cefazolin or gentamicin; bowel opened add metronidazole","Gynae: cefazolin; LSCS cefazolin before incision + azithromycin if labour/ROM","Ortho: cefazolin; allergy/MRSA vancomycin or clinda; open fracture ± gentamicin","Dental/maxfax/H&N clean-contaminated: cefazolin + metronidazole, Unasyn or Augmentin; allergy clinda","Clean with implant/mesh: cefazolin; neuro/vascular/cardiac: cefazolin or cefuroxime","Timing ≤60 min before incision; redose also after 1.5 L (paeds 25 mL/kg) blood loss; stop ≤24 h","Endocarditis (AHA 2021): amoxicillin/ampicillin 2 g (50 mg/kg), cefazolin 1 g (50 mg/kg), azithromycin 500 mg (15 mg/kg)"]],
  ["Discharge criteria","",["Recovery: modified Aldrete (activity, breathing, circulation, consciousness, SpO₂) ≥ 9 with no zero; ≥ 30 min after last IV opioid; temp > 36 °C","Home: PADSS (vital signs, walking, PONV, pain, bleeding) ≥ 9 with no zero; escort + adult at home 24 h; no driving 24 h","Spinal: voiding required only if high risk (hernia, anorectal, urology, pelvic, retention history)","Nerve block: home with protected numb limb; oral analgesia before block wears off","Paeds: drinking not required; ex-prem < 60 weeks PCA overnight; tonsillectomy < 3 y / OSA overnight; paracetamol 15 mg/kg 6-hourly, ibuprofen 10 mg/kg 8-hourly"]],
@@ -7559,6 +7576,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.227","Kidney transplant: Sterofundin is now the fluid shown when K⁺ is not entered (0.9% saline only if K⁺ is high). Fluids, BP, Reperfusion, Analgesia, PACU and Tube cards gain a folded \"Local vs international\" table (ASA, EAU, CARI, ERAS, SEN / ONT, Spanish review). Local protocol stays the plan. (checked)"],
   ["2.226","Share this card: the message now gives the card name (no number), where it sits in the app, what it covers, then a separate line on how to open it. No numbers from your screen (age, doses) are sent."],
   ["2.225","Home tiles now start as Vaporiser dial. If you picked a style yourself, it stays."],
   ["2.224","Vaporiser dial tiles now drift gently, like a live vaporiser (still if your phone has Reduce motion on)."],
@@ -8035,7 +8053,7 @@ function prTx(){
     prRow("Fentanyl 10 mcg/mL", "0.5–2 mcg/kg/h LBW", `<b>${dz(0.05*W2.lbw,"mL/h")}–${dz(0.2*W2.lbw,"mL/h")} mL/h</b>`),
     prRow("Atracurium 10 mg/mL", "0.3–0.6 mg/kg/h", `<b>${dz(0.03*w,"mL/h")}–${dz(0.06*w,"mL/h")} mL/h</b>`),
     prRow("Noradrenaline 4 mg/50 mL", "0.05–0.3 mcg/kg/min", `<b>${nor(0.05,0.3)}</b>`),
-    prRow("Fluid", hi ? "K⁺ ≥ 5.5: saline" : "balanced", `<b>${hi?"0.9% saline":"Sterofundin / balanced"}</b> · up to ${dz(30*w,"mL/h",30*w)} mL/h${limD()}`),
+    prRow("Fluid", kHighF() ? "K⁺ ≥ 5.5: saline" : "balanced · saline if K⁺ high", `<b>${kHighF()?"0.9% saline":"Sterofundin / balanced"}</b> · up to ${dz(30*w,"mL/h",30*w)} mL/h${limD()}`),
     prRow("Urine aim", "&gt; 1 mL/kg/h", `<b>&gt; ${dz(w,"mL/h")} mL/h</b>`)])}
   ${prChk("4 · Before reperfusion", [`Mannitol 20% ${dz(2.5*w,"mL")} mL (${dz(0.5*w,"g")} g) — started after induction, <b>complete</b>`, "Methylprednisolone 500 mg slow — <b>complete</b>", "Thymoglobulin / basiliximab as nephrologist prescribed (light-protected)", "BP at or above baseline before clamps off", "Fully relaxed"])}
   ${prChk("5 · After reperfusion", [`Furosemide ${dz(0.5*w,"mg")}–${dz(w,"mg")} mg (0.5–1 mg/kg)`, "ABG: K⁺, acid–base", "Keep relaxed until retractors out"])}
@@ -8631,7 +8649,7 @@ const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".an-note, .nmbalt, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".an-note, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
