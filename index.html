@@ -294,7 +294,7 @@ html.glass .content:has(.seg.emtabs) .gside.slim{top:72px}
 .ptbar .pbm{display:block;font-weight:700}
 .ptbar .pbm .n7{font-family:var(--font-sans);font-weight:700;font-variant-numeric:tabular-nums;color:var(--gc,var(--accent));font-size:1.05em;letter-spacing:.02em}
 .ptbar .pbs{display:block;font-size:var(--fs-xs);color:var(--muted);font-weight:400}
-.ptbar .pbc{display:block;font-size:var(--fs-xs);color:var(--gc,var(--accent));font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;cursor:pointer;text-align:left;min-height:0}.ptbar .pbc{display:block;font-size:var(--fs-xs);color:var(--gc,var(--accent));font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .step{display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0}
 .step label{flex:1;font-weight:600;font-size:var(--fs-base);min-width:0}
 .step button{width:48px;height:48px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);font-size:var(--fs-xl);line-height:1;cursor:pointer}
@@ -1170,7 +1170,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.237.0";
+const APP_VERSION = "2.238.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1482,7 +1482,7 @@ const QT = (() => {
     ans:()=>{ const mo=AGEM(), k=mo<1?85:mo<12?80:S.pY<12?75:70; return sm(dz(k*S.pw,"mL"),`mL · ${k} mL/kg`); }},
   mann:{lab:"Transplant mannitol", ic:"tx", cls:"t-tx", kind:"adult", keys:["aw"], inp:()=>`${sig(S.aw)} kg dry`, open:["5. Anastomosis & reperfusion","tx","intra"],
     ans:()=>sm(dz(2.5*S.aw,"mL"),`mL of 20% = ${dz(0.5*S.aw,"g")} g`)},
-  cons:{lab:"Plan & consent", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>store.get("consLast","cs")==="le" ? "labour epidural" : "shortcut", open:["1. Anaesthetic plan & consent","premed","consent"],
+  cons:{lab:"Plan & consent", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>store.get("consLast","cs")==="le" ? "labour epidural" : "shortcut", open:["2. Anaesthetic plan & consent","premed","consent"],
     ans:()=>{ if (store.get("consLast","cs")==="le") return sm("Epidural","labour note — tap to copy"); const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(x=>x[2]); return t.length ? sm(t.join(" + "),"note ready — tap to copy") : sm("Build","tap to write the note"); }},
   psum:{lab:"Pre-op summary", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"shortcut", goTab:"premed:assess",
     ans:()=>{ const p = []; if (S.asa) p.push(`ASA ${S.asa}${scv("pre","asaE")===1?"E":""}`); if (RCRI.some(([k]) => scv("rcri",k)!=null)) p.push(rcriDone() ? `RCRI ${cnt("rcri", RCRI.map(x=>x[0]))}` : "RCRI incomplete"); if (sbTouched()) p.push(`STOP-BANG ${sbScore()}`); if (S.met) p.push(`METs ${({lt4:"&lt; 4",4:"4–10",gt10:"&gt; 10"})[S.met]}`); if (scv("cfs","v")) p.push(`CFS ${scv("cfs","v")}`);
@@ -4069,7 +4069,7 @@ const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[
     ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${v}">`}</div>`; };
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 gaCards.pnote = () => { const txt = premedText();
-  return `<div class="card"><h2>2. Pre-op note</h2>${pm2Draft()}
+  return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}
   <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p> <details class="ndet"><summary>What fills in by itself</summary><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
   ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}
   ${pnField("allergy")}${pnField("dent")}
@@ -7624,6 +7624,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.238","Pre-op › Plan & notes: order is now Pre-op note, Plan & consent, Anaesthetic Notes; headings and the two anticoagulant shortcuts removed. The separate \"Active: case\" bar is gone — tap the case name on the patient card to change case."],
   ["2.237","\"If it goes wrong\" boxes reviewed: none on Pre-op tabs (adult, paeds, kidney) or the Block finder; Massive obstetric haemorrhage off General › Intra-op, PACU crises off Paeds › Intra-op; Hypoxia and Hypotension added to General › Post-op. Each box is now a fixed list."],
   ["2.236","Sedation › Ketofol tidied: compatibility shown as one line (details folded), the four evidence sections in one \"Evidence & ratio choice\" fold. \"More —\" prefix dropped from Sedation folds. (checked)"],
   ["2.235","Section tabs inside cards (Intra-op analgesia, Paeds analgesia, Block finder, Dermatomes) now sit on a slim band in the section colour, all on one row."],
@@ -7895,7 +7896,7 @@ const CHANGES_ALL = [["2.103.1", "Share message with selling points, link previe
 const ABOUT_GROUPS = [["In theatre", [["Emergencies","crisis cards","emerg","emerg",'data-go="g-emerg"'],["Block finder","operation site, nerves, myotomes, joints","spinal","spinal",'data-open="1. Block finder" data-g="regional" data-tab="finder"'],
     ["LA dose calculator","running total, mixed drugs","spinal","spinal",'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'],["Dermatomes","block height, 3D","spinal","spinal",'data-open="7. Dermatomes & block height" data-g="regional" data-tab="neuraxial"'],
     ["Anaesthesia timer","start, pause, keep screen on","capno","airway",'data-tmr="toggle"']]],
-  ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="1. Anaesthetic plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
+  ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="2. Anaesthetic plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
     ["Print: paeds","one A4 plan","paeds","paeds",'data-go="print-paeds"'],["Print: transplant","kidney recipient","tx","tx",'data-go="print-tx"']]],
   ["Make it yours", [["Quick tiles","home screen","capno","airway",'data-go="quick"'],["Customise","tiles, colours, 3D","sliders","airway",'data-go="settings"'],["Values sheet","your review ticks","values","values",'data-go="values"']]]];
 const ABOUT_LINKS = ABOUT_GROUPS.flatMap(g => g[1]);
@@ -8171,8 +8172,8 @@ const GROUPS = [
     cards:["§Medications","1. Regular drugs: stop or continue","2. Anticoagulants & antiplatelets","3. Diabetes: day-of-surgery plan","4. Steroid cover",
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
    {id:"consent", label:"Plan & notes", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
-    see:[["premed-assess-airway-assessment-and-plan","Airway assessment"],["premed-prepare-anticoagulants-and-antiplatelets","Anticoagulants"],["regional-safety-anticoagulants","Neuraxial anticoagulant timing"]],
-    cards:["§Plan",["Anaesthetic plan & consent","1. Anaesthetic plan & consent"],"§Notes","2. Pre-op note","3. Anaesthetic Notes"], links:[]}], cards:[]},
+    see:[["premed-assess-airway-assessment-and-plan","Airway assessment"]],
+    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Anaesthetic plan & consent"],"3. Anaesthetic Notes"], links:[]}], cards:[]},
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
@@ -8243,7 +8244,7 @@ const GROUPS = [
     links:[["Cyanotic heart disease / Fallot spell","paeds","Fallot spell"],["Laryngospasm","paeds","Laryngospasm"]]}], cards:[]},
  {id:"obs", name:"Obstetric", sub:"Labour · Caesarean · After delivery", tabKey:"obTab", tabs:[
    {id:"labour", label:"Labour", hint:"Epidural, in the order you do it.",
-    top:()=>`<button class="homebtn" data-open="1. Anaesthetic plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Plan &amp; notes ›</button>`,
+    top:()=>`<button class="homebtn" data-open="2. Anaesthetic plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Plan &amp; notes ›</button>`,
     cards:["1. Start: test, bolus & loading","2. Maintain: infusion recipes",["Maintain: pump settings","3. Maintain: pump settings"],["Top-up: breakthrough pain","4. Top-up: breakthrough pain"],["Problem: accidental dural puncture","5. Problem: accidental dural puncture"],["Problems: catheter troubleshooting","6. Problem: catheter troubleshooting"],["No epidural: IV PCA","7. No epidural: IV PCA"]],
     links:[["High / total spinal","adult","High block"],["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"lscs", label:"Caesarean", hint:"Pick your route: A spinal · B epidural top-up · C dural puncture catheter · GA (below) · D uterotonics.", seeLabel:"If GA",
@@ -8481,7 +8482,7 @@ const CARD_IDS = {
   "6. Premedication drugs":"premed-prepare-premedication-drugs",
   "7. Pacemaker / ICD":"premed-prepare-pacemaker-icd",
   "Anaesthetic plan & consent":"premed-plan-anaesthetic-plan-and-consent",
-  "2. Pre-op note":"premed-plan-premed-note",
+  "1. Pre-op note":"premed-plan-premed-note",
   "3. Anaesthetic Notes":"premed-plan-anaesthetic-notes",
   "2. Induction drugs & relaxants":"ga-ind-induction-drugs",
   "3. RSI":"ga-ind-rsi",
@@ -8742,10 +8743,13 @@ function ptScale(W2, P){   // P (v2.181): optional [[label, kg], …] — paeds 
     return `<i class="${act ? "t" : ""}" style="left:${x.toFixed(1)}%"></i><em class="u l${lvl}${act ? " t" : ""}" style="left:${x.toFixed(1)}%">${sig(v)}</em><em class="d l${lvl}" style="left:${x.toFixed(1)}%">${l}</em>`; }).join("");
   return `<div class="pscale" role="img" aria-label="Weights: ${pts.map(([l, v]) => `${l} ${sig(v)} kg`).join(", ")}"><div class="bar"></div>${marks}</div>`;
 }
+// v2.238: the case name on the patient card switches case (owner); the separate "Active:" bar is gone
+const pbcBtn = c => c ? `<button class="pbc" data-go="cases" aria-label="Change case">${caseName(c)} · change ›</button>` : "";
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("summary .pbc")) e.preventDefault(); }, true);   // don't open the weight scale
 function ptBar(gid, tab, samp){
   const W2 = wts(), n = v => `<span class="n7">${v}</span>`, acx = activeCase(); let t, sub = "";
   if (gid==="paeds" || (gid==="emerg" && tab==="paeds")) {   // v2.181: same look as the adult bar; tap opens APLS-vs-actual scale (1 month – 12 y)
-    const est = aplsEst(), ed = `<button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button>`, hd = `${acx ? `<span class="pbc">${caseName(acx)}</span>` : ""}${samp ? `<span class="pbsamp">Sample</span> ` : ""}`;
+    const est = aplsEst(), ed = `<button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button>`, hd = `${pbcBtn(acx)}${samp ? `<span class="pbsamp">Sample</span> ` : ""}`;
     if (AGEM() < 1) return `<div class="ptwrap"><div class="ptbar ptx"><div class="pbsum">${hd}<span class="pbm"><span class="nobr">day ${n(S.pD)}</span> · <span class="nobr">${n(S.gaB)} wk GA</span> · <span class="nobr">${n(sig(S.pw))} kg</span></span></div><span class="pbs">${isPreterm()?"preterm · ":""}PMA ${sig(pmaWk())} wk · birth weight ${sig(bwKg())} kg</span></div>${ed}</div>`;
     const nb = x => `<span class="nobr">${x}</span>`, line = `${nb(`${n(S.pY)} y`)}${S.pM?` ${nb(`${n(S.pM)} m`)}`:""} · ${nb(`${n(S.pHt)} cm`)} · ${nb(`${n(sig(S.pw))} kg`)}`, ep = isPreterm() && AGEM() < 14 ? `ex-prem ${S.gaB} wk · PMA ${sig(pmaWk())} wk` : "";
     if (!est) return `<div class="ptwrap"><div class="ptbar ptx"><div class="pbsum">${hd}<span class="pbm">${line}</span></div>${ep?`<span class="pbs">${ep}</span>`:""}</div>${ed}</div>`;
@@ -8754,7 +8758,7 @@ function ptBar(gid, tab, samp){
   else if (gid==="emerg" || (gid==="tx" && tab==="don")) t = `${n(sig(S.aw))} kg`;
   else {   // v2.169: one line + BMI badge; tap opens the weight scale (LBW · IBW/PBW · AdjBW · actual)
     const line = `${sxi(S.sex)} ${n(S.age)} y · ${n(S.height)} cm · ${n(sig(S.aw))} kg`;
-    return `<div class="ptwrap"><details class="ptbar ptx"${S.ptOpen ? " open" : ""}><summary>${acx ? `<span class="pbc">${caseName(acx)}</span>` : ""}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${line}</span><span class="pbbmi">BMI ${sig(W2.bmi)} <span class="pbcar" aria-hidden="true"></span></span></summary>
+    return `<div class="ptwrap"><details class="ptbar ptx"${S.ptOpen ? " open" : ""}><summary>${pbcBtn(acx)}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${line}</span><span class="pbbmi">BMI ${sig(W2.bmi)} <span class="pbcar" aria-hidden="true"></span></span></summary>
       ${ptScale(W2)}<div class="pbs">All weights in kg · IBW = PBW${gid==="tx" ? ` · K⁺ ${S.k} · Hb ${S.hb}` : ""}</div></details><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
   return `<button class="ptbar" data-ptedit="1"><span>${acx ? `<span class="pbc">${caseName(acx)}</span>` : ""}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${t}</span>${sub ? `<span class="pbs">${sub}</span>` : ""}</span><span class="sub">edit ✎</span></button>`;
 }
@@ -8778,7 +8782,7 @@ function groupScreen(g){
     const tab = g.tabs.find(t=>t.id===S[g.tabKey]) || g.tabs[0];
     const acx = activeCase(), childWarn = acx && acx.y < 16 && ["premed","ga","regional","tx"].includes(g.id) ? `<div class="danger"><b>Child case active (${caseAgeTxt(acx)}, ${sig(acx.w)} kg).</b> This section is for adults — use Paediatric for doses. Notes here use the case age.</div>` : "";
     const fw = g.id === "regional" && tab.id === "finder" && window.matchMedia("(min-width: 700px)").matches;   // v2.128: Finder tab on wide screens — full width, patient as a one-line strip
-    const ab = childWarn + (g.id==="paeds" && !PREV_CHECKED ? `<div class="warn">DRAFT — paediatric revisions (Nov 2026): auto-calculations and dose caps. Tick on the Values sheet.</div>` : "") + activeBar() + (fw ? "" : sampleWarn(SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : []));
+    const ab = childWarn + (g.id==="paeds" && !PREV_CHECKED ? `<div class="warn">DRAFT — paediatric revisions (Nov 2026): auto-calculations and dose caps. Tick on the Values sheet.</div>` : "") + (fw ? "" : sampleWarn(SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : []));
     const links = (tab.links||[]).map(([t,tb,label])=>`<button class="emlink" data-open="${esc(keyLabel(t) || t)}" data-g="emerg" data-tab="${tb}">⚠ ${esc(label)} ›</button>`).join("");
     const keys = SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : [];
     const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = filled && !S.ptEditing;
