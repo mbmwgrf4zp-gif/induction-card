@@ -1152,7 +1152,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.227.0";
+const APP_VERSION = "2.228.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7576,6 +7576,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.228","Removed repeated emergency links inside cards when the same crisis card is already in the red \"If it goes wrong\" box at the bottom of that tab (15 cards), and \"Same topic\" links that repeat a link already on the card or in the tab's shortcut row (2 cards)."],
   ["2.227","Kidney transplant: Sterofundin is now the fluid shown when K⁺ is not entered (0.9% saline only if K⁺ is high). Fluids, BP, Reperfusion, Analgesia, PACU and Tube cards gain a folded \"Local vs international\" table (ASA, EAU, CARI, ERAS, SEN / ONT, Spanish review). Local protocol stays the plan. (checked)"],
   ["2.226","Share this card: the message now gives the card name (no number), where it sits in the app, what it covers, then a separate line on how to open it. No numbers from your screen (age, doses) are sent."],
   ["2.225","Home tiles now start as Vaporiser dial. If you picked a style yourself, it stays."],
@@ -8643,7 +8644,7 @@ const GNAME = {emerg:"Emergencies", premed:"Pre-op", ga:"General", regional:"Reg
 function relLinks(gid, tab, id){
   if (!id) return "";
   return REL_PAIRS.map(([a,b,ab,ba]) => a===id ? [b,ab] : b===id ? [a,ba] : null).filter(Boolean).map(([o,txt]) => { const e = findEntry(o), tb = e && tabOf(e.g, e.tab); if (!tb) return "";
-    return `<button class="rellink${e.g==="emerg"?" relem":""}" data-id="${e.id}" data-open="${esc(e.label)}" data-g="${e.g}" data-tab="${e.tab}">${e.g==="emerg"?"⚠ ":""}${txt ? esc(txt) : "Same topic"}: ${GNAME[e.g]} › ${tb.label} › ${esc(bareLabel(e.label))} ›</button>`; }).join(""); }
+    return `<button class="rellink relsame${e.g==="emerg"?" relem":""}" data-id="${e.id}" data-open="${esc(e.label)}" data-g="${e.g}" data-tab="${e.tab}">${e.g==="emerg"?"⚠ ":""}${txt ? esc(txt) : "Same topic"}: ${GNAME[e.g]} › ${tb.label} › ${esc(bareLabel(e.label))} ›</button>`; }).join(""); }
 const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
 /* Doses outside the drug tables (v2.72; v2.73: every dose, bold or not): each dose is drawn large, bold and unbroken.
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
@@ -8840,7 +8841,7 @@ function renderNow(){
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
   { const qs = app.querySelector(".quick.qs"); if (qs && S.qScroll) qs.scrollLeft = S.qScroll; }
-  tidyCards(app);
+  tidyCards(app); emDedupe(app);
   seeMore();
   { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
@@ -8859,6 +8860,14 @@ const shareAfterSrc = d => { if (d.querySelector(":scope > .cfoot")) return; con
   d.append(foot); };
 // v2.219: cards opened by a tap get the same tidy-up and footer strip as cards opened by a redraw
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.acc[open]") || d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }, true);
+// v2.228: a card's own emergency link is dropped when the same crisis card is already in this tab's "If it goes wrong" box (owner, 4 Dec 2026)
+function emDedupe(root){ root.querySelectorAll(".gmain").forEach(m => { const box = m.querySelector(".card.emlinks"); if (!box) return;
+  const norm = x => bareLabel(x || "").toLowerCase().replace(/\s+/g, " ").trim(), red = [...box.querySelectorAll("button.emlink")].map(b => norm(b.dataset.open));
+  m.querySelectorAll("details.acc button.emlink, details.acc button.rellink.relem").forEach(b => { const o = norm(b.dataset.open); if (o && red.includes(o)) b.remove(); }); });
+  // a "Same topic" link is also dropped when its card is already linked elsewhere in the same card or in the tab's shortcut row
+  const see = new Set([...root.querySelectorAll(".seerow button[data-id]")].map(b => b.dataset.id));
+  root.querySelectorAll("details.acc").forEach(d => d.querySelectorAll(":scope button.rellink.relsame:not(.relem)").forEach(b => { const id = b.dataset.id;
+    if (see.has(id) || [...d.querySelectorAll("button[data-id]")].some(x => x !== b && x.dataset.id === id && !x.closest(".cfoot"))) b.remove(); })); }
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
