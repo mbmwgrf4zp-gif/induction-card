@@ -966,6 +966,11 @@ details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(
 details.ndet.nmbalt>summary span{font-weight:400;color:var(--muted);font-size:.8125rem;margin-left:6px}details.ndet.nmbalt .obl li{margin:3px 0}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
+.vband{display:grid;gap:5px;margin:var(--s2) 0 var(--s3);padding:6px;border-radius:14px;background:color-mix(in srgb,var(--gc,var(--accent)) 55%,#0b1113)}
+[data-theme="dark"] .vband{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vband{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}}
+.vband button{min-width:0;min-height:44px;padding:6px 0;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 .875rem/1.15 var(--font-sans);text-align:center;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vband button[aria-pressed=true]{background:#fff;border-color:#fff;color:#111}.vband button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:430px){.vband button{font-size:.8125rem;letter-spacing:-.01em}}.vband{gap:4px}
 .vpanel{margin:var(--s2) 0 var(--s3);background:color-mix(in srgb,var(--gc,var(--accent)) 55%,#0b1113);border:0;border-radius:16px;padding:12px;color:#fff}   /* v2.232: section-colour mid tint (owner-picked B) */
 [data-theme="dark"] .vpanel{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vpanel{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}}
 .vph{display:flex;align-items:center;gap:10px;margin:0 2px 10px}.vph .vpi svg{display:block;width:34px;height:34px;color:#fff}.vpt::before{content:attr(data-t);display:block;font:600 .6875rem var(--font-sans);letter-spacing:.1em;color:rgba(255,255,255,.75)}.vpt::after{content:attr(data-c);display:block;font-weight:700;font-size:1.0625rem;line-height:1.25;color:#fff}
@@ -1164,7 +1169,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.234.0";
+const APP_VERSION = "2.235.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1216,6 +1221,8 @@ const VPI = {
   hernia:'<path d="M4 4l5 9h6l5-9"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M9 13l-1 8M15 13l1 2"/>',
   leg:'<path d="M10 3v8l-1 9h4l1-9 1-8"/><path d="M9 20h-3"/>'};
 const vpIcon = k => VPI[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VPI[k]}</svg>` : "";
+// v2.235: compact section-colour band for section tabs (owner): one row, no header, same buttons as seg()
+function vband(key, opts, def){ const cur = S[key] == null || S[key] === "" ? def : S[key]; return `<div class="vband" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">` + opts.map(([v, l]) => `<button aria-pressed="${cur === v}" data-seg="${key}" data-val="${v}">${l}</button>`).join("") + `</div>`; }
 function vpanel(key, title, opts, cur, cls, keepFull){ const c = opts.find(o => o[0] === cur) || opts[0], cols = opts.length > 4 ? 4 : opts.some(o => String(o[2] || o[1]).replace(/<[^>]+>/g, "").length > 12) ? 2 : opts.length, plain = x => String(x).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
   // header text is drawn by CSS (data-t / data-c) so the card's own text stays exactly as before
   return `<div class="vpanel${cls ? " " + cls : ""}"><div class="vph">${c[3] ? `<span class="vpi" style="--kc:${c[4] || "var(--gc)"}">${vpIcon(c[3])}</span>` : ""}<div class="vpt" data-t="${title}" data-c="${esc(plain(c[1]))}"></div></div><div class="vpk" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${opts.map(([v, l, sh, ic, col, ex]) => `<button data-seg="${key}" data-val="${v}" aria-pressed="${v === c[0]}"${keepFull && sh && sh !== l ? ` aria-label="${esc(plain(l))}"` : ""}${col ? ` style="--kc:${col}"` : ""}${ic ? "" : ` class="vtx"`}>${vpIcon(ic)}${keepFull && sh && sh !== l ? `<span class="vps" data-s="${esc(sh)}"><span class="vpf">${l}</span></span>` : `<span>${sh || l}${ex || ""}</span>`}</button>`).join("")}</div></div>`; }
@@ -2092,7 +2099,7 @@ function paedAnalgesia(){
       }
     }
   }
-  return '<section class="pa-analgesia" aria-label="Analgesia">'+(PAED_ANALGESIA_CHECKED?"":'<div class="warn">DRAFT · Clinical review pending</div>')+controls+'<div class="seg">'+tabs+'</div>'+(rows.length?T(rows,doseWeight):"")+extra+source+
+  return '<section class="pa-analgesia" aria-label="Analgesia">'+(PAED_ANALGESIA_CHECKED?"":'<div class="warn">DRAFT · Clinical review pending</div>')+controls+'<div class="vband" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+tabs+'</div>'+(rows.length?T(rows,doseWeight):"")+extra+source+
     '<button class="homebtn" data-go-tab="paeds:blocks">Regional blocks ›</button></section>';
 }
 
@@ -5518,7 +5525,7 @@ gaCards.opioid = () => {
   ${mods.length ? `<details class="ndet"><summary>Patient notes in words</summary><div class="sub">${mods.join("<br>")}</div></details>` : ""}
   ${preg ? pregBox() : ""}${tol ? tolBox() : ""}
   ${ofa ? `<div class="result"><b>Opioid-sparing plan</b><ol style="margin:6px 0 0"><li>Base: paracetamol + ${renal?"(no NSAID)":"NSAID"} + dexamethasone</li><li>Regional block or wound infiltration</li><li>Dexmedetomidine + ketamine${renal?"":" + magnesium"} ± lignocaine (not within 4 h of a block)</li><li>Rescue: fentanyl 0.25–0.5 mcg/kg only</li></ol></div>` : ""}
-  ${seg("ioaTab", [["base","Base"],["op","Opioid"],["adj","Adjuncts"],["reg","Regional"],["wake","Waking"]])}
+  ${vband("ioaTab", [["base","Base"],["op","Opioid"],["adj","Adjuncts"],["reg","Regional"],["wake","Waking"]], "base")}
   ${P("base")}<h3>1. Base — every case unless contraindicated</h3>
   ${f1Draft()}${GT([
     R("Paracetamol IV",(paraW < 50 ? "15 mg/kg" : "")+(obese?` (AdjBW)`:""),paraW < 50 ? `${dz(15*paraW,"mg")} mg` : "1 g",liver?"max 2–3 g/day":null,"IV"),
@@ -6032,7 +6039,7 @@ function bfPanel(){
 }
 raCards.finder = () => { const can = glAvail() && !BF.st.nogl, on = can && bf3d(), fail = (BF_BOOT || BF.st.failed) && !on;
   if (!S.bfView) S.bfView = "op";
-  const sw = `<div class="bfsw">${seg("bfView", [["op", "Operation"], ["nerve", "Nerves"], ["myo", "Myotomes"], ["joints", "Joints"]])}</div>`;
+  const sw = `<div class="bfsw">${vband("bfView", [["op", "Operation"], ["nerve", "Nerves"], ["myo", "Myotomes"], ["joints", "Joints"]], "op")}</div>`;
   if (S.bfView === "nerve") return `<div class="card"><h2>Block finder</h2>${sw}${nerveView()}</div>`;
   if (S.bfView === "joints") return `<div class="card"><h2>Block finder</h2>${sw}${jointView()}</div>`;
   if (S.bfView === "myo") return `<div class="card"><h2>Block finder</h2>${sw}${myoView(true)}</div>`;
@@ -6805,7 +6812,7 @@ const MYO = [[2, "C3–C5", "Diaphragm", "Breathing", "Not an ASIA key muscle. P
   [23, "L5", "Long toe extensors (extensor hallucis longus)", "Lift the big toe", "", "leg"], [24, "S1", "Ankle plantar flexors (gastrocnemius, soleus)", "Point the foot down", "", "leg"]];
 function myoView(fin){ const on3 = glAvail() && !BF.st.nogl && bf3d(), can = glAvail() && !BF.st.nogl, sel = MYO.find(r => r[0] === S.myo), zl = BF.st.nzone && BF.st.nzone.limb;
   return `${MYO_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — myotomes (v2.124). Compare with your references before use.</div>`}${MYO2_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — trunk muscles (v2.126). Compare with your references before use.</div>`}
-  ${fin ? "" : seg("dmView", [["derm", "Dermatomes"], ["myo", "Myotomes"]])}
+  ${fin ? "" : vband("dmView", [["derm", "Dermatomes"], ["myo", "Myotomes"]], "derm")}
   <div class="dsel">${sel ? `<b>${sel[1]}</b> — ${sel[2]}: <b>${sel[3].toLowerCase()}</b>` : zl ? "Tap a coloured muscle group, or a level below." : "Tap an arm, a leg or the chest to zoom in, or pick a level below."}</div>
   ${fin ? `<div class="bffig"><div class="bfin"><div class="bfleft">` : ""}
   ${on3 ? `<div class="bfstage${fin ? "" : " dmstage"}" id="bfstage" data-mode="myo"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap to zoom in</div>
@@ -6832,7 +6839,7 @@ function dermCard(){
     return `<button class="dpr ${top ? (ok ? "ok" : "no") : ""}" data-derm="${l}"><span>${s}</span><span class="dpl">${top ? (ok ? `✓ ${l}` : `needs ${l}`) : l}</span></button>`; }).join("")}</div>`;
   return `${DERM_CHECKED?"":`<div class="warn" style="margin-top:0">DRAFT — ASIA/ISNCSCI 2019 key points; Miller / OAA. Not yet ticked by you.</div>`}
   <button class="rellink" data-open="1. Block finder" data-g="regional" data-tab="finder" data-bfview="nerve">Nerve map for limb blocks → Block finder ›</button>
-  ${seg("dmView", [["derm", "Dermatomes"], ["myo", "Myotomes"]])}
+  ${vband("dmView", [["derm", "Dermatomes"], ["myo", "Myotomes"]], "derm")}
   ${seg("dermMode",[["block","Block up to"],["single","Single level"]])}
   <div class="dsel">${info}</div>
   ${(() => { const can = glAvail() && !BF.st.nogl, on3 = can && bf3d();   // 3D body (same device choice as the Block finder); the 2D chart otherwise
@@ -7612,6 +7619,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.235","Section tabs inside cards (Intra-op analgesia, Paeds analgesia, Block finder, Dermatomes) now sit on a slim band in the section colour, all on one row."],
   ["2.234","Picker panel added to Epidural top-up for LSCS (DRUG: lignocaine 2% / ropivacaine 0.75%)."],
   ["2.233","Picker panel added to Which tests to order (SURGERY size) and Antibiotic prophylaxis, adult and paeds (OPERATION group: the one you are on stays visible)."],
   ["2.232","Picker panels now take their section colour (mid tint), with a white key for the option you are on."],
@@ -7821,7 +7829,7 @@ const shareDesc = (id, card) => { const e = findEntry(id), t = e ? bareLabel(e.l
 const shareClean = t => { t = (t || "").replace(/\s+/g, " ").replace(/^[^\p{L}]+/u, "").split(" · ")[0].replace(/\([^)]*\)/g, "").replace(/\s\S*\d.*$/, "").replace(/^\s*(\+|or|and)\s+/i, "").replace(/[\s+·:–—-]+$/, "").trim();
   return /\d/.test(t) || t.length > 32 || (t.match(/[a-z]/gi) || []).length < 3 || SHARE_SKIP.test(t) ? "" : t; };
 const SHARE_SKIP = /^(g\/dL|g\/L|mmol\/L|kPa|mmHg|mcg|mg|mL|Male|Female|Mine|Protocol|Option|Also|Items|Drug & volume|Infusion|Neonate)$/i;   // units, toggles and repeated sub-headings say nothing about the card
-const shareItems = card => { if (!card) return []; const row = card.querySelector(".vpk, .sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
+const shareItems = card => { if (!card) return []; const row = card.querySelector(".vpk, .vband, .sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
   const hs = [...card.querySelectorAll("h3")], it = [...(row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "")) : []), ...(hs.length ? hs.map(h => h.textContent) : [...card.querySelectorAll(".dn")].map(first))].map(shareClean).filter(Boolean);
   const seen = new Set(); const out = it.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8); return out.length >= 2 ? out : []; };   // one stray item is not a list
 const shareWhere = id => { const e = findEntry(id); if (!e) return ""; const g = GROUPS.find(x => x.id === e.g), tb = tabOf(e.g, e.tab); return (g ? g.name : "") + (tb ? " · " + tb.label : ""); };
