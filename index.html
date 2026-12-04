@@ -965,7 +965,11 @@ details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(
 .content details.acc .txit thead th{font-weight:600;color:var(--muted);border-top:0}.content details.acc .txit td:first-child{font-weight:600}.txit td.in{background:color-mix(in srgb,var(--gc) 8%,transparent)}.txit td .sub{display:block;margin-top:2px}
 details.ndet.nmbalt>summary span{font-weight:400;color:var(--muted);font-size:.8125rem;margin-left:6px}details.ndet.nmbalt .obl li{margin:3px 0}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
-.cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cfoot .shlink{margin:0;padding:0}
+.cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acc>.cfoot>.lbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 calc(-1 * var(--s4));padding:10px var(--s4) 8px;border-bottom:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line))}
+.acc>.cfoot>.lbar>button.lchip{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--gc,var(--accent));border:1px solid color-mix(in srgb,var(--gc,var(--accent)) 30%,var(--line));font:600 0.875rem/1.25 var(--font-sans);text-align:left;box-shadow:none;text-decoration:none}
+.acc>.cfoot>.lbar>button.lchip small{font-weight:400;opacity:.75;font-size:0.8125rem}.acc>.cfoot>.lbar>button.lchip.lem{border:1.5px solid var(--danger-ink,#b91c1c);color:var(--danger-ink,#b91c1c);background:var(--card)}
+.acc>.cfoot>.lbar>button.lchip::before,.acc>.cfoot>.lbar>button.lchip::after{content:none}.cfoot .shlink{margin:0;padding:0}
 .srcbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin:4px 0;border:1.5px dashed var(--muted);border-radius:999px;background:none;color:var(--muted);font:600 .8125rem var(--font-sans);cursor:pointer;position:relative}.srcbtn::after{content:"";position:absolute;inset:-4px 0}.srcbtn svg{width:16px;height:16px;flex:none}
 .srclist ul{margin:2px 0 var(--s3);padding-left:18px;font-size:var(--fs-xs);color:var(--muted);line-height:1.45}.srclist li{margin:2px 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .shlink{display:flex;align-items:center;gap:6px;color:var(--gc,var(--accent));font:600 .8125rem var(--font-sans);min-height:44px;border:0;background:none;padding:0;margin:0 0 var(--s2);cursor:pointer}.shlink svg{width:16px;height:16px;flex:none}.shlink::after{content:"Share this card"}.shlink[data-done]::after{content:"Link copied ✓"}
@@ -1152,7 +1156,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.228.0";
+const APP_VERSION = "2.229.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5568,7 +5572,7 @@ gaCards.reversal = () => { const W2 = wts(); const neo = Math.min(0.05*W2.ibw, 5
   <li>Block needed before the wait is over: use a <b>non-steroidal</b> relaxant (atracurium / cisatracurium). Suxamethonium onset may be slower than expected</li>
   <li>Severe kidney impairment (CrCl &lt; 30, dialysis): sugammadex not recommended</li></ul>
   ${src("Bridion (sugammadex) product information, Malaysia (NPRA); UK SmPC.")}
-  <p class="sub" style="margin-top:var(--s2)">Other doses:</p>${src(GSRC)}</div>`; };
+  <p class="sub lblead" style="margin-top:var(--s2)">Other doses:</p>${src(GSRC)}</div>`; };
 /* v2.165 step gauge: one cell per score, coloured by zone; the patient's cell raised */
 const stepGauge = (cells, idx, aria, pend) => `<div class="sgw${pend ? " pend" : ""}" role="img" aria-label="${aria}"><div class="sg" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([t, z], i) => `<i class="z-${z}${i === idx ? " on" : ""}">${t}</i>`).join("")}</div></div>`;
 function apfelCount(){ return [0,1,2,3].filter(i => (S.apfel||0) & (1<<i)).length; }
@@ -7576,6 +7580,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.229","Links to other cards now sit as chips on the coloured footer band at the end of each card, above Share and Sources. Emergency links stay red and come first. Links inside a sentence or step stay where they are."],
   ["2.228","Removed repeated emergency links inside cards when the same crisis card is already in the red \"If it goes wrong\" box at the bottom of that tab (15 cards), and \"Same topic\" links that repeat a link already on the card or in the tab's shortcut row (2 cards)."],
   ["2.227","Kidney transplant: Sterofundin is now the fluid shown when K⁺ is not entered (0.9% saline only if K⁺ is high). Fluids, BP, Reperfusion, Analgesia, PACU and Tube cards gain a folded \"Local vs international\" table (ASA, EAU, CARI, ERAS, SEN / ONT, Spanish review). Local protocol stays the plan. (checked)"],
   ["2.226","Share this card: the message now gives the card name (no number), where it sits in the app, what it covers, then a separate line on how to open it. No numbers from your screen (age, doses) are sent."],
@@ -8857,7 +8862,26 @@ const shareAfterSrc = d => { if (d.querySelector(":scope > .cfoot")) return; con
     row.insertAdjacentHTML("beforeend", `<button class="srcbtn" data-srctog="1" aria-expanded="${open}" aria-controls="${id}">${svg("book")}<span>Sources · ${parts.length}</span><span class="car" aria-hidden="true">${open ? "▴" : "▾"}</span></button>`);
     const list = document.createElement("div"); list.className = "srclist"; list.id = id; list.hidden = !open;
     list.innerHTML = `<span class="vh">Source:</span><ul>${parts.map(x => `<li>${x}</li>`).join("")}</ul>`; foot.append(list); src.remove(); }
-  d.append(foot); };
+  linkBar(d, foot); d.append(foot); };
+// v2.229: links to other cards sit on the footer band as chips (owner-picked mock B). Links inside a sentence, table or step stay put.
+const LB_SEC = new Set(["Emergencies","General","Pre-op","Regional","Paediatric","Obstetric","Kidney Transplant","Adult / Obstetric","Adult","Paeds","Child"]);
+function lbLabel(t){ t = t.replace(/\s*›\s*$/, "").replace(/^⚠\s*/, "").replace(/^Same topic:\s*/i, "").replace(/^Emergency:\s*/i, "").trim(); let ctx = "";
+  const tabs = new Set(GROUPS.flatMap(g => (g.tabs || []).map(x => x.label))), card = path => { const seg = path.split("›").map(x => x.trim()).filter(Boolean).filter(x => !LB_SEC.has(x) && !tabs.has(x)); return seg.pop() || ""; };
+  let m = t.match(/^(.*?)\s*→\s*(.+)$/) || t.match(/^(.+?):\s+(.+›.*)$/);
+  if (m){ const c = card(m[2]); if (c){ ctx = m[1]; t = c; } else t = m[1]; } else if (t.includes("›")) t = card(t) || t;
+  return {ctx, t}; }
+function linkBar(d, foot){ if (foot.querySelector(".lbar")) return;
+  const ls = [...d.querySelectorAll("button.homebtn, button.rellink, button.emlink, button.linkbtn")].filter(b => (b.dataset.open || b.dataset.id || b.dataset.go || b.dataset.catOpen) && b.closest("details.acc") === d
+    && !b.matches(".primary") && !b.closest("table, li, p, .warn, .danger, details.ndet, summary, .seg, .sedchips, .sedgo, .npanel, .cfoot, .dfig, .emlinks"));   // primary action buttons and interactive panels keep their links
+  if (!ls.length) return; const bar = document.createElement("div"); bar.className = "lbar";
+  const isEm = b => b.matches(".emlink, .relem") || b.dataset.g === "emerg";
+  ls.sort((x, y) => isEm(y) - isEm(x)).forEach(b => { const em = isEm(b), raw = b.textContent.trim(), par = b.parentElement; let {ctx, t} = lbLabel(raw);
+    if (!ctx && !em && b.matches(".relsame") && GNAME[b.dataset.g]) ctx = GNAME[b.dataset.g];   // same topic in another section: say which
+    b.setAttribute("aria-label", raw); b.classList.add("lchip"); if (em) b.classList.add("lem");
+    b.innerHTML = `<span>${em ? "⚠ " : ""}${ctx ? `<small>${esc(ctx)} →</small> ` : ""}${esc(t)} ›</span>`; bar.append(b);
+    if (par && par !== d && !par.textContent.trim() && !par.querySelector("svg, canvas, img, input, select, button")) par.remove(); });
+  d.querySelectorAll(".lblead").forEach(x => x.hidden = true);   // a lead-in like "Other doses:" has nothing under it once its links are on the bar
+  foot.prepend(bar); }
 // v2.219: cards opened by a tap get the same tidy-up and footer strip as cards opened by a redraw
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.acc[open]") || d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }, true);
 // v2.228: a card's own emergency link is dropped when the same crisis card is already in this tab's "If it goes wrong" box (owner, 4 Dec 2026)
@@ -8867,7 +8891,8 @@ function emDedupe(root){ root.querySelectorAll(".gmain").forEach(m => { const bo
   // a "Same topic" link is also dropped when its card is already linked elsewhere in the same card or in the tab's shortcut row
   const see = new Set([...root.querySelectorAll(".seerow button[data-id]")].map(b => b.dataset.id));
   root.querySelectorAll("details.acc").forEach(d => d.querySelectorAll(":scope button.rellink.relsame:not(.relem)").forEach(b => { const id = b.dataset.id;
-    if (see.has(id) || [...d.querySelectorAll("button[data-id]")].some(x => x !== b && x.dataset.id === id && !x.closest(".cfoot"))) b.remove(); })); }
+    const lab = bareLabel(b.dataset.open || "");
+    if (see.has(id) || [...d.querySelectorAll("button[data-id], button[data-open]")].some(x => x !== b && (x.dataset.id === id || (x.dataset.open && bareLabel(x.dataset.open) === lab && x.dataset.g === b.dataset.g)))) b.remove(); })); }
 function tidyCards(root){
   root.querySelectorAll("details.acc[open]").forEach(d => { if (d.parentElement.closest("details.acc")) return; tidyOne(d); shareAfterSrc(d); }); }
 function tidyOne(d){ {
