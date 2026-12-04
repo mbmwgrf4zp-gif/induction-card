@@ -185,12 +185,12 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .emtabs{margin-top:0;flex-wrap:nowrap}
 .content details.acc .protorev{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2)}
 /* v2.211: sedation (MAC) card — owner-picked mock B: one chip row, answer tiles, details in More */
-details[data-id="ga-intra-sedation-mac"] .sedchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:var(--s2) 0;padding:2px 0}details[data-id="ga-intra-sedation-mac"] .sedchips::-webkit-scrollbar{display:none}
-details[data-id="ga-intra-sedation-mac"] .sedchips button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .875rem/1 var(--font-sans);cursor:pointer}
-details[data-id="ga-intra-sedation-mac"] .sedchips button[aria-pressed=true]{background:var(--gc);border-color:var(--gc);color:var(--bg)}
-details[data-id="ga-intra-sedation-mac"] .sedchips button.ref{color:var(--muted);border-style:dashed}details[data-id="ga-intra-sedation-mac"] .sedchips button.ref[aria-pressed=true]{color:var(--bg)}
-details[data-id="ga-intra-sedation-mac"] .sedchips button small{font-size:.8125rem;font-weight:700;margin-left:5px;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
-details[data-id="ga-intra-sedation-mac"] .sedchips .sep{flex:none;width:1px;background:var(--line);margin:8px 2px}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:var(--s2) 0;padding:2px 0}details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel)::-webkit-scrollbar{display:none}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .875rem/1 var(--font-sans);cursor:pointer}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) button[aria-pressed=true]{background:var(--gc);border-color:var(--gc);color:var(--bg)}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) button.ref{color:var(--muted);border-style:dashed}details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) button.ref[aria-pressed=true]{color:var(--bg)}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) button small{font-size:.8125rem;font-weight:700;margin-left:5px;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel) .sep{flex:none;width:1px;background:var(--line);margin:8px 2px}
 details[data-id="ga-intra-sedation-mac"] .sedw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 var(--s2);font-size:.875rem;color:var(--muted)}details[data-id="ga-intra-sedation-mac"] .sedw b{color:var(--ink)}
 details[data-id="ga-intra-sedation-mac"] .seddd{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .875rem var(--font-sans);cursor:pointer}
 details[data-id="ga-intra-sedation-mac"] .sedob{flex-basis:100%;font-size:.8125rem}
@@ -966,6 +966,12 @@ details.ndet.obair{background:color-mix(in srgb,var(--gc,var(--accent)) 10%,var(
 details.ndet.nmbalt>summary span{font-weight:400;color:var(--muted);font-size:.8125rem;margin-left:6px}details.ndet.nmbalt .obl li{margin:3px 0}
 .acc>.cfoot{margin:var(--s3) 0 calc(-1 * var(--s3));padding:2px var(--s4);background:color-mix(in srgb,var(--gc,var(--accent)) 9%,var(--card));border-top:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line));border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
+.vpanel{margin:var(--s2) 0 var(--s3);background:#0f1a1c;border:1px solid #23363a;border-radius:16px;padding:12px;color:#d7e3e1}
+.vph{display:flex;align-items:center;gap:10px;margin:0 2px 10px}.vph .vpi svg{display:block;width:34px;height:34px;color:var(--kc,var(--gc))}.vpt::before{content:attr(data-t);display:block;font:600 .6875rem var(--font-sans);letter-spacing:.1em;color:#7f9a96}.vpt::after{content:attr(data-c);display:block;font-weight:700;font-size:1.0625rem;line-height:1.25;color:#fff}
+.vpk{display:grid;gap:6px}.vpk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:8px 3px;border-radius:10px;background:#1b2a2d;border:1px solid #2c4146;color:#b8cac7;font:600 .8125rem/1.15 var(--font-sans);text-align:center;cursor:pointer;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:normal}
+.vpk button svg{width:22px;height:22px;color:var(--kc,var(--gc))}.vpk button[aria-pressed=true]{background:var(--kc,var(--gc));border-color:var(--kc,var(--gc));color:#111}.vpk button[aria-pressed=true] svg{color:#111}
+.vpf{display:none}.vps::after{content:attr(data-s)}.vpk button.vtx{min-height:48px;padding:8px 6px}.vpk button small{display:block;font-size:.8125rem;font-weight:400;opacity:.75}
+.vpanel .vpk button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cfrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .acc>.cfoot>.lbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 calc(-1 * var(--s4));padding:10px var(--s4) 8px;border-bottom:1px solid color-mix(in srgb,var(--gc,var(--accent)) 18%,var(--line))}
 .acc>.cfoot>.lbar>button.lchip{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--gc,var(--accent));border:1px solid color-mix(in srgb,var(--gc,var(--accent)) 30%,var(--line));font:600 0.875rem/1.25 var(--font-sans);text-align:left;box-shadow:none;text-decoration:none}
@@ -1157,7 +1163,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.230.0";
+const APP_VERSION = "2.231.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1189,6 +1195,29 @@ function seg(key, opts){
   return `<div class="seg">` + opts.map(([v,l]) =>
     `<button aria-pressed="${S[key]===v}" data-seg="${key}" data-val="${v}">${l}</button>`).join("") + `</div>`;
 }
+/* v2.231: "situation" picker as a dark ventilator-style panel (owner-picked mock D; same on Ventilation, Sedation, LA calculator, spinal operation, labour pump).
+   opts: [value, full label, short label, icon svg, key colour, extra html]. Buttons keep data-seg / data-val, so taps work as before. */
+const VPI = {
+  lungs:'<path d="M12 4v6M12 10c-2 0-3 1-4 3s-3 5-3 7c0 1 1 1 2 1 3 0 5-2 5-5M12 10c2 0 3 1 4 3s3 5 3 7c0 1-1 1-2 1-3 0-5-2-5-5"/>',
+  lap:'<path d="M3 17h18M5 17c0-5 3-8 7-8s7 3 7 8"/><path d="M12 9V3M10 5l2-2 2 2"/>',
+  obese:'<circle cx="12" cy="5" r="2.2"/><path d="M7 21v-5c-1.5-1-2-3-1-5 1-2 3-3 6-3s5 1 6 3c1 2 .5 4-1 5v5"/>',
+  inhaler:'<path d="M9 3h6v4H9zM8 7h8l1 13H7z"/><path d="M12 11v5"/>',
+  ards:'<path d="M12 4v6M12 10c-2 0-3 1-4 3s-3 5-3 7c0 1 1 1 2 1 3 0 5-2 5-5M12 10c2 0 3 1 4 3s3 5 3 7c0 1-1 1-2 1-3 0-5-2-5-5"/><circle cx="8" cy="16" r=".6"/><circle cx="16" cy="15" r=".6"/><circle cx="16.5" cy="18" r=".6"/><circle cx="7.5" cy="19" r=".6"/>',
+  olv:'<path d="M12 4v6M12 10c-2 0-3 1-4 3s-3 5-3 7c0 1 1 1 2 1 3 0 5-2 5-5"/><path d="M12 10c2 0 3 1 4 3s3 5 3 7c0 1-1 1-2 1-3 0-5-2-5-5" stroke-dasharray="2 2"/>',
+  brain:'<path d="M8 20v-3c-2-1-4-3-4-7a8 7 0 0 1 16 0c0 2-1 3-1 4l1 2h-2v2c0 1-1 2-2 2h-2"/><path d="M12 6v3M10 8h4"/>',
+  preg:'<circle cx="11" cy="4.5" r="2"/><path d="M9 21v-6l-1-4c0-2 1-4 3-4s3 1 3 3c2 .5 3 2 3 4s-2 3-4 3v4"/>',
+  syringe:'<path d="M18 3l3 3M16.5 4.5l3 3M19 6l-9.5 9.5-3-3L16 3z"/><path d="M6.5 12.5l-3 3 2 2 3-3M4.5 19.5L3 21M9 10l2 2M11.5 7.5l2 2"/>',
+  pump:'<rect x="4" y="3" width="16" height="13" rx="2"/><path d="M7 7h10M7 10h6M12 16v5"/>',
+  bars:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-12"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  saddle:'<path d="M7 4c0 5 2 8 5 8s5-3 5-8"/><path d="M5 20c2-4 4-6 7-6s5 2 7 6"/>',
+  uro:'<path d="M12 4c4 0 7 3 7 7s-3 6-7 6-7-2-7-6 3-7 7-7z"/><path d="M12 17v4"/>',
+  hernia:'<path d="M4 4l5 9h6l5-9"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M9 13l-1 8M15 13l1 2"/>',
+  leg:'<path d="M10 3v8l-1 9h4l1-9 1-8"/><path d="M9 20h-3"/>'};
+const vpIcon = k => VPI[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VPI[k]}</svg>` : "";
+function vpanel(key, title, opts, cur, cls, keepFull){ const c = opts.find(o => o[0] === cur) || opts[0], cols = opts.length > 4 ? 4 : opts.some(o => String(o[2] || o[1]).replace(/<[^>]+>/g, "").length > 12) ? 2 : opts.length, plain = x => String(x).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  // header text is drawn by CSS (data-t / data-c) so the card's own text stays exactly as before
+  return `<div class="vpanel${cls ? " " + cls : ""}"><div class="vph">${c[3] ? `<span class="vpi" style="--kc:${c[4] || "var(--gc)"}">${vpIcon(c[3])}</span>` : ""}<div class="vpt" data-t="${title}" data-c="${esc(plain(c[1]))}"></div></div><div class="vpk" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${opts.map(([v, l, sh, ic, col, ex]) => `<button data-seg="${key}" data-val="${v}" aria-pressed="${v === c[0]}"${keepFull && sh && sh !== l ? ` aria-label="${esc(plain(l))}"` : ""}${col ? ` style="--kc:${col}"` : ""}${ic ? "" : ` class="vtx"`}>${vpIcon(ic)}${keepFull && sh && sh !== l ? `<span class="vps" data-s="${esc(sh)}"><span class="vpf">${l}</span></span>` : `<span>${sh || l}${ex || ""}</span>`}</button>`).join("")}</div></div>`; }
 const SAMPLE_KEYS = ["crea","height","aw","age","pw","pY","pM","spHt","morWt","sex","k","hb","todayWt","hdH"];
 const isSample = k => SAMPLE_KEYS.includes(k) && !S.touched[k];
 function step(key, label, unit, min, max, stp){
@@ -1707,7 +1736,7 @@ const nonObsCalc = () => {   // v2.162: height ruler (from the patient box) + sy
     <div class="lrb nodrag" style="grid-template-columns:repeat(3,1fr)">${NOB_BANDS.map((bd, j) => `<div class="lband${j === i ? " on" : ""}"><b>${bd[2]}</b><span class="bv">${fmt(vals[j])}</span><small>${bd[3]}</small></div>`).join("")}
       <div class="lmark" style="left:${((i + frac)/3*100).toFixed(1)}%"><span>${h}</span></div></div>
     ${smp ? `<div class="sub" style="margin-top:2px"><span class="stag">sample</span> Enter height in the patient box.</div>` : ""}</div>`;
-  return `<div class="card">${seg("spOp",[["saddle","Perineal"],["turp","TURP / uro"],["hernia","Hernia"],["limb","Lower limb"]])}
+  return `<div class="card">${vpanel("spOp", "OPERATION", [["saddle","Perineal","Perineal","saddle"],["turp","TURP / uro","TURP / uro","uro"],["hernia","Hernia","Hernia","hernia"],["limb","Lower limb","Lower limb","leg"]], S.spOp)}
     ${ruler}</div>
     <div class="result">
     <div class="sub">Heavy bupivacaine 0.5% · target ${o.level}</div>
@@ -1772,7 +1801,7 @@ const PUMPS = {
   pieb_cse:["PIEB + PCEA, CSE",[["Spinal dose","10–25 mcg fentanyl (diluted to 1 mL NS)"],["Epidural dose","10 mL cocktail (automatic by machine)"],["Basal","Nil"],["PIEB lockout","60 min"],["PCEA lockout","10 min"],["4-hour limit","No"]]]};
 obsCards.lPump = () => { const p = PUMPS[S.pump] || PUMPS.pcea_cse;
   return `<div class="card"><h2>Maintain: pump settings</h2>
-  ${seg("pump",Object.entries(PUMPS).map(([k,v])=>[k,v[0]]))}<h3>${p[0]}</h3>${kv(p[1])}${protoSrc()}</div>`; };
+  ${vpanel("pump", "REGIME", Object.entries(PUMPS).map(([k,v])=>[k, v[0]]), S.pump)}<h3>${p[0]}</h3>${kv(p[1])}${protoSrc()}</div>`; };
 
 obsCards.lTopup = () => `<div class="card"><h2>Top-up: breakthrough pain</h2>
   ${f1Draft()}<h3>Mine</h3>${FT([
@@ -4687,6 +4716,7 @@ function ventTiles(sc){ const cut = t => { const m = String(t).match(/^(.*?)(?: 
   const [pv, pn] = cut(sc.peep), [rv, rn] = cut(sc.rr), cm = sc.co2.match(/^(EtCO₂|PaCO₂) (.*)$/), [cv, cn] = cut(cm ? cm[2] : sc.co2);
   const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;
   return `<div class="bmt" id="venttiles">${t("Tidal volume", mlr(sc.tv[0], sc.tv[1]), `${sc.tv[0]}–${sc.tv[1]} mL/kg × PBW ${sig(pbw())} kg`)}${t("PEEP", /^\d/.test(pv) ? pv + " cmH₂O" : pv, pn || "")}${t("Rate", rv + " /min", rn || "")}${t(cm ? cm[1] : "CO₂ target", cv, cn || "")}</div>`; }
+const VENT_SH = {"std": "Standard", "lap": "Laparo­scopy", "obese": "Obese", "obst": "Asthma / COPD", "ards": "ARDS", "olv": "One-lung", "neuro": "Raised ICP", "preg": "Pregnancy"}, VENT_IC = {"std": "lungs", "lap": "lap", "obese": "obese", "obst": "inhaler", "ards": "ards", "olv": "olv", "neuro": "brain", "preg": "preg"};
 gaCards.vent = () => {
   if (!VENT_SC[S.ventSc]) S.ventSc = "std";
   const sc = VENT_SC[S.ventSc];
@@ -4696,7 +4726,7 @@ gaCards.vent = () => {
       <table><tr><th>FiO₂</th><th>PEEP cmH₂O</th></tr>${ARDS_TBL.map(([f,p])=>`<tr class="${S.vfio===f?"hl":""}"><td><button class="linkish" data-seg="vfio" data-val="${f}">${f}</button></td><td>${p}</td></tr>`).join("")}</table>` : "");
   return `<div class="card"><h2>4. Ventilation strategies</h2>${ventDraft()}
   <p class="sub">Predicted body weight from sex + height: <b>PBW ${sig(pbw())} kg</b>. Tidal volume always from height, never actual weight.</p>
-  ${seg("ventSc", Object.entries(VENT_SC).map(([k,v])=>[k,v.n]))}
+  ${vpanel("ventSc", "STRATEGY", Object.entries(VENT_SC).map(([k,v])=>[k, v.n, VENT_SH[k], VENT_IC[k]]), S.ventSc, "", true)}
   ${body}
   <div class="warn" style="margin:6px 0">Limits: plateau &lt; 30 cmH₂O · driving pressure &lt; 15 · lowest FiO₂ for SpO₂ ≥ 94%</div>
   <details class="ndet"><summary>Limits for every patient</summary><ul><li><b>Plateau &lt; 30</b> cmH₂O; <b>driving pressure (plateau − PEEP) &lt; 15</b></li><li>Lowest FiO₂ for SpO₂ ≥ 94% (88–95% in sick lungs)</li></ul></details>
@@ -5372,8 +5402,8 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const dM = (a, b) => rng2(sedCalc.mcgkgh(a,w,4), sedCalc.mcgkgh(b,w,4), mlh);
   // remifentanil 50 mcg/mL (M4 prep; doses I4 US label); dosing weight: IBW if > 30% above IBW (US label)
   const rw = obese ? W2.ibw : W2.tbw, rf = old ? 0.5 : 1, rR = d => mlh(sedCalc.mcgkgmin(d*rf, rw, 50));
-  const chips = `<div class="sedchips" role="tablist">${[["prop","Propofol"],["dex","Dexmed"],["remi","Remi"],["mid","Midazolam"],["tci","TCI",1],["kfol","Ketofol",1],["|"],["cmp","Compare"],["safety","Safety"]].map(([k, l, r]) => k === "|" ? `<span class="sep" aria-hidden="true"></span>`
-    : `<button class="${r ? "ref" : ""}" role="tab" data-seg="sedDrug" data-val="${k}" aria-pressed="${view === k}">${l}${r ? `<small>ref</small>` : ""}</button>`).join("")}</div>`;
+  const chips = vpanel("sedDrug", "DRUG", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],
+    ["tci","Propofol TCI (reference)","TCI","pump","",`<small>ref</small>`],["kfol","Ketofol (reference)","Ketofol","pump","",`<small>ref</small>`],["cmp","Compare techniques","Compare","bars"],["safety","Safety &amp; monitoring","Safety","shield"]], view, "sedchips");   // v2.231: dark panel (owner); same eight options
   const wLine = calc ? `<div class="sedw">Dose weight <b>${sig(w)} kg</b> <button class="seddd" data-seg="sedWtOpen" data-val="${S.sedWtOpen === "1" ? "" : "1"}" aria-expanded="${S.sedWtOpen === "1"}">${basis === "tbw" ? "actual" : basis === "ibw" ? "ideal" : "adjusted"} ▾</button>${S.sedWtOpen === "1" ? pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]]) : ""}${obese ? `<div class="sedob"><b>BMI ${sig(W2.bmi)}:</b> choose the weight yourself — no automatic adjustment</div>` : ""}</div>`
     : `<div class="warn" style="margin:6px 0">${adult ? "Enter this patient's weight to see doses — per-kg reference shown." : "Adult only (18 y and above). For children: Paediatric › TIVA &amp; sedation."}</div>`;
   const midRow = (u60) => u60
@@ -5686,7 +5716,7 @@ function laCalc(lt){
     <div class="lagx"><span>0</span><span style="left:${80/150*100}%">80</span><span style="left:${100/150*100}%">100%</span></div></div>`;
   const maxLine = Object.entries(LAD).map(([k,v]) => `${v.n} ${dz(laMaxMg(k,lt),"mg",laMaxMg(k,lt))} mg`).join(" · ");   // v2.137: the maximum is never shown rounded up
   return `${gauge}
-    <div class="sub">Add a block</div>${seg("laD",Object.entries(LAD).map(([k,v])=>[k,v.n]))}${seg("laC",D.concs.map(c=>[c,c+"%"]))}
+    <div class="sub">Add a block</div>${vpanel("laD", "DRUG", Object.entries(LAD).map(([k,v])=>[k, v.n, v.n, "syringe", LA_COL[k]]), S.laD)}${seg("laC",D.concs.map(c=>[c,c+"%"]))}
     ${step("laMl","Volume","mL",1,60,1)}${seg("laBi",[["1","One side"],["2","Both sides"]])}
     ${S.laLbl && S.laLbl.lt === lt ? `<p class="sub" style="margin:4px 0">Set up for <b>${esc(S.laLbl.l)}</b> — check the drug, %, volume and sides, then add.</p>` : ""}${laMaxSel(lt)}<button class="homebtn" data-addla="form" data-lt="${lt}">+ Add ${S.laMl} mL ${D.n} ${S.laC}%${S.laBi==="2"?" × 2":""}</button>
     ${S.laNext && S.laNext.lt === lt && S.laNext.items.length ? `<button class="addla" data-lanext="${lt}">Next: ${esc(S.laNext.items[0].l)} — set up ›</button>` : ""}
@@ -7580,6 +7610,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.231","New dark picker panel (like a ventilator screen) on Ventilation strategies, Sedation – MAC, LA dose calculator, Spinal dose (non-obstetric) and Labour pump settings: the choice you are on is shown large at the top, with icon keys below."],
   ["2.230","Every link to a crisis card now sits in the red \"If it goes wrong\" box of its tab (added where missing: General › Intra-op Hyperkalaemia, Massive blood loss, Massive obstetric haemorrhage; Paeds Difficult airway / CICO, Anaphylaxis, PACU crises; General › Induction Hypoxia, Hypotension). Latex allergy: tap \"think latex anaphylaxis\"."],
   ["2.229","Links to other cards now sit as chips on the coloured footer band at the end of each card, above Share and Sources. Emergency links stay red and come first. Links inside a sentence or step stay where they are."],
   ["2.228","Removed repeated emergency links inside cards when the same crisis card is already in the red \"If it goes wrong\" box at the bottom of that tab (15 cards), and \"Same topic\" links that repeat a link already on the card or in the tab's shortcut row (2 cards)."],
@@ -7785,7 +7816,7 @@ const shareDesc = (id, card) => { const e = findEntry(id), t = e ? bareLabel(e.l
 const shareClean = t => { t = (t || "").replace(/\s+/g, " ").replace(/^[^\p{L}]+/u, "").split(" · ")[0].replace(/\([^)]*\)/g, "").replace(/\s\S*\d.*$/, "").replace(/^\s*(\+|or|and)\s+/i, "").replace(/[\s+·:–—-]+$/, "").trim();
   return /\d/.test(t) || t.length > 32 || (t.match(/[a-z]/gi) || []).length < 3 || SHARE_SKIP.test(t) ? "" : t; };
 const SHARE_SKIP = /^(g\/dL|g\/L|mmol\/L|kPa|mmHg|mcg|mg|mL|Male|Female|Mine|Protocol|Option|Also|Items|Drug & volume|Infusion|Neonate)$/i;   // units, toggles and repeated sub-headings say nothing about the card
-const shareItems = card => { if (!card) return []; const row = card.querySelector(".sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
+const shareItems = card => { if (!card) return []; const row = card.querySelector(".vpk, .sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
   const hs = [...card.querySelectorAll("h3")], it = [...(row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "")) : []), ...(hs.length ? hs.map(h => h.textContent) : [...card.querySelectorAll(".dn")].map(first))].map(shareClean).filter(Boolean);
   const seen = new Set(); const out = it.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8); return out.length >= 2 ? out : []; };   // one stray item is not a list
 const shareWhere = id => { const e = findEntry(id); if (!e) return ""; const g = GROUPS.find(x => x.id === e.g), tb = tabOf(e.g, e.tab); return (g ? g.name : "") + (tb ? " · " + tb.label : ""); };
