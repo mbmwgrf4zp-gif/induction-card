@@ -1164,7 +1164,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.233.0";
+const APP_VERSION = "2.234.0";
 const APP_DATE = "4 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1874,7 +1874,7 @@ const TOPUP = {
 obsCards.cTopup = () => { const t = TOPUP[S.topup] || TOPUP.lig;
   return `<div class="card"><h2>B. Epidural top-up for LSCS</h2>
   <p class="sub">Labouring patient with a working epidural. The labour cocktail is too dilute for surgery.</p>
-  ${seg("topup",[["lig","Lignocaine 2%"],["ropi","Ropivacaine 0.75%"]])}
+  ${vpanel("topup", "DRUG", [["lig","Lignocaine 2%","Lignocaine 2%","syringe",LA_COL.lido],["ropi","Ropivacaine 0.75%","Ropivacaine 0.75%","syringe",LA_COL.ropi]], S.topup)}
   <h3>1. Prepare — ${t.name}</h3><ol>${t.prep.map(x=>`<li>${x}</li>`).join("")}</ol>
   <h3>2. Test dose</h3><p><b>3 mL, wait 5 min.</b></p>
   <h3>3. Top-up dose</h3><p><b>${t.dose}</b></p>
@@ -7612,6 +7612,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.234","Picker panel added to Epidural top-up for LSCS (DRUG: lignocaine 2% / ropivacaine 0.75%)."],
   ["2.233","Picker panel added to Which tests to order (SURGERY size) and Antibiotic prophylaxis, adult and paeds (OPERATION group: the one you are on stays visible)."],
   ["2.232","Picker panels now take their section colour (mid tint), with a white key for the option you are on."],
   ["2.231","New dark picker panel (like a ventilator screen) on Ventilation strategies, Sedation – MAC, LA dose calculator, Spinal dose (non-obstetric) and Labour pump settings: the choice you are on is shown large at the top, with icon keys below."],
