@@ -1150,7 +1150,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.225.0";
+const APP_VERSION = "2.226.0";
 const APP_DATE = "3 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7559,6 +7559,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.226","Share this card: the message now gives the card name (no number), where it sits in the app, what it covers, then a separate line on how to open it. No numbers from your screen (age, doses) are sent."],
   ["2.225","Home tiles now start as Vaporiser dial. If you picked a style yourself, it stays."],
   ["2.224","Vaporiser dial tiles now drift gently, like a live vaporiser (still if your phone has Reduce motion on)."],
   ["2.223","Home tile styles: new Vaporiser dial and Breathing bag (gently inflating; still if your phone has Reduce motion on). ECG paper, Editorial and Classic removed — if you used one, Home shows Chart paper."],
@@ -7742,6 +7743,7 @@ const SRC_LINKS = [   // v2.154: grouped by topic; "" = no public link (summaris
 const LOCAL_SRC = ["Local blood bank guideline","Local OAS (pain service) guideline","Departmental obstetric anaesthesia protocol","Main OT departmental protocol","Local paediatric anaesthesia manual & pain / regional protocol (Nov 2025)","Local renal transplant protocol (1st ed.)","Author's own practice notes"];
 /* ---------- SHARE THIS APP ---------- */
 const APP_URL = "https://mbmwgrf4zp-gif.github.io/induction-card/";
+// v2.226: message = card name (no number) / section / Covers (names only) / blank line / how to open + link.
 // v2.214: share one card; never any patient details. v2.217: short link #c/<short id>/<view values> (old #c=… links still open),
 // a picture of the card (owner-picked mock A, drawn here, offline) with the card name, contents and link as the caption.
 const SHARE_VIEW = {"ga-intra-sedation-mac": ["sedDrug", "kfMode", "kfStep"], "ga-intra-analgesia": ["ioaTab"]};
@@ -7752,13 +7754,15 @@ const shareFromShort = s => { if (findEntry(s)) return findEntry(s); const ids =
 const shareVis = (id, card) => (SHARE_VIEW[id] || []).map(k => { const b = card && card.querySelector(`[data-seg="${k}"][aria-pressed="true"]`); return b && !b.closest("[hidden]") ? b : null; });
 const shareUrl = (id, card) => { const vs = shareVis(id, card || document.querySelector(`details.acc[data-id="${id}"]`)).map(b => b ? b.dataset.val : "-");
   while (vs.length && vs[vs.length - 1] === "-") vs.pop(); return APP_URL + "#c/" + [shareShort(id), ...vs].join("/"); };
-const shareDesc = (id, card) => { const e = findEntry(id), t = e ? e.label : id; const sub = shareVis(id, card).filter(Boolean).map(b => b.textContent.replace(/ref$/, "").trim());
+const shareDesc = (id, card) => { const e = findEntry(id), t = e ? bareLabel(e.label) : id; const sub = shareVis(id, card).filter(Boolean).map(b => b.textContent.replace(/ref$/, "").trim());
   return t + (sub.length ? " › " + sub.join(" › ") : ""); };
-// what is inside: the card's first chip / tab row, else its headings (max 8)
-const shareItems = card => { if (!card) return []; const row = card.querySelector(".sedchips, .seg, [role=tablist]");
-  let it = row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "").trim()) : [];
-  if (it.length < 2) it = [...card.querySelectorAll("h3")].filter(h => !h.closest("details.ndet, [hidden]")).map(h => (h.childNodes[0] && h.childNodes[0].textContent || h.textContent).trim());
-  return [...new Set(it.filter(t => t && t.length <= 32))].slice(0, 8); };
+// what is inside (v2.226): chips / tabs, then every heading and drug name in the card (folded parts too), names only — never a number from the screen
+const shareClean = t => { t = (t || "").replace(/\s+/g, " ").replace(/^[^\p{L}]+/u, "").split(" · ")[0].replace(/\([^)]*\)/g, "").replace(/\s\S*\d.*$/, "").replace(/^\s*(\+|or|and)\s+/i, "").replace(/[\s+·:–—-]+$/, "").trim();
+  return /\d/.test(t) || t.length > 32 || (t.match(/[a-z]/gi) || []).length < 3 || SHARE_SKIP.test(t) ? "" : t; };
+const SHARE_SKIP = /^(g\/dL|g\/L|mmol\/L|kPa|mmHg|mcg|mg|mL|Male|Female|Mine|Protocol|Option|Also|Items|Drug & volume|Infusion|Neonate)$/i;   // units, toggles and repeated sub-headings say nothing about the card
+const shareItems = card => { if (!card) return []; const row = card.querySelector(".sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
+  const hs = [...card.querySelectorAll("h3")], it = [...(row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "")) : []), ...(hs.length ? hs.map(h => h.textContent) : [...card.querySelectorAll(".dn")].map(first))].map(shareClean).filter(Boolean);
+  const seen = new Set(); const out = it.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8); return out.length >= 2 ? out : []; };   // one stray item is not a list
 const shareWhere = id => { const e = findEntry(id); if (!e) return ""; const g = GROUPS.find(x => x.id === e.g), tb = tabOf(e.g, e.tab); return (g ? g.name : "") + (tb ? " · " + tb.label : ""); };
 let SHARE_ICON = null; const shareIcon = () => { if (!SHARE_ICON){ SHARE_ICON = new Image(); SHARE_ICON.src = "icon-512.png"; } return SHARE_ICON; };
 function sharePicture(id, card, noIcon){   // 1200 × 630 PNG, synchronous so the share sheet keeps the tap
@@ -7778,11 +7782,14 @@ function sharePicture(id, card, noIcon){   // 1200 × 630 PNG, synchronous so th
   for (const t of items){ const w = x.measureText(t).width + 36; if (cx + w > W - 60){ cx = 60; cy += ph + 12; } if (cy + ph > H - 100) break;
     x.fillStyle = "rgba(255,255,255,.06)"; x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 2; x.beginPath(); x.roundRect(cx, cy, w, ph, ph / 2); x.fill(); x.stroke();
     x.fillStyle = "#d7e3e1"; x.fillText(t, cx + 18, cy + ph / 2 + 8.5); cx += w + 12; }
-  x.fillStyle = "#7dd3c8"; x.font = F(600, 24); x.fillText("Open the link — doses for your patient · works offline", 60, H - 50);
+  x.fillStyle = "#7dd3c8"; x.font = F(600, 24); x.fillText(SHARE_PIC_CTA, 60, H - 50);
   let du; try { du = c.toDataURL("image/png"); } catch (er) { if (!noIcon) return sharePicture(id, card, true); throw er; }   // file:// pages: icon taints the canvas
   const bin = atob(du.split(",")[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return new File([u], "induction-card-" + shareShort(id) + ".png", {type: "image/png"}); }
-const shareText = (id, card) => { const items = shareItems(card); return shareDesc(id, card) + " — Induction Card" + (items.length ? "\n" + items.join(" · ") : "") + "\n" + shareUrl(id, card); };
+const SHARE_CTA = "Open the full card in Induction Card. Doses are worked out for your own patient, and it works offline:";
+const SHARE_PIC_CTA = "Open the link for the full card · doses for your own patient · works offline";
+const shareText = (id, card) => { const items = shareItems(card), where = shareWhere(id).replace(" · ", " › ");
+  return [shareDesc(id, card), where, items.length ? "Covers: " + items.join(" · ") : ""].filter(Boolean).join("\n") + "\n\n" + SHARE_CTA + "\n" + shareUrl(id, card); };   // v2.226 (owner picked A): info, blank line, then how to open
 function openShared(){ const h = location.hash || ""; let e = null, vals = {};
   if (h.startsWith("#c=")){ const q = new URLSearchParams(h.slice(1)); e = findEntry(q.get("c") || ""); if (e) (SHARE_VIEW[e.id] || []).forEach(k => { vals[k] = q.get(k); }); }
   else if (h.startsWith("#c/")){ const p = h.slice(3).split("/").map(decodeURIComponent); e = shareFromShort(p[0] || ""); if (e) (SHARE_VIEW[e.id] || []).forEach((k, i) => { vals[k] = p[i + 1]; }); }
