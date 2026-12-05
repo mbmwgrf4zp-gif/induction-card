@@ -1187,7 +1187,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.243.3";
+const APP_VERSION = "2.243.4";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2279,7 +2279,7 @@ pCards.airway = () => {
   <table><tr><th>Bag</th><th>Weight</th></tr><tr${hl(bag===500)}><td>500 mL</td><td>5 kg</td></tr><tr${hl(bag===1000)}><td>1000 mL</td><td>10–20 kg</td></tr><tr${hl(bag===1500)}><td>1500 mL</td><td>&gt; 20 kg</td></tr></table>
   <h3>LMA / i-gel size</h3>${(()=>{ const L=[["1","&lt; 5 kg",0,5],["1.5","5–10 kg",5,10],["2","10–20 kg",10,20],["2.5","20–30 kg",20,30],["3","30–50 kg",30,50],["4","50–70 kg",50,70]];
     return `<table>${L.map(([z,r,a,b])=>`<tr${hl(w>=a&&w<b)}><td>Size ${z}</td><td>${r}</td></tr>`).join("")}</table><p class="sub">Standard manufacturer sizes — the local manual's table is an image; confirm against page 11.</p>`; })()}
-  ${pbDraft()}</div>
+  ${pbDraft()}${src("Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF p. 13 (LMA sizes); My paeds notes (Jan 2024) (NPA, HMEF, bag).")}</div>
   <div class="card"><h2>One-lung ventilation (Storz)</h2><p class="sub">For ETT ${f1(ett)}: ${stz<0?"<b>no Storz scope fits</b> (needs ETT ≥ 3.5)":`largest fitting scope <b>Storz ${["2.2","2.8","4.0"][stz]}</b>`}</p><table><tr><th>Scope</th><th>ETT</th></tr>
   <tr${hl(stz===0)}><td>Storz 2.2</td><td>ETT &gt; 3</td></tr><tr${hl(stz===1)}><td>Storz 2.8</td><td>ETT &gt; 3.5</td></tr><tr${hl(stz===2)}><td>Storz 4.0</td><td>ETT &gt; 4.5</td></tr></table>
   <h3>Lung isolation by age</h3>${(()=>{ const a=S.pY+S.pM/12, R2=[[0.5,1,"3.5–4.0","2",""," "],[1,2,"4.0–4.5","3","",""],[2,4,"4.5–5.0","5","",""],[4,6,"5.0–5.5","5","",""],[6,8,"5.5–6.0","5","3.5",""],[8,10,"6.0 cuffed","5","3.5","26"],[10,12,"6.5 cuffed","5","4.5","26–28"],[12,14,"6.5–7.0 cuffed","5","4.5","32"],[14,16,"7.0 cuffed","5, 7","6.0","35"],[16,18,"7.0–8.0 cuffed","7, 9","7.0","35, 37"]];
@@ -2319,7 +2319,7 @@ pCards.tiva = () => {
   <table><tr><th>Time</th><th>mg/kg/h</th><th>1% propofol</th></tr><tr><td>Load</td><td>2.5 mg/kg</td><td class="hl">${dz(2.5*w,"mg")} mg = ${dz(0.25*w,"mL")} mL</td></tr>
   ${[["0–15 min",15],["15–30 min",13],["30–60 min",11],["1–2 h",10],["2–4 h",9]].map(([t,r])=>`<tr><td>${t}</td><td>${r}</td><td class="hl">${dz(r*w/10,"mL/h")} mL/h</td></tr>`).join("")}</table>
   <p class="sub">Avoid &gt; 4 mg/kg/h for &gt; 48 h (PRIS); avoid in mitochondrial / fatty-acid oxidation disease.</p>
-  <h3>Propofol TCI (Paedfusor, Alaris)</h3><ul><li>GA induction: at least <b>5 mcg/mL</b> (high Vd)</li><li>GA maintenance: &gt; <b>3.5 mcg/mL</b></li><li>Spontaneous breathing (dynamic airway): 2.5–4 mcg/mL</li></ul></div>
+  <h3>Propofol TCI (Paedfusor, Alaris)</h3><ul><li>GA induction: at least <b>5 mcg/mL</b> (high Vd)</li><li>GA maintenance: &gt; <b>3.5 mcg/mL</b></li><li>Spontaneous breathing (dynamic airway): 2.5–4 mcg/mL</li></ul>${src("Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF pp. 24–25 (TCI models, McFarlan manual regimen, targets, PRIS); My paeds notes (Jan 2024) (maintenance table, Alaris Paedfusor targets).")}</div>
   <div class="card"><h2>Remifentanil 10 mcg/mL</h2><p class="sub">1 mg in 100 mL NS; 20 mL syringe. ${w>30?"Weight &gt; 30 kg: <b>Minto</b>.":"Weight &lt; 30 kg: <b>mass rate</b>."}</p>
   ${f3Draft()}${T([
     R("Induction","0.15–0.3 mcg/kg/min over 90 s",`${mlh10(0.15,w)}–${mlh10(0.3,w)} mL/h`,"(neonate: no induction time). Faster = severe bradycardia.","IV infusion"),
@@ -2333,7 +2333,7 @@ pCards.tiva = () => {
     DR("Dexmedetomidine","1","mcg"," over 10 min",null,"IV"),
     DR("Dexmedetomidine in recovery",[0.3,0.5],"mcg","diluted in 10 mL, slow bolus",null,"IV"),
     R("Clonidine","1–2 mcg/kg over 10 min",`${pk([1,2],"mcg")}<div class="sub">= ${dz(W()/150,"mL")}–${dz(2*W()/150,"mL")} mL (0.1 mL = 15 mcg)</div>`,"sedation, analgesia, antiemetic, antisialogue, antihypertensive","IV"),
-    DR("Propofol",[0.5,1],"mg",null,null,"IV"), DR("Midazolam",[0.02,0.1],"mg","local manual",null,"IV"), DR("Ketamine",[0.5,1],"mg","local manual",null,"IV")])}</div>
+    DR("Propofol",[0.5,1],"mg",null,null,"IV"), DR("Midazolam",[0.02,0.1],"mg","local manual",null,"IV"), DR("Ketamine",[0.5,1],"mg","local manual",null,"IV")])}${src("Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF pp. 41–42 (PACU emergence delirium; drugs for prevention and treatment).")}</div>
   <div class="card"><h2>MRI under sedation</h2>
   <p>&lt; 6 months: tube. &gt; 6 months: consider sedation. Drip + FM5L + capnography.<br>Snoring, difficult airway, enlarged tonsils: try to avoid sedation.</p>
   ${f3Draft()}<h3>Option 1 — propofol single pump</h3>${T([
@@ -2568,7 +2568,7 @@ pCards.regional = () => {
   const w = W(), y = S.pY;
   const needle = w<5 ? "orange" : w<=15 ? "black" : "yellow";
   const bran = w<5 ? "yellow" : w<15 ? "blue" : w<40 ? "pink" : "green";
-  return `<div class="card"><h2>Which block (paeds)</h2><ul><li>Palatoplasty: maxillary block (CT/US guided)</li><li>Lip repair: infraorbital block, 0.5 mL levo 0.25% each side</li><li>Inguinal hernia: ilioinguinal</li><li>Orchidopexy, appendix, lower limb: caudal</li><li>Higher level: caudal epidural</li></ul></div>
+  return `<div class="card"><h2>Which block (paeds)</h2><ul><li>Palatoplasty: maxillary block (CT/US guided)</li><li>Lip repair: infraorbital block, 0.5 mL levo 0.25% each side</li><li>Inguinal hernia: ilioinguinal</li><li>Orchidopexy, appendix, lower limb: caudal</li><li>Higher level: caudal epidural</li></ul>${src("Paediatric Pain &amp; Regional Anaesthesia Protocol (20 Nov 2025), PDF pp. 17–20 (caudal, ilioinguinal); My paeds notes (Jan 2024) (maxillary, infraorbital).")}</div>
   <div class="card"><h2>Caudal block</h2><p>Up to 10 y · sacral hiatus · caudal needle: <b>${needle}</b> (&lt; 5 kg orange, 5–15 kg black, &gt; 15 kg yellow)${y>10?`<br><span class="warn" style="display:inline-block">Age &gt; 10 y</span>`:""}</p>
   ${laLine()}
   ${T([LAR("Sacro-lumbar · bupi 0.25%",[0.5,0.5],2.5,PBUP(),"groin, perineal, lower limb, hypospadias",20,"caudal"),
@@ -2755,7 +2755,7 @@ pCards.procs = () => {
   <ul><li>Femoral in &lt; 5 kg (neonate): consider single-lumen Arrow 22G — double lumen femoral can cause leg congestion</li><li>IJ: can use double lumen 4 Fr</li></ul>
   <h3>Preparation</h3><ul><li><b>Don't open the set first</b> (open only when guidewire confirmed in vessel)</li><li>Blue/yellow branula, Arrow guidewire, linear US probe</li></ul>
   <h3>Steps</h3><ol><li>US-guided vein scan</li><li>Puncture with blue/yellow (22G/24G), through-and-through; remove needle, leave catheter</li><li>Withdraw catheter slowly until venous backflow</li><li>Insert Arrow guidewire</li><li>Keep guidewire, remove cannula</li><li>Skin nick with needle tip, then dilator — follow anatomical direction, stretch skin</li><li>Remove Arrow guidewire, insert set guidewire</li><li>Remove dilator, insert double lumen</li><li>Remove guidewire</li><li>Anchor at 3 points</li></ol>${psrc()}</div>
-  <div class="card"><h2>Keeping warm</h2><ul><li${neoHl()}><b>Neonate:</b> theatre ≥ 26 °C, overhead heater, warm fluids and gases, hat, plastic wrap — a cold neonate becomes apnoeic and acidotic</li><li>Bair Hugger (× 2) — &lt; 10 kg put warmer below</li><li>Radiant warmer, warming mattress</li><li>S-line / fluid / blood warmer</li><li>Plastic taped properly around patient</li><li>Off warmers once temperature reaches 36 °C</li></ul></div>
+  <div class="card"><h2>Keeping warm</h2><ul><li${neoHl()}><b>Neonate:</b> theatre ≥ 26 °C, overhead heater, warm fluids and gases, hat, plastic wrap — a cold neonate becomes apnoeic and acidotic</li><li>Bair Hugger (× 2) — &lt; 10 kg put warmer below</li><li>Radiant warmer, warming mattress</li><li>S-line / fluid / blood warmer</li><li>Plastic taped properly around patient</li><li>Off warmers once temperature reaches 36 °C</li></ul>${psrc()}</div>
   `;
 };
 
@@ -5827,7 +5827,7 @@ function blk(o){
 }
 const raCards = {};
 raCards.spinalNonObs = () => `<div class="card"><h2>Spinal dose: non-obstetric</h2><div class="spcalc">${nonObsCalc()}</div></div>`;   // the calculator, listed as a card (v2.69)
-raCards.calc = () => `<div class="card"><h2>LA dose calculator</h2>${raDraft()}${laCalc("a")}</div>`;
+raCards.calc = () => `<div class="card"><h2>LA dose calculator</h2>${raDraft()}${laCalc("a")}${src("My notes.")}</div>`;   // v2.243.4: source per owner (5 Dec 2026)
 const SBYB3_CHECKED = true;   // checked by author 25 Nov 2026;   // v2.137 three stages
 raCards.sbyb = () => `<div class="card"><h2>Stop Before You Block &amp; safe injection</h2>${raDraft()}${SBYB3_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — before / at the needle / after (v2.137). Compare with your references before use.</div>`}
   <h3 style="margin-top:0">1. Before the block</h3>
@@ -7735,7 +7735,7 @@ gaCards.anotes=()=>{
  anSection("end","Events & outcome",anCount("end")+" fields entered",AN_END.map(f=>anInput("end",f)).join(""))+
  anSection("preview","Note preview","Review and edit before copying",'<textarea id="an-preview" class="csnote" rows="8" maxlength="12000" autocomplete="off" aria-label="Editable note preview">'+esc(anText())+'</textarea><button class="iconbtn" data-anregen="1">Restore generated text</button><p class="sub">Editing a structured field regenerates this note and discards manual edits. Unentered findings remain undocumented.</p>')+
  '<div class="card an-actions"><p id="an-issues" class="warn" aria-live="polite">'+esc(anIssues().join(" · "))+'</p><label class="an-review"><input type="checkbox" data-anreview="1"'+(s.review?' checked':'')+'> I reviewed the actual findings and doses, and checked the note for identifiers.</label><button class="homebtn primary" data-ancopy="1"'+(!s.tech.length||!anText().trim()||!s.review||anIssues().length?' disabled':'')+'>Copy note</button><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+
- '<details class="ndet"><summary>Reference and scope</summary><p>MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A. MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div></div>';
+ '<details class="ndet"><summary>Reference and scope</summary><p>MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div>'+src("MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A.")+'</div>';
 };
 document.addEventListener("input",e=>{
  const t=e.target;if(t.dataset?.anfield){const [scope,key]=t.dataset.anfield.split("|");anPut(scope,key,t.value);anPreviewUpdate();}
@@ -7764,6 +7764,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.243.4","Sources added to six cards that had none (LA dose calculator; Paeds airway kit, TIVA, keeping warm, which block, emergence delirium), and the Anaesthetic Notes reference moved to its card footer."],
   ["2.243.3","Paeds intra-op analgesia: Sources and the Regional blocks link now sit in the card footer like every other card."],
   ["2.243.1","Vasopressors & inotropes: each row now shows its route tag — ephedrine IV; phenylephrine IV / IV infusion; noradrenaline, adrenaline and dobutamine IV infusion (checked)."],
   ["2.243","Route tags (IV, IM, PO, buccal, IN, epidural…) now have a colour and a symbol by type, so routes are harder to mix up: blue drop = into a vein, amber needle = IM / SC, green = mouth / nose / rectal, grey cloud = inhaled, teal = local, and dark with a double outline = neuraxial (intrathecal, epidural, caudal). The route word stays."],
