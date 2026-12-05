@@ -1171,7 +1171,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.241.0";
+const APP_VERSION = "2.241.1";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7583,7 +7583,7 @@ function anPut(scope,key,value){
  for(const fld of anFields(scope))if(!anVisible(scope,fld))delete obj[fld.key];
  anResetReview();
 }
-function anIssues(){const s=anState(),a=[];
+function anIssues(){const s=anState(),a=[];if(!s.tech.length)a.push("Select the technique performed (top of this card) to copy the note");
  for(const scope of AN_ORDER(s.tech)){
   for(const f of anFields(scope)){const v=anVal(scope,f.key);if(anVisible(scope,f)&&!anValid(f,v))a.push(f.label+": invalid entry");}
   if(["EA","CSE"].includes(scope)&&anVal(scope,"space")&&anVal(scope,"catheter")&&anDepth(scope)===null)a.push(AN_NAMES[scope]+": check catheter and space depths");
@@ -7673,6 +7673,8 @@ function anInput(scope,f){
  else ui='<input class="search pnin" id="'+id+'" maxlength="120" autocomplete="off"'+(f.kind==="text"?'':' inputmode="decimal"')+at+' value="'+esc(v)+'">';
  return '<div class="an-field"><label class="sub"'+(!f.choices?' for="'+id+'"':'')+'>'+esc(f.label)+(f.hint?' <small>('+esc(f.hint)+')</small>':'')+'</label>'+ui+'</div>';
 }
+/* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
+function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview');const c=t&&t.closest('.an-section');if(!c)return;const bar=document.querySelector('.topbar,header');const off=(bar&&getComputedStyle(bar).position.match(/sticky|fixed/)?bar.getBoundingClientRect().height:0)+8;window.scrollTo(0,window.scrollY+c.getBoundingClientRect().top-off);};go();requestAnimationFrame(go);setTimeout(go,120);}
 function anSection(key,title,summary,body){
  const o=!!anState().open[key];return '<div class="card an-section"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><b>'+esc(title)+'</b><small>'+esc(summary)+'</small><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
 }
@@ -7715,7 +7717,7 @@ document.addEventListener("click",e=>{
  if(d.antab){s.tab=d.antab;render();return;}
  if(d.annow){const [sc,k]=d.annow.split("|"),n=new Date();anPut(sc,k,String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"));render();return;}
  if(d.ansection){s.open[d.ansection]=!s.open[d.ansection];render();return;}
- if(d.anquick){s.open.preview=true;renderNow();document.getElementById('an-preview')?.scrollIntoView({block:'start'});return;}
+ if(d.anquick){s.open.preview=true;renderNow();anGoPreview();return;}
  if(d.anpick){const [scope,key,value]=d.anpick.split("|"),f=anFields(scope).find(x=>x.key===key),v=anVal(scope,key);if(!f)return;anPut(scope,key,f.kind==="multi"?(Array.isArray(v)?v.includes(value)?v.filter(x=>x!==value):[...v,value]:[value]):v===value?"":value);render();return;}
  if(d.anmode){s.mode=d.anmode;anResetReview();render();return;}
  if(d.anregen){anResetReview();render();return;}
@@ -7731,6 +7733,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.241.1","Anaesthetic Notes: Review & copy now reliably jumps to the note preview on iPhone, and says to pick the technique first if none is selected."],
   ["2.241","Pre-op note: new History section (recent URTI, previous anaesthesia, family history of anaesthetic problems, smoking / alcohol / substances, pregnancy and LMP for women 12–55, anticoagulants with last dose, implanted devices), fasting times with a Now button, and blood request (GSH / GXM units) with consent for transfusion. Each prints only when filled. Anaesthetic Notes: the airway line now says LMA (\"LMA size 4 inserted.\")."],
   ["2.240","Anaesthetic Notes for Notepad: colons line up, one item per line, techniques written as short sentences (\"Intubated using C-MAC with a size 7.0 cuffed ETT, secured at 20 cm.\"). Nothing left blank is copied. Difficult intubation field is now Intubation: Easy / Difficult / Not assessed; DIFFICULT INTUBATION prints in capitals. Spinal: Pencan / Spinocan, gauge, blood on aspiration."],
   ["2.239","Anaesthetic Notes: new Case, times & team section (diagnosis, operation, patient in / anaesthesia start / operation start / baby out for Caesarean / completed / patient out with a Now button, surgeon, anaesthetist, GA nurse) and Drugs & fluids (drugs given, fluids, EBL, urine). Staff names clear with each new patient."],
