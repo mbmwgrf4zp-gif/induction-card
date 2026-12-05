@@ -355,6 +355,15 @@ td.hl .gml,td.hl .gml .nw{font-size:1rem}td.hl .sub .nw{font-size:1rem}   /* v2.
   table.dt tr.utr>td:first-child{display:block;grid-area:name}
   table.dt tr.utr>td:nth-child(2){grid-area:dose;text-align:left;margin-top:var(--s1);font-size:1.25rem;font-weight:700}
   table.dt tr.utr>td:nth-child(3){grid-area:note;margin-top:var(--s1);font-size:var(--fs-sm);font-weight:400}
+  /* v2.242 (owner-picked mock G1a, 5 Dec 2026): easier reading on phones. Name, then the rule on its own line (long rules wrapped
+     badly beside the name), then the answer on the left with the mL beside it; notes stay visible underneath.
+     Layout only — same words and numbers. Revert: tag pre-g1-rows. */
+  table.dt tr[data-dr]:not(.utr){grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "rule" "dose" "note"}
+  table.dt tr[data-dr]:not(.utr)>td:nth-child(2){margin-top:2px;font-size:.9375rem;font-weight:600;color:var(--muted)}
+  table.dt tr[data-dr]:not(.utr)>td:nth-child(2) b{color:var(--ink)}
+  table.dt tr[data-dr]:not(.utr)>td.hl{text-align:left;margin-top:var(--s1)}
+  table.dt tr[data-dr]:not(.utr)>td.hl>.sub.gml{display:inline-block;margin-left:10px;font-weight:400;white-space:nowrap}
+  table.dt tr[data-dr]:not(.utr)>td.hl>.sub.gml::before{content:"= "}
 }
 tr.hl[data-dr]{background:var(--gc-soft)}
 ol,ul{margin:var(--s1) 0;padding-left:22px}
@@ -1173,7 +1182,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.241.3";
+const APP_VERSION = "2.242.0";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7735,6 +7744,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.242","Phone: dose and equipment rows are easier to read — drug name, then its rule, then the answer with the mL beside it, notes underneath. Same words and numbers."],
   ["2.241.3","Home greeting: the daily rotating name now includes TV doctors — Dr Robby (The Pitt), Dr House (House M.D.) and Dr Asada Ryūtarō (Iryu)."],
   ["2.241.2","Older Chrome on desktop: card footers, link bars, situation panels and other tinted areas now show their colour instead of going blank."],
   ["2.241.1","Anaesthetic Notes: Review & copy now reliably jumps to the note preview on iPhone, and says to pick the technique first if none is selected."],
