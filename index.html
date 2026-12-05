@@ -1187,7 +1187,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.243.5";
+const APP_VERSION = "2.244.0";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1205,7 +1205,7 @@ const store = {
 // Inputs are not remembered between uses (per plan): state lives in memory only.
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
-            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
+            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cKind:"adult", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
 
 function src(text){ return `<div class="src">Source: ${text}</div>`; }
 function protoSrc(inNotes){
@@ -7533,6 +7533,10 @@ function caseStrip(){
     <div class="cschips">${cs.map(c => `<button class="cschip ${c.id===act?"on":""}" data-case="${c.id}" aria-pressed="${c.id===act}">${caseName(c)} · ${sxi(c.sex)} ${sig(c.w)} kg</button>`).join("")}
     ${cs.length < CASE_MAX ? `<button class="cschip add" data-go="cases">+ Add</button>` : ""}${cs.length ? `<button class="cschip ghost" data-go="cases">Edit</button>` : ""}</div></section>`;
 }
+/* v2.244 (owner, 5 Dec 2026): Adult / Child / Neonate choice on Add case — starting values only; every dose uses what is entered */
+const CASE_KIND = {adult:{cY:40,cM:0,cH:160,cW:60}, child:{cY:5,cM:0,cH:110,cW:18}, neo:{cD:1,cGA:40,cBW:3,cW:3,cH:50}};
+const CASE_RANGE = {adult:{cY:[16,100]}, child:{cY:[0,15]}, neo:{cW:[0.5,10],cH:[30,70]}};
+const CASE_KEYS = ["cY","cM","cH","cW","cD","cGA","cBW"];
 screens.cases = () => {
   const cs = getCases(), act = store.get("active", null), now = Date.now();
   const list = cs.length ? cs.map(c => { const left = Math.max(0, Math.round((CASE_TTL - (now - c.created))/3600000));
@@ -7543,7 +7547,9 @@ screens.cases = () => {
     <label class="sub" for="cNick">Nickname (optional, max 12)</label>
     <input id="cNick" class="search" style="padding-left:12px" maxlength="12" autocomplete="off" placeholder="e.g. Bed 4, LSCS am" value="${esc(S.cNick||"")}">
     <div class="warn">No names, IC or MRN — anonymous only.</div>
-    ${seg("cSex",[["F",sxi("F")+" Female"],["M",sxi("M")+" Male"]])}${step("cY","Age","y",0,100,1)}${S.cY<16?step("cM","+ months","m",0,11,1):""}${+S.cY===0 && +S.cM===0 ? step("cD","Day of life","d",0,28,1)+step("cGA","Gestation at birth","wk",22,42,1)+step("cBW","Birth weight","kg",0.4,5,0.1) : ""}${step("cH","Height","cm",30,210,1)}${step("cW","Weight","kg",0.5,250,0.5)}
+    ${vband("cKind",[["adult","Adult"],["child","Child"],["neo","Neonate"]],"adult")}${S.cKind !== "adult" ? `<p class="sub">Starting values — enter the ${S.cKind === "neo" ? "baby's" : "child's"} actual ${S.cKind === "neo" ? "day of life, gestation, birth weight, weight and length" : "age, height and weight"}.</p>` : ""}
+    ${seg("cSex",[["F",sxi("F")+" Female"],["M",sxi("M")+" Male"]])}${S.cKind === "neo" ? step("cD","Day of life","d",0,28,1)+step("cGA","Gestation at birth","wk",22,42,1)+step("cBW","Birth weight","kg",0.4,5,0.1)+step("cH","Length","cm",30,70,1)+step("cW","Weight","kg",0.5,10,0.1)
+      : (S.cKind === "child" ? step("cY","Age","y",0,15,1)+step("cM","+ months","m",0,11,1) : step("cY","Age","y",16,100,1))+step("cH","Height","cm",30,210,1)+step("cW","Weight","kg",0.5,250,0.5)}
     <button class="homebtn primary" data-savecase="1">Save case</button></div>`;
   return head("Today's list","home") + `<p class="sub">Saved on this phone only. Each case deletes itself 36 h after it is added.</p>` + list + form + disc;
 };
@@ -7767,6 +7773,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.244","Add case: choose Adult, Child or Neonate first. Child starts at 5 y, 110 cm, 18 kg; Neonate at day 1, 40 weeks, 3 kg — starting values only, enter the actual ones. Only the fields that apply are shown."],
   ["2.243.5","Paeds airway kit: LMA size table now matches the local manual — size 1 = 5 kg, size 5 (70–100 kg) added, and the maximum cuff volume for each size (checked)."],
   ["2.243.4","Sources added to six cards that had none (LA dose calculator; Paeds airway kit, TIVA, keeping warm, which block, emergence delirium), and the Anaesthetic Notes reference moved to its card footer."],
   ["2.243.3","Paeds intra-op analgesia: Sources and the Regional blocks link now sit in the card footer like every other card."],
@@ -9360,8 +9367,11 @@ document.addEventListener("click", e => {
   if (d.savecase){ const cs = getCases(); if (cs.length >= CASE_MAX) return;
     const used = cs.map(c=>+c.label.replace("Case ","")); let n = 1; while (used.includes(n)) n++;
     const nick = (S.cNick||"").trim().slice(0,12);
-    const c = {id: String(Date.now()), label: "Case "+n, nick, sex:S.cSex, y:+S.cY, m:+S.cY<16?+S.cM:0, h:+S.cH, w:+S.cW, created: Date.now()};
-    if (c.y === 0 && c.m === 0){ c.d = +S.cD; c.ga = +S.cGA; c.bw = +S.cBW; }
+    let k = S.cKind || "adult"; if (k === "adult" && +S.cY < 16) k = +S.cY === 0 && +S.cM === 0 ? "neo" : "child";   // values set without the choice keep their old meaning
+    const y = k === "neo" ? 0 : k === "child" ? Math.min(15, +S.cY) : Math.max(16, +S.cY);
+    const c = {id: String(Date.now()), label: "Case "+n, nick, sex:S.cSex, y, m: k === "child" ? +S.cM : 0, h:+S.cH, w:+S.cW, created: Date.now()};
+    if (k === "neo" || (c.y === 0 && c.m === 0)){ c.d = +S.cD; c.ga = +S.cGA; c.bw = +S.cBW; }
+    CASE_KEYS.forEach(x => delete S.touched[x]);
     switchClin(store.get("active",null), c.id); cs.push(c); store.set("cases", cs); store.set("active", c.id); applyCase(c); S.cNick = ""; render(); return; }
   if (d.addla){ const lt = d.lt, k = laKey(lt); S[k] = S[k] || [];
     const it = d.addla==="form" ? {d:S.laD, c:S.laC, ml:+S.laMl, bi:+S.laBi, l:(S.laLbl && S.laLbl.lt === lt ? S.laLbl.l : LAD[S.laD].n)} : JSON.parse(d.addla);
@@ -9391,6 +9401,7 @@ document.addEventListener("click", e => {
   if (d.seg==="quotesSet"){ store.set("quotes", d.val==="on"); render(); return; }
   if (d.seg && GROUPS.some(x=>x.tabKey===d.seg) && S[d.seg] !== d.val){ const og = GROUPS.find(x=>x.tabKey===d.seg), ids = og.tabs.map(t=>t.id), dir = ids.indexOf(d.val) > ids.indexOf(S[d.seg]) ? "tab-l" : "tab-r"; S.ptEditing = false; S.touched[d.seg]=true; S[d.seg] = d.val; transition(og.id==="emerg" ? "fast" : dir, () => render()); return; }
   if (d.seg === "sedWt") S.sedWtOpen = "";   // v2.211: picking a dose weight closes the weight pills
+  if (d.seg==="cKind"){ S.cKind = d.val; const D = CASE_KIND[d.val]; Object.keys(D).forEach(k => { const r = (CASE_RANGE[d.val] || {})[k]; if (!S.touched[k] || (r && (+S[k] < r[0] || +S[k] > r[1]))) S[k] = D[k]; }); render(); return; }   // v2.244: untouched numbers, or ones outside the new range, reset
   if (d.seg){ if (GROUPS.some(x=>x.tabKey===d.seg)) S.ptEditing = false; else if (d.seg==='sex') S.ptEditing = true; S.touched[d.seg]=true; S[d.seg] = d.val; render(); return; }
   if (d.step){ S.ptEditing = true; S.touched[d.step]=true; if (d.step==="pw") S.pwEst = false; const k=d.step, st=parseFloat(d.d); let v=parseFloat(S[k])||0; v=clamp(Math.round((v+st)*10)/10, +d.min, +d.max); if (v !== S[k]) HAPTIC(); S[k]=v; render(); return; }
   if (d.tick!==undefined){ const t=vTicks(); t[d.tick]=b.checked; store.set("ticks",t); render(); return; }
