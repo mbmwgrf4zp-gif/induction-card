@@ -990,6 +990,7 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .pcsp .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.18)}.pcsp .row:last-child{border:0}.pcsp .row>span:first-child{font-size:15px;opacity:.9}.pcsp .row>span:last-child{text-align:right;font-size:15px}.pcsp .big{font-size:20px;font-weight:700;color:#fff}
 .pcsst{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn-ink);margin:4px 0 6px}
 .mpq{font-size:16px;font-weight:600;margin:4px 0 8px}.mpo{display:grid;gap:8px}.mpc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.mpn{font-size:16px;font-weight:700;margin-bottom:2px}.mpf{font-size:15px;line-height:1.4}.mpf b{color:var(--muted);font-weight:600;font-size:14px;margin-right:4px}
+.tvah .sedsl{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.tvah{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:var(--s2) 0 6px}.tvag{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tva{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);min-width:0}.tva .l{font-size:13px;color:var(--muted);font-weight:600}.tva b{font-size:20px}.tva .u{font-size:14px;color:var(--muted)}.tva .s{font-size:13px;color:var(--muted);margin-top:2px}.tvcol td.on,.tvcol th.on{background:color-mix(in srgb,var(--gc) 14%,transparent)}
 .mppills{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s2) 0}.mppills button{all:unset;cursor:pointer;font-size:15px;font-weight:600;padding:8px 12px;min-height:20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.mppills button[aria-pressed="true"]{background:var(--gc);border-color:var(--gc);color:#fff}.mppills button:focus-visible{outline:2px solid var(--gc);outline-offset:2px}
 [data-theme="dark"] .mppills button[aria-pressed="true"]{color:#0b1113}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mppills button[aria-pressed="true"]{color:#0b1113}}
 .mplab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:0 0 4px 22px}.mplab b{color:var(--gc)}
@@ -1199,7 +1200,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.250.1";
+const APP_VERSION = "2.251.1";
 const APP_DATE = "6 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5109,6 +5110,8 @@ function donInputs(){ return ptiles([ptile("aw","Donor weight","kg",30,200,1)]);
 
 /* MAINTENANCE */
 const TCIA_CHECKED = true;   // checked by author 26 Nov 2026;
+const TIVALOCAL_CHECKED = true;   // checked by author 6 Dec 2026; v2.251: adult TIVA › TCI local first (College TIVA pocket reference 2013, Appendix 3, §6, §8–10, §14–16); AoA / SIVA 2019 moved to Local vs international (owner picked mock B, 6 Dec 2026)
+const tiaLocDraft = () => TIVALOCAL_CHECKED ? "" : `<div class="pcsst">DRAFT · local College 2013 targets first — pending your check</div>`;
 const tciaDraft = () => TCIA_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — TIVA re-checked against the Association / SIVA TIVA guidelines 2019 and monitoring standards 2021; TCI | Manual infusion; calculators. Not yet ticked by you.</div>`;
 /* TIVA card (v2.155): TCI | Manual infusion. TCI targets unchanged; manual tab is arithmetic only (dose typed by the user). */
 const tvS = () => (S.tv = S.tv || {});
@@ -5120,12 +5123,36 @@ function tvTci(){ const a = S.age, w = S.aw, W2 = wts(), bmi = W2.bmi, f = S.sex
   const fails = [w > 150 && `✗ ${sig(w)} kg — Marsh pump accepts only ≤ 150 kg`,
     bmi >= bmiMax && `✗ BMI ${sig(bmi)} — Schnider / Minto pump accepts only &lt; ${bmiMax} (${f ? "female" : "male"})`,
     (a < 12 || w < 30) && "✗ Minto needs age ≥ 12 y and ≥ 30 kg"].filter(Boolean);
-  return `<p class="sub">Starting ranges — titrate to response and pEEG.</p>${tciaDraft()}
-  ${fails.map(x => `<div class="danger">${x}</div>`).join("")}
+  const old = a >= 65, asa3 = S.asa >= 3, heavy = w >= 90, g = old || asa3 ? "old" : heavy ? "heavy" : "std";
+  const gl = {std:"&lt; 65 y, &lt; 90 kg, ASA I–II", heavy:"90 kg and above", old:"65 y+ or ASA III"}[g];
+  const T = (l, v, u, sb) => `<div class="tva"><div class="l">${l}</div><b>${v}</b> <span class="u">${u}</span><div class="s">${sb}</div></div>`;
+  const tl = g === "old" ? [T("Propofol induction", "2 → 3 → 4", "mcg/mL", "1 min at each step until LOC · Marsh (Cp)"), T("Propofol maintenance", "1.5–4", "mcg/mL", `BIS 50–65 in the elderly${asa3 ? " · ASA III: BIS &lt; 65, propofol &gt; 1.2" : ""}`),
+      T("Remifentanil induction", "2 → 1", "ng/mL", "↓ to 1 after intubation · Minto (Ce)"), T("Remifentanil maintenance", "1–4", "ng/mL", "assist ventilation above 3")]
+    : [T("Propofol induction", g === "heavy" ? "3 → LOC" : "4 → LOC", "mcg/mL", `step up 0.5 every 30 s if no LOC in 1 min${g === "heavy" ? " · Marsh (Cp), total weight in the pump" : ""}`), T("Propofol maintenance", "2–6", "mcg/mL", "lower limit 2 only with BIS; without BIS ease to 3 (Table 3, §10)"),
+      T("Remifentanil induction", "2 → 3–4", "ng/mL", "before intubation if BP not low (App. 3: up to 3) / BP &gt; 120/80 (Table 2: up to 4)"), T("Remifentanil maintenance", "1–8", "ng/mL", "spontaneous breathing 2–3; assist ventilation above 3")];
+  const col = k => k === g ? ' class="on"' : "";
+  const coll = `<table class="tvt tvcol"><tr><th></th><th${col("std")}>&lt; 65 y, &lt; 90 kg, ASA I–II</th><th${col("heavy")}>90 kg+</th><th${col("old")}>65 y+ or ASA III</th></tr>
+   <tr><td>Propofol induction</td><td${col("std")}>Start 4, titrate up to LOC</td><td${col("heavy")}>Start 3, titrate up to LOC</td><td${col("old")}>2 × 1 min, ↑ 3 × 1 min, ↑ 4 if no LOC</td></tr>
+   <tr><td>Propofol maintenance</td><td${col("std")}>2–6</td><td${col("heavy")}>Same as non-obese</td><td${col("old")}>1.5–4</td></tr>
+   <tr><td>Remifentanil induction</td><td${col("std")}>Start 2, ↑ up to 3 before intubation if BP not low</td><td${col("heavy")}>Same as non-obese</td><td${col("old")}>Start 2, ↓ to 1 after intubation</td></tr>
+   <tr><td>Remifentanil maintenance</td><td${col("std")}>1–8 (constant 0.1–1.0 mcg/kg/min)</td><td${col("heavy")}>Same as non-obese</td><td${col("old")}>1–4 (constant 0.05–0.1 mcg/kg/min)</td></tr>
+   <tr><td>Bolus opioid instead</td><td${col("std")}>Alfentanil 10–20 mcg/kg or fentanyl 1–2 mcg/kg</td><td${col("heavy")}>Same as non-obese</td><td${col("old")}>Alfentanil 5–10 mcg/kg or fentanyl 0.5–1 mcg/kg</td></tr></table>
+   <p class="sub">Propofol mcg/mL · remifentanil ng/mL · College TIVA pocket reference 2013, Appendix 3. Constant-rate propofol: not recommended.</p>`;
+  return `${tiaLocDraft()}${fails.map(x => `<div class="danger">${x}</div>`).join("")}
+  <p class="tvah"><span class="sedsl">Local · College TIVA pocket reference 2013</span> <span class="mpd">This patient: ${gl}</span></p>
+  <div class="tvag">${tl.join("")}</div>
+  ${g === "old" && heavy ? `<p class="sub">Also 90 kg+: the College start for that group is 3 mcg/mL — the 65 y+ / ASA III column is shown as the lower.</p>` : ""}
+  <p class="sub">Start low and titrate. Model: Marsh (Cp) propofol, Minto (Ce) remifentanil${g === "std" ? "; Schnider for effect-site propofol" : ""}. Total body weight into the pump. ${g === "std" ? "No-relaxant intubation needs remifentanil 8–12 ng/mL — only with a clear indication." : g === "heavy" ? "No-relaxant intubation not advisable; suxamethonium after TCI induction acceptable." : "Elderly: target plasma, not effect-site, propofol (overshoot → hypotension)."}</p>
+  <details class="ndet"><summary>All patient groups (College table)</summary>${coll}</details>
+  ${txIntl([["Propofol induction", g === "old" ? "2 → 3 → 4 mcg/mL, 1 min each" : `Start ${g === "heavy" ? 3 : 4} mcg/mL, titrate up to LOC`, "4–6 mcg/mL; older, frail or unwell lower — slow induction start 1, step up 0.5–1", "AoA / SIVA 2019"],
+    ["Propofol maintenance", g === "old" ? "1.5–4 mcg/mL" : "2–6 mcg/mL (3–6 without BIS)", "3–6 mcg/mL; 2.5–4 with opioid", "AoA / SIVA 2019"],
+    ["Remifentanil", g === "old" ? "Induction 2, ↓ 1 after intubation; maintenance 1–4 ng/mL" : "Induction 2 → 3–4; maintenance 1–8 ng/mL", "≈ 6 ng/mL at intubation; maintenance 2–6 ng/mL", "AoA / SIVA 2019"],
+    ["Model", g === "std" ? "Marsh (Cp) or Schnider (Ce); Minto (Ce)" : "Marsh (Cp), total body weight; Minto (Ce)", "Marsh or Schnider; Eleveld where the pump offers it", "AoA / SIVA 2019; Eleveld 2017 / 2018"]])}
+  <details class="ndet"><summary>International starting ranges (AoA / SIVA 2019)</summary><p class="sub">Starting ranges — titrate to response and pEEG.</p>
   <table class="tvt"><tr><th>Propofol <small>mcg/mL</small></th><th>Induction</th><th>Maint</th><th>+ opioid</th></tr>
   <tr><td>Marsh (Cp) · Schnider (Ce)</td><td class="hl">4–6</td><td class="hl">3–6</td><td class="hl">2.5–4</td></tr></table>
   <table class="tvt"><tr><th>Remifentanil <small>ng/mL</small></th><th>Intubation</th><th>Maint</th></tr>
-  <tr><td>Minto (Ce)</td><td class="hl">≈ 6</td><td class="hl">2–6</td></tr></table>
+  <tr><td>Minto (Ce)</td><td class="hl">≈ 6</td><td class="hl">2–6</td></tr></table></details>
   <details class="ndet"><summary>How to titrate</summary><ul>
   <li><b>Older, frail or unwell:</b> lower targets. Slow induction: start at 1 mcg/mL, step up 0.5–1.</li>
   <li><b>Calibrate:</b> note Ce at loss of response to speech and at loss of movement to firm jaw pressure — the second guides the maintenance target.</li>
@@ -5180,7 +5207,7 @@ function tvMan(dr){ const t = tvS(), W2 = wts(), p = dr === "p";
   const wk = tvGet(dr + "W", p ? "tbw" : "lbw"), mode = tvGet(dr + "M", "f"), u = p ? tvGet("pU", "h") : "m";
   const conc = p ? [["10","10"],["20","20"],["c","Custom"]] : [["20","20"],["40","40"],["50","50"],["100","100"],["c","Custom"]];
   const key = mode === "r" ? dr + "R" : dr + "D" + (p ? u : "");
-  return `<div class="tvm"><p class="sub">${p ? "Calculator: you type the dose. PRIS risk above 6 mg/kg/h." : "Typical maintenance 0.08–0.25 mcg/kg/min."}</p>
+  return `<div class="tvm"><p class="sub">${p ? "Calculator: you type the dose. PRIS risk above 6 mg/kg/h. College 2013: constant-rate propofol not recommended — use TCI." : `Typical maintenance 0.08–0.25 mcg/kg/min. College 2013: 0.1–1.0${S.age >= 65 || S.asa >= 3 ? " — 65 y+ / ASA III: <b>0.05–0.1</b>" : " (65 y+ / ASA III: 0.05–0.1)"} mcg/kg/min.`}</p>
   <div class="tlab">Syringe ${p ? "mg/mL" : "mcg/mL"}</div>${tvSeg(dr + "C", p ? "10" : "50", conc)}
   ${tvGet(dr + "C", "") === "c" ? `<div class="fbgrid">${numIn("tv", dr + "Mg", "Drug", "mg")}${numIn("tv", dr + "Ml", "Final volume", "mL")}</div>` : ""}
   <div class="tlab">Dosing weight</div>${tvSeg(dr + "W", p ? "tbw" : "lbw", tvWkeys.map(([k, l]) => [k, `${l}<small>${sig(W2[k])} kg</small>`]))}
@@ -5211,7 +5238,7 @@ gaCards.tiva = () => { const tab = tvGet("tab", "tci");
 
   <li><b>Switching from volatile to TIVA:</b> raise the propofol target as end-tidal volatile falls; start processed EEG before the switch if a relaxant was given.</li>
   <li><b>Low BP, slow wake-up:</b> see the linked cards.</li></ul>${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-post-reversal", "Reversal")}${gLinkId("ga-post-extubation-criteria", "Extubation criteria")}</details>
-  ${src("Association of Anaesthetists / SIVA TIVA guidelines (Nimmo et al. Anaesthesia 2019); monitoring standards (Klein et al. Anaesthesia 2021); Eleveld et al. BJA 2018 (propofol), Anesthesiology 2017 (remifentanil).")}</div>`; };
+  ${src("College of Anaesthesiologists, Academy of Medicine of Malaysia. TIVA using TCI: a pocket reference, 2nd ed. 2013 (local, first); Association of Anaesthetists / SIVA TIVA guidelines (Nimmo et al. Anaesthesia 2019); monitoring standards (Klein et al. Anaesthesia 2021); Eleveld et al. BJA 2018 (propofol), Anesthesiology 2017 (remifentanil).")}</div>`; };
 const macCurve = (age) => {   // v2.167: MAC relative to age 40 (Mapleson), 20–90 y, with the patient's dot
   const W = 300, H = 100, X = a => 34 + (a - 20)/70*(W - 44), Y = r => 10 + (1.15 - r)/0.4*(H - 50), r = a => Math.pow(10, -0.00269*(a - 40));
   const pts = []; for (let a = 20; a <= 90; a += 2) pts.push(`${X(a).toFixed(1)},${Y(r(a)).toFixed(1)}`);
@@ -7162,6 +7189,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Paeds LMA size table","5 Dec 2026",["Local manual LMA table (page 11, PDF p. 13): size 1 = 5 kg, 1.5 = 5–10, 2 = 10–20, 2.5 = 20–30, 3 = 30–50, 4 = 50–70, 5 = 70–100 kg","Max cuff inflation volume: up to 4 / 7 / 10 / 14 / 20 / 30 / 40 mL","Old note \"standard manufacturer sizes … confirm against page 11\" removed"]],
  ["PCA propofol (dental) in Sedation – MAC","5 Dec 2026",["Local protocol: young ASA I, elective, fasted, consented, anxious or failed LA, obeys commands; propofol + lignocaine 2%; 0.3 mg/kg per bolus (handwritten amendment), lockout 1 min; PCA pump, 50 mL syringe, unidirectional valve tubing, IV 22G or larger","Owner 5 Dec 2026: propofol 1% (10 mg/mL), lignocaine 2% 1–2 mL in the syringe, actual weight, no background infusion (40 kg → 12 mg = 1.2 mL)","Calculator only for age ≥ 16 and BMI 18–30 (MOH dental 2023 patient group)","Max bolus, cumulative max, bolus delivery rate: not specified","Monitoring / stop / discharge text from MOH dental 2023 and ASA 2018 shown side by side; Yeom 2017 evidence note","GA Induction red box: LA toxicity (LAST) added"]],
  ["MAC: TCI local targets","5 Dec 2026",["College TIVA pocket reference 2013 §17: propofol TCI 0.5–2 mcg/mL titrated (Marsh or Schnider; unresponsive by about 2, voice response fading from about 1.2)","Remifentanil TCI 0.5–2 ng/mL, steps 0.2, Minto Ce; fentanyl 25–50 mcg boluses if no remifentanil; propofol alone if regional block","Capnography for deep sedation / higher-dose remifentanil; BIS 60–80 for deep sedation; O₂ always","Study figures (T2–T6) moved, word for word, into Local vs international"]],
+ ["Adult TIVA: local College 2013 targets first","6 Dec 2026",["College TIVA pocket reference 2013 Appendix 3 by group — < 65 y, < 90 kg, ASA I–II: propofol start 4 to LOC, maintenance 2–6 (3–6 without BIS, Table 3); remifentanil 2 → up to 3 (App. 3) / 4 if BP > 120/80 (Table 2), maintenance 1–8","90 kg+: propofol start 3; Marsh, total weight in the pump; no-relaxant intubation not advisable","65 y+ or ASA III: propofol 2 → 3 → 4 (1 min each), maintenance 1.5–4; remifentanil 2, ↓ 1 after intubation, maintenance 1–4; BIS 50–65 (ASA III: < 65, propofol > 1.2)","65 y+ and 90 kg+: 65 y+ column shown (lower), 90 kg+ start flagged","Manual tab: College remifentanil 0.1–1.0 mcg/kg/min (65 y+ / ASA III 0.05–0.1); constant-rate propofol not recommended","AoA / SIVA 2019 ranges moved into Local vs international and a collapsible — every word kept"]],
  ["MAC: dexmedetomidine local sources side by side","6 Dec 2026",["College TIVA pocket reference 2013 §17.3d: may be used as sole agent; load printed \"0.05–1.0 μg/mg × 10 minutes\" (unit as printed, no dose calculated); then 0.2–1.0 μg/kg/h","Shown beside NPRA insert (load 1, gentler 0.5 mcg/kg over 10 min; 0.2–1, typical 0.6) and FUKKM (0.2–0.7 mcg/kg/h, ≤ 24 h); tiles unchanged"]],
  ["MAC By procedure: depth labels","6 Dec 2026",["OGDS: none · moderate · deep (BSG R28)","Colonoscopy: none / on demand · moderate · deep or GA (BSG R33–34)","ERCP / EUS: minimal–moderate (BSG R29) · deep · GA (BSG R30)","MRI: none · minimal · titrated · titrated","Angio / IR: none · minimal–moderate (CIRSE: non-anaesthetist mild–moderate) · GA","Regional in OT: none · minimal–moderate · moderate","Dental PCS: conscious sedation (MOH dental 2023)","Other: minimal · minimal (verbal cooperation) · minimal–moderate · deep; shown lighter first"]],
  ["MAC By procedure: claim-level sources","5 Dec 2026",["Owner 5 Dec 2026: IR remifentanil link kept (local practice); MRI TCI with the pump outside the scan room (local practice); ASA 2018, MSA 2022 and PADAM full text not pursued","BSG 2024 recommendation numbers (R1, R2, R5, R13, R14, R26–R30, R32–R34, R51) beside each choice","Wilson 2019: MRI rescue = move out of the MR environment; standard pumps outside the room, MR-conditional pumps cannot run TCI","PADAM abstract: dexmedetomidine 'breathing preserved' removed (not shown by the trial); population 30 claustrophobic ASA I–II adults","CIRSE 2020 Table 2: anaesthetic assessment if ASA ≥ III, difficult airway or deeper than moderate; remifentanil link marked local practice (CIRSE names fentanyl)","Colonoscopy deep sedation: planned prolonged (> 60 min) or complex endotherapy (BSG R34)","Local vs international tables: transnasal scope, nitrous oxide, MRI rescue, TCI pump in MRI"]],
@@ -7907,6 +7935,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.251","TIVA › TCI: this patient's local targets first (College TIVA pocket reference 2013) — four tiles for propofol and remifentanil induction and maintenance, picked by age, weight and ASA; the full College table and the Association of Anaesthetists 2019 ranges sit below in Local vs international. Manual tab adds the College remifentanil range (checked)."],
   ["2.250","Sedation – MAC › Dexmedetomidine: a \"Local sources side by side\" table puts the College TIVA pocket reference 2013 beside the NPRA insert and MOH formulary — sole-agent use, infusion 0.2–1.0 mcg/kg/h, and its loading dose as printed (unit to confirm; no dose calculated). The dose tiles are unchanged (checked)."],
   ["2.249","Sedation – MAC, By procedure: new layout — procedures as tap pills, and the choices on a lighter → deeper ladder, each with a depth label (none, minimal, moderate, deep, GA). \"When it fits\" / \"Main limitation\" shortened to Fits / Limit. Nothing removed (checked)."],
   ["2.248","Sedation – MAC, By procedure: each choice now shows its own source (BSG recommendation number, Association of Anaesthetists MRI guidance, PADAM trial, CIRSE tables) or says it is clinical synthesis or local practice; a source register per procedure; local vs international tables for transnasal scope, nitrous oxide, MRI rescue and MRI pumps. Wording fixes: dexmedetomidine no longer claims breathing is preserved; colonoscopy deep sedation for > 60 min or complex work; IR anaesthetic assessment criteria. MRI: TCI with the pump outside the scan room is local practice (checked)."],
