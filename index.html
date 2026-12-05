@@ -1154,7 +1154,7 @@ details.ptx .pbs{margin-top:2px}
 @media (min-width:1100px){ .gside.innav .ptile{flex-wrap:nowrap;padding:3px 4px 3px 8px;gap:4px} .gside.innav .ptile .pm{width:auto} .gside.innav .ptile .pm button{width:32px;height:34px} .gside.innav .ptile input{width:3.2em;font-size:1.0625rem} }
 .nfcard .nfsum{display:grid;gap:var(--s2);grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--s2) 0}.nfcard .nfsum>div{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--field);padding:var(--s2);min-width:0}.nfcard .nfsum>div:last-child{grid-column:1/-1;background:var(--field);border-color:var(--gc)}.nfcard .nfsum b{font-size:var(--fs-lg);display:block;overflow-wrap:anywhere}.nfcard .nfsum small{display:block;font-size:var(--fs-xs);color:var(--muted)}.nfcard .nfinputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);min-width:0}.nfcard .nfinputs input{width:100%;min-width:0;box-sizing:border-box}.nfcard .nfinputs label{min-width:0}.nfcard table{font-size:var(--fs-xs)}
 
-.an-note{max-width:760px;margin:0 auto;min-width:0}.an-note .an-time{display:flex;gap:8px;align-items:center}.an-time input{flex:1}
+.pnf .an-time{display:flex;gap:8px;align-items:center}.pnf .an-time input{flex:1;min-width:0}.pnh{margin-top:var(--s2)}.pnh>input{margin-top:6px;width:100%}.pnh>label.sub{display:block}.an-note{max-width:760px;margin:0 auto;min-width:0}.an-note .an-time{display:flex;gap:8px;align-items:center}.an-time input{flex:1}
 .an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.an-note .chip{min-height:44px;white-space:normal;text-align:left}.an-note .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}.an-note .an-field{margin:0 0 12px;min-width:0}.an-note .an-field label{display:block;margin-bottom:4px}.an-note textarea,.an-note input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:9px 12px}.an-note .an-section-head{width:100%;background:none;border:0;color:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;min-height:44px}.an-section-head small{grid-column:1;grid-row:2;color:var(--muted)}.an-section-head span{grid-column:2;grid-row:1 / 3;align-self:center}.an-body{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}.an-actions #an-issues:empty{display:none}.an-review{display:flex;gap:8px;align-items:center;min-height:44px}.an-review input{flex-shrink:0}.an-actions button:disabled{opacity:.5;cursor:not-allowed}.an-depthbar{display:flex;justify-content:space-between;border-bottom:4px solid var(--gc);margin:8px 0}.an-note .an-actions{position:static;scroll-margin-top:64px}.an-quick{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.an-quick .iconbtn{min-height:44px;white-space:nowrap}.an-note .an-field{scroll-margin-top:64px}.an-note #an-preview{scroll-margin-top:64px}.an-note .an-actions .homebtn{margin:6px 0}
 
 </style>
@@ -1171,8 +1171,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.240.0";
-const APP_DATE = "4 Dec 2026";
+const APP_VERSION = "2.241.0";
+const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -1189,7 +1189,7 @@ const store = {
 // Inputs are not remembered between uses (per plan): state lives in memory only.
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
-            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
+            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
 
 function src(text){ return `<div class="src">Source: ${text}</div>`; }
 function protoSrc(inNotes){
@@ -4031,6 +4031,19 @@ function pnAirway(noSB){ const p = awSummary();
 const pnMode = () => { const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => ({ga:"GA", sp:"spinal", epi:"epidural / CSE", pnb:"nerve block", sed:"monitored anaesthesia care"})[k]);
   if (csMode() === "le") return "labour epidural"; return t.join(" + "); };
 const pnConsent = () => (csMode() === "le" ? lepText() : consentText()).replace(/^(Consent|Anaesthetic discussion):\s*/, "");
+/* v2.241 (owner): more history in the pre-op note. Each row prints only when something is picked or typed. */
+const PN_H = {pnUrti:{N:"No",Y:"Yes"}, pnPrevGA:{ok:"Uneventful",prob:"Problems",never:"None before"}, pnFhx:{N:"No",Y:"Yes"}, pnSmoke:{N:"No",Y:"Yes"},
+  pnPreg:{neg:"Not pregnant",pos:"Pregnant",unk:"Unsure"}, pnTxc:{Y:"Yes",N:"No"}};
+const pnH = (k, f) => [(PN_H[k] || {})[S[k]] || "", f ? pnRaw(f) : ""].filter(Boolean).join(" — ");
+const pnPregShow = () => { const ac = activeCase(), sx = ac ? ac.sex : S.sex, y = ac ? ac.y : S.age; return sx === "F" && y >= 12 && y <= 55; };
+const pnBloodReq = () => S.pnGrp === "gxm" ? `GXM${pnRaw("gxmU") ? " " + pnRaw("gxmU") + " units" : ""}` : S.pnGrp === "gsh" ? "GSH" : S.pnGrp === "none" ? "Not needed" : "";
+function pnHist(){ const r = [["Recent URTI", pnH("pnUrti","urti")], ["Previous anaesthesia", pnH("pnPrevGA","prevGA")], ["Family history (anaesthesia)", pnH("pnFhx","fhx")],
+    ["Smoking / alcohol / substances", pnH("pnSmoke","smoke")]];
+  if (pnPregShow()) r.push(["Pregnancy", pnH("pnPreg")], ["LMP", pnRaw("lmp")]);
+  r.push(["Anticoagulants / antiplatelets", pnRaw("ac")], ["Implanted devices", pnRaw("dev")]);
+  return r.filter(x => x[1]); }
+const pnFast = () => [["Last solids", pnRaw("fastS")], ["Last clear fluids", pnRaw("fastC")]].filter(x => x[1]);
+const pnBlood = () => [["Blood request", pnBloodReq()], ["Transfusion consent", pnH("pnTxc")]].filter(x => x[1]);
 function premedText(){
   const W2 = wts(), has = k => S.touched[k], L = [], moh = S.pnLay === "moh";
   const line = (h, v) => L.push({h, v: v || ""}), gap = () => L.push("");   // v2.240: rows are aligned and empty ones dropped at the end
@@ -4044,7 +4057,7 @@ function premedText(){
     line("Name"); line("I/C"); line("R/N"); line("Age", age); line("Sex", sex);
     line("Height", has("height") ? `${(S.height/100).toFixed(2)} m` : ""); line("Weight", wt); line("BMI", bmi ? bmi + " kg/m²" : "");
     line("Pain score", pain); line("PONV history", ponv); gap();
-    line("Physical status", pnStatus()); line("Airway assessment", pnAirway()); line("Allergies", pnVal("allergy")); line("Dentition", pnVal("dent")); line("Others", pnVal("back") ? `back — ${pnVal("back")}` : ""); gap();
+    line("Physical status", pnStatus()); line("Airway assessment", pnAirway()); line("Allergies", pnVal("allergy")); line("Dentition", pnVal("dent")); line("Others", [pnVal("back") ? `Back — ${pnVal("back")}` : "", ...[...pnHist(), ...pnFast(), ...pnBlood()].map(([h, v]) => `${h} — ${v}`)].filter(Boolean).join("; ")); gap();
     line("Pre-op diagnosis", pnVal("dx")); line("Planned procedure", pnVal("op")); line("Emergency / Elective", urg); gap();
     line("Assessment", assess); line("Medications", pnVal("meds")); gap();
     line("Essential data", [pnEd(PN_VITALS), pnEd(PN_LABS)].filter(Boolean).join(" · "));
@@ -4060,8 +4073,9 @@ function premedText(){
     line("Weight", wt); line("Height", has("height") ? `${S.height} cm` : ""); line("BMI", bmi ? bmi + " kg/m²" : ""); gap();
     line("Surgical Diagnosis", pnVal("dx")); line("Planned Procedure", pnVal("op")); opt("Emergency / Elective", urg); gap();
     line("Medical History", pnVal("under")); opt("Medications", pnVal("meds")); line("Current Clinical Status", pnVal("curr")); line("Perioperative Risk", pnRiskMine()); gap();
+    pnHist().forEach(([h, v]) => line(h, v)); gap(); pnFast().forEach(([h, v]) => line(h, v)); gap();
     line("Clinical Examination", [pnEd(PN_VITALS), pnVal("pe")].filter(Boolean).join("; ")); line("Airway Assessment", pnAirway(true).replace(/^./, c => c.toUpperCase())); line("Spine Assessment", pnVal("back")); gap();
-    line("Laboratory Results", [pnEd(PN_LABS), pnVal("blood")].filter(Boolean).join("; ")); line("Additional Investigations", pnVal("other")); gap();
+    line("Laboratory Results", [pnEd(PN_LABS), pnVal("blood")].filter(Boolean).join("; ")); line("Additional Investigations", pnVal("other")); gap(); pnBlood().forEach(([h, v]) => line(h, v)); gap();
     if (cs) L.push(`Anaesthetic Discussion & Consent:\n${cs}`); else line("Anaesthetic Discussion & Consent"); gap(); line("Anaesthetic Plan", aplan);
   }
   return noteFmt(L, moh, ["Name", "NRIC / Passport", "Allergies"]); }
@@ -4073,6 +4087,8 @@ function noteFmt(L, keepAll, keep){ const blocks = [[]]; L.forEach(x => x === ""
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
     ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${v}">`}</div>`; };
+const pnHseg = (l, k, opts, f, ph) => `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}<input class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}"></div>`;
+const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 gaCards.pnote = () => { const txt = premedText();
   return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}
@@ -4082,7 +4098,19 @@ gaCards.pnote = () => { const txt = premedText();
   <div class="pnf"><span class="sub">Pain score · PONV history</span><div class="pnrow">${pnSmall("pain","Pain score","0–10")}<span class="pned"><span>PONV history</span>${seg("pnPonv",[["Y","Y"],["N","N"]])}</span></div></div>
   ${pnField("dx")}${pnField("op")}
   <div class="pnf"><span class="sub">Emergency / Elective</span>${seg("pnUrg",[["el","Elective"],["em","Emergency"]])}</div>
-  ${pnField("under")}${pnField("curr")}${pnField("meds")}${pnField("pe")}
+  ${pnField("under")}${pnField("curr")}${pnField("meds")}
+  <div class="pnf"><span class="sub">History</span>
+    ${pnHseg("Recent URTI","pnUrti",[["N","No"],["Y","Yes"]],"urti","details")}
+    ${pnHseg("Previous anaesthesia","pnPrevGA",[["ok","Uneventful"],["prob","Problems"],["never","Never"]],"prevGA","what happened")}
+    ${pnHseg("Family history of anaesthetic problems (MH, sux apnoea)","pnFhx",[["N","No"],["Y","Yes"]],"fhx","who / what")}
+    ${pnHseg("Smoking / alcohol / substances","pnSmoke",[["N","No"],["Y","Yes"]],"smoke","what, how much")}
+    ${pnPregShow() ? pnHseg("Pregnancy","pnPreg",[["neg","Not pregnant"],["pos","Pregnant"],["unk","Unsure"]],"lmp","LMP") : ""}
+    <div class="pnh"><label class="sub" for="pnf-ac">Anticoagulants / antiplatelets (drug, last dose)</label><input id="pnf-ac" class="search pnin" maxlength="160" autocomplete="off" data-pnf="ac" value="${esc(pnRaw("ac"))}"></div>
+    <button class="linkish" data-open="2. Anticoagulants & antiplatelets" data-g="premed" data-tab="prepare">Stop / restart timings ›</button>
+    <div class="pnh"><label class="sub" for="pnf-dev">Implanted devices (pacemaker, ICD, stent…)</label><input id="pnf-dev" class="search pnin" maxlength="160" autocomplete="off" data-pnf="dev" value="${esc(pnRaw("dev"))}"></div>
+    <p class="sub">Functional capacity (METs) comes from Assess.</p></div>
+  <div class="pnf"><span class="sub">Fasting</span><div class="pnrow">${pnTime("fastS","Last solids")}${pnTime("fastC","Last clear fluids")}</div></div>
+  ${pnField("pe")}
   <div class="pnf"><span class="sub">Airway assessment</span>${seg("pnMP",[["1","MP 1"],["2","MP 2"],["3","MP 3"],["4","MP 4"]])}
     <div class="pnrow">${pnSmall("tmd","TMD","e.g. > 6 cm")}<span class="pned"><span>Neck ROM</span>${seg("pnNeck",[["full","Full"],["limited","Limited"]])}</span></div>
     <div class="txck">${tog("pn","airwayok","No predictors of difficulty")}</div><p class="sub">STOP-BANG comes from Assess.</p></div>
@@ -4090,6 +4118,9 @@ gaCards.pnote = () => { const txt = premedText();
   <div class="pnf"><span class="sub">Essential data</span><div class="pngrid">${PN_ED.map(([k,l,u]) => pnSmall(k, l + (u ? ` (${u})` : ""), k === "hb" ? "e.g. 12.8" : k === "bp" ? "120/80" : "")).join("")}</div>
     <p class="sub">Creatinine here also feeds the CrCl on the Anticoagulants card.</p></div>
   ${pnField("blood")}${pnField("other")}
+  <div class="pnf"><span class="sub">Blood</span>${seg("pnGrp",[["gsh","GSH"],["gxm","GXM"],["none","Not needed"]])}
+    ${S.pnGrp === "gxm" ? `<div class="pnrow">${pnSmall("gxmU","Units","e.g. 2")}</div>` : ""}
+    <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>
   <div class="warn">No names, IC or MRN in any box.</div>
   <div class="cstext">${esc(txt).replace(/\n/g,"<br>")}</div>
   <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button><button class="iconbtn" data-pnclear="1">Clear</button></div>
@@ -7449,7 +7480,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -7508,7 +7539,7 @@ const AN_EPI=[anF("tuohy","Epidural needle / catheter type and gauge"),anF("lor"
 const AN_BLOCK=[anF("sensoryLeft","Measured sensory level, left"),anF("sensoryRight","Measured sensory level, right"),anF("modality","Sensory assessment method",["Cold","Pinprick","Light touch","Other"],"multi"),anF("motor","Motor findings / score"),anF("assessmentTime","Assessment time"),anF("adequacy","Block adequacy before incision",["Adequate","Inadequate","Not assessed"]),anF("blockEvents","Block difficulties / complications",["None observed","Present","Not assessed"]),anF("blockDetails","Block findings, difficulties or interventions",null,"area")];
 const AN_SPEC={
  GA:[anF("induction","Induction",["IV","Inhalational","RSI","Awake airway","Other"]),anF("preox","Preoxygenation (actual)"),anF("airway","Airway device",["ETT","SGA","Face mask","Tracheostomy","Other"]),
- anF("route","Airway route",["Oral","Nasal","Other"]),anF("tubeType","Tube type",["Standard","RAE","Armoured","Other"]),anF("cuff","Cuff type",["Cuffed","Uncuffed"]),anF("tubeSize","Tube ID (mm)",null,"positive"),anF("tubeDepth","Tube marking at reference point (cm)",null,"positive"),anF("cuffPressure","Measured initial cuff pressure (cmH₂O)",null,"nonnegative"),anF("sgatype","SGA type and size"),
+ anF("route","Airway route",["Oral","Nasal","Other"]),anF("tubeType","Tube type",["Standard","RAE","Armoured","Other"]),anF("cuff","Cuff type",["Cuffed","Uncuffed"]),anF("tubeSize","Tube ID (mm)",null,"positive"),anF("tubeDepth","Tube marking at reference point (cm)",null,"positive"),anF("cuffPressure","Measured initial cuff pressure (cmH₂O)",null,"nonnegative"),anF("sgatype","LMA / SGA type and size"),
  anF("laryngoscopy","Airway technique",["Direct laryngoscopy","Video laryngoscopy","Flexible scope awake","Flexible scope asleep","Other"]),anF("lscope","Laryngoscope / blade (e.g. C-MAC, McGrath, Mac 3)"),anF("cl","Observed CL grade",["1","2A","2B","3A","3B","4","Not assessed"]),anF("pogo","POGO (%)",null,"percent"),anF("attempts","Airway attempts",null,"integer"),anF("difficult","Intubation",["Easy","Difficult","Not assessed"]),anF("airwayComments","Airway findings / interventions",null,"area"),anF("capno","Waveform capnography",["Confirmed","Not confirmed","Not assessed"]),
  anF("packIn","Throat pack in (time)"),anF("packOut","Throat pack out (time)"),anF("vent","Ventilation",["Spontaneous","Controlled","Assisted","Manual"]),anF("ventSettings","Ventilator mode, VT / IP / PS, RR, PEEP, I:E / Ti",null,"area"),anF("circuit","Breathing system",["Circle","Ayre T-piece / Jackson Rees","Co-axial / Bain","Other"]),anF("maintenance","Maintenance",["Volatile","TIVA","Combined","Other"]),anF("maintDetails","Agent and actual maintenance details",null,"area"),anF("drugs","Actual GA agents, doses, routes and times",null,"area"),anF("reversal","Reversal / TOF and response",null,"area"),anF("emergence","Airway outcome",["Extubated","Remained intubated","SGA removed","Other"])],
  MAC:[anF("oxygen","Oxygen delivery",["Room air","Nasal cannula","Face mask","HFNO","Other"]),anF("oxygenFlow","Oxygen flow (L/min)",null,"nonnegative"),anF("sedation","Observed sedation depth",["Minimal","Moderate","Deep","No sedation","Not assessed"]),anF("ventilation","Ventilation",["Spontaneous","Assisted","Other"]),anF("airwayIntervention","Airway interventions",null,"area"),anF("drugs","Actual sedatives / analgesics, doses, rates, routes and times",null,"area"),anF("tolerance","Tolerance / conversion details",null,"area")],
@@ -7579,7 +7610,7 @@ function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===
    L.push((v("route")==="Nasal"?"Nasally intubated":"Intubated")+(use?" using "+use:"")+(tube?" with "+(tube.startsWith("a ")?tube:"a "+tube)+" ETT":"")+(v("tubeDepth")?", secured at "+v("tubeDepth")+" cm":"")+".");
    const g=[v("cl")&&v("cl")!=="Not assessed"?"CL grade "+v("cl")+".":"",v("pogo")?"POGO "+v("pogo")+"%.":""].filter(Boolean).join(" ");if(g)L.push(g);
    if(v("cuffPressure"))L.push("Cuff pressure "+v("cuffPressure")+" cmH₂O.");}
-  else if(a==="SGA")L.push((v("sgatype")||"SGA")+" inserted.");
+  else if(a==="SGA"){const t=v("sgatype");L.push(!t?"LMA inserted.":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(t)?t+" inserted.":"LMA "+(/^\s*(size|no\.?|#)/i.test(t)?t:"size "+t)+" inserted.");}
   else if(a==="Face mask")L.push("Airway: face mask.");
   else if(a==="Tracheostomy")L.push("Via tracheostomy"+(v("tubeSize")?", size "+v("tubeSize"):"")+(v("cuff")?", "+low(v("cuff")):"")+".");
   else if(a)L.push("Airway: other.");
@@ -7700,6 +7731,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.241","Pre-op note: new History section (recent URTI, previous anaesthesia, family history of anaesthetic problems, smoking / alcohol / substances, pregnancy and LMP for women 12–55, anticoagulants with last dose, implanted devices), fasting times with a Now button, and blood request (GSH / GXM units) with consent for transfusion. Each prints only when filled. Anaesthetic Notes: the airway line now says LMA (\"LMA size 4 inserted.\")."],
   ["2.240","Anaesthetic Notes for Notepad: colons line up, one item per line, techniques written as short sentences (\"Intubated using C-MAC with a size 7.0 cuffed ETT, secured at 20 cm.\"). Nothing left blank is copied. Difficult intubation field is now Intubation: Easy / Difficult / Not assessed; DIFFICULT INTUBATION prints in capitals. Spinal: Pencan / Spinocan, gauge, blood on aspiration."],
   ["2.239","Anaesthetic Notes: new Case, times & team section (diagnosis, operation, patient in / anaesthesia start / operation start / baby out for Caesarean / completed / patient out with a Now button, surgeon, anaesthetist, GA nurse) and Drugs & fluids (drugs given, fluids, EBL, urine). Staff names clear with each new patient."],
   ["2.238","Pre-op › Plan & notes: order is now Pre-op note, Plan & consent, Anaesthetic Notes; headings and the two anticoagulant shortcuts removed. The separate \"Active: case\" bar is gone — tap the case name on the patient card to change case."],
@@ -9205,7 +9237,8 @@ document.addEventListener("click", e => {
   if (d.copy!==undefined){ const t = d.copy; const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(_){} ta.remove(); done(); } return; }
   if (d.preclear){ ["pre","dasi","rcri","sb","ari","cfs"].forEach(k => delete S.sc[k]); S.asa = ""; S.met = ""; S.apfel = 0; S.apfelConfirmed = false; render(); return; }
-  if (d.pnclear){ delete S.sc.pn; S.pnNote = ""; S.pnF = {}; S.pnMP = S.pnNeck = S.pnPonv = S.pnUrg = ""; render(); return; }
+  if (d.pnnow){ const n = new Date(); (S.pnF = S.pnF || {})[d.pnnow] = String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0"); render(); return; }
+  if (d.pnclear){ delete S.sc.pn; S.pnNote = ""; S.pnF = {}; S.pnMP = S.pnNeck = S.pnPonv = S.pnUrg = S.pnUrti = S.pnPrevGA = S.pnFhx = S.pnSmoke = S.pnPreg = S.pnGrp = S.pnTxc = ""; render(); return; }
   if (d.leclear){ delete S.sc.le; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.leNote = ""; S.leLen = "brief"; render(); return; }
   if (d.csclear){ delete S.sc.cs; delete S.sc.csc; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.csNote = ""; S.csWho = "patient"; S.csLang = "English"; S.csOut = "full"; S.csLen = "brief"; render(); return; }
   if (d.screset){ S.sc[d.screset] = {}; render(); return; }
