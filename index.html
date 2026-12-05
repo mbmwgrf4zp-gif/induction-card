@@ -989,6 +989,8 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .pcsp{background:var(--gc,var(--accent));background:color-mix(in srgb,var(--gc,var(--accent)) 55%,#0b1113);color:#fff;border-radius:14px;padding:12px 14px;margin:6px 0 8px}.pcsp .h{font-size:13px;font-weight:700;opacity:.85;letter-spacing:.05em}
 .pcsp .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.18)}.pcsp .row:last-child{border:0}.pcsp .row>span:first-child{font-size:15px;opacity:.9}.pcsp .row>span:last-child{text-align:right;font-size:15px}.pcsp .big{font-size:20px;font-weight:700;color:#fff}
 .pcsst{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn-ink);margin:4px 0 6px}
+.mpq{font-size:16px;font-weight:600;margin:4px 0 8px}.mpo{display:grid;gap:8px}.mpc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.mpn{font-size:16px;font-weight:700;margin-bottom:2px}.mpf{font-size:15px;line-height:1.4}.mpf b{color:var(--muted);font-weight:600;font-size:14px;margin-right:4px}
+.mpgo{all:unset;cursor:pointer;display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--gc);color:var(--gc);font-weight:600;font-size:15px;min-height:28px}.mpr{font-size:15px;margin:10px 0 4px;padding:8px 10px;border-left:4px solid var(--gc);background:var(--gc-soft);border-radius:6px}.mprescue{margin:6px 0}
 .vpanel{margin:var(--s2) 0 var(--s3);background:color-mix(in srgb,var(--gc,var(--accent)) 55%,#0b1113);border:0;border-radius:16px;padding:12px;color:#fff}   /* v2.232: section-colour mid tint (owner-picked B) */
 [data-theme="dark"] .vpanel{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vpanel{background:color-mix(in srgb,var(--gc,var(--accent)) 45%,#0b1113)}}
 .vph{display:flex;align-items:center;gap:10px;margin:0 2px 10px}.vph .vpi svg{display:block;width:34px;height:34px;color:#fff}.vpt::before{content:attr(data-t);display:block;font:600 .6875rem var(--font-sans);letter-spacing:.1em;color:rgba(255,255,255,.75)}.vpt::after{content:attr(data-c);display:block;font-weight:700;font-size:1.0625rem;line-height:1.25;color:#fff}
@@ -1190,7 +1192,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.246.1";
+const APP_VERSION = "2.247.1";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5376,9 +5378,10 @@ const SED_CHECKED = true;   // checked by author 3 Dec 2026;
 const MACTCI_CHECKED = true   // checked by author 5 Dec 2026;   // v2.246 draft: MAC TCI local targets (College TIVA pocket reference 2013, §17 TCI in MAC); studies moved to the local-vs-international table
 const PCS_CHECKED = true   // checked by author 5 Dec 2026;   // v2.245 draft: PCA propofol (dental) — local protocol + MOH 2023 dental + ASA 2018 + Yeom 2017
 /* PCA propofol bolus: 0.3 mg/kg on actual weight (local protocol, handwritten amendment), propofol 10 mg/mL (owner, 5 Dec 2026).
-   Only for age >= 16 and BMI 18-30 (MOH dental adult patient group); never extrapolated to children, obese, elderly or frail. */
-const pcsCalc = {bolusMg: w => dz(0.3*w, "mg"), ml: mg => sig(mg/10),
-  ok: (age, bmi, w) => age >= 16 && bmi >= 18 && bmi <= 30 && w > 0 && isFinite(w)};
+   Only for age >= 17 (local, owner 5 Dec 2026; MOH dental adult group is 16+) and BMI 18-30; never extrapolated to children, obese, elderly or frail. */
+const pcsCalc = {bolusMg: w => dz(0.3*w, "mg"), ml: mg => Math.round(mg * 21 / 200 * 10) / 10,   // v2.247: 1 mL lignocaine 2% per 20 mL propofol 1% = 200 mg in 21 mL (9.5 mg/mL), owner 5 Dec 2026
+ 
+  ok: (age, bmi, w) => age >= 17 && bmi >= 18 && bmi <= 30 && w > 0 && isFinite(w)};
 const SEDLOAD_CHECKED = true;   // checked by author 3 Dec 2026; v2.214: propofol load mL follows the rounded mg
 const KFMID_CHECKED = true;   // checked by author 3 Dec 2026; v2.215: Prepare | Mid-case, display factor, ratio → ketamine line, insert 6 h / 12 h
 const KFTCI_CHECKED = true;   // checked by author 3 Dec 2026; v2.213: ketofol mix + TCI pump-check + delivery calculator (arithmetic only)
@@ -5428,8 +5431,8 @@ const kfMixHtml = () => { const k = kfState(), m = kfCalc(k.n, k.cp, k.ck, k.V);
     <tr><td><i class="kfsw kp"></i>${pn}</td><td><b>${m.vp} mL</b></td><td>${kfF(m.mp,0)} mg</td><td>${kfF(m.Cp,2)}</td></tr>
     <tr><td><i class="kfsw kk"></i>${kn}</td><td><b>${kfF(m.vk,1)} mL</b></td><td>${kfF(m.mk,0)} mg</td><td>${kfF(m.Ck,2)}</td></tr>
     <tr><td>Syringe</td><td>${kfF(m.vt,1)} mL</td><td>1:${kfF(m.nAct,2)}</td><td></td></tr></table>
-   ${k.mode === "tci" ? `<div class="kfpc${bad ? " bad" : ""}"><div class="k">Pump check</div><div class="a2">${kfF(m.Cp,2)} vs ${k.pump} mg/mL · ${diff > 0 ? "+" : ""}${kfF(diff,1)}% · display ×${kfF(fac,2)}</div>
-    <div class="r">Pump shows Ce 2.0 → real ≈ ${kfF(2 * fac,2)}.${bad ? " <b>More than 5% off.</b>" : ""} Don't chase the target.</div></div>` : ""}
+   ${k.mode === "tci" ? `<div class="kfpc${bad ? " bad" : ""}"><div class="k">Pump check</div><div class="a2">${kfF(m.Cp,2)} vs ${k.pump} mg/mL · ${diff > 0 ? "+" : ""}${kfF(diff,1)}% · propofol delivered ≈ ${kfF(100 * fac,0)}% of what the pump assumes</div>
+    <div class="r">The pump's Ce is a model prediction either way — it cannot show this patient's level or the ketamine effect.${bad ? ` <b>More than 5% ${diff < 0 ? "below" : "above"} the pump's assumed concentration.</b>` : ""} Don't chase the target.</div></div>` : ""}
    <p class="kfx">Insert: use a diluted mix within 6 h; replace syringe and line by 12 h.</p>`; };
 const kfRatioLine = () => { const k = kfState(), m = kfCalc(k.n, k.cp, k.ck, k.V); if (!m.ok) return "";
   return `<p class="kfx">Propofol 1.5–4.5 mg/kg/h → ketamine <b>${kfF(1.5 / m.nAct,2)}–${kfF(4.5 / m.nAct,2)} mg/kg/h</b><br>ICU ketamine ref 0.05–0.3 (max 0.9) mg/kg/h — not MAC</p>`; };
@@ -5463,13 +5466,72 @@ const kfPane = (calc, w) => { const k = kfState();
    <div class="kfrow">${k.mode === "tci" ? `<span class="l">Pump set to</span>${kfPill("kfPump", String(k.pump), [["10","1%"],["20","2%"]])}` : ""}</div>
    <div class="fbgrid kfin">${numIn("kf", "V", "Syringe", "mL", "50")}</div>
    <div id="kfres">${kfMixHtml()}</div>`; };
+/* v2.247 draft (owner brief, 5 Dec 2026): "By procedure" entry for Sedation – MAC. Choices, not orders: no drug or dose is
+   picked by the case. Each option links to an existing technique view. Sources: BSG GI sedation 2024 [1], ASA 2018 [2],
+   AoA MRI 2019 [3], PADAM 2016 [4], CIRSE IR 2020 [5], MSA monitoring 2022 [6] — as summarised in the owner's brief. */
+const MAC_PROC = [
+ {k:"ogds", lab:"OGDS", ic:"lungs", q:"Can the patient tolerate scope passage, and is airway protection a concern?",
+  o:[["Topical throat LA + reassurance","Cooperative patient, short diagnostic scope","Gag and anxiety limit it",null],
+     ["Titrated moderate sedation","Anxiety or poor tolerance; agree a signal when speech is impossible","Scope shares the airway — agree who withdraws it if ventilation fails","mid"],
+     ["Anaesthetist-led propofol","Selected patients needing deeper sedation","Airway shared and unprotected; full rescue plan","prop"]],
+  re:"Active haematemesis, reduced consciousness, instability or complex therapy: separate airway and escalation discussion with the endoscopist — no blanket rule to intubate every upper GI bleed.", src:"1"},
+ {k:"colon", lab:"Colonoscopy", ic:"bars", q:"Is the difficulty anxiety, procedural pain, or a long intervention?",
+  o:[["Unsedated or on-demand sedation","Motivated patient, uncomplicated scope","Discomfort from looping",null],
+     ["Moderate sedation","Anxiety, or pain the endoscopist cannot fix by position or technique","Anxiolysis is not analgesia; benzodiazepine + opioid add respiratory depression","mid"],
+     ["Anaesthetist-led deep propofol or GA","Selected prolonged or complex endotherapy","Deeper sedation, airway rescue needed","prop"]],
+  re:"Pain during the scope: pause and involve the endoscopist first (position, looping) before another bolus. Same-day OGDS + colonoscopy: keep the upper-GI airway warning and count drugs already given.", src:"1"},
+ {k:"ercp", lab:"ERCP / EUS", ic:"lungs", q:"How complex is it, in what position, and how easily can you reach the airway?",
+  o:[["Moderate sedation","Diagnostic EUS or straightforward ERCP","Prone / lateral position limits airway access","mid"],
+     ["Deep propofol sedation","Complex ERCP or therapeutic EUS where the airway can be reached","Unprotected airway, long case","prop"],
+     ["GA with secured airway","High aspiration risk, poor airway access in the planned position, expected difficult rescue","Needs GA setup and time",null]],
+  re:"Agree beforehand how to stop the procedure and reposition. Procedure name alone should not set depth (BSG ERCP advice is weak, low-quality evidence).", src:"1"},
+ {k:"mri", lab:"MRI", ic:"pump", q:"What stops completion — claustrophobia, painful position, or keeping still?",
+  o:[["Explanation, communication, positioning","Cooperative, mild claustrophobia","May not be enough for a long scan",null],
+     ["Limited anxiolysis","Cooperative patient needing a little help","Variable effect; no analgesia","mid"],
+     ["Propofol","Sustained tolerance needed; titrates quickly","May impair ventilation inside the bore","prop"],
+     ["Dexmedetomidine","Sustained tolerance with breathing preserved","Slow to work; bradycardia, hypotension","dex"]],
+  re:"Neither drug removes the need for airway rescue. Deep anaesthesia for prolonged immobility with poor access: plan the airway before entering the bore. MR screening, MR-safe / MR-conditional equipment within its conditions, monitoring visible outside the room, rehearsed route to the resuscitation area. PADAM (30 claustrophobic ASA I–II adults) does not settle the drug for higher-risk patients. Local rescue: intubate.", src:"3, 4"},
+ {k:"ir", lab:"Angio / IR", ic:"bars", q:"Must the patient follow commands, and which steps are painful?",
+  o:[["Local infiltration + explanation","Straightforward diagnostic angiography","Add light anxiolysis when appropriate",null],
+     ["Titrated analgesia ± sedation","Painful interventions; agree LA / regional cover and the painful steps with the operator","Keep neuro assessment, breath-holding or verbal feedback when the procedure needs them","remi"],
+     ["Planned GA","Prolonged work, airway out of reach, or immobility critical","GA setup; loses neurological feedback",null]],
+  re:"Routine angiography is not stroke thrombectomy or other specialist pathways — use the approved local pathway for those. Local rescue: intubate.", src:"2, 5"},
+ {k:"ra", lab:"Regional in OT", ic:"syringe", q:"Is the block adequate, and how aware does the patient want to be?",
+  o:[["Awake with reassurance","Comfortable and content","Drapes, position, noise",null],
+     ["Intermittent anxiolysis or dexmedetomidine","Anxious but wants contact","Dexmed takes time; bradycardia","dex"],
+     ["Manual propofol or propofol TCI","Comfortable but prefers to doze","Airway access under the drapes","tci"]],
+  re:"New pain during surgery: ask the surgeon to pause where feasible, reassess the block, supplement analgesia or the block, consider GA. Propofol and midazolam give no analgesia. Ask about drapes, position and access to the head. No universal ranking exists — practical synthesis.", src:"2, 6", la:true},
+ {k:"dental", lab:"Dental (PCS)", ic:"pump", q:"Local dental protocol: patient-controlled propofol under dental LA.",
+  o:[["PCA propofol — local protocol","Young ASA I, elective, fasted, consented, anxious or failed LA, obeys commands","Local protocol settings; see the pump panel","pcs"]],
+  re:"Stop sedation and dental work if responsiveness, breathing, airway or circulation fails.", src:"local"},
+ {k:"other", lab:"Other", ic:"shield", q:"What must the patient tolerate or do?",
+  o:[["Anxiety alone","Calm, short, little pain","Anxiolysis is not analgesia","mid"],
+     ["Brief painful stimulus","Short painful step with LA where possible","Opioid + sedative add respiratory depression","remi"],
+     ["Prolonged immobility","Long procedure, must keep still","Deeper sedation; airway access and conversion plan","prop"],
+     ["Verbal cooperation needed","Patient must answer or move on command","Keep sedation light; dexmed or small titrated doses","dex"]],
+  re:"Ask about local analgesia, position, airway access and the consequence of movement. Use the same technique views — no new regimen.", src:"2"}];
+const MAC_TECH_LBL = {prop:"Propofol", dex:"Dexmed", remi:"Remifentanil", mid:"Midazolam", tci:"TCI", pcs:"PCA propofol"};
+function macProcHtml(){
+  const cur = MAC_PROC.find(p => p.k === S.sedProc);
+  const panel = vpanel("sedProc", "PROCEDURE", MAC_PROC.map(p => [p.k, p.lab, p.lab, p.ic]), cur ? cur.k : "", "sedproc");
+  if (!cur) return panel.replace(/aria-pressed="true"/, 'aria-pressed="false"').replace(/data-c="[^"]*"/, 'data-c="pick one"') + `<p class="sub">Pick the procedure for choices, or switch to <b>By technique</b>. No drug or dose is chosen for you.</p>`;
+  return panel + `<h3 class="sedh">${cur.lab} <span class="sedsl">choices, not orders</span></h3><p class="mpq">${cur.q}</p>
+   <div class="mpo">${cur.o.map(([n, f, l, t]) => `<div class="mpc"><div class="mpn">${n}</div><div class="mpf"><b>When it fits</b> ${f}</div><div class="mpf"><b>Main limitation</b> ${l}</div>${t ? `<button class="mpgo" data-sedgo="${t}">Open ${MAC_TECH_LBL[t]} ›</button>` : ""}</div>`).join("")}</div>
+   <p class="mpr"><b>Reconsider if</b> ${cur.re}</p>
+   ${cur.la ? `<p class="sub">Block doses: Regional › LA dose calculator.</p>` : ""}
+   <p class="sub">Source${cur.src.includes(",") ? "s" : ""}: ${cur.src === "local" ? "local dental sedation protocol" : cur.src.split(", ").map(n => ({1:"BSG GI sedation 2024", 2:"ASA moderate sedation 2018", 3:"AoA MRI 2019", 4:"PADAM 2016", 5:"CIRSE IR 2020", 6:"MSA monitoring 2022"})[n]).join(" · ")}</p>`;
+}
+const MACPROC_CHECKED = true;   // checked by author 5 Dec 2026; v2.247: By procedure route + calculator wording fixes (owner brief 5 Dec 2026)
 gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, answer tiles, details in "More" (every word kept)
   const W2 = wts(), VIEWS = ["prop","dex","remi","mid","tci","kfol","cmp","safety","pcs"];
   const view = VIEWS.includes(S.sedDrug) ? S.sedDrug : "prop";
+  const mode = S.sedMode === "proc" || S.sedMode === "tech" ? S.sedMode : (S.sedDrug ? "tech" : "proc");   // v2.247: opens By procedure until a technique is chosen
+  const fromP = mode === "tech" && MAC_PROC.find(p => p.k === S.sedFrom);
   const D = k => `<div data-sedd="${k}"${view === k ? "" : " hidden"}>`;
   const adult = S.age >= 18 && !(activeCase() && activeCase().y < 18), wOk = !isSample("aw") && S.aw > 0 && isFinite(S.aw);
   const basis = ["tbw","ibw","adj"].includes(S.sedWt) ? S.sedWt : "tbw", w = basis === "ibw" ? W2.ibw : basis === "adj" ? W2.adj : W2.tbw;
-  const calc = adult && wOk, old = S.age > 65, obese = W2.tbw > 1.3 * W2.ibw;
+  const hOk = !isSample("height");
+  const calc = adult && wOk && (basis === "tbw" || hOk), old = S.age > 65, obese = W2.tbw > 1.3 * W2.ibw;
   const need = `<span class="sub">${adult ? "enter weight" : "adult only"}</span>`;
   const ml = (x, top) => top ? dz(x, "mL", x) : dz(x, "mL"), mlh = (x, top) => top ? dz(x, "mL/h", x) : dz(x, "mL/h"), mlx = x => sigDn(x);
   const rng2 = (a, b, f) => `${f(a)}–${f(b, true)}`;   // the top of a range is never rounded up
@@ -5489,10 +5551,10 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const dM = (a, b) => rng2(sedCalc.mcgkgh(a,w,4), sedCalc.mcgkgh(b,w,4), mlh);
   // remifentanil 50 mcg/mL (M4 prep; doses I4 US label); dosing weight: IBW if > 30% above IBW (US label)
   const rw = obese ? W2.ibw : W2.tbw, rf = old ? 0.5 : 1, rR = d => mlh(sedCalc.mcgkgmin(d*rf, rw, 50));
-  const chips = vpanel("sedDrug", "DRUG", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],
+  const chips = vpanel("sedDrug", "TECHNIQUE", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],
     ["tci","Propofol TCI (reference)","TCI","pump","",`<small>ref</small>`],["kfol","Ketofol (reference)","Ketofol","pump","",`<small>ref</small>`],["cmp","Compare techniques","Compare","bars"],["safety","Safety &amp; monitoring","Safety","shield"],["pcs","PCA propofol (dental)","PCA propofol","pump"]], view, "sedchips");   // v2.231: dark panel (owner); same eight options
   const wLine = calc ? `<div class="sedw">Dose weight <b>${sig(w)} kg</b> <button class="seddd" data-seg="sedWtOpen" data-val="${S.sedWtOpen === "1" ? "" : "1"}" aria-expanded="${S.sedWtOpen === "1"}">${basis === "tbw" ? "actual" : basis === "ibw" ? "ideal" : "adjusted"} ▾</button>${S.sedWtOpen === "1" ? pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]]) : ""}${obese ? `<div class="sedob"><b>BMI ${sig(W2.bmi)}:</b> choose the weight yourself — no automatic adjustment</div>` : ""}</div>`
-    : `<div class="warn" style="margin:6px 0">${adult ? "Enter this patient's weight to see doses — per-kg reference shown." : "Adult only (18 y and above). For children: Paediatric › TIVA &amp; sedation."}</div>`;
+    : `<div class="warn" style="margin:6px 0">${adult ? (wOk ? `Enter height to use ideal or adjusted weight — or choose actual. ${pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]])}` : "Enter this patient's weight to see doses — per-kg reference shown.") : "Adult only (18 y and above). For children: Paediatric › TIVA &amp; sedation."}</div>`;
   const midRow = (u60) => u60
     ? tile(`Under 60 y${S.age < 60 && !isSample("age") ? " ← this patient" : ""}`, "IV", "≤ 2.5 mg", `= ${sedCalc.fixedMl(2.5,1)} mL (1 mg/mL) · ${sedCalc.fixedMl(2.5,5)} mL (5 mg/mL)`, "Start ≤ 2.5 mg over ≥ 2 min (1 mg may be enough); wait ≥ 2 min, small steps · Total above 5 mg usually unnecessary", " full", true)
     : tile(`60 y+ or debilitated${S.age >= 60 && !isSample("age") ? " ← this patient" : ""}`, "IV", "≤ 1.5 mg", `= ${sedCalc.fixedMl(1.5,1)} mL (1 mg/mL) · ${sedCalc.fixedMl(1.5,5)} mL (5 mg/mL)`, "Start ≤ 1.5 mg over ≥ 2 min; then ≤ 1 mg over ≥ 2 min, wait ≥ 2 min · Total above 3.5 mg usually unnecessary (usual need, not a maximum)", " full", true);
@@ -5500,10 +5562,14 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const midBoth = isSample("age"), u60 = S.age < 60;
   return `<div class="card sedcard"><h2>4. Sedation – MAC</h2>
   ${SED_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — new card from your MAC source pack (3 Dec 2026). Not yet checked by you; ketofol and TCI stay reference-only.</div>`}
-  ${chips}
+  ${MACPROC_CHECKED ? "" : `<div class="pcsst">DRAFT · By procedure + wording fixes — pending your check</div>`}
+  ${vband("sedMode", [["proc","By procedure"],["tech","By technique"]], mode)}
+  <p class="mprescue"><button class="mpgo" data-sedgo="safety">Monitoring &amp; rescue ›</button></p>
+  ${mode === "proc" ? macProcHtml() : `${fromP ? `<p><button class="mpgo" data-sedback="1">‹ Back to ${fromP.lab}</button></p>` : ""}${chips}`}
+  <div${mode === "proc" ? " hidden" : ""}>
    ${D("prop")}${SEDLOAD_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — load volume now matches the rounded mg; Dexmed load rate hidden until a real weight (3 Dec 2026). Not yet checked by you.</div>`}${wLine}<h3 class="sedh">Propofol <span class="sedsl">manual infusion · NPRA label</span></h3>
     <p class="sedsl">${pill("sedPc", String(pc), [["10","1% = 10 mg/mL"],["20","2% = 20 mg/mL"]])}</p>
-    ${tiles(tile("Onset — load", "IV", pLoad, pLoadMl, "0.5–1 mg/kg over 1–5 min"),
+    ${tiles(tile("Onset — load", "IV", pLoad, pLoadMl, "0.5–1 mg/kg over 1–5 min · Lower / slower if &gt; 55 y or ASA III–IV"),
       tile("then infusion", "IV infusion", pMaint, "mL/h", `1.5–4.5 mg/kg/h (= 25–75 mcg/kg/min) · ${pc === 20 ? "2% = 20 mg/mL" : "1% = 10 mg/mL"} · Lower / slower if &gt; 55 y or ASA III–IV`))}
     ${watch("No analgesia · apnoea, obstruction, hypotension, bradycardia · <b>no reversal</b>. Give local / regional analgesia when needed.")}
     ${more("US label alternative (not merged)", `<p class="sub">Slow infusion 100–150 mcg/kg/min for 3–5 min <b>or</b> about 0.5 mg/kg over 3–5 min, then 25–75 mcg/kg/min, often down to 25–50 mcg/kg/min. Label describes 10–20 mg maintenance boluses; avoid rapid / repeated boluses in elderly, frail or ASA III–IV. Do not combine loading methods.</p>`)}
@@ -5518,8 +5584,9 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
    </div>
    ${D("remi")}${noCalc}<h3 class="sedh">Remifentanil <span class="sedsl">50 mcg/mL · US label</span></h3>
     <div class="warn sedwarn">Off-label for MAC in Malaysia (US label doses) · no bolus</div>
-    <p class="sedsl">${calc ? `Dosing weight <b>${sig(rw)} kg</b> ${obese ? "ideal (more than 30% above IBW — US label)" : "actual"}.` : ""}${old && calc ? " <b>Age &gt; 65: half the starting rates shown.</b>" : ""}</p>
-    ${tiles(tile("Before block (5 min)", "IV infusion", rR(0.1), "mL/h", `${old ? "0.05 (half of 0.1)" : "0.1"} mcg/kg/min`),
+    <p class="sedsl">${calc ? `Dosing weight <b>${sig(rw)} kg</b> ${obese ? "ideal (more than 30% above IBW — US label)" : "actual"}.` : ""}${old && calc ? " <b>Age &gt; 65: the rates shown already include the 50% reduction.</b>" : ""}</p>
+    <p class="sedsl">Remifentanil alone (US label) — before and after a local / regional block; not the regimen with midazolam.</p>
+    ${calc && !hOk ? `<div class="warn" style="margin:6px 0">Enter height — remifentanil dosing weight depends on ideal body weight.</div>` : tiles(tile("Before block (5 min)", "IV infusion", rR(0.1), "mL/h", `${old ? "0.05 (half of 0.1)" : "0.1"} mcg/kg/min`),
       tile("After block", "IV infusion", rR(0.05), "mL/h", `${old ? "0.025 (half of 0.05)" : "0.05"} mcg/kg/min`),
       tile("Titrate", "IV infusion", rng2(sedCalc.mcgkgmin(0.025,rw,50), sedCalc.mcgkgmin(0.2,rw,50), mlh), "mL/h", "0.025–0.2 mcg/kg/min, by 0.025 every 5 min · Above 0.2: hypoventilation — the top of the range is not a safe limit", " full"))}
     ${watch("apnoea, rigidity, bradycardia, hypotension · naloxone and ventilation ready")}
@@ -5529,9 +5596,9 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
    </div>
    ${D("mid")}${adult ? "" : wLine}<h3 class="sedh">Midazolam <span class="sedsl">US label</span></h3>
     <p class="sedsl">Check the strength: 1 mg/mL or 5 mg/mL. Slow titration — not a weight-based dose.</p>
-    ${tiles(...(midBoth ? [midFixed(true), midFixed(false)] : [midFixed(u60)]))}
+    ${adult ? tiles(midFixed(true), midFixed(false)) : `<p class="sub">Child: Paediatric › TIVA &amp; sedation. Adult doses hidden.</p>`}
     ${watch("No analgesia · with opioids or other sedatives give much less · respiratory depression")}
-    ${more(midBoth ? "full hazards" : `${u60 ? "60 y+ or debilitated" : "under 60 y"}, full hazards`, `${midBoth ? "" : tiles(midFixed(!u60))}
+    ${more("full hazards", `
     <p class="sedhz">Paradoxical agitation, slow recovery · flumazenil available (re-sedation, seizures). No ICU infusion doses here.</p>`)}
    </div>
    ${D("tci")}<h3 class="sedh">Propofol TCI <span class="sedsl">local: College TIVA pocket reference 2013 · study figures reference only</span></h3>
@@ -5576,17 +5643,18 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     <p class="sub">No drug is "airway-safe"; don't pick on one condition alone. Treat pain with local / regional analgesia, not deeper hypnosis. Uncooperative patient, airway out of reach or stimulus too strong → consider a secured airway.</p>
    </div>
    ${D("pcs")}${(() => { const unk = isSample("aw") || isSample("height") || isSample("age"), okP = !unk && pcsCalc.ok(S.age, W2.bmi, W2.tbw), mg = okP ? pcsCalc.bolusMg(W2.tbw) : 0;
-    const why = unk ? "enter age, height and weight" : S.age < 16 ? "not for under 16 y" : `BMI ${sig(W2.bmi)} — outside 18–30`;
+    const why = unk ? "enter age, height and weight" : S.age < 17 ? "not for under 17 y" : `BMI ${sig(W2.bmi)} — outside 18–30`;
     return `<h3 class="sedh">PCA propofol <span class="sedsl">dental · patient-controlled · local protocol</span></h3>
     ${PCS_CHECKED ? "" : `<div class="pcsst">DRAFT · Local protocol — pending your check</div>`}
     <div class="pcsp" role="group" aria-label="PCA pump settings"><div class="h">PCA PUMP · PROPOFOL 1%</div>
     <div class="row"><span>Bolus ${RT("IV")}</span><span>${okP ? `<b class="big">${mg} mg</b> · ${pcsCalc.ml(mg)} mL` : `<b class="big">0.3 mg/kg</b> · ${why}`}</span></div>
+    <div class="row"><span>Local criteria</span><span>ASA I · 17 y and over · elective · obeys commands</span></div>
     <div class="row"><span>Lockout</span><b class="big">60 s</b></div>
     <div class="row"><span>Background</span><b class="big">None</b></div>
-    <div class="row"><span>Syringe</span><span>50 mL propofol 1% + lignocaine 2% 1–2 mL</span></div></div>
-    <p class="sub">0.3 mg/kg × actual weight${okP ? ` ${sig(W2.tbw)} kg` : ""} (handwritten amendment in the local protocol) · only the patient presses · lignocaine in the syringe dilutes it slightly · max bolus, cumulative max and bolus delivery rate: not specified — set locally.</p>
+    <div class="row"><span>Syringe</span><span>propofol 1% 20 mL + lignocaine 2% 1 mL = 9.5 mg/mL</span></div></div>
+    <p class="sub">0.3 mg/kg × actual weight${okP ? ` ${sig(W2.tbw)} kg` : ""} (handwritten amendment in the local protocol) · only the patient presses · mL at 9.5 mg/mL (200 mg in 21 mL), to 0.1 mL · max bolus, cumulative max and bolus delivery rate: not specified — set locally.</p>
     ${watch("Propofol gives no analgesia — dental LA is needed. Stop sedation <b>and</b> dental work if responsiveness is lost, breathing is inadequate, the airway obstructs or circulation is unstable.")}
-    ${more("Patient selection", `<p class="sub"><b>Local protocol:</b> young ASA I · elective · fasted · consented · anxious, or failed treatment under LA before · able to obey commands.</p><p class="sub"><b>MOH dental 2023:</b> 16 y and above · ASA I or stable ASA II, BMI more than 18 or less than 30 · ASA III and above: refer to anaesthetist · treatment needing more than 1 h per visit not recommended under sedation.</p>`)}
+    ${more("Patient selection", `<p class="sub"><b>Local protocol:</b> young ASA I (17 y and over, owner 5 Dec 2026) · elective · fasted · consented · anxious, or failed treatment under LA before · able to obey commands.</p><p class="sub"><b>MOH dental 2023:</b> 16 y and above · ASA I or stable ASA II, BMI more than 18 or less than 30 · ASA III and above: refer to anaesthetist · treatment needing more than 1 h per visit not recommended under sedation.</p>`)}
     ${more("Before starting", `<p class="sub"><b>Local protocol:</b> standard monitoring working · atropine and adrenaline · resuscitation trolley · intubation equipment working · IV line 22G or larger · IV drip · PCA pump · 50 mL syringe with unidirectional valve tubing · patient's weight.</p><p class="sub"><b>MOH dental 2023:</b> written consent for sedation and for the dental procedure separately · responsible adult escort · bladder emptied · fasting at least 4 h (written for IV midazolam). <b>ASA:</b> clear fluids 2 h, light meal 6 h. Local protocol: "fasted".</p>`)}
     ${more("Monitoring and depth", `<p class="sub"><b>Target:</b> minimal to moderate sedation — purposeful response to voice or light touch; airway needs no help; breathing adequate.</p><ul class="sedls"><li><b>ASA 2018:</b> response to voice, or a thumbs up when talking is not possible (dental), about every 5 min · continual capnography · continuous SpO₂ · BP and HR about every 5 min · ECG in significant heart disease or expected arrhythmia · supplemental O₂ unless contraindicated · propofol: care as for GA.</li><li><b>MOH dental 2023:</b> SpO₂ throughout · BP, HR and RR every 15 min · expected RR 12–20, HR 40–130, SpO₂ at least 93% · O₂ 3 L/min by nasal prongs if SpO₂ below 95% · sedationist and operator are different people.</li></ul>
       <table><tr><th>MOH sedation score</th><th></th></tr><tr><td>0 None</td><td>awake and alert</td></tr><tr><td>1 Mild</td><td>occasionally drowsy, easy to rouse, stays awake once woken</td></tr><tr><td>2 Moderate</td><td>constantly drowsy, easy to rouse, cannot stay awake</td></tr><tr><td>3 Severe</td><td>somnolent, difficult to rouse, severe respiratory depression</td></tr><tr><td>S</td><td>asleep</td></tr></table>`)}
@@ -5605,7 +5673,8 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     <ol class="sedls"><li>Stop / reduce sedative · stop procedure · call for help</li><li>Open airway · oxygenate · assist ventilation</li><li>Reverse where indicated (naloxone, flumazenil) — watch for recurrence</li><li>Treat the haemodynamic cause · secure airway / GA if needed</li><li>A flat capnogram is the patient until proven otherwise</li></ol>
     <div class="sedgo">${gLinkId("emerg-adult-hypoxia-desaturation","Hypoxia")}${gLinkId("emerg-adult-failed-intubation-cico","Failed intubation / CICO")}${gLinkId("emerg-adult-bradycardia-and-cardiac-arrest","Cardiac arrest")}${gLinkId("emerg-adult-hypotension","Hypotension")}</div>
    </div>
-  ${src("Local dental sedation protocol (PCA propofol); MOH Oral Health Programme, Guidelines for Conscious Sedation in Dentistry for Adult Patients 2023; Yeom et al. PLoS ONE 2017;12:e0187743; College of Anaesthesiologists AMM, TIVA using TCI: a pocket reference 2nd ed. 2013 (§17 TCI in MAC); MSA / College of Anaesthesiologists Minimal Monitoring Standards 5th ed. 2022 §7; NPRA inserts: Propofol-Lipuro 2%, Precedex, Ultiva; MOH FUKKM; ASA moderate sedation 2018; US labels (propofol, Precedex, Ultiva, midazolam); TCI: Nimmo 2019, T2–T6; ketofol: Miner 2015, Ferguson 2016, ED meta-analysis 2019, 4-case report, propofol compatibility review, Badrinath 2000, Mortero 2001, Izgi 2018, Donnelly 2008, Choi 2023 (K6); ketofol TCI: UKM 2025 review, Khadaied 2024, Bhaire 2019.")}</div>`; };
+  </div>
+  ${src("Local dental sedation protocol (PCA propofol); BSG guideline on sedation in GI endoscopy 2024 (per owner brief); Association of Anaesthetists MRI guidance 2019 (per owner brief); PADAM trial 2016 (per owner brief); CIRSE analgesia and sedation in IR 2020 (per owner brief); MOH Oral Health Programme, Guidelines for Conscious Sedation in Dentistry for Adult Patients 2023; Yeom et al. PLoS ONE 2017;12:e0187743; College of Anaesthesiologists AMM, TIVA using TCI: a pocket reference 2nd ed. 2013 (§17 TCI in MAC); MSA / College of Anaesthesiologists Minimal Monitoring Standards 5th ed. 2022 §7; NPRA inserts: Propofol-Lipuro 2%, Precedex, Ultiva; MOH FUKKM; ASA moderate sedation 2018; US labels (propofol, Precedex, Ultiva, midazolam); TCI: Nimmo 2019, T2–T6; ketofol: Miner 2015, Ferguson 2016, ED meta-analysis 2019, 4-case report, propofol compatibility review, Badrinath 2000, Mortero 2001, Izgi 2018, Donnelly 2008, Choi 2023 (K6); ketofol TCI: UKM 2025 review, Khadaied 2024, Bhaire 2019.")}</div>`; };
 
 gaCards.opioid = () => {
   const W2 = wts(), x = (S.sc.ioa = S.sc.ioa || {}), on = k => x[k] === 1, old = S.age >= 65, obese = W2.bmi >= 30;
@@ -7066,6 +7135,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Paeds LMA size table","5 Dec 2026",["Local manual LMA table (page 11, PDF p. 13): size 1 = 5 kg, 1.5 = 5–10, 2 = 10–20, 2.5 = 20–30, 3 = 30–50, 4 = 50–70, 5 = 70–100 kg","Max cuff inflation volume: up to 4 / 7 / 10 / 14 / 20 / 30 / 40 mL","Old note \"standard manufacturer sizes … confirm against page 11\" removed"]],
  ["PCA propofol (dental) in Sedation – MAC","5 Dec 2026",["Local protocol: young ASA I, elective, fasted, consented, anxious or failed LA, obeys commands; propofol + lignocaine 2%; 0.3 mg/kg per bolus (handwritten amendment), lockout 1 min; PCA pump, 50 mL syringe, unidirectional valve tubing, IV 22G or larger","Owner 5 Dec 2026: propofol 1% (10 mg/mL), lignocaine 2% 1–2 mL in the syringe, actual weight, no background infusion (40 kg → 12 mg = 1.2 mL)","Calculator only for age ≥ 16 and BMI 18–30 (MOH dental 2023 patient group)","Max bolus, cumulative max, bolus delivery rate: not specified","Monitoring / stop / discharge text from MOH dental 2023 and ASA 2018 shown side by side; Yeom 2017 evidence note","GA Induction red box: LA toxicity (LAST) added"]],
  ["MAC: TCI local targets","5 Dec 2026",["College TIVA pocket reference 2013 §17: propofol TCI 0.5–2 mcg/mL titrated (Marsh or Schnider; unresponsive by about 2, voice response fading from about 1.2)","Remifentanil TCI 0.5–2 ng/mL, steps 0.2, Minto Ce; fentanyl 25–50 mcg boluses if no remifentanil; propofol alone if regional block","Capnography for deep sedation / higher-dose remifentanil; BIS 60–80 for deep sedation; O₂ always","Study figures (T2–T6) moved, word for word, into Local vs international"]],
+ ["MAC: By procedure route and calculator wording","5 Dec 2026",["Owner 5 Dec 2026: PCA propofol mix 1 mL lignocaine 2% per 20 mL propofol 1% = 9.5 mg/mL, pump mL shown; dental PCS 17 y and over","Owner 5 Dec 2026: no transnasal endoscopy or nitrous oxide locally (removed); all TCI pumps available; MRI / IR local rescue = intubate","Procedure choices from the owner brief (BSG 2024, ASA 2018, AoA MRI 2019, PADAM 2016, CIRSE 2020, MSA 2022 — originals not yet checked)","Remifentanil > 65: displayed rates already halved; label = remifentanil alone (US label)","Midazolam: both age groups shown for adults; hidden for a child","Ideal / adjusted weight and remifentanil need a real height","Ketofol: no corrected (\"real\") Ce","PCA propofol: mg only; mL waits for the confirmed recipe (9.6–9.8 mg/mL with 1–2 mL lignocaine)"]],
  ["Antibiotic prophylaxis","",["Adult: cefazolin 2 g (3 g ≥120 kg) redose 4 h; cefuroxime 1.5 g 4 h; Unasyn 3 g 2 h; Augmentin 1.2 g 2 h; metronidazole 500 mg; gentamicin 5 mg/kg (AdjBW if >120% IBW); clindamycin 900 mg 6 h; vancomycin 15 mg/kg max 2 g; azithromycin 500 mg","Paeds: cefazolin 30 mg/kg (max 2 g); cefuroxime 50 (1.5 g); Unasyn 75 mg/kg combined (3 g); Augmentin 30 (1.2 g); metronidazole 15 (500 mg); gentamicin 2.5; clindamycin 10 (900 mg); vancomycin 15 (2 g); azithromycin 10 (500 mg)","General/upper GI: cefazolin; allergy clinda + gent","HPB: cefazolin or Unasyn; allergy clinda + gent; low-risk lap chole none","Colorectal/appendix: cefazolin + metronidazole or Unasyn; allergy clinda + gent or metronidazole + gent","Urology: cefazolin or gentamicin; bowel opened add metronidazole","Gynae: cefazolin; LSCS cefazolin before incision + azithromycin if labour/ROM","Ortho: cefazolin; allergy/MRSA vancomycin or clinda; open fracture ± gentamicin","Dental/maxfax/H&N clean-contaminated: cefazolin + metronidazole, Unasyn or Augmentin; allergy clinda","Clean with implant/mesh: cefazolin; neuro/vascular/cardiac: cefazolin or cefuroxime","Timing ≤60 min before incision; redose also after 1.5 L (paeds 25 mL/kg) blood loss; stop ≤24 h","Endocarditis (AHA 2021): amoxicillin/ampicillin 2 g (50 mg/kg), cefazolin 1 g (50 mg/kg), azithromycin 500 mg (15 mg/kg)"]],
  ["Discharge criteria","",["Recovery: modified Aldrete (activity, breathing, circulation, consciousness, SpO₂) ≥ 9 with no zero; ≥ 30 min after last IV opioid; temp > 36 °C","Home: PADSS (vital signs, walking, PONV, pain, bleeding) ≥ 9 with no zero; escort + adult at home 24 h; no driving 24 h","Spinal: voiding required only if high risk (hernia, anorectal, urology, pelvic, retention history)","Nerve block: home with protected numb limb; oral analgesia before block wears off","Paeds: drinking not required; ex-prem < 60 weeks PCA overnight; tonsillectomy < 3 y / OSA overnight; paracetamol 15 mg/kg 6-hourly, ibuprofen 10 mg/kg 8-hourly"]],
  ["Ventilation & one-lung ventilation","15 Nov 2026",["PBW (ARDSNet/Devine) from sex + height: male 50, female 45.5 + 0.91 × (height − 152.4); TV never from actual weight","Start: TV 6–8 mL/kg PBW, PEEP 5 then individualise, RR 12–14 to EtCO₂ 35–45 mmHg, lowest FiO₂ for SpO₂ ≥ 94%","Limits: plateau < 30, driving pressure < 15 cmH₂O; mode default PCV-VG / PRVC","Laparoscopy: PEEP 8–10, RR 14–18, re-check after insufflation / position; Obese: PEEP 8–10, recruit, ramped","Asthma/COPD: RR 8–10, I:E 1:3–1:4, auto-PEEP → disconnect 10–30 s; ARDS: TV 4–6, ARDSNet lower-PEEP table (0.3→5 … 1.0→18–24), pH ≥ 7.25","Neuro: PaCO₂ 35–40 mmHg, no prophylactic hyperventilation (≤ 25 mmHg); Pregnancy GA: EtCO₂ 30–32 mmHg","Recruitment: 30–40 cmH₂O × 30 s or stepwise PEEP 5→10→15(→20); caution hypotension, pneumothorax, ICP","OLV: left DLT female <160 cm 35 / ≥160 37 Fr; male <170 cm 37 / ≥170 39 Fr; depth 12 + height/10 cm; confirm with fibreoptic","Blocker 9 Fr: ETT ≥ 7.5 (8.0 easier); 7 Fr: ETT ≥ 6.0","OLV settings: TV 4–6 mL/kg PBW, PEEP 5, FiO₂ 0.8–1.0 then lower, peak < 30, driving < 15; hypoxia: FiO₂ 1.0 → scope → suction → recruit/PEEP → CPAP 5–10 to non-ventilated lung → intermittent 2-lung → PA clamp"]],
@@ -7807,6 +7877,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.247","Sedation – MAC: opens By procedure (OGDS, colonoscopy, ERCP / EUS, MRI, angio / IR, regional in OT, dental PCS, other) with choices, limits and when to reconsider, linking to the technique views; Monitoring & rescue on both routes. Fixes: remifentanil over 65 says the rates already include the 50% cut; propofol caution at the load; both midazolam groups shown, none for a child; height needed for ideal / adjusted weight; ketofol pump check no longer shows a \"real\" Ce; PCA propofol: mix 1 mL lignocaine 2% per 20 mL propofol 1% (9.5 mg/mL), pump volume shown, 17 y and over. No transnasal scope or nitrous oxide option; MRI / IR rescue is intubation; DRUG panel renamed TECHNIQUE (checked)."],
   ["2.246","Sedation – MAC › TCI: local targets first (College TIVA pocket reference 2013): propofol 0.5–2 mcg/mL, remifentanil 0.5–2 ng/mL in 0.2 steps, fentanyl 25–50 mcg if no remifentanil, monitoring. The study figures sit in a Local vs international table at the bottom (checked)."],
   ["2.245","Sedation – MAC: new \"PCA propofol\" key for dental patient-controlled sedation — pump settings (bolus 0.3 mg/kg on actual weight, lockout 60 s, no background, propofol 1% + lignocaine 2% 1–2 mL), patient selection, monitoring, stop rules, recovery and evidence. The original Propofol tab is unchanged. LA toxicity added to the Induction red box (checked)."],
   ["2.244","Add case: choose Adult, Child or Neonate first. Child starts at 5 y, 110 cm, 18 kg; Neonate at day 1, 40 weeks, 3 kg — starting values only, enter the actual ones. Only the fields that apply are shown."],
@@ -8035,7 +8106,8 @@ const shareDesc = (id, card) => { const e = findEntry(id), t = e ? bareLabel(e.l
 const shareClean = t => { t = (t || "").replace(/\s+/g, " ").replace(/^[^\p{L}]+/u, "").split(" · ")[0].replace(/\([^)]*\)/g, "").replace(/\s\S*\d.*$/, "").replace(/^\s*(\+|or|and)\s+/i, "").replace(/[\s+·:–—-]+$/, "").trim();
   return /\d/.test(t) || t.length > 32 || (t.match(/[a-z]/gi) || []).length < 3 || SHARE_SKIP.test(t) ? "" : t; };
 const SHARE_SKIP = /^(g\/dL|g\/L|mmol\/L|kPa|mmHg|mcg|mg|mL|Male|Female|Mine|Protocol|Option|Also|Items|Drug & volume|Infusion|Neonate)$/i;   // units, toggles and repeated sub-headings say nothing about the card
-const shareItems = card => { if (!card) return []; const row = card.querySelector(".vpk, .vband, .sedchips, .seg, [role=tablist]"), first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
+const shareItems = card => { if (!card) return []; const row = [...card.querySelectorAll(".vpk, .vband, .sedchips, .seg, [role=tablist]")].find(r => !r.querySelector('[data-seg="sedMode"]')),   // v2.247: the By procedure / By technique switch is not what the card covers
+    first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
   const hs = [...card.querySelectorAll("h3")], it = [...(row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "")) : []), ...(hs.length ? hs.map(h => h.textContent) : [...card.querySelectorAll(".dn")].map(first))].map(shareClean).filter(Boolean);
   const seen = new Set(); const out = it.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8); return out.length >= 2 ? out : []; };   // one stray item is not a list
 const shareWhere = id => { const e = findEntry(id); if (!e) return ""; const g = GROUPS.find(x => x.id === e.g), tb = tabOf(e.g, e.tab); return (g ? g.name : "") + (tb ? " · " + tb.label : ""); };
@@ -9418,6 +9490,8 @@ document.addEventListener("click", e => {
   if (d.clrla){ S[laKey(d.clrla)] = []; render(); return; }
   if (d.apf!==undefined){ S.apfel = (S.apfel||0) ^ (1<<(+d.apf)); S.apfelConfirmed = false; render(); return; }
   if (d.apfConfirm){ S.apfelConfirmed = true; render(); return; }
+  if (d.sedgo){ const inProc = (S.sedMode || (S.sedDrug ? "tech" : "proc")) === "proc"; if (inProc) S.sedFrom = S.sedProc; S.sedDrug = d.sedgo; S.sedMode = "tech"; render(); return; }   // v2.247: open a technique from a case; "Back" returns to it
+  if (d.sedback){ S.sedMode = "proc"; render(); return; }
   if (d.goTab){ const [gid,tid] = d.goTab.split(":"); const og = GROUPS.find(x=>x.id===gid); if (og) S[og.tabKey]=tid; S.open=null; const tg="#g-"+gid; if (location.hash===tg) render(); else location.hash=tg; window.scrollTo(0,0); return; }
   if (d.paMode || d.paConfirm){
     const patient = [store.get("active", ""), W(), AGEM(), S.pD, S.gaB, S.pHt].join("|");
