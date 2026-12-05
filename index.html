@@ -143,6 +143,11 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .t-spinal,.t-regional{--t:var(--g-spinal);--t-soft:var(--g-spinal-soft)} .t-airway,.t-ga{--t:var(--g-airway);--t-soft:var(--g-airway-soft)}
 .t-values{--t:var(--g-values);--t-soft:var(--g-values-soft)} .t-tx,.qbtn.t-tx,.sq.t-tx{--t:var(--g-tx);--t-soft:var(--g-tx-soft)} .t-premed,.sq.t-premed{--t:var(--g-premed);--t-soft:var(--g-premed-soft)}
 .awtag{display:inline-block;font-size:.72em;font-weight:600;padding:0 .45em;margin-left:.3em;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.rt[data-rf]:not([data-rf="x"]){font-size:.9375rem!important;padding:1px 7px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;vertical-align:2px;color:var(--card);background:var(--rfc);border:1px solid var(--rfc)}
+.rt[data-rf] svg{width:12px;height:12px;fill:currentColor;flex:none}
+.rt[data-rf="v"]{--rfc:var(--g-premed)}.rt[data-rf="j"]{--rfc:var(--g-airway)}.rt[data-rf="m"]{--rfc:var(--g-paeds)}.rt[data-rf="h"]{--rfc:var(--g-values)}.rt[data-rf="l"]{--rfc:var(--g-spinal)}
+.rt[data-rf="n"]{--rfc:var(--ink);border:2px solid var(--g-spinal);outline:2px solid var(--g-spinal);outline-offset:1px;margin-left:.5em}
+@media print{.rt[data-rf]:not([data-rf="x"]){color:#000;background:#fff;border:1px solid #000}.rt[data-rf="n"]{border:2px solid #000;outline:1px solid #000}}
 .rt{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:4px;font-size:.78em;font-weight:700;letter-spacing:.02em;background:var(--rt-bg);color:var(--rt-ink);border:1px solid var(--rt-line);white-space:nowrap;vertical-align:1px}.rt.rtmiss{background:#b91c1c;color:#fff}
 .txck{display:flex;flex-direction:column;gap:6px}.txci{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-sm);cursor:pointer}
 .txci .box{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--on)}.txci.on .box{background:var(--gc);border-color:var(--gc)}.txci.on{color:var(--muted)}
@@ -1182,7 +1187,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.242.0";
+const APP_VERSION = "2.243.0";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2147,6 +2152,18 @@ const perTxt = (per, unit) => (Array.isArray(per)?`${per[0]}–${per[1]}`:per) +
 // every dose row states its route; a missing route shows "route?" and fails the release test. rt "nd" = not a dose (e.g. skin-to-space)
 const ROUTES = ["IV","IV infusion","IO","IM","SC","PO","SL","buccal","PR","IN","neb","inhaled","topical","infiltration","perineural","caudal","epidural","intrathecal"];
 const rtNorm = rt => { const parts = rt.split(" / "); if (!parts.every(x => ROUTES.includes(x))) return null; return parts.sort((a, b) => ROUTES.indexOf(a) - ROUTES.indexOf(b)).join(" / "); };
+/* v2.243 (owner-picked mock B, 5 Dec 2026): route tags coloured by family, with a symbol, so routes are not confused.
+   Colour is never the only cue — the route word stays. Neuraxial is dark with a double outline. */
+const RT_FAM = {"IV":"v","IV infusion":"v","infusion":"v","IO":"v","IM":"j","SC":"j","PO":"m","SL":"m","buccal":"m","PR":"m","IN":"m","neb":"h","inhaled":"h","intrathecal":"n","epidural":"n","caudal":"n","infiltration":"l","perineural":"l","topical":"l"};
+const RT_IC = {v:'<path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/>',
+  j:'<path d="M10.5 1.5l-1 1-6 6-1 2.5 2.5-1 6-6-1-1zM1 11l1.5-1.5" stroke-width="1.4" fill="none" stroke="currentColor"/>',
+  m:'<ellipse cx="6" cy="6" rx="5" ry="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  h:'<path d="M3.5 9.5h5.5a2.3 2.3 0 0 0 .3-4.6A3.2 3.2 0 0 0 3.2 5.6 2 2 0 0 0 3.5 9.5z"/>',
+  n:'<rect x="3.5" y=".5" width="5" height="3" rx="1"/><rect x="3.5" y="4.5" width="5" height="3" rx="1"/><rect x="3.5" y="8.5" width="5" height="3" rx="1"/>',
+  l:'<circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="1.8"/>'};
+/* family = the first route of a combined tag ("IV / IO" → vein); tags whose routes span families stay plain grey */
+function rtDecorate(root){ root.querySelectorAll(".rt:not([data-rf]):not(.rtmiss)").forEach(e => { const fs = [...new Set(e.textContent.trim().split(" / ").map(x => RT_FAM[x]))];
+  if (fs.length !== 1 || !fs[0]) { e.dataset.rf = "x"; return; } e.dataset.rf = fs[0]; e.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 12 12" aria-hidden="true">${RT_IC[fs[0]]}</svg>`); }); }
 const RT = rt => { if (rt === "nd" || rt === "inline") return ""; const n = rt && rtNorm(rt); return n ? ` <span class="rt">${n}</span>` : ` <span class="rt rtmiss">route?</span>`; };
 const rtDraft = () => RT_CHECKED ? "" : `<p class="sub" style="margin:2px 0 4px"><b>DRAFT routes</b> — not yet ticked by you.</p>`;
 const doseFmt = res => String(res).replace(/(\d) – (\d)/g, "$1–$2")
@@ -7744,6 +7761,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.243","Route tags (IV, IM, PO, buccal, IN, epidural…) now have a colour and a symbol by type, so routes are harder to mix up: blue drop = into a vein, amber needle = IM / SC, green = mouth / nose / rectal, grey cloud = inhaled, teal = local, and dark with a double outline = neuraxial (intrathecal, epidural, caudal). The route word stays."],
   ["2.242","Phone: dose and equipment rows are easier to read — drug name, then its rule, then the answer with the mL beside it, notes underneath. Same words and numbers."],
   ["2.241.3","Home greeting: the daily rotating name now includes TV doctors — Dr Robby (The Pitt), Dr House (House M.D.) and Dr Asada Ryūtarō (Iryu)."],
   ["2.241.2","Older Chrome on desktop: card footers, link bars, situation panels and other tinted areas now show their colour instead of going blank."],
@@ -9029,7 +9047,7 @@ function renderNow(){
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
   { const qs = app.querySelector(".quick.qs"); if (qs && S.qScroll) qs.scrollLeft = S.qScroll; }
-  emPromote(app); tidyCards(app); emDedupe(app);
+  emPromote(app); tidyCards(app); emDedupe(app); rtDecorate(app);
   seeMore();
   { const sw = document.querySelector(".samplewarn"); if (sw && sw.offsetHeight) S.swH = Math.max(S.swH || 0, sw.offsetHeight); }
 }
