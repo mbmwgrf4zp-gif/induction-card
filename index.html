@@ -1173,7 +1173,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.241.2";
+const APP_VERSION = "2.241.3";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6607,7 +6607,7 @@ function abxEndo(paeds){ const child = `<h3${paeds ? ' style="margin-top:0"' : "
 /* ---------- DISPLAY NAME (phone only) ---------- */
 const cleanName = v => String(v||"").replace(/[<>&"'`]/g,"").trim().slice(0,24);
 // Default greeting (v2.110): until you set your own name, a TV anaesthetist each day (same all day; order reshuffled weekly). Names only.
-const TV_DOCS = [["Dr Arase Monji","Iryu: Team Medical Dragon"],["Dr Jōnouchi Hiromi","Doctor-X"],["Dr Fuyuki Jirō","TOKYO MER"],["Dr Cha Yo-han","Doctor John"],["Dr Kang Shi-young","Doctor John"],["Dr Nam Do-il","Dr. Romantic"],["Dr Ben Warren","Grey’s Anatomy"],["Dr X",""]];
+const TV_DOCS = [["Dr Arase Monji","Iryu: Team Medical Dragon"],["Dr Jōnouchi Hiromi","Doctor-X"],["Dr Fuyuki Jirō","TOKYO MER"],["Dr Cha Yo-han","Doctor John"],["Dr Kang Shi-young","Doctor John"],["Dr Nam Do-il","Dr. Romantic"],["Dr Ben Warren","Grey’s Anatomy"],["Dr Robby","The Pitt"],["Dr House","House M.D."],["Dr Asada Ryūtarō","Iryu: Team Medical Dragon"],["Dr X",""]];
 const customName = () => { const v = cleanName(store.get("doctor", "")); return v && v !== "Dr X" ? v : ""; };
 function tvDoc(){ const d = new Date(), day = Math.floor((d - d.getTimezoneOffset()*6e4) / 864e5), n = TV_DOCS.length, wk = Math.floor(day / n);   // one shuffle per cycle: each name once every n days
   const a = TV_DOCS.slice(); let x = (wk * 9301 + 31) % 233280;   // one shuffle per cycle
@@ -6628,11 +6628,11 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
   <div class="card"><h2>Display colour</h2><p class="cnow">Now: <b>${(LCDS.find(x=>x[0]===lcdNow())||[0,lcdNow()])[1]}</b></p><p class="sub">Colour of the glowing numbers on the quick tiles, the header clock and the trace. Saved on this phone only.</p>
   <div class="lcdpick">${LCDS.map(([k,l,c]) => `<button class="lcdsw ${lcdNow()===k?"on":""}" data-lcdpick="${k}" aria-pressed="${lcdNow()===k}"><span class="sw" style="${c?`background:${c}`:"background:conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#f472b6)"}"></span>${l}</button>`).join("")}</div>
   <div class="lcddemo"><span class="clock">12:34</span><span class="qans">6.5–7.0</span></div></div>
-  <div class="card"><h2>Display name</h2><p class="cnow">Now: <b>${customName() ? esc(customName()) : `rotating TV anaesthetists (today: ${esc(tvDoc()[0])})`}</b></p>
+  <div class="card"><h2>Display name</h2><p class="cnow">Now: <b>${customName() ? esc(customName()) : `rotating TV doctors (today: ${esc(tvDoc()[0])})`}</b></p>
   <label class="sub" for="dname">Name shown in the greeting (max 24 characters)</label>
   <input id="dname" class="search" style="padding-left:12px" maxlength="24" autocomplete="off" value="${esc(S.dname ?? customName())}" placeholder="Your name, e.g. Dr Tan">
   <p class="sub">Saved on this phone only.</p>
-  <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV anaesthetist each day.</p>`}</div>
+  <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV doctor each day.</p>`}</div>
   <div class="card"><h2>Tips and tricks</h2><p class="cnow">Now: <b>${showQuotes() ? "tips and quotes" : "tips only"}</b></p><p class="sub">The moving line on the home screen. Press and hold to pause; tap a tip to open its card.</p>
   ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}</div>
   <div class="card"><h2>3D figures</h2><p class="cnow">Now: <b>${!can3 ? "not available on this device" : bf3d() ? "on" : "off"}</b></p><p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>
@@ -7735,6 +7735,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.241.3","Home greeting: the daily rotating name now includes TV doctors — Dr Robby (The Pitt), Dr House (House M.D.) and Dr Asada Ryūtarō (Iryu)."],
   ["2.241.2","Older Chrome on desktop: card footers, link bars, situation panels and other tinted areas now show their colour instead of going blank."],
   ["2.241.1","Anaesthetic Notes: Review & copy now reliably jumps to the note preview on iPhone, and says to pick the technique first if none is selected."],
   ["2.241","Pre-op note: new History section (recent URTI, previous anaesthesia, family history of anaesthetic problems, smoking / alcohol / substances, pregnancy and LMP for women 12–55, anticoagulants with last dose, implanted devices), fasting times with a Now button, and blood request (GSH / GXM units) with consent for transfusion. Each prints only when filled. Anaesthetic Notes: the airway line now says LMA (\"LMA size 4 inserted.\")."],
