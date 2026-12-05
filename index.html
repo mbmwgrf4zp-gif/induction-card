@@ -1187,7 +1187,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.243.2";
+const APP_VERSION = "2.243.3";
 const APP_DATE = "5 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2053,7 +2053,7 @@ function paedAnalgesia(){
   const row = (name,rule,result,note,route="IV") => rows.push(R(name,rule,result,note,route));
   const hold = (name,reason,route="IV") => row(name,reason,"—",null,route);
   const details = (title,body) => '<details class="ndet"><summary>'+title+'</summary>'+body+'</details>';
-  const source = details("Sources", "<p>Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF p. 18. Paediatric Pain &amp; Regional Anaesthesia Protocol (20 Nov 2025), PDF pp. 6–8. MOH Paediatric Pain Management Guidelines 2023, IV paracetamol and NSAID tables.</p>");
+  const source = "";   // v2.243.3: sources moved to the card footer (src() in the card builder), like every other card
   const tabs = ["Non-opioids","Opioids","Adjuncts"].map(g => '<button data-seg="paGroup" data-val="'+g+'" aria-pressed="'+(g===group)+'">'+g+'</button>').join("");
   let controls = "";
   let extra = "";
@@ -2423,7 +2423,7 @@ pCards.drugs = () => {
   <p class="sub"><b>No IV access:</b> IM options are ketamine, or suxamethonium + atropine. Then site IV / IO.</p>
   <p class="sub">Full stomach: RSI (child). Remifentanil: TIVA card. Ketamine top-ups and MRI / EUA use: Ketamine anaesthesia card.</p>
   <button class="homebtn" data-id="paeds-blocks-la-dose-calculator" data-open="1. LA dose calculator" data-g="paeds" data-tab="blocks">Local anaesthetic maximum → Blocks › LA dose calculator (child) ›</button>${psrc()}</div>
-  <div class="card"><h2>Paeds intra-op analgesia</h2>${paedAnalgesia()}</div>
+  <div class="card"><h2>Paeds intra-op analgesia</h2>${paedAnalgesia()}${src("Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF p. 18; Paediatric Pain &amp; Regional Anaesthesia Protocol (20 Nov 2025), PDF pp. 6–8; MOH Paediatric Pain Management Guidelines 2023, IV paracetamol and NSAID tables.")}</div>
   <div class="card"><h2>Paeds intra-op drugs</h2><button class="homebtn navonly" data-id="paeds-intra-analgesia" data-open="9. Intra-op analgesia" data-g="paeds" data-tab="intra">Intra-op analgesia ›</button>${pindDraft()}${neoDraft()}${pbDraft()}<div class="jumprow navonly"><button class="chip" data-jump="haem">Haemostasis</button><button class="chip" data-jump="steroid">Steroids</button><button class="chip" data-jump="electrolyte">Electrolytes &amp; metabolic</button><button class="chip" data-jump="other">Other indications</button><button class="chip" data-jump="svt">Arrhythmia</button></div><div class="jumprow navonly" aria-label="A–Z drug index"><button class="chip" data-jump="pd-12">A</button><button class="chip" data-jump="pd-3">C</button><button class="chip" data-jump="pd-1">D</button><button class="chip" data-jump="pd-6">F</button><button class="chip" data-jump="pd-2">H</button><button class="chip" data-jump="pd-11">I</button><button class="chip" data-jump="pd-9">M</button><button class="chip" data-jump="pd-5">O</button><button class="chip" data-jump="pd-10">P</button><button class="chip" data-jump="pd-7">S</button><button class="chip" data-jump="pd-0">T</button></div>
   <h3 class="irh" data-anchor="haem">Haemostasis</h3>${T([
     pdRow("pd-0", R("Tranexamic acid","15 mg/kg over 30 min, then 2–5 mg/kg/h",`${pk(15,"mg",1000)}, then ${pk([2,5],"mg")}/h`,"bolus: &gt; 1 y laparotomy; infusion: craniofacial, scoliosis","IV"))])}
@@ -7764,6 +7764,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.243.3","Paeds intra-op analgesia: Sources and the Regional blocks link now sit in the card footer like every other card."],
   ["2.243.1","Vasopressors & inotropes: each row now shows its route tag — ephedrine IV; phenylephrine IV / IV infusion; noradrenaline, adrenaline and dobutamine IV infusion (checked)."],
   ["2.243","Route tags (IV, IM, PO, buccal, IN, epidural…) now have a colour and a symbol by type, so routes are harder to mix up: blue drop = into a vein, amber needle = IM / SC, green = mouth / nose / rectal, grey cloud = inhaled, teal = local, and dark with a double outline = neuraxial (intrathecal, epidural, caudal). The route word stays."],
   ["2.242","Phone: dose and equipment rows are easier to read — drug name, then its rule, then the answer with the mL beside it, notes underneath. Same words and numbers."],
@@ -9076,7 +9077,7 @@ function lbLabel(t){ t = t.replace(/\s*›\s*$/, "").replace(/^⚠\s*/, "").repl
   if (m){ const c = card(m[2]); if (c){ ctx = m[1]; t = c; } else t = m[1]; } else if (t.includes("›")) t = card(t) || t;
   return {ctx, t}; }
 function linkBar(d, foot){ if (foot.querySelector(".lbar")) return;
-  const ls = [...d.querySelectorAll("button.homebtn, button.rellink, button.emlink, button.linkbtn")].filter(b => (b.dataset.open || b.dataset.id || b.dataset.go || b.dataset.catOpen) && b.closest("details.acc") === d
+  const ls = [...d.querySelectorAll("button.homebtn, button.rellink, button.emlink, button.linkbtn")].filter(b => (b.dataset.open || b.dataset.id || b.dataset.go || b.dataset.goTab || b.dataset.catOpen) && b.closest("details.acc") === d
     && !b.matches(".primary") && !b.closest("table, li, p, .warn, .danger, details.ndet, summary, .seg, .sedchips, .sedgo, .npanel, .cfoot, .dfig, .emlinks"));   // primary action buttons and interactive panels keep their links
   if (!ls.length) return; const bar = document.createElement("div"); bar.className = "lbar";
   const isEm = b => !b.classList.contains("emplain") && (b.matches(".emlink, .relem") || b.dataset.g === "emerg");
