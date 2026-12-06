@@ -1202,7 +1202,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.255.1";
+const APP_VERSION = "2.256.0";
 const APP_DATE = "6 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2355,7 +2355,6 @@ pCards.tiva = () => {
   ${mode === "el" && !el ? `<div class="warn">Eleveld needs &gt; 680 g and ≥ 1 week of age.</div>` : ""}
   <div class="tvag">${tiles}</div>
   <p class="sub">Paedfusor ${ok(pfM)} · Kataria ${ok(ktM)} · Eleveld propofol ${ok(el)} (max 160 kg, height 200 cm) · remi Eleveld ${ok(elR)} (≥ 2.5 kg, ≥ 1 week, max 106 kg, height 49 cm) · Minto ${ok(mintoOk)} (&gt; 30 kg and ≥ 16 y). Pump minimum age: Medcaptain 1 week, Mindray 6 months, B. Braun 1 year. Obese child: consider Eleveld; TCI maintenance on adjusted body weight.</p>
-  ${manual}
   <details class="ndet"><summary>Other local sources (hospital manual 2025, your notes)</summary>
   <p>Paedfusor (age 1–16 y, weight &gt; 5 kg): <b>${pf?"✓ eligible":"✗ not eligible"}</b><br>Kataria (age 3–16 y, 15–61 kg): <b>${kt?"✓ eligible":"✗ not eligible"}</b><br>Eleveld (27 weeks PMA – 88 y, 0.68–160 kg; needs height): <b>✓ eligible</b>${y<1||w<5?" — <b>use Eleveld</b> (&lt; 1 y or &lt; 5 kg)":""}</p>
   <p class="sub">Remifentanil: Minto if ≥ 12 y and &gt; 30 kg, otherwise mass rate.</p>
@@ -2386,6 +2385,7 @@ pCards.tiva = () => {
     ${R("Dressing", `<b>Stop</b>`, "longer-acting analgesia ≥ 45 min before the end · flush the line")}</div>
     <div class="warn">Prolonged &gt; 0.3 mcg/kg/min not recommended (post-op hyperalgesia). 0.5–1 only briefly at intubation, with caution${vm === "par" ? ` (${mh(0.5, 1)} mL/h)` : ""}.</div>
     <p class="sub">Bolus only when intubating / for a painful stimulus in an intubated child, or at induction when clinically indicated — rigidity depends on dose and speed. Rule out breath-holding and laryngospasm before blaming rigidity. ${src("Malaysian Society of Paediatric Anaesthesiologists. Paediatric TIVA Pocket Guide, 2nd ed. 2026: §4 (remifentanil), §12 mass-rate algorithm, Appendix 4 Table B and notes, Appendix 5.")}</p>`; })()}
+  ${manual}   <!-- v2.256: moved here from card 1 (owner: card 2 = mass rate) -->
   <details class="ndet"><summary>Other local sources (hospital manual, your notes)</summary><p class="sub">1 mg in 100 mL NS; 20 mL syringe. ${w>30?"Weight &gt; 30 kg: <b>Minto</b>.":"Weight &lt; 30 kg: <b>mass rate</b>."}</p>
   ${f3Draft()}${T([
     R("Induction","0.15–0.3 mcg/kg/min over 90 s",`${mlh10(0.15,w)}–${mlh10(0.3,w)} mL/h`,"(neonate: no induction time). Faster = severe bradycardia.","IV infusion"),
@@ -2453,6 +2453,7 @@ const OLD_LABELS = {"premed|2. Premed note":"premed-plan-premed-note", "ga|8. Va
   "paeds|10. One-lung ventilation (Storz)":"paeds-ind-one-lung-ventilation-storz", "paeds|11. Lines: double-lumen CVC":"paeds-ind-double-lumen-cvc",
   "paeds|6. TIVA: model check & propofol targets":"paeds-ind-tiva-model-check",
   "paeds|7. TIVA: remifentanil":"paeds-ind-remifentanil",
+  "paeds|1. TIVA: model & propofol targets":"paeds-ind-tiva-model-check", "paeds|2. Remifentanil":"paeds-ind-remifentanil",   // v2.256: renamed 1. TIVA: TCI / 2. TIVA: Mass rate (owner)
   "paeds|8. Ventilation settings":"paeds-ind-ventilation",
   "paeds|9. One-lung ventilation (Storz)":"paeds-ind-one-lung-ventilation-storz",
   "paeds|10. Lines: double-lumen CVC":"paeds-ind-double-lumen-cvc",
@@ -8007,6 +8008,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.256","Paeds › TIVA cards renamed: 1. TIVA: TCI (models and targets) and 2. TIVA: Mass rate (no TCI pump). Manual propofol by age moved from card 1 to card 2, beside the remifentanil timeline. No dose changed."],
   ["2.255","Paeds › Antibiotic prophylaxis: re-checked line by line against NAG 2024 — every procedure dose, maximum and redose interval matches. Timing tab for children now says redose for excessive blood loss or > 2 half-lives (NAG paediatric wording) instead of the adult \"> 1500 mL\" (checked)."],
   ["2.254","Paeds › Dynamic airway / bronchoscopy: an \"MSPA 2026 side by side\" table puts the MSPA spontaneous-breathing bronchoscopy plan beside this card — propofol and remifentanil with and without TCI, lignocaine spray, dexmedetomidine and dexamethasone, worked out for this child. The card itself is unchanged (checked)."],
   ["2.253","Paeds › Remifentanil: MSPA 2026 first — pick spontaneous or paralysed and your syringe strength (10 / 20 / 50 mcg/mL) and follow the case: start, after LMA / intubation, maintenance, skin closure, stop — each in mL/h, with a yellow warning against long runs above 0.3 mcg/kg/min. Hospital manual rates kept below (checked)."],
@@ -8625,7 +8627,7 @@ const GROUPS = [
       "§Drugs",["Paeds induction drugs & relaxants","3. Induction drugs & relaxants"],["RSI (child)","4. RSI"],"§No IV access",["Paeds IM doses (no IV access)","5. No IV access: IM doses"]],
     links:[["Laryngospasm","paeds","Laryngospasm"],["Paeds bronchospasm","paeds","Bronchospasm"],["Paeds anaphylaxis","paeds","Anaphylaxis"],["Difficult airway / CICO","paeds","Difficult airway / CICO"]]},
    {id:"intra", label:"Intra-op", input:()=>pInputs(), hint:"Maintenance → ventilation → access → fluids and blood → drugs → warmth.", seeLabel:"Also", see:[["paeds-post-im-doses-no-iv-access","No IV access: IM doses"]],
-    cards:["§Maintenance",["TCI model check","1. TIVA: model & propofol targets"],["Remifentanil 10 mcg/mL","2. Remifentanil"],
+    cards:["§Maintenance",["TCI model check","1. TIVA: TCI"],["Remifentanil 10 mcg/mL","2. TIVA: Mass rate"],
       "§Ventilation",["Paeds ventilation","3. Ventilation settings"],["One-lung ventilation (Storz)","4. One-lung ventilation (Storz)"],
       "§Access",["Double-lumen CVC","5. Double-lumen CVC"],
       "§Fluids & blood",["Maintenance (4/2/1)","6. Maintenance & insensible loss"],["Glucose (neonate / paeds)","7. Glucose"],["Blood products","8. Blood management"],
