@@ -1203,7 +1203,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.259.1";
+const APP_VERSION = "2.260.0";
 const APP_DATE = "6 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5669,8 +5669,8 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const dM = (a, b) => rng2(sedCalc.mcgkgh(a,w,4), sedCalc.mcgkgh(b,w,4), mlh);
   // remifentanil 50 mcg/mL (M4 prep; doses I4 US label); dosing weight: IBW if > 30% above IBW (US label)
   const rw = obese ? W2.ibw : W2.tbw, rf = old ? 0.5 : 1, rR = d => mlh(sedCalc.mcgkgmin(d*rf, rw, 50));
-  const chips = vpanel("sedDrug", "TECHNIQUE", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],["ket","Ketamine (dissociative)","Ketamine","syringe"],
-    ["tci","Propofol TCI (reference)","TCI","pump","",`<small>ref</small>`],["kfol","Ketofol (reference)","Ketofol","pump","",`<small>ref</small>`],["cmp","Compare techniques","Compare","bars"],["safety","Safety &amp; monitoring","Safety","shield"],["pcs","PCA propofol (dental)","PCA propofol","pump"]], view, "sedchips");   // v2.231: dark panel (owner); same eight options
+  const chips = vpanel("sedDrug", "TECHNIQUE", [["prop","Propofol","Propofol","syringe"],["tci","Propofol TCI (reference)","TCI","pump","",`<small>ref</small>`],["pcs","PCA propofol (dental)","PCA propofol","pump"],["kfol","Ketofol (reference)","Ketofol","pump","",`<small>ref</small>`],
+    ["ket","Ketamine (dissociative)","Ketamine","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],["cmp","Compare techniques","Compare","bars"],["safety","Safety &amp; monitoring","Safety","shield"]], view, "sedchips");   // v2.260: propofol family together (owner 6 Dec 2026); v2.231: dark panel (owner); same eight options
   const wLine = calc ? `<div class="sedw">Dose weight <b>${sig(w)} kg</b> <button class="seddd" data-seg="sedWtOpen" data-val="${S.sedWtOpen === "1" ? "" : "1"}" aria-expanded="${S.sedWtOpen === "1"}">${basis === "tbw" ? "actual" : basis === "ibw" ? "ideal" : "adjusted"} ▾</button>${S.sedWtOpen === "1" ? pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]]) : ""}${obese ? `<div class="sedob"><b>BMI ${sig(W2.bmi)}:</b> choose the weight yourself — no automatic adjustment</div>` : ""}</div>`
     : `<div class="warn" style="margin:6px 0">${adult ? (wOk ? `Enter height to use ideal or adjusted weight — or choose actual. ${pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]])}` : "Enter this patient's weight to see doses — per-kg reference shown.") : "Adult only (18 y and above). For children: Paediatric › TIVA &amp; sedation."}</div>`;
   const midRow = (u60) => u60
@@ -8029,6 +8029,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.260","Sedation – MAC: technique tiles reordered so the propofol options sit together — Propofol, TCI, PCA propofol, Ketofol, then Ketamine, Dexmed, Remi, Midazolam, Compare, Safety."],
   ["2.259","Sedation – MAC: dexmedetomidine infusion tile now shows the procedural-sedation range (0.2–1 mcg/kg/h, usual 0.6) with the MOH formulary ICU range beside it; new Ketamine technique — dissociative load, top-up, older-patient and analgesic doses in mg and mL, with contraindications and adjuncts from ACEP, RCEM and IAEM (checked)."],
   ["2.258","Paeds › TIVA: Mass rate: the drug is now named everywhere — \"Remifentanil infusion · 10 mcg/mL syringe\" heading, \"Remifentanil\" on every timeline row, and a \"Propofol infusion\" heading with the propofol table columns labelled. No dose changed."],
   ["2.257","Antibiotic prophylaxis › Timing (adults): adds \"cardiac surgery: up to 48 h\" after \"never > 24 h\", as in NAG 2024 (checked)."],
