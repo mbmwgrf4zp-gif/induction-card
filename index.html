@@ -1203,7 +1203,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.258.0";
+const APP_VERSION = "2.259.1";
 const APP_DATE = "6 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5616,11 +5616,13 @@ const MAC_PROC = [
      ["Prolonged immobility","Long procedure, must keep still","Deeper sedation; airway access and conversion plan","prop"],
      ["Verbal cooperation needed","Patient must answer or move on command","Keep sedation light; dexmed or small titrated doses","dex"]],
   re:"Ask about local analgesia, position, airway access and the consequence of movement. Use the same technique views — no new regimen.", src:"2"}];
-const MAC_TECH_LBL = {prop:"Propofol", dex:"Dexmed", remi:"Remifentanil", mid:"Midazolam", tci:"TCI", pcs:"PCA propofol"};
+const MAC_TECH_LBL = {prop:"Propofol", dex:"Dexmed", remi:"Remifentanil", mid:"Midazolam", ket:"Ketamine", tci:"TCI", pcs:"PCA propofol"};
 const macRefs = r => r.map(x => x[0] === "synthesis" ? "clinical synthesis" : x[0] === "Local" ? "local practice" : x[0]).filter((x, i, a) => a.indexOf(x) === i).join(" · ");   // v2.248: claim-level tags
 const macReg = p => [...p.o.flatMap(o => (o[4] || []).map(r => [o[0], r[1], r[2]])), ...(p.rs || []).map(r => ["Reconsider", r[1], r[2]]), ...(p.loc || []).map(l => [l[0] + " (local vs international)", l[3] + " · local: owner 5 Dec 2026", "local practice beside guidance"])];
 const DEXLOCAL_CHECKED = true;   // checked by author 6 Dec 2026; v2.250: dexmedetomidine — College TIVA pocket reference 2013 §17.3d beside NPRA / FUKKM
-const MACDEPTH_CHECKED = true;   // checked by author 6 Dec 2026; v2.249: depth label on each By procedure choice (owner picked mock C, 5 Dec 2026)
+const MACDEPTH_CHECKED = true;
+const DEXPROC_CHECKED = true;   // checked by author 6 Dec 2026; v2.259: dexmedetomidine tile → NPRA procedural 0.2–1 (usual 0.6); FUKKM 0.2–0.7 kept beside as the ICU range
+const KETSED_CHECKED = true;   // checked by author 6 Dec 2026; v2.259: adult ketamine dissociative sedation — ACEP 2011 (Green), RCEM 2022 App 9–10, IAEM 2024, Sharif BJA 2024   // checked by author 6 Dec 2026; v2.249: depth label on each By procedure choice (owner picked mock C, 5 Dec 2026)
 const MACSRC_CHECKED = true;   // checked by author 5 Dec 2026; v2.248: claim-level sources from BSG 2024, Wilson 2019, PADAM 2016 (abstract), CIRSE 2020
 const MAC_DEPTH_RANK = {"None":0, "None / on demand":0, "Minimal":1, "Titrated":2, "Minimal–moderate":2, "Conscious sedation":3, "Moderate":3, "Deep":4, "Deep or GA":5, "GA":5};
 function macProcHtml(){   // v2.249: owner-picked mock C — procedure pills, choices on a lighter → deeper ladder
@@ -5639,7 +5641,7 @@ function macProcHtml(){   // v2.249: owner-picked mock C — procedure pills, ch
 }
 const MACPROC_CHECKED = true;   // checked by author 5 Dec 2026; v2.247: By procedure route + calculator wording fixes (owner brief 5 Dec 2026)
 gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, answer tiles, details in "More" (every word kept)
-  const W2 = wts(), VIEWS = ["prop","dex","remi","mid","tci","kfol","cmp","safety","pcs"];
+  const W2 = wts(), VIEWS = ["prop","dex","remi","mid","ket","tci","kfol","cmp","safety","pcs"];
   const view = VIEWS.includes(S.sedDrug) ? S.sedDrug : "prop";
   const mode = S.sedMode === "proc" || S.sedMode === "tech" ? S.sedMode : (S.sedDrug ? "tech" : "proc");   // v2.247: opens By procedure until a technique is chosen
   const fromP = mode === "tech" && MAC_PROC.find(p => p.k === S.sedFrom);
@@ -5667,7 +5669,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   const dM = (a, b) => rng2(sedCalc.mcgkgh(a,w,4), sedCalc.mcgkgh(b,w,4), mlh);
   // remifentanil 50 mcg/mL (M4 prep; doses I4 US label); dosing weight: IBW if > 30% above IBW (US label)
   const rw = obese ? W2.ibw : W2.tbw, rf = old ? 0.5 : 1, rR = d => mlh(sedCalc.mcgkgmin(d*rf, rw, 50));
-  const chips = vpanel("sedDrug", "TECHNIQUE", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],
+  const chips = vpanel("sedDrug", "TECHNIQUE", [["prop","Propofol","Propofol","syringe"],["dex","Dexmedetomidine","Dexmed","syringe"],["remi","Remifentanil","Remi","syringe"],["mid","Midazolam","Midazolam","syringe"],["ket","Ketamine (dissociative)","Ketamine","syringe"],
     ["tci","Propofol TCI (reference)","TCI","pump","",`<small>ref</small>`],["kfol","Ketofol (reference)","Ketofol","pump","",`<small>ref</small>`],["cmp","Compare techniques","Compare","bars"],["safety","Safety &amp; monitoring","Safety","shield"],["pcs","PCA propofol (dental)","PCA propofol","pump"]], view, "sedchips");   // v2.231: dark panel (owner); same eight options
   const wLine = calc ? `<div class="sedw">Dose weight <b>${sig(w)} kg</b> <button class="seddd" data-seg="sedWtOpen" data-val="${S.sedWtOpen === "1" ? "" : "1"}" aria-expanded="${S.sedWtOpen === "1"}">${basis === "tbw" ? "actual" : basis === "ibw" ? "ideal" : "adjusted"} ▾</button>${S.sedWtOpen === "1" ? pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]]) : ""}${obese ? `<div class="sedob"><b>BMI ${sig(W2.bmi)}:</b> choose the weight yourself — no automatic adjustment</div>` : ""}</div>`
     : `<div class="warn" style="margin:6px 0">${adult ? (wOk ? `Enter height to use ideal or adjusted weight — or choose actual. ${pill("sedWt", basis, [["tbw","Actual"],["ibw","Ideal"],["adj","Adjusted"]])}` : "Enter this patient's weight to see doses — per-kg reference shown.") : "Adult only (18 y and above). For children: Paediatric › TIVA &amp; sedation."}</div>`;
@@ -5692,18 +5694,33 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
    </div>
    ${D("dex")}${wLine}<h3 class="sedh">Dexmedetomidine <span class="sedsl">4 mcg/mL · Precedex · NPRA label · FUKKM</span></h3>
     ${tiles(tile(`Load ${pill("sedDl", dlv, [["1","1"],["0.5","0.5"]])}`, "IV", `${sigDn(dl.mass)} mcg`, `${mlx(dl.vol)} mL`, `${dp} mcg/kg over 10 min${calc ? ` = ${mlx(dl.rate)} mL/h for 10 min only` : ""} · never IV push${dp === 0.5 ? ` · gentler: age &gt; 65 or less invasive procedure${old ? " ← age &gt; 65" : ""}` : " · gentler 0.5: age &gt; 65 or less invasive procedure"}`),
-      tile("then infusion", "IV infusion", dM(0.2,0.7), "mL/h", "0.2–0.7 mcg/kg/h · MOH-context range (FUKKM) · not more than 24 h"))}
+      tile("then infusion", "IV infusion", dM(0.2,1), "mL/h", `0.2–1 mcg/kg/h · usual 0.6${calc ? ` = ${mlh(sedCalc.mcgkgh(0.6,w,4))} mL/h` : ""} · NPRA insert, procedural sedation${DEXPROC_CHECKED ? "" : ` <span class="pcsst">DRAFT · procedural range — pending your check</span>`}`))}
+    <p class="sub">MOH formulary (FUKKM): 0.2–0.7 mcg/kg/h${calc ? ` (${dM(0.2,0.7)} mL/h)` : ""}, not more than 24 h — the ICU-sedation range, kept beside the tile.</p>
     ${watch("bradycardia, hypotension, hypertension while loading · obstruction / apnoea still possible")}
     ${more("mixing, sources differ, full hazards", `<p class="sedmix">4 mcg/mL = 200 mcg (2 mL) + 48 mL NS = 50 mL. Ready-to-use 4 mcg/mL: do not dilute again.</p>
-    <p class="sedcf"><b>Sources differ:</b> NPRA insert says typical 0.6, range 0.2–1 mcg/kg/h${calc ? ` (${dM(0.2,1)} mL/h)` : ""}. Above 0.7 is reference only until locally approved.</p>
+    <p class="sedcf"><b>Sources differ:</b> NPRA insert says typical 0.6, range 0.2–1 mcg/kg/h${calc ? ` (${dM(0.2,1)} mL/h)` : ""}. Above 0.7 is reference only until locally approved. v2.259: the tile now shows this NPRA procedural range; FUKKM 0.2–0.7 (≤ 24 h) is the ICU-sedation range.</p>
     <p class="sedhz">Not enough analgesia for painful steps. Reduce in elderly, liver or kidney impairment.</p>`)}
     ${DEXLOCAL_CHECKED ? "" : `<div class="pcsst">DRAFT · College TIVA 2013 comparison — pending your check</div>`}
     <details class="ndet txi"><summary>Local sources side by side · 4</summary><table class="txit"><thead><tr><th></th><th>This card (NPRA insert · FUKKM)</th><th>College TIVA pocket reference 2013 (§17.3d)</th></tr></thead>
      <tr><td>Load</td><td>1 mcg/kg over 10 min · 0.5 gentler (age &gt; 65, less invasive)</td><td class="in">“0.05–1.0 μg/mg × 10 minutes” — printed as μg/mg. No dose calculated from it until the unit is confirmed.</td></tr>
-     <tr><td>Infusion</td><td>0.2–0.7 mcg/kg/h (FUKKM); NPRA typical 0.6, range 0.2–1</td><td class="in">0.2–1.0 mcg/kg/h${calc ? ` = ${dM(0.2,1)} mL/h` : ""}</td></tr>
+     <tr><td>Infusion</td><td>0.2–1 mcg/kg/h, usual 0.6 (NPRA, procedural); FUKKM 0.2–0.7 (ICU)</td><td class="in">0.2–1.0 mcg/kg/h${calc ? ` = ${dM(0.2,1)} mL/h` : ""}</td></tr>
      <tr><td>Use</td><td>Not enough analgesia for painful steps</td><td class="in">May be used as a sole agent</td></tr>
      <tr><td>Duration</td><td>Not more than 24 h</td><td class="in">Not stated</td></tr></table>
      <p class="sub">The tiles stay on the MOH formulary range; the College figures are a second local source, shown beside it, not merged.</p></details>
+   </div>
+   ${D("ket")}${wLine}<h3 class="sedh">Ketamine <span class="sedsl">dissociative sedation · international guidance</span></h3>
+    <p class="sedsl"><span class="mpd">Dissociative</span> not conscious sedation: airway reflexes and breathing kept, but the patient does not respond. Check the strength: 10 mg/mL or 50 mg/mL.${KETSED_CHECKED ? "" : ` <span class="pcsst">DRAFT · new technique — pending your check</span>`}</p>
+    ${tiles(tile("Dissociative load", "IV", `${dz(w,"mg")} mg`, `= ${sig(dz(w,"mg")/10)} mL (10 mg/mL) · ${sig(dz(w,"mg")/50)} mL (50 mg/mL)`, "1 mg/kg over 30–60 s (IAEM: over at least 1 min) — faster can cause apnoea · start only when the proceduralist is ready (ACEP 2011, RCEM 2022, IAEM 2024)"),
+      tile("Top-up", "IV", `${dz(0.25*w,"mg")}–${dz(0.5*w,"mg")} mg`, `= ${sig(dz(0.25*w,"mg")/10)}–${sig(dz(0.5*w,"mg")/10)} mL (10 mg/mL)`, "0.25–0.5 mg/kg every 5–10 min (RCEM, IAEM) · ACEP: 0.5–1 mg/kg (adults: half doses)"),
+      tile(`Older patient${old ? " ← this patient" : ""}`, "IV", "10–30 mg", "", "initial dose (RCEM, IAEM) · avoid if hypertensive or coronary risk factors (ACEP)", "", true),
+      tile("Analgesia only (sub-dissociative)", "IV", `${dz(0.3*w,"mg")} mg`, `= ${sig(dz(0.3*w,"mg")/10)} mL (10 mg/mL)`, "0.3 mg/kg (RCEM) · analgesia with disorientation, not dissociation"))}
+    ${watch("laryngospasm (≈ 0.3%, children) · transient apnoea if given fast · emergence reactions — more in adults · vomiting late in recovery · hypertension, tachycardia · random movement")}
+    ${more("adjuncts, IM, contraindications, evidence", `<p class="sedcf"><b>Midazolam:</b> 0.03 mg/kg IV before ketamine may be considered in adults${calc ? ` (${sig(0.03*w)} mg)` : ""} (ACEP; one trial, NNT 6) — prolongs recovery (IAEM). Titrated benzodiazepine treats unpleasant reactions. Routine atropine / glycopyrrolate: not recommended (ACEP).</p>
+    <p class="sedcf"><b>IM:</b> 4–5 mg/kg${calc ? ` (${dz(4*w,"mg")}–${dz(5*w,"mg")} mg)` : ""}, repeat 2–2.5 mg/kg after 5–10 min (RCEM) — IV preferred in adults (ACEP).</p>
+    <p class="sedhz"><b>Absolute:</b> known or suspected schizophrenia; age &lt; 3 months. <b>Relative:</b> known or suspected cardiovascular disease (angina, heart failure, hypertension) or older adults with coronary risk factors · procedures stimulating the posterior pharynx (e.g. endoscopy) · airway instability, tracheal surgery or stenosis · active pulmonary infection or asthma · CNS mass, abnormality or hydrocephalus · glaucoma or globe injury · porphyria, thyroid disease or thyroid medication (ACEP 2011; RCEM 2022).</p>
+    <p class="sedcf"><b>Not for MRI / CT:</b> random movements degrade images (ACEP). Monitoring: SpO₂, ECG, capnography, NIBP (RCEM); same staffing as other procedural sedation (IAEM).</p>
+    <p class="sedcf"><b>Evidence:</b> network meta-analysis of 82 ED / ICU trials — fewer respiratory adverse events with ketamine than midazolam + opioid (high certainty); more neurological and GI adverse events, longer recovery than propofol (Sharif et al., BJA 2024).</p>
+    <p class="sub">No Malaysian ketamine sedation protocol in hand — international sources only.</p>`)}
    </div>
    ${D("remi")}${noCalc}<h3 class="sedh">Remifentanil <span class="sedsl">50 mcg/mL · US label</span></h3>
     <div class="warn sedwarn">Off-label for MAC in Malaysia (US label doses) · no bolus</div>
@@ -7260,6 +7277,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Paeds LMA size table","5 Dec 2026",["Local manual LMA table (page 11, PDF p. 13): size 1 = 5 kg, 1.5 = 5–10, 2 = 10–20, 2.5 = 20–30, 3 = 30–50, 4 = 50–70, 5 = 70–100 kg","Max cuff inflation volume: up to 4 / 7 / 10 / 14 / 20 / 30 / 40 mL","Old note \"standard manufacturer sizes … confirm against page 11\" removed"]],
  ["PCA propofol (dental) in Sedation – MAC","5 Dec 2026",["Local protocol: young ASA I, elective, fasted, consented, anxious or failed LA, obeys commands; propofol + lignocaine 2%; 0.3 mg/kg per bolus (handwritten amendment), lockout 1 min; PCA pump, 50 mL syringe, unidirectional valve tubing, IV 22G or larger","Owner 5 Dec 2026: propofol 1% (10 mg/mL), lignocaine 2% 1–2 mL in the syringe, actual weight, no background infusion (40 kg → 12 mg = 1.2 mL)","Calculator only for age ≥ 16 and BMI 18–30 (MOH dental 2023 patient group)","Max bolus, cumulative max, bolus delivery rate: not specified","Monitoring / stop / discharge text from MOH dental 2023 and ASA 2018 shown side by side; Yeom 2017 evidence note","GA Induction red box: LA toxicity (LAST) added"]],
  ["MAC: TCI local targets","5 Dec 2026",["College TIVA pocket reference 2013 §17: propofol TCI 0.5–2 mcg/mL titrated (Marsh or Schnider; unresponsive by about 2, voice response fading from about 1.2)","Remifentanil TCI 0.5–2 ng/mL, steps 0.2, Minto Ce; fentanyl 25–50 mcg boluses if no remifentanil; propofol alone if regional block","Capnography for deep sedation / higher-dose remifentanil; BIS 60–80 for deep sedation; O₂ always","Study figures (T2–T6) moved, word for word, into Local vs international"]],
+ ["MAC: dexmedetomidine procedural range; ketamine (dissociative)","6 Dec 2026",["Dexmedetomidine infusion tile: NPRA insert procedural range 0.2–1 mcg/kg/h, usual 0.6; FUKKM 0.2–0.7 (≤ 24 h) shown beside it as the ICU range","Ketamine (new technique, depth label Dissociative): 1 mg/kg IV over 30–60 s (ACEP 2011, RCEM 2022; IAEM 2024 over ≥ 1 min); top-up 0.25–0.5 mg/kg every 5–10 min (RCEM, IAEM; ACEP 0.5–1); older 10–30 mg (RCEM, IAEM); sub-dissociative 0.3 mg/kg (RCEM); IM 4–5 mg/kg, repeat 2–2.5 (RCEM), IV preferred in adults (ACEP)","Midazolam 0.03 mg/kg optional in adults (ACEP); no routine anticholinergic (ACEP); contraindications per ACEP 2011 / RCEM 2022; not for MRI / CT (ACEP)","No local ketamine sedation protocol — international only"]],
  ["Adult antibiotics: cardiac surgery up to 48 h","6 Dec 2026",["NAG 2024 adult surgical antibiotic prophylaxis, general principles: if continued postoperatively, < 24 h (up to 48 h for cardiac surgery); adult Timing tab now says so; children unchanged"]],
  ["Paeds antibiotics: NAG 2024 re-check","6 Dec 2026",["All 22 paediatric procedure rows (B3 surgical: cardiac → interventional radiology) re-checked against the NAG 2024 V2 PDF: drug, mg/kg, maximum, route and redose interval all match — unchanged","Paeds Timing tab: redose \"if excessive blood loss or > 2 half-lives\" (NAG B3 words); the adult trigger \"blood loss > 1500 mL\" and \"burns\" (NAG adult surgical prophylaxis principles) now shown only on the adult card","Child endocarditis (NAG B3 non-surgical 1.2) re-checked: matches"]],
  ["Paeds bronchoscopy: MSPA 2026 side by side","6 Dec 2026",["MSPA §13 beside the dynamic airway card: dexmedetomidine 0.5 mcg/kg optional; propofol TCI 1–2 up to 4, maintenance ≈ 2; mass rate 350 mcg/kg/min, bolus 0.5–1 mg/kg (usual total ≈ 2), 300–350 for 30 min then 200; remifentanil 1–2 ng/mL or 0.1–0.2 then 0.05–0.2 mcg/kg/min","Lignocaine spray 3–4 mg/kg (card: max 4); dexamethasone 0.25–0.5 mg/kg; oxygen by nasal prong / NPA / HFNC","Card content unchanged"]],
@@ -8011,6 +8029,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.259","Sedation – MAC: dexmedetomidine infusion tile now shows the procedural-sedation range (0.2–1 mcg/kg/h, usual 0.6) with the MOH formulary ICU range beside it; new Ketamine technique — dissociative load, top-up, older-patient and analgesic doses in mg and mL, with contraindications and adjuncts from ACEP, RCEM and IAEM (checked)."],
   ["2.258","Paeds › TIVA: Mass rate: the drug is now named everywhere — \"Remifentanil infusion · 10 mcg/mL syringe\" heading, \"Remifentanil\" on every timeline row, and a \"Propofol infusion\" heading with the propofol table columns labelled. No dose changed."],
   ["2.257","Antibiotic prophylaxis › Timing (adults): adds \"cardiac surgery: up to 48 h\" after \"never > 24 h\", as in NAG 2024 (checked)."],
   ["2.256","Paeds › TIVA cards renamed: 1. TIVA: TCI (models and targets) and 2. TIVA: Mass rate (no TCI pump). Manual propofol by age moved from card 1 to card 2, beside the remifentanil timeline. No dose changed."],
