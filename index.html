@@ -1203,7 +1203,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.260.0";
+const APP_VERSION = "2.261.0";
 const APP_DATE = "6 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5682,7 +5682,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
   ${SED_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — new card from your MAC source pack (3 Dec 2026). Not yet checked by you; ketofol and TCI stay reference-only.</div>`}
   ${MACPROC_CHECKED ? "" : `<div class="pcsst">DRAFT · By procedure + wording fixes — pending your check</div>`}
   ${vband("sedMode", [["proc","By procedure"],["tech","By technique"]], mode)}
-  <p class="mprescue"><button class="mpgo" data-sedgo="safety">Monitoring &amp; rescue ›</button></p>
+  ${mode === "proc" ? `<p class="mprescue"><button class="mpgo" data-sedgo="safety">Monitoring &amp; rescue ›</button></p>` : ""}${/* v2.261: By technique has the Safety tile (owner) */""}
   ${mode === "proc" ? macProcHtml() : `${fromP ? `<p><button class="mpgo" data-sedback="1">‹ Back to ${fromP.lab}</button></p>` : ""}${chips}`}
   <div${mode === "proc" ? " hidden" : ""}>
    ${D("prop")}${SEDLOAD_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — load volume now matches the rounded mg; Dexmed load rate hidden until a real weight (3 Dec 2026). Not yet checked by you.</div>`}${wLine}<h3 class="sedh">Propofol <span class="sedsl">manual infusion · NPRA label</span></h3>
@@ -5811,7 +5811,6 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     <p class="sub">Recovery: stable airway, breathing and circulation, back to expected consciousness, pain and nausea controlled, local discharge criteria, escort.</p>`)}
     <h3 class="sedh">If breathing or circulation worsens</h3>
     <ol class="sedls"><li>Stop / reduce sedative · stop procedure · call for help</li><li>Open airway · oxygenate · assist ventilation</li><li>Reverse where indicated (naloxone, flumazenil) — watch for recurrence</li><li>Treat the haemodynamic cause · secure airway / GA if needed</li><li>A flat capnogram is the patient until proven otherwise</li></ol>
-    <div class="sedgo">${gLinkId("emerg-adult-hypoxia-desaturation","Hypoxia")}${gLinkId("emerg-adult-failed-intubation-cico","Failed intubation / CICO")}${gLinkId("emerg-adult-bradycardia-and-cardiac-arrest","Cardiac arrest")}${gLinkId("emerg-adult-hypotension","Hypotension")}</div>
    </div>
   </div>
   ${src("Local dental sedation protocol (PCA propofol); BSG guidelines on sedation in GI endoscopy (Sidhu et al., Gut 2024; doi 10.1136/gutjnl-2023-330396) — recommendation numbers on the card; Association of Anaesthetists / NACCSGBI, safe anaesthesia in MR units (Wilson et al., Anaesthesia 2019;74:638–650); PADAM trial (Loh et al., J Clin Anesth 2016;34:216–222; abstract only); CIRSE Standards of Practice, analgesia and sedation for IR in adults (Romagnoli et al., CVIR 2020;43:1251–1260); MOH Oral Health Programme, Guidelines for Conscious Sedation in Dentistry for Adult Patients 2023; Yeom et al. PLoS ONE 2017;12:e0187743; College of Anaesthesiologists AMM, TIVA using TCI: a pocket reference 2nd ed. 2013 (§17 TCI in MAC); MSA / College of Anaesthesiologists Minimal Monitoring Standards 5th ed. 2022 §7; NPRA inserts: Propofol-Lipuro 2%, Precedex, Ultiva; MOH FUKKM; ASA moderate sedation 2018; US labels (propofol, Precedex, Ultiva, midazolam); TCI: Nimmo 2019, T2–T6; ketofol: Miner 2015, Ferguson 2016, ED meta-analysis 2019, 4-case report, propofol compatibility review, Badrinath 2000, Mortero 2001, Izgi 2018, Donnelly 2008, Choi 2023 (K6); ketofol TCI: UKM 2025 review, Khadaied 2024, Bhaire 2019.")}</div>`; };
@@ -8029,6 +8028,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
   ["2.260","Sedation – MAC: technique tiles reordered so the propofol options sit together — Propofol, TCI, PCA propofol, Ketofol, then Ketamine, Dexmed, Remi, Midazolam, Compare, Safety."],
   ["2.259","Sedation – MAC: dexmedetomidine infusion tile now shows the procedural-sedation range (0.2–1 mcg/kg/h, usual 0.6) with the MOH formulary ICU range beside it; new Ketamine technique — dissociative load, top-up, older-patient and analgesic doses in mg and mL, with contraindications and adjuncts from ACEP, RCEM and IAEM (checked)."],
   ["2.258","Paeds › TIVA: Mass rate: the drug is now named everywhere — \"Remifentanil infusion · 10 mcg/mL syringe\" heading, \"Remifentanil\" on every timeline row, and a \"Propofol infusion\" heading with the propofol table columns labelled. No dose changed."],
