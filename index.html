@@ -188,6 +188,7 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .seg button{flex:1 1 auto;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 var(--s3);font-size:var(--fs-sm);font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--gc);color:var(--on);border-color:var(--gc);font-weight:700}
 .emtabs{margin-top:0;flex-wrap:nowrap}
+#app[data-group="premed"] .seg.emtabs button{flex:1 1 auto;min-width:0;padding-left:10px;padding-right:10px}   /* v2.263.1: "Documentation" fits on small phones */
 .content details.acc .protorev{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--s2)}
 /* v2.211: sedation (MAC) card — owner-picked mock B: one chip row, answer tiles, details in More */
 details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:var(--s2) 0;padding:2px 0}details[data-id="ga-intra-sedation-mac"] .sedchips:not(.vpanel)::-webkit-scrollbar{display:none}
@@ -1227,7 +1228,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.263.0";
+const APP_VERSION = "2.263.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -8137,7 +8138,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
-  ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search."],
+  ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search. The tab buttons size to their words so \"Documentation\" fits on small phones."],
   ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
   ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
   ["2.260","Sedation – MAC: technique tiles reordered so the propofol options sit together — Propofol, TCI, PCA propofol, Ketofol, then Ketamine, Dexmed, Remi, Midazolam, Compare, Safety."],
