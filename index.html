@@ -1227,7 +1227,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.262.1";
+const APP_VERSION = "2.263.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -1539,7 +1539,7 @@ const QT = (() => {
     ans:()=>{ const mo=AGEM(), k=mo<1?85:mo<12?80:S.pY<12?75:70; return sm(dz(k*S.pw,"mL"),`mL · ${k} mL/kg`); }},
   mann:{lab:"Transplant mannitol", ic:"tx", cls:"t-tx", kind:"adult", keys:["aw"], inp:()=>`${sig(S.aw)} kg dry`, open:["5. Anastomosis & reperfusion","tx","intra"],
     ans:()=>sm(dz(2.5*S.aw,"mL"),`mL of 20% = ${dz(0.5*S.aw,"g")} g`)},
-  cons:{lab:"Plan & consent", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>store.get("consLast","cs")==="le" ? "labour epidural" : "shortcut", open:["2. Anaesthetic plan & consent","premed","consent"],
+  cons:{lab:"Plan & consent", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>store.get("consLast","cs")==="le" ? "labour epidural" : "shortcut", open:["2. Plan & consent","premed","consent"],
     ans:()=>{ if (store.get("consLast","cs")==="le") return sm("Epidural","labour note — tap to copy"); const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(x=>x[2]); return t.length ? sm(t.join(" + "),"note ready — tap to copy") : sm("Build","tap to write the note"); }},
   psum:{lab:"Pre-op summary", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"shortcut", goTab:"premed:assess",
     ans:()=>{ const p = []; if (S.asa) p.push(`ASA ${S.asa}${scv("pre","asaE")===1?"E":""}`); if (RCRI.some(([k]) => scv("rcri",k)!=null)) p.push(rcriDone() ? `RCRI ${cnt("rcri", RCRI.map(x=>x[0]))}` : "RCRI incomplete"); if (sbTouched()) p.push(`STOP-BANG ${sbScore()}`); if (S.met) p.push(`METs ${({lt4:"&lt; 4",4:"4–10",gt10:"&gt; 10"})[S.met]}`); if (scv("cfs","v")) p.push(`CFS ${scv("cfs","v")}`);
@@ -2470,7 +2470,8 @@ const irDraft = () => IR_CHECKED ? "" : `<div class="warn" style="margin-top:0">
 const IR_SECS = {anti:"Anticholinergic", opioid:"Opioid", hyp:"Hypnotic", relax:"Muscle relaxant", noiv:"No IV access"};
 const irJump = ids => `<div class="jumprow">${ids.map(k => `<button class="chip" data-jump="${k}">${IR_SECS[k]}</button>`).join("")}</div>`;
 const irHead = k => `<h3 class="irh" data-anchor="${k}">${IR_SECS[k]}</h3>`;
-const OLD_LABELS = {"premed|2. Premed note":"premed-plan-premed-note", "ga|8. Vasopressors & inotropes":"ga-intra-vasopressors-and-inotropes", "ga|9. One-lung ventilation":"ga-intra-one-lung-ventilation",   // v2.145
+const OLD_LABELS = {"premed|2. Anaesthetic plan & consent":"premed-plan-anaesthetic-plan-and-consent", "premed|3. Anaesthetic Notes":"premed-plan-anaesthetic-notes",   // v2.263
+  "premed|2. Premed note":"premed-plan-premed-note", "ga|8. Vasopressors & inotropes":"ga-intra-vasopressors-and-inotropes", "ga|9. One-lung ventilation":"ga-intra-one-lung-ventilation",   // v2.145
   "ga|3. Tube & airway kit":"ga-ind-tube-and-airway-kit", "ga|1. Induction drugs & relaxants":"ga-ind-induction-drugs", "ga|2. RSI":"ga-ind-rsi", "ga|7. Antibiotic prophylaxis":"ga-intra-antibiotic-prophylaxis", "ga|8. Tranexamic acid":"ga-intra-tranexamic-acid", "ga|1. Ventilation strategies":"ga-intra-ventilation-strategies", "ga|3. TIVA":"ga-intra-tiva", "ga|4. Volatile: MAC by age":"ga-intra-volatile-mac-by-age", "ga|5. Intra-op analgesia":"ga-intra-analgesia", "ga|6. Vasopressors & inotropes":"ga-intra-vasopressors-and-inotropes", "ga|2. One-lung ventilation":"ga-intra-one-lung-ventilation", "ga|4. Analgesia ladder & PCA":"ga-post-analgesia-ladder-and-pca", "ga|7. IM doses (no IV access, or ward)":"ga-post-im-doses-no-iv-access-or-ward",   // v2.144 General reorder
   "ga|1. Induction drugs":"ga-ind-induction-drugs", "ga|3. Muscle relaxants":"ga-ind-muscle-relaxants", "ga|4. Tube & airway kit":"ga-ind-tube-and-airway-kit",
   "paeds|3. Induction drugs":"paeds-ind-induction-drugs", "paeds|4. Muscle relaxants":"paeds-ind-muscle-relaxants", "paeds|5. RSI (child)":"paeds-ind-rsi", "paeds|6. Ketamine induction (short cases)":"paeds-ind-ketamine-anaesthesia",
@@ -4260,7 +4261,7 @@ gaCards.pnote = () => { const txt = premedText();
   <div class="warn">No names, IC or MRN in any box.</div>
   <div class="cstext">${esc(txt).replace(/\n/g,"<br>")}</div>
   <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button><button class="iconbtn" data-pnclear="1">Clear</button></div>
-  <p class="sub">Anaesthetic plan and consent come from card 1 (Anaesthetic plan &amp; consent). Empty headings stay in so you can finish on the hospital system.</p>
+  <p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent). Empty headings stay in so you can finish on the hospital system.</p>
   ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`; };
 
 const IM_CHECKED = true, IMM_CHECKED = true;
@@ -8097,7 +8098,7 @@ gaCards.anotes=()=>{
  { const s0=anState(),a0=activeCase(); if(a0&&a0.label&&!s0.opPre){s0.opPre=1;const o=s0.fields.case||(s0.fields.case={});if(!o.op)o.op=a0.label;} }   // operation starts as the case name
  const s=anState(),ac=activeCase(),tab=s.tech.includes(s.tab)?s.tab:s.tech[0],f=tab?AN_SPEC[tab]:[];
  const technique=s.tech.length?(s.tech.length>1?'<div class="an-chips">'+s.tech.map(t=>anButton(t,'data-antab="'+t+'"',tab===t)).join("")+'</div>':'')+f.map(x=>anInput(tab,x)).join("")+(["EA","CSE"].includes(tab)?anDepthUI(tab):""):'<p class="sub">Select actual technique(s) above.</p>';
- return '<div class="card"><h2>3. Anaesthetic Notes</h2><div class="an-note"><div class="an-quick"><span class="sub">'+esc(s.tech.length?s.tech.join(' + '):'Select technique')+'</span><button class="iconbtn" data-anquick="1">Review &amp; copy ›</button></div>'+
+ return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note"><div class="an-quick"><span class="sub">'+esc(s.tech.length?s.tech.join(' + '):'Select technique')+'</span><button class="iconbtn" data-anquick="1">Review &amp; copy ›</button></div>'+
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
  '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p></div>'+
  anSection("case","Case, times & team",(anCount("case")+anCount("times")+anCount("staff"))+" fields entered",'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
@@ -8136,6 +8137,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search."],
   ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
   ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
   ["2.260","Sedation – MAC: technique tiles reordered so the propofol options sit together — Propofol, TCI, PCA propofol, Ketofol, then Ketamine, Dexmed, Remi, Midazolam, Compare, Safety."],
@@ -8440,7 +8442,7 @@ const CHANGES_ALL = [["2.103.1", "Share message with selling points, link previe
 const ABOUT_GROUPS = [["In theatre", [["Emergencies","crisis cards","emerg","emerg",'data-go="g-emerg"'],["Block finder","operation site, nerves, myotomes, joints","spinal","spinal",'data-open="1. Block finder" data-g="regional" data-tab="finder"'],
     ["LA dose calculator","running total, mixed drugs","spinal","spinal",'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'],["Dermatomes","block height, 3D","spinal","spinal",'data-open="7. Dermatomes & block height" data-g="regional" data-tab="neuraxial"'],
     ["Anaesthesia timer","start, pause, keep screen on","capno","airway",'data-tmr="toggle"']]],
-  ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="2. Anaesthetic plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
+  ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="2. Plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
     ["Print: paeds","one A4 plan","paeds","paeds",'data-go="print-paeds"'],["Print: transplant","kidney recipient","tx","tx",'data-go="print-tx"']]],
   ["Make it yours", [["Quick tiles","home screen","capno","airway",'data-go="quick"'],["Customise","tiles, colours, 3D","sliders","airway",'data-go="settings"'],["Values sheet","your review ticks","values","values",'data-go="values"']]]];
 const ABOUT_LINKS = ABOUT_GROUPS.flatMap(g => g[1]);
@@ -8704,7 +8706,7 @@ const GROUPS = [
  {id:"emerg", name:"Emergencies", sub:"Adult & obstetric · Paeds — crisis steps with doses", tabKey:"emTab", tabs:[
    {id:"adult", label:"Adult / Obstetric", input:()=>ptiles([ptile("aw","Weight","kg",30,200,1)]), cards:EMERG_ADULT, see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also"},
    {id:"paeds", label:"Paeds", input:()=>pInputs(), cards:EMERG_PAEDS, see:[["paeds-post-im-doses-no-iv-access","No IV access: IM doses"]], seeLabel:"Also"}], cards:[]},
- {id:"premed", name:"Pre-op", sub:"Assess · Prepare · Plan & notes", tabKey:"pmTab", tabs:[
+ {id:"premed", name:"Pre-op", sub:"Assess · Prepare · Documentation", tabKey:"pmTab", tabs:[
    {id:"assess", label:"Assess", input:()=>gaInputs(), top:()=>preSummary(), hint:"Examine → score → decide. The summary bar collects the scores to copy.",
     cards:["§Examine","1. Airway assessment & plan",["Echo report: what matters","2. Echo report: what matters"],
       "§Score",["Functional capacity (METs / DASI)","3. Functional capacity (METs / DASI)"],["Cardiac risk (RCRI)","4. Cardiac risk (RCRI)"],["Lung risk (ARISCAT)","5. Lung risk (ARISCAT)"],["OSA screen (STOP-BANG)","6. OSA screen (STOP-BANG)"],["Frailty (Clinical Frailty Scale)","7. Frailty (CFS)"],["ASA physical status","8. ASA physical status"],
@@ -8715,9 +8717,9 @@ const GROUPS = [
     see:[["regional-safety-anticoagulants","Neuraxial / deep-block anticoagulant timing"]],
     cards:["§Medications","1. Regular drugs: stop or continue","2. Anticoagulants & antiplatelets","3. Diabetes: day-of-surgery plan","4. Steroid cover",
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
-   {id:"consent", label:"Plan & notes", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
+   {id:"consent", label:"Documentation", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
     see:[["premed-assess-airway-assessment-and-plan","Airway assessment"]],
-    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Anaesthetic plan & consent"],"3. Anaesthetic Notes"], links:[]}], cards:[]},
+    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
@@ -8788,7 +8790,7 @@ const GROUPS = [
     links:[["Cyanotic heart disease / Fallot spell","paeds","Fallot spell"],["Laryngospasm","paeds","Laryngospasm"]]}], cards:[]},
  {id:"obs", name:"Obstetric", sub:"Labour · Caesarean · After delivery", tabKey:"obTab", tabs:[
    {id:"labour", label:"Labour", hint:"Epidural, in the order you do it.",
-    top:()=>`<button class="homebtn" data-open="2. Anaesthetic plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Plan &amp; notes ›</button>`,
+    top:()=>`<button class="homebtn" data-open="2. Plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Documentation ›</button>`,
     cards:["1. Start: test, bolus & loading","2. Maintain: infusion recipes",["Maintain: pump settings","3. Maintain: pump settings"],["Top-up: breakthrough pain","4. Top-up: breakthrough pain"],["Problem: accidental dural puncture","5. Problem: accidental dural puncture"],["Problems: catheter troubleshooting","6. Problem: catheter troubleshooting"],["No epidural: IV PCA","7. No epidural: IV PCA"]],
     links:[["High / total spinal","adult","High block"],["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"lscs", label:"Caesarean", hint:"Pick your route: A spinal · B epidural top-up · C dural puncture catheter · GA (below) · D uterotonics.", seeLabel:"If GA",
@@ -8815,7 +8817,7 @@ const GROUPS = [
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
 const SEARCH_EXTRA = {
   "regional-neuraxial-bromage-score":"bromage motor block leg weakness score epidural spinal",
-  "premed-plan-anaesthetic-notes":"anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
+  "premed-plan-anaesthetic-notes":"anaesthetic notes intra-op note intraoperative note anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
   "paeds-intra-analgesia":"paediatric analgesia pain paracetamol ibuprofen parecoxib ketorolac fentanyl morphine remifentanil ketamine dexmedetomidine clonidine",
   "paeds-intra-drugs":"paediatric intraoperative drugs TXA tranexamic acid steroids calcium gluconate chloride omeprazole furosemide salbutamol albumin hypertonic saline mannitol potassium kcl insulin adenosine bicarbonate paeds",   // keyed by stable card id
   "regional-safety-la-dose-calculator":"combined total la mixture lignocaine plus ropivacaine levobupivacaine bupivacaine toxicity additive skin infiltration",
@@ -8842,7 +8844,7 @@ const SEARCH_EXTRA = {
   "paeds-intra-blood-products":"gsh group and screen paeds paediatric neonate transfusion blood red cells prbc packed cells platelets ffp cryo cryoprecipitate trigger threshold hb irradiated cmv negative paedipack taco trali hyperkalaemia jehovah blood volume allowable blood loss EBV ABL",
   "premed-assess-echo-report-what-matters":"echo echocardiogram tte report ejection fraction ef lvef diastolic e/e aortic stenosis mitral stenosis regurgitation ava mva pulmonary hypertension pasp trv tapse hocm lvot sam rwma pericardial effusion tamponade pfo asd thrombus prosthetic valve ivc valve",
   "ga-post-reversal":"reversal sugammadex neostigmine glycopyrrolate re-paralysis reparalysis re-administration redose rocuronium vecuronium waiting time after sugammadex tof train-of-four train of four adult",
-  "premed-plan-anaesthetic-plan-and-consent":"consent explanation note labour epidural husband dural puncture headache haematoma abscess paralysis documentation risks explained anaesthesia general spinal epidural nerve block sedation high risk cardiac parents",
+  "premed-plan-anaesthetic-plan-and-consent":"anaesthetic plan plan & consent consent explanation note labour epidural husband dural puncture headache haematoma abscess paralysis documentation risks explained anaesthesia general spinal epidural nerve block sedation high risk cardiac parents",
   "premed-assess-asa-physical-status":"pre-op preop assessment risk asa grade physical status classification",
   "premed-assess-functional-capacity-mets-dasi":"pre-op preop assessment risk mets met functional capacity dasi duke activity stairs exercise tolerance",
   "premed-assess-cardiac-risk-rcri":"pre-op preop assessment risk rcri revised cardiac risk index lee cardiac mace",
@@ -9028,7 +9030,7 @@ const CARD_IDS = {
   "7. Pacemaker / ICD":"premed-prepare-pacemaker-icd",
   "Anaesthetic plan & consent":"premed-plan-anaesthetic-plan-and-consent",
   "1. Pre-op note":"premed-plan-premed-note",
-  "3. Anaesthetic Notes":"premed-plan-anaesthetic-notes",
+  "3. Intra-op note":"premed-plan-anaesthetic-notes",
   "2. Induction drugs & relaxants":"ga-ind-induction-drugs",
   "3. RSI":"ga-ind-rsi",
   "1. Tube & airway kit":"ga-ind-tube-and-airway-kit",
@@ -9411,7 +9413,7 @@ addEventListener("pointerdown", e => { LASTEL = e.target; }, true); addEventList
 function renderNow(){
   let h = (location.hash||"#home").slice(1);
   // Preserve old standalone links while using the registered card and standard navigation.
-  if(h==="anaesthetic-notes"){history.replaceState(null,"","#g-premed");h="g-premed";S.pmTab="consent";S.open="3. Anaesthetic Notes";S.scrollTo=true;}
+  if(h==="anaesthetic-notes"){history.replaceState(null,"","#g-premed");h="g-premed";S.pmTab="consent";S.open="3. Intra-op note";S.scrollTo=true;}
   if (h==="ett"||h==="g-airway") h="g-ga"; if (h==="spinal"||h==="g-spinal") h="g-regional";
   let html;
   if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
@@ -9435,7 +9437,7 @@ function renderNow(){
   tickerInit();
   restoredAt = performance.now();
   if (isWide() && S.openSet) S.openSet.forEach(t => { const d = app.querySelector(`details[data-t="${CSS.escape(t)}"]`); if (d) d.open = true; });
-  if (S.open && !app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`)){ const l = keyLabel(S.open); if (l) S.open = l; }   // v2.207: a link may name the card key
+  if (S.open && !app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`)){ const l = keyLabel(S.open); if (l) S.open = l; else { const g0 = app.dataset.group, oid = g0 && OLD_LABELS[g0 + "|" + S.open], oe = oid && findEntry(oid, g0); if (oe) S.open = oe.label; } }   // v2.263: an old card name still opens the renamed card   // v2.207: a link may name the card key
   if (S.open){ const d = app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`); if (d){ d.open = true; if (S.scrollTo){ d.scrollIntoView({block:"start"}); }
     if (S.anchor){ const a = d.querySelector(`[data-anchor="${S.anchor}"]`); if (a) a.scrollIntoView({block:"start"}); } } }
   S.anchor = null;
