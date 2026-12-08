@@ -321,6 +321,13 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.264 (draft): Post-op note */
+.ponc .ponh{margin:var(--s3) 0 var(--s1)}.ponc .ponans{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;min-height:30px}.ponc .ponans .ba{font-size:1.25rem;font-weight:700}
+.ponc .ponok{color:var(--ok-ink,#1b7a3a);font-weight:600;font-size:.875rem}.ponc .ponno{color:var(--danger-ink);font-weight:600;font-size:.875rem}
+.ponc .ponchips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s1) 0}.ponc .ponchips .txci{flex:0 1 auto;min-height:44px;border-radius:999px;padding:6px 12px;font-size:.875rem}
+.ponc .pondoc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:var(--s3) 0 var(--s2)}
+.ponc .poncopy{min-height:44px;min-width:110px;padding:0 16px;border-radius:10px;border:1.5px solid var(--gc);background:var(--card);color:var(--gc);font-weight:700;font-size:.9375rem;cursor:pointer}.ponc .poncopy:disabled{opacity:.45;cursor:default}
+.ponc .ponpre{white-space:pre-wrap;font-family:inherit;font-size:.8125rem;line-height:1.45;margin:0;padding:10px;border:1px dashed var(--line);border-radius:10px}
 /* v2.262 (draft): Bromage score card */
 .brom .bmans{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:var(--s2) 0 0;min-height:30px}.brom .bmans .ba{font-size:1.25rem;font-weight:700;color:var(--ink)}
 .brom .bmsub,.brom .bmlr{font-size:.875rem;color:var(--muted)}.brom .bmsub,.brom .bmlr{flex-basis:100%}
@@ -1228,7 +1235,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.263.1";
+const APP_VERSION = "2.264.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7353,6 +7360,52 @@ gaCards.home = () => `<div class="card"><h2>Discharge home (daycare)</h2>${disDr
   <h3>After a peripheral nerve block</h3><ul><li>May go home with a numb limb if protected: sling (arm) or crutches / no weight-bearing (leg)</li>
   <li>Written limb-care advice; start oral analgesia <b>before</b> the block wears off (usually 12–24 h)</li></ul>
   ${REDFLAGS}${src("Chung PADSS 1995; Association of Anaesthetists / BADS day-case guideline 2019 · latest available, checked Nov 2026")}</div>`;
+/* v2.264 (owner mock A, 9 Dec 2026): Post-op note — builds a copy-ready note only from General › Post-op cards 4 (Discharge from recovery) and 5 (Discharge home).
+   Scores are shared with those cards (S.sc.ald / S.sc.pad); ticks in S.sc.ponr / S.sc.ponh; times in S.ponT. No new criteria. */
+const PONOTE_CHECKED = true;   // checked by author 9 Dec 2026;
+const PON_R = [["air","Airway, reflexes","Airway clear, protective reflexes back"],["pp","Pain / PONV ok","Pain and PONV controlled"],
+  ["op","≥ 30 min after IV opioid · ≥ 15 min after antiemetic / sedative","Observed ≥ 30 min after last IV opioid; ≥ 15 min after last antiemetic / sedative"],
+  ["tmp","Temp > 36 °C","Temperature > 36 °C"],["bl","No bleeding · drains, urine checked","No active bleeding; drains and urine output checked"],
+  ["ins","Instructions written","Post-op instructions written (analgesia, O₂, fluids, monitoring)"]];
+const PON_RS = [["blk","Block regressing · level documented","Block regressing: sensory level falling, some leg movement (Bromage ≤ 2) before ward; documented level"],["hyp","Hypotension resolved","Hypotension resolved"]];
+const PON_H = [["esc","Escort + adult at home 24 h","Responsible adult to escort home, and an adult at home for 24 h"],
+  ["adv","24-h advice: no driving, machinery, alcohol…","24 h: no driving, machinery, alcohol, cooking alone, or legal / financial decisions"],
+  ["wr","Written + analgesia + wound care","Written instructions, analgesia supplied with dosing, wound care"],["con","Contact number + follow-up","24-h contact number and follow-up plan"]];
+const PON_HS = [["sp","After spinal: full sensation, motor; walks","After spinal: Full sensation and motor function back; walks unaided"],
+  ["nb","After nerve block: limb protected, advice, oral analgesia first","After a peripheral nerve block: May go home with a numb limb if protected: sling (arm) or crutches / no weight-bearing (leg) · Written limb-care advice; start oral analgesia before the block wears off (usually 12–24 h)"]];
+const ponNow = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+function ponStage(id, items){ const st = S.sc[id] || {}, done = items.every(([k]) => st[k] !== undefined), total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0),
+  zero = items.some(([k]) => st[k] === 0), any = items.some(([k]) => st[k] !== undefined); return {st, done, total, any, pass: done && total >= 9 && !zero}; }
+const ponTicked = (id, list) => list.filter(([k]) => (S.sc[id] || {})[k] === 1);
+function ponStamp(){ S.ponT = S.ponT || {}; const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS);
+  if (r.pass && !S.ponT.r) S.ponT.r = ponNow(); if (!r.pass) S.ponT.r = null; if (h.pass && !S.ponT.h) S.ponT.h = ponNow(); if (!h.pass) S.ponT.h = null; }
+function ponText(){ ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), L = ["Post-op note"], bm = v => v === "" || v == null ? "–" : v;
+  const items = (st, list) => list.map(([k, l]) => `${l.replace(/ \(.*\)$/, "")} ${st[k] ?? "–"}`).join(" · ");
+  const sc = (s, name, okt) => !s.done ? `${name} ${s.total}/10 so far (not all rows scored)` : s.pass ? `${name} ${s.total}/10 — ${okt} (≥ 9, no zero)` : `${name} ${s.total}/10 — not yet (needs ≥ 9 with no zero)`;
+  const rT = ponTicked("ponr", PON_R), rS = ponTicked("ponr", PON_RS), hT = ponTicked("ponh", PON_H), hS = ponTicked("ponh", PON_HS);
+  if (r.any || rT.length || rS.length){ L.push(`Leaving recovery${S.ponT.r ? " " + S.ponT.r : ""}`); if (r.any){ L.push(sc(r, "Modified Aldrete", "ready to leave recovery")); L.push(" " + items(r.st, ALDRETE)); }
+    if (rT.length) L.push("Checked: " + rT.map(x => x[2]).join(" · "));
+    if (rS.length || S.bmL || S.bmR) L.push("After spinal / epidural: " + [...rS.map(x => x[2]), (S.bmL || S.bmR) ? `Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)}` : ""].filter(Boolean).join(" · ")); }
+  if (h.any || hT.length || hS.length){ L.push(`Going home${S.ponT.h ? " " + S.ponT.h : ""}`); if (h.any){ L.push(sc(h, "PADSS", "fit to go home")); L.push(" " + items(h.st, PADSS)); }
+    if (hT.length) L.push("Checked: " + hT.map(x => x[2]).join(" · ")); if (hS.length) L.push(hS.map(x => x[2]).join(" · ")); }
+  if ((S.sc.ponh || {}).rf === 1 || (S.sc.ponr || {}).rf === 1) L.push("No red flags (do-not-discharge list checked)");
+  return L.join("\n"); }
+gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), txt = ponText(), n = txt.split("\n").length - 1;
+  const ans = (s, name, okt, t) => `<div class="ponans"><b class="ba">${name} ${s.any ? s.total : "–"} / 10</b> <span class="${s.pass ? "ponok" : s.done ? "ponno" : "sub"}">${s.pass ? `✓ ${okt}${t ? " · " + t : ""}` : s.done ? "Not yet — needs ≥ 9, no zero" : s.any ? "Tap every row" : "Not scored"}</span></div>`;
+  const chips = (id, list) => `<div class="ponchips">${list.map(([k, l]) => tog(id, k, l)).join("")}</div>`;
+  return `<div class="card"><h2>4. Post-op note</h2><div class="ponc">${PONOTE_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Post-op note not yet checked. Built only from Post-op cards 4 and 5.</div>`}
+  <h3 class="ponh">Leaving recovery</h3>${ans(r, "Aldrete", "Ready", S.ponT.r)}
+  <details class="ndet"${r.any && !r.done ? " open" : ""}><summary>Score rows (5) · modified Aldrete</summary>${scorer("ald", ALDRETE, 9, "Ready to leave recovery")}</details>
+  ${chips("ponr", PON_R)}
+  <details class="ndet"${ponTicked("ponr", PON_RS).length ? " open" : ""}><summary>After spinal / epidural${S.bmL || S.bmR ? ` · Bromage L ${S.bmL || "–"} R ${S.bmR || "–"}` : ""}</summary>${chips("ponr", PON_RS)}<p class="sub">Bromage scores come from the Bromage score card. ${gLinkId("regional-neuraxial-bromage-score", "Bromage score")}</p></details>
+  <h3 class="ponh">Going home (daycare)</h3>${ans(h, "PADSS", "Fit to go", S.ponT.h)}
+  <details class="ndet"${h.any && !h.done ? " open" : ""}><summary>Score rows (5) · PADSS</summary>${scorer("pad", PADSS, 9, "Fit to go home")}</details>
+  ${chips("ponh", PON_H)}
+  <details class="ndet"${ponTicked("ponh", PON_HS).length ? " open" : ""}><summary>After spinal / nerve block</summary>${chips("ponh", PON_HS)}<p class="sub">Voiding before home only if high risk — see ${gLinkId("ga-post-discharge-home-daycare", "Discharge home (daycare)")}</p></details>
+  <details class="ndet"><summary>Do not discharge — red flags${(S.sc.ponh || {}).rf === 1 ? " · none ✓" : ""}</summary>${REDFLAGS}${chips("ponh", [["rf","None of these","No red flags"]])}</details>
+  <div class="pondoc"><span class="sub">${n ? `Note ready · ${n} line${n > 1 ? "s" : ""}` : "Score or tick something to start the note"}</span><button class="poncopy" data-poncopy="1"${n ? "" : " disabled"}>Copy note</button></div>
+  <details class="ndet"><summary>Preview note</summary><pre class="ponpre">${esc(txt)}</pre></details></div>
+  ${src("Built from General › Post-op: Discharge from recovery (Aldrete 1995; ASA PACU 2013) and Discharge home (Chung PADSS 1995; Association of Anaesthetists / BADS day case 2019)")}</div>`; };
 pCards.disch = () => { const w = W();
   return `<div class="card"><h2>Paeds discharge</h2>${disDraft()}
   <h3>Leaving recovery: modified Aldrete</h3>${scorer("pald", ALDRETE, 9, "Ready to leave recovery")}
@@ -7588,6 +7641,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Anaphylaxis: IV adrenaline moderate 1–2, life-threatening 4–10 mcg/kg; IM age bands 150 / 300 / 500 mcg; crystalloid 20 mL/kg (RCUK as note). Laryngospasm propofol 1–2 mg/kg; bronchospasm adrenaline 0.5–1 mcg/kg; emergence delirium adds propofol 0.5–1, midazolam 0.02–0.1, ketamine 0.5–1 mg/kg",
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
+VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
 VGROUPS.find(g => g[0]==="General")[1].push(["Anaesthetic Notes", "27 Nov 2026", ["Narrative documentation of actual observations and doses; MOH Malaysia PRP-BOR-38/A (2024), pages 2–3 and Appendix A; MAC-specific fields are proposed extensions. No dose recommendations."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal fluid management", "27 Nov 2026", ["Existing NICU prescription takes priority; confirmed patient values, elapsed hours and selected calculation weight required. Local birth-weight table and MOH 2025 neonatal day-specific references kept separate. No routine neonatal fasting deficit or universal fluid composition. GIR = sum(IV glucose % × mL/h)/(6 × selected kg); enteral intake excluded from IV GIR but included in total planned intake. Missing inputs suppress affected results."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal age inputs", "22 Nov 2026", [
@@ -7879,7 +7933,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8138,6 +8192,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.264","Pre-op › Documentation: new 4. Post-op note — Aldrete for leaving recovery, PADSS for going home, tick the checks, copy one note (checked)"],
   ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search. The tab buttons size to their words so \"Documentation\" fits on small phones."],
   ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
   ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
@@ -8720,7 +8775,7 @@ const GROUPS = [
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
    {id:"consent", label:"Documentation", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
     see:[["premed-assess-airway-assessment-and-plan","Airway assessment"]],
-    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
+    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note","4. Post-op note"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
@@ -8817,6 +8872,7 @@ const GROUPS = [
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
 const SEARCH_EXTRA = {
+  "premed-plan-post-op-note":"post-op note postop note post anaesthetic note recovery discharge daycare discharge home aldrete padss documentation copy",
   "regional-neuraxial-bromage-score":"bromage motor block leg weakness score epidural spinal",
   "premed-plan-anaesthetic-notes":"anaesthetic notes intra-op note intraoperative note anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
   "paeds-intra-analgesia":"paediatric analgesia pain paracetamol ibuprofen parecoxib ketorolac fentanyl morphine remifentanil ketamine dexmedetomidine clonidine",
@@ -9032,6 +9088,7 @@ const CARD_IDS = {
   "Anaesthetic plan & consent":"premed-plan-anaesthetic-plan-and-consent",
   "1. Pre-op note":"premed-plan-premed-note",
   "3. Intra-op note":"premed-plan-anaesthetic-notes",
+  "4. Post-op note":"premed-plan-post-op-note",
   "2. Induction drugs & relaxants":"ga-ind-induction-drugs",
   "3. RSI":"ga-ind-rsi",
   "1. Tube & airway kit":"ga-ind-tube-and-airway-kit",
@@ -9257,7 +9314,7 @@ const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
@@ -9673,6 +9730,8 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
+  if (d.poncopy){ const t = ponText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy note"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.bromcopy){ const t = bromLine(), ln = b.parentNode.querySelector(".bmline"); if (ln) ln.textContent = t; const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.copy!==undefined){ const t = d.copy; const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
