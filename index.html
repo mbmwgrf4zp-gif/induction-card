@@ -320,6 +320,30 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.262 (draft): Bromage score card */
+.brom .bmans{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:var(--s2) 0 0;min-height:30px}.brom .bmans .ba{font-size:1.25rem;font-weight:700;color:var(--ink)}
+.brom .bmsub,.brom .bmlr{font-size:.875rem;color:var(--muted)}.brom .bmsub,.brom .bmlr{flex-basis:100%}
+.brom .bmfig{position:relative;max-width:440px;margin:var(--s1) 0 0;--bm-bed1:#e9edee;--bm-bed2:#cfd6d8}.brom svg.bmleg{display:block;width:100%;height:auto}
+.brom .bmbedl{stroke:#aab4b7;stroke-width:1.5}.brom .bmsh{fill:rgba(0,0,0,.16)}
+.brom .bmskin path{fill:url(#bmskin);stroke:#8a5640;stroke-width:1}.brom .bmskin .bmkj{fill:#e2ad8a}.brom .bmskin .bmhi{fill:none;stroke:rgba(255,240,228,.75);stroke-width:2;stroke-linecap:round}
+.brom .bmskin .bmcalf{fill:none;stroke:rgba(110,60,40,.45);stroke-width:1.6;stroke-linecap:round}.brom .bmskin .bmscr{fill:url(#bmscrub);stroke:#4b6378}.brom .bmhipb{stroke:#4b6378;stroke-width:1}
+.brom .bmghost path{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.brom .bmj{fill:#fff;stroke:#1b2427;stroke-width:1.5}.brom .bmj.on{fill:#2e9d57}
+.brom .bmtag{position:absolute;transform:translate(-50%,-190%);font-size:.8125rem;font-weight:600;line-height:1;padding:3px 6px;border-radius:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);pointer-events:none;white-space:nowrap}
+.brom .bmkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;color:var(--muted);margin:2px 0 var(--s2);min-height:20px}.brom .bmkey span{display:inline-flex;align-items:center;gap:5px}
+.brom .bmk{display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid #1b2427}.brom .bmk.on{background:#2e9d57}.brom .bmk.gh{border-radius:3px;background:none;border:1.2px dashed var(--muted)}
+.brom .bmq{font-size:1rem;font-weight:600;margin:var(--s2) 0 var(--s1)}
+.brom .bmopts{display:flex;flex-direction:column;gap:8px}
+.brom .bmopts button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.brom .bmopts button b{display:block;font-size:1rem;font-weight:600}.brom .bmopts button small{display:block;font-size:.8125rem;color:var(--muted)}
+.brom .bmopts .bmn{flex:none;width:36px;height:36px;border-radius:8px;border:1.5px solid var(--gc);color:var(--gc);display:grid;place-items:center;font-size:1.0625rem;font-weight:700}
+.brom .bmopts button[aria-pressed="true"]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,var(--card))}.brom .bmopts button[aria-pressed="true"] .bmn{background:var(--gc);color:var(--card)}
+.brom .bmopts button:focus-visible{outline:2px solid var(--gc);outline-offset:2px}
+.brom .bmdoc{display:flex;align-items:center;gap:10px;margin:var(--s2) 0;padding:6px 6px 6px 12px;border:1px dashed var(--line);border-radius:10px;font-size:.875rem}.brom .bmline{flex:1;min-width:0}
+.brom .bmcopy{min-height:44px;min-width:72px;padding:0 14px;border-radius:10px;border:1.5px solid var(--gc);background:var(--card);color:var(--gc);font-weight:700;font-size:.9375rem;cursor:pointer}
+.brom .bmred{padding:var(--s2) var(--s3);border-radius:10px;margin:var(--s2) 0;font-size:.875rem}.brom .bmred ul{margin:4px 0;padding-left:18px}.brom .bmred p{margin:4px 0 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brom .bmfig{--bm-bed1:#33403f;--bm-bed2:#222b2c}}
+:root[data-theme="dark"] .brom .bmfig{--bm-bed1:#33403f;--bm-bed2:#222b2c}
 .unv{background:var(--unv-bg);color:var(--unv-ink);border:1px dashed var(--line)}
 .unv b{letter-spacing:.03em}
 
@@ -1203,8 +1227,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.261.0";
-const APP_DATE = "6 Dec 2026";
+const APP_VERSION = "2.262.1";
+const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -7175,6 +7199,7 @@ function dermCard(){
   <h3>Bromage score (motor block)</h3>
   <table><tr><td class="hl">0</td><td>Full movement of legs and feet</td></tr><tr><td class="hl">1</td><td>Cannot raise extended leg; can move knees and feet</td></tr>
   <tr><td class="hl">2</td><td>Cannot raise leg or flex knee; can move feet</td></tr><tr><td class="hl">3</td><td>Cannot move legs or feet (complete)</td></tr></table>
+  <p><button class="rellink" data-id="regional-neuraxial-bromage-score">Bromage score: tap-to-score ›</button></p>
   <p class="sub">Tap the body to pick a level.</p> <details class="ndet"><summary>About the diagram</summary> <p class="sub">Schematic diagram: band shapes are simplified; dots are the ASIA key sensory points (patient's right on the left of each figure).</p></details>
   ${src("ASIA/ISNCSCI 2019; Bromage 1965; Miller's Anesthesia; OAA.")}`;
 }
@@ -7196,6 +7221,88 @@ function dermAnimate(a){
     if (i === lv.length - 1 && lines.length) setLine(finalY); }, Math.round(step * (i + 1))));
 }
 raCards.derm = () => `<div class="card"><h2>Dermatomes &amp; block height</h2>${dermCard()}</div>`;
+/* v2.262 (draft, owner brief 9 Dec 2026): Bromage score card — one builder, listed in Regional › Neuraxial and Obstetric › After delivery.
+   Grade words and 0 / 33 / 66 / 100 % from Bromage 1965 (Acta Anaesth Scand Suppl XVI, Fig. 3, p60–61). The paper labels them IV–I (I = complete);
+   0–3 here is the usual modern order (owner choice 9 Dec 2026, draft until a source is given). No straight-leg-raise test (not in the paper). */
+const BROMAGE_CHECKED = true;   // checked by author 9 Dec 2026;
+const BROM_G = [[0,"None",0,"Bends knee and foot fully","Full flexion of knees and feet"],[1,"Partial",33,"Just moves the knee","Just able to move knees"],
+  [2,"Almost complete",66,"Moves the foot only","Able to move feet only"],[3,"Complete",100,"No knee or foot movement","Unable to move feet or knees"]];
+const BROM_POSE = [[-38,80,30],[-10,22,-12],[0,0,28],[0,0,0]];          // hip, knee, ankle angles (degrees); before any score: pose 3
+const BROM_MOVES = [{k:1,a:1},{k:1,a:1},{k:0,a:1},{k:0,a:0}];          // knee / ankle can move (grade II "feet only" → a less dense block also moves the feet)
+const BROM = {prev: null};
+const bromLegName = l => l === "R" ? "right" : "left";
+const bromJoints = ([a1, a2]) => { const r = Math.PI/180, hx = 60, hy = 118, kx = hx + 110*Math.cos(a1*r), ky = hy + 110*Math.sin(a1*r);
+  return {knee: [kx, ky], ankle: [kx + 105*Math.cos((a1+a2)*r), ky + 105*Math.sin((a1+a2)*r)]}; };
+const BROM_PATH = {thigh:"M0,-18 C30,-22 70,-19 110,-11 L112,10 C80,14 40,21 0,19 Z", shin:"M-2,-11 C30,-10 70,-7 105,-6 L105,6 C82,7 52,17 22,15 C8,14 0,12 -2,10 Z",
+  foot:"M-7,-5 C-6,-20 -3,-32 1,-44 C4,-49 11,-48 13,-41 C14,-28 13,-13 12,2 C12,10 4,14 -5,10 C-9,8 -9,0 -7,-5 Z"};
+function bromLeg(n){
+  const g = n === "" || n == null ? 3 : +n, [a1, a2, a3] = BROM_POSE[g], mv = n === "" || n == null ? {k:0,a:0} : BROM_MOVES[g], j = bromJoints([a1, a2]);
+  const rx = g === 0 ? 70 : g === 1 ? 60 : 125;
+  const ghost = g <= 1 ? `<g class="bmghost" transform="translate(60 118)"><path d="${BROM_PATH.thigh}"/><g transform="translate(110 0)"><path d="${BROM_PATH.shin}"/><g transform="translate(105 0)"><path d="${BROM_PATH.foot}"/></g></g></g>`
+    : g === 2 ? `<g class="bmghost" transform="translate(60 118) translate(110 0) translate(105 0) rotate(-12)"><path d="${BROM_PATH.foot}"/></g>` : "";
+  const dot = (k, [x, y], on) => `<circle class="bmj ${on ? "on" : ""}" data-j="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"/>`;
+  const pct = ([x, y]) => `left:${(x/340*100).toFixed(2)}%;top:${((y+34)/196*100).toFixed(2)}%`;
+  return `<div class="bmfig"><svg class="bmleg" viewBox="0 -34 340 196" width="100%" role="img" aria-label="Leg drawing: ${g === 3 && (n === "" || n == null) ? "not scored" : "Bromage " + g}" data-pose="${[a1,a2,a3].join(",")}">
+  <defs><linearGradient id="bmbed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bm-bed1)"/><stop offset="1" stop-color="var(--bm-bed2)"/></linearGradient>
+  <linearGradient id="bmskin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3cdb0"/><stop offset=".55" stop-color="#e2ad8a"/><stop offset="1" stop-color="#b47657"/></linearGradient>
+  <linearGradient id="bmscrub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa6bd"/><stop offset="1" stop-color="#5d7891"/></linearGradient>
+  <radialGradient id="bmpat"><stop offset="0" stop-color="#f6d9c3"/><stop offset="1" stop-color="#d9a17f"/></radialGradient></defs>
+  <rect x="0" y="137" width="340" height="25" fill="url(#bmbed)"/><line x1="0" y1="137" x2="340" y2="137" class="bmbedl"/>
+  <ellipse data-k="sh" cx="185" cy="138" rx="${rx}" ry="4" class="bmsh"/>
+  ${ghost}
+  <g class="bmskin" data-k="hip" transform="translate(60 118) rotate(${a1})"><path d="${BROM_PATH.thigh}"/><path class="bmhi" d="M8,-17 C40,-20 75,-17 106,-10"/>
+   <path class="bmscr" d="M-2,-19 C14,-21 28,-21 40,-20 L40,19 C28,20 14,20 -2,19 Z"/>
+   <g data-k="knee" transform="translate(110 0) rotate(${a2})"><circle r="11" class="bmkj"/><path d="${BROM_PATH.shin}"/><path class="bmhi" d="M2,-10 C35,-9 70,-7 100,-5"/><path class="bmcalf" d="M24,14 C50,15 78,8 100,6"/>
+    <ellipse cx="-1" cy="-9" rx="7" ry="5" fill="url(#bmpat)"/>
+    <g data-k="ankle" transform="translate(105 0) rotate(${a3})"><path d="${BROM_PATH.foot}"/></g></g></g>
+  <ellipse cx="18" cy="114" rx="52" ry="25" fill="url(#bmscrub)" class="bmhipb"/>
+  ${dot("knee", j.knee, mv.k)}${dot("ankle", j.ankle, mv.a)}</svg>
+  <span class="bmtag" data-t="knee" style="${pct(j.knee)}">Knee</span><span class="bmtag" data-t="ankle" style="${pct(j.ankle)}">Ankle</span></div>
+  <p class="bmkey"><span><i class="bmk on"></i>Moves</span><span><i class="bmk"></i>Blocked</span>${ghost ? `<span><i class="bmk gh"></i>Start position</span>` : ""}</p>`;
+}
+/* smooth slide between poses, same feel as lsyAnimate (420 ms ease-out); off with reduced motion */
+function bromAnimate(root){ const sv = (root || document).querySelector("svg.bmleg"); if (!sv){ BROM.prev = null; return; }
+  const to = sv.dataset.pose.split(",").map(Number), from = BROM.prev; BROM.prev = to;
+  if (!from || from.join() === to.join() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fig = sv.closest(".bmfig"), hip = sv.querySelector('[data-k="hip"]'), knee = sv.querySelector('[data-k="knee"]'), ank = sv.querySelector('[data-k="ankle"]');
+  const set = t => { const a = from.map((f, i) => f + (to[i] - f)*t), j = bromJoints(a);
+    hip.setAttribute("transform", `translate(60 118) rotate(${a[0]})`); knee.setAttribute("transform", `translate(110 0) rotate(${a[1]})`); ank.setAttribute("transform", `translate(105 0) rotate(${a[2]})`);
+    ["knee","ankle"].forEach(k => { const c = sv.querySelector(`[data-j="${k}"]`), [x, y] = j[k]; c.setAttribute("cx", x); c.setAttribute("cy", y);
+      const tg = fig.querySelector(`[data-t="${k}"]`); tg.style.left = (x/340*100) + "%"; tg.style.top = ((y+34)/196*100) + "%"; }); };
+  const t0 = performance.now(), D = 420; set(0);
+  const step = now => { const u = Math.min(1, (now - t0)/D), e = 1 - Math.pow(1 - u, 3); set(e); if (u < 1 && sv.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const bromNow = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+const bromLine = () => `Bromage (original) L ${S.bmL === "" || S.bmL == null ? "–" : S.bmL}, R ${S.bmR === "" || S.bmR == null ? "–" : S.bmR} at ${bromNow()}`;
+raCards.bromage = () => {
+  const leg = S.bmLeg === "R" ? "R" : "L", key = leg === "R" ? "bmR" : "bmL", cur = S[key] == null ? "" : String(S[key]), sc = v => v === "" || v == null ? "–" : v;
+  const g = cur === "" ? null : BROM_G[+cur];
+  return `<div class="card"><h2>Bromage score</h2><div class="brom">
+  ${BROMAGE_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Bromage score not yet checked. Words and % from Bromage 1965; 0–3 order is the usual modern numbering (the paper labels IV–I).</div>`}
+  ${vband("bmLeg", [["L", `Left leg · ${sc(S.bmL)}`], ["R", `Right leg · ${sc(S.bmR)}`]], "L")}
+  <div class="bmans" aria-live="polite">${g ? `<b class="ba">Bromage ${g[0]}</b> <span class="bmsub">${g[1]} (${g[2]}%) · ${bromLegName(leg)} leg</span>` : `<b class="ba">Bromage –</b> <span class="bmsub">${bromLegName(leg)} leg not scored</span>`}
+   <span class="bmlr">L ${sc(S.bmL)} · R ${sc(S.bmR)}</span></div>
+  ${bromLeg(cur)}
+  <p class="bmq">What's the most the ${bromLegName(leg)} leg can do?</p>
+  <div class="bmopts">${BROM_G.map(([n,, , act, det]) => `<button data-seg="${key}" data-val="${n}" aria-pressed="${cur === String(n)}"><span class="bmn">${n}</span><span><b>${act}</b><small>${det}</small></span></button>`).join("")}</div>
+  <div class="bmdoc"><span class="bmline">${bromLine()}</span><button class="bmcopy" data-bromcopy="1">Copy</button></div>
+  <details class="ndet"><summary>How to test</summary><ul>
+   <li>Patient lying flat. Test one leg at a time.</li>
+   <li>Ask them to bend the knee fully, sliding the heel up, and move the foot. Full flexion of knee and foot → 0.</li>
+   <li>If not, can they just move the knee? → 1.</li>
+   <li>If not, can they move the foot? → 2. Nothing → 3.</li>
+   <li>Record both legs and the time. Repeat at your unit's interval.</li></ul>
+   <p class="sub">Bromage 1965 graded the block 30–40 min after a single epidural dose, in patients with analgesia above T9 (sensory block to S5). He scored the grades 0, 33, 66 and 100% and labelled them IV (none) to I (complete).</p></details>
+  <div class="danger bmred"><b>Red flags — urgent review now, don't wait for it to wear off:</b>
+  <ul><li>New, increasing or one-sided leg weakness, or a dense motor block on a low-dose analgesic infusion</li>
+  <li>A block lasting longer than the drug should</li>
+  <li>Severe or increasing back pain, or tenderness at the insertion site</li>
+  <li>New bladder or bowel problems, or saddle numbness</li>
+  <li>Fever with back pain or new neurology (abscess)</li></ul>
+  <p><b>Do:</b> stop the infusion · examine (Bromage, sensory level) · senior anaesthetist now · <b>urgent MRI spine</b> · call neurosurgery at once if haematoma or abscess is suspected — recovery is best with decompression within 8 h · hold anticoagulants; check clotting and platelets.</p></div></div>
+  ${src("Bromage PR. Acta Anaesth Scand 1965; Suppl XVI: 55–69 (Fig. 3: grades and 0 / 33 / 66 / 100 %). Red flags: ASRA antithrombotic guideline (Horlocker et al., RAPM 2018); FPM / RCoA best practice in epidural analgesia in the hospital setting; RCoA NAP3 (2009).")}</div>`;
+};
 const dermLink = (lvl, label) => `<button class="dermlink" data-derm="${lvl}" data-open="7. Dermatomes &amp; block height" data-g="regional" data-tab="neuraxial">${label||`Aim ${lvl}`} → see dermatomes ›</button>`;
 
 /* ---------- DISCHARGE CRITERIA — DRAFT: Aldrete 1995, Chung PADSS 1995, AAGBI/BADS day case 2019, ASA PACU 2013 ---------- */
@@ -7300,6 +7407,7 @@ const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine
  ["Guideline updates Nov 2026","14 Nov 2026",["GLP-1: most continue; high risk → 24 h clear-liquid diet, adjust plan, consider holding; symptomatic → full stomach","PONV: 0 factors risk reduction ± 1 agent; 1–2 factors 2 agents; ≥ 3 factors 3–4 agents + TIVA; PDNV long-acting antiemetic"]]]],
  ["Regional",[["Spinal – non-obstetric (0.5% heavy)","",["Perineal/saddle S1–S5: 1.0–1.5 mL","TURP/urology T10: 2.0–2.5 mL","Inguinal hernia/lower abdo T10: 2.5–3.0 mL","Lower limb/hip/knee T10–T12: 2.5–3.0 mL","Height ≤150 → lower end; 151–165 → middle; >165 → upper end","Optional: fentanyl 10–25 mcg; morphine 0.1 mg (1 mg/mL) for hip/knee"]],
  ["Standard sources","",["LA max adult: lignocaine 3 mg/kg (200 mg), + adrenaline 7 mg/kg (500 mg), bupi/levobupi 2 mg/kg (150 mg), ropi 3 mg/kg (225 mg); LBW if BMI ≥ 30; paeds bupi 2.5 mg/kg","Calculator combines drugs as % of each maximum; amber > 80%, red > 100%","Block solution: bupi/levobupi 0.5% surgical, 0.25% analgesia","Volumes: ISB 10–15, SCB 20–25, axillary 20–25, femoral 15–20, fascia iliaca 30–40, PENG 20, adductor 10–20, popliteal 20–30, ESP 20–30/side, rectus sheath 10–15/side, TAP 15–20/side, serratus 20–30 mL","Epidural: test 3 mL lignocaine 2% + adrenaline; 0.1% + fentanyl 2 mcg/mL thoracic 4–10, lumbar 6–14 mL/h; bolus 3–5 mL","PDPH: caffeine ≤300 mg/day; blood patch 15–20 mL","Adjuncts: dexamethasone IV 0.1–0.15 mg/kg (4 mg perineural); dexmedetomidine / clonidine 0.5–1 mcg/kg; IT fentanyl 10–25 mcg; IT morphine 100–150 mcg"]],
+ ["Bromage score","9 Dec 2026",["Bromage 1965 Fig. 3: 0 None (0%) full flexion of knees and feet · 1 Partial (33%) just able to move knees · 2 Almost complete (66%) able to move feet only · 3 Complete (100%) unable to move feet or knees","Paper labels the grades IV–I (I = complete); 0–3 is the usual modern order","Red flags: same list as Epidural › complications (ASRA 2018, FPM / RCoA, NAP3)"]],
  ["Dermatomes","",["Key points: C6 thumb, C7 middle finger, C8 little finger, T4 nipple, T6 xiphisternum, T10 umbilicus, T12 inguinal ligament, L3 medial knee, L4 medial malleolus, L5 dorsum foot, S1 lateral heel, S4-5 perianal","Block height: LSCS T4; upper abdo T4–T6; lower abdo/hernia T8–T10; TURP/vaginal T10; testes T10; hip/knee T10–L1; foot/ankle L2; perineal S1–S5","Cold lost 1–2 segments above pinprick, above light touch; LSCS aim T4 (touch T5–T4)","Bromage 0–3 (0 full movement → 3 complete motor block)","Caudal (Armitage): 0.5 mL/kg ≈ L1, 1 mL/kg ≈ T10, 1.2 mL/kg ≈ T6"]],
  ["Guideline updates Nov 2026","14 Nov 2026",["PDPH: suspect ≤ 5 days; paracetamol + NSAID; caffeine first 24 h only; EBP 15–20 mL, never > 30 mL; no prophylactic EBP","Anticoagulants: low/high-dose wording; DOAC intervals individualised (72 h standard)"]]]],
  ["Paediatric",[["ETT (my paeds notes)","",["<1 kg 2.5; 1–2 kg 2.5–3.0 (gap in notes); >2 kg 3.0; >3.5 kg 3.5 (neonate 3–3.5) — all plain","4 months 4.0; 8 months 4.0–4.5; 1 y 4.5 plain",">1 y: plain age/4 + 4, cuffed age/4 + 3.5 (rounded down to 0.5); cuffed if > 5 kg","Infant > 5 kg cuffed size = plain − 0.5 (convention, NOT in your notes)","Depth: premature ~1 kg 7 cm, ~2 kg 8 cm; term 9 cm; 1–11 months 3 × ETT; 1 y 12 cm; then age/2 + 12","Nasal = oral + 2–3 cm; suction catheter 2 × ETT (Fr)","Laryngoscope: <5 kg Miller 0 / MAC 1; >5 kg curved; Glidescope 2/2.5 (8–9 y)"]],
@@ -7769,7 +7877,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8028,6 +8136,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
   ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
   ["2.260","Sedation – MAC: technique tiles reordered so the propofol options sit together — Propofol, TCI, PCA propofol, Ketofol, then Ketamine, Dexmed, Remi, Midazolam, Compare, Safety."],
   ["2.259","Sedation – MAC: dexmedetomidine infusion tile now shows the procedural-sedation range (0.2–1 mcg/kg/h, usual 0.6) with the MOH formulary ICU range beside it; new Ketamine technique — dissociative load, top-up, older-patient and analgesic doses in mg and mL, with contraindications and adjuncts from ACEP, RCEM and IAEM (checked)."],
@@ -8631,7 +8740,7 @@ const GROUPS = [
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"neuraxial", label:"Neuraxial", input:()=>gaInputs(), hint:"Spinal dose first; then epidural, CSE and problems.",
     see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"],["regional-safety-anticoagulants","Anticoagulant timing"]], seeLabel:"Safety",
-    cards:[["Spinal dose: non-obstetric","1. Spinal dose (non-obstetric)"],["Epidural (adult)","2. Epidural"],["CSE (combined spinal–epidural)","3. CSE"],["Adjuncts","4. Adjuncts"],["Failed or patchy block","5. Failed or patchy block"],["Post-dural puncture headache","6. Post-dural puncture headache"],["Dermatomes & block height","7. Dermatomes & block height"]],
+    cards:[["Spinal dose: non-obstetric","1. Spinal dose (non-obstetric)"],["Epidural (adult)","2. Epidural"],["CSE (combined spinal–epidural)","3. CSE"],["Adjuncts","4. Adjuncts"],["Failed or patchy block","5. Failed or patchy block"],["Post-dural puncture headache","6. Post-dural puncture headache"],["Dermatomes & block height","7. Dermatomes & block height"],["Bromage score","8. Bromage score"]],
     links:[["High / total spinal","adult","High / total spinal"],["Hypotension after spinal","adult","Hypotension"],["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"upper", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Upper", input:()=>gaInputs(), hint:"Shoulder → hand.", cards:[["Interscalene","1. Interscalene"],["Supraclavicular","2. Supraclavicular"],["Axillary","3. Axillary"],["Superficial cervical plexus","4. Superficial cervical plexus"],["Infraclavicular","5. Infraclavicular"],["Suprascapular","6. Suprascapular"],["Wrist block","7. Wrist block"],["Phrenic-sparing shoulder options","8. Phrenic-sparing shoulder options"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
@@ -8687,7 +8796,7 @@ const GROUPS = [
     cards:["0. Before theatre: aspiration prophylaxis","A1. Spinal: dose by height","A2. Spinal: IT morphine & fentanyl","A3. Spinal: phenylephrine","B. Epidural top-up for LSCS","C. Dural puncture catheter: LSCS dosing","D. Uterotonics at delivery"],
     links:[["Hypotension after spinal","adult","Hypotension after spinal"],["High / total spinal","adult","High / total spinal"],["LA toxicity (LAST)","adult","LA toxicity (top-up)"],["Failed intubation / CICO","adult","GA: failed intubation / CICO"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"]]},
    {id:"post", label:"After delivery", hint:"Analgesia, then ward problems.",
-    cards:["1. Analgesia by technique","2. NSAID yes / no","3. PCA morphine (after GA)","4. Ward (OAS) problems & catheter care"],
+    cards:["1. Analgesia by technique","2. NSAID yes / no","3. PCA morphine (after GA)","4. Ward (OAS) problems & catheter care",["Bromage score","5. Bromage score"]],
     links:[["Eclampsia","adult","Eclampsia"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"]]}], cards:[]},
  {id:"tx", name:"Kidney Transplant", sub:"Kidney: Pre-op · Induction · Intra-op · Post-op · Donor", tabKey:"txTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>txInputs(true), top:()=>txFlags(), see:[["tx-post-theatre-checklist","Theatre checklist"]], seeLabel:"Prepare", hint:"Kidney recipient: workup → dialysis → heart → airway → drugs.",
@@ -8705,6 +8814,7 @@ const GROUPS = [
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
 const SEARCH_EXTRA = {
+  "regional-neuraxial-bromage-score":"bromage motor block leg weakness score epidural spinal",
   "premed-plan-anaesthetic-notes":"anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
   "paeds-intra-analgesia":"paediatric analgesia pain paracetamol ibuprofen parecoxib ketorolac fentanyl morphine remifentanil ketamine dexmedetomidine clonidine",
   "paeds-intra-drugs":"paediatric intraoperative drugs TXA tranexamic acid steroids calcium gluconate chloride omeprazole furosemide salbutamol albumin hypertonic saline mannitol potassium kcl insulin adenosine bicarbonate paeds",   // keyed by stable card id
@@ -8951,6 +9061,7 @@ const CARD_IDS = {
   "Failed or patchy block":"regional-neuraxial-failed-or-patchy-block",
   "Post-dural puncture headache":"regional-neuraxial-post-dural-puncture-headache",
   "Dermatomes & block height":"regional-neuraxial-dermatomes-and-block-height",
+  "Bromage score":"regional-neuraxial-bromage-score",
   "Interscalene":"regional-upper-interscalene", "Superficial cervical plexus":"regional-upper-superficial-cervical-plexus", "PECS II":"regional-trunk-pecs-ii",
   "Supraclavicular":"regional-upper-supraclavicular",
   "Axillary":"regional-upper-axillary",
@@ -9143,7 +9254,7 @@ const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
@@ -9316,7 +9427,7 @@ function renderNow(){
   const nav = `<nav class="sidenav" aria-label="Sections"><div class="snbrand">${svg("capno")} Induction Card</div>${navItems.map(([hh,l,ic,cls])=>`<button class="snitem sn-${cls} ${h===hh||(hh==="home"&&!h.startsWith("g-")&&h!=="values"&&h!=="about")?"on":""}" data-go="${hh}"><span class="snico">${svg(ic)}</span>${l}</button>`).join("")}
     <div class="snkeys">Keys: <b>/</b> search · <b>Esc</b> back · <b>1–6</b> tabs</div></nav>`;
   app.innerHTML = `<div class="shell">${nav}<div class="content">${html}</div></div>`;
-  lsyAnimate(app);
+  lsyAnimate(app); bromAnimate(app);
   if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
     if (gs && sn && gs.innerHTML.trim()){ gs.classList.add("innav"); sn.classList.add("haspt"); const last = [...sn.querySelectorAll(".snitem")].pop(); last.after(gs); gs.parentElement && app.querySelector(".gwrap:not(.fw)").classList.add("noside"); } }
   app.querySelectorAll('.big').forEach(el => { el.innerHTML = el.innerHTML.replace(/(\d)\s+(mg|mcg|mL\/h|mL|g|kg|mmHg|wk|cm|mmol|units?|J)(?=\s|<|$)/g, '$1<span class="bu"> $2</span>').replace(/(\d)\s*[–-]\s*(?=\d)/g, '$1<span class="rgd">–</span>'); });
@@ -9559,6 +9670,8 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
+  if (d.bromcopy){ const t = bromLine(), ln = b.parentNode.querySelector(".bmline"); if (ln) ln.textContent = t; const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.copy!==undefined){ const t = d.copy; const done = () => { S.copied = true; render(); setTimeout(()=>{ S.copied = false; render(); }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(_){} ta.remove(); done(); } return; }
   if (d.preclear){ ["pre","dasi","rcri","sb","ari","cfs"].forEach(k => delete S.sc[k]); S.asa = ""; S.met = ""; S.apfel = 0; S.apfelConfirmed = false; render(); return; }
