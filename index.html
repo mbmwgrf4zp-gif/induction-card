@@ -321,6 +321,9 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.277: Intra-op planned vs performed */
+.anplan{margin:var(--s2) 0;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--gc) 6%,var(--card))}.chip.ansug{border-style:dashed;border-color:var(--gc);color:var(--gc)}
+.from2{display:inline-block;font-size:.6875rem;font-weight:700;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--gc) 14%,transparent);color:var(--gc);margin-left:4px}
 /* v2.276: Selected findings, compact */
 .selfind>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}.selfind>summary::-webkit-details-marker{display:none}
 .selfind>summary::after{content:"›";color:var(--muted);font-size:1.25rem;transition:transform .2s}.selfind[open]>summary::after{transform:rotate(90deg)}
@@ -1272,7 +1275,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.276.0";
+const APP_VERSION = "2.277.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -8306,6 +8309,21 @@ const AN_SPEC={
 function anState(){return S.an||(S.an={tech:[],tab:"",mode:"brief",fields:{},open:{prep:false,tech:true,end:false,preview:true},review:false,edit:null});}
 function anFields(scope){return scope==="common"?AN_COMMON:scope==="end"?AN_END:scope==="case"?AN_CASE:scope==="times"?AN_TIMES:scope==="staff"?AN_STAFF:scope==="meds"?AN_MEDS:AN_SPEC[scope]||[];}
 function anVal(scope,key){return anState().fields[scope]?.[key]??"";}
+/* v2.277 (Documentation 2.0, owner-approved): planned techniques from Plan & consent are offered as suggestions only; differences are shown, never resolved silently.
+   Diagnosis / operation from the Pre-op note can be copied in with one tap — never filled automatically. */
+const AN_FROM_CS = {ga: "GA", sp: "SAB", epi: "EA", sed: "MAC"};
+function anPlanned(){ const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => k); return {codes: [...new Set(t.map(k => AN_FROM_CS[k]).filter(Boolean))], nb: t.includes("pnb"), any: t.length > 0}; }
+function anPlanVsDone(){ const s = anState(), pl = anPlanned(); if (!pl.any) return "";
+  const lbl = c => AN_NAMES[c] ? c : c, notDone = pl.codes.filter(c => !s.tech.includes(c)), extra = s.tech.filter(c => !pl.codes.includes(c));
+  const sug = notDone.map(c => `<button class="chip ansug" data-antech="${c}">+ ${lbl(c)} <small>(planned)</small></button>`).join("");
+  const diff = s.tech.length && (notDone.length || extra.length);
+  return `<div class="anplan"><span class="sub">Planned in Plan &amp; consent: <b>${[...pl.codes, pl.nb ? "nerve block" : ""].filter(Boolean).join(" + ") || "—"}</b> <span class="from2">From Plan</span></span>
+   ${sug ? `<div class="an-chips">${sug}</div><p class="sub">Dashed = planned only. Tap to document it as performed.</p>` : ""}
+   ${diff ? `<div class="warn">Documented as performed differs from the plan${notDone.length ? `: ${notDone.join(", ")} planned but not documented` : ""}${extra.length ? `${notDone.length ? ";" : ":"} ${extra.join(", ")} performed but not planned` : ""}. Add what was done, or leave as is if the plan changed.</div>` : ""}
+   ${pl.nb ? `<p class="sub">Nerve block planned — not in this technique list; record it under drugs or events.</p>` : ""}</div>`; }
+function anFromPreop(){ const dx = pnVal("dx"), op = pnVal("op"); if (!dx && !op) return ""; const cdx = anVal("case","dx"), cop = anVal("case","op");
+  if ((!dx || cdx === dx) && (!op || cop === op)) return "";
+  return `<div class="anplan"><span class="sub">From the Pre-op note: <b>${esc([dx, op].filter(Boolean).join(" · "))}</b> <span class="from2">From Pre-op</span></span> <button class="chip" data-anfrompre="1">Use for this note</button></div>`; }
 function anVisible(scope,f){
  if(scope==="times"&&f.key==="tBaby")return anVal("case","cs")==="Yes"||/caesar|lscs|c-?section/i.test(anVal("case","op"));
  if(scope==="common"&&f.key==="balance")return !!String(anVal(scope,"balance")).trim();   // v2.238: split into Fluids / EBL / Urine; old entries still show
@@ -8333,7 +8351,7 @@ function anValid(f,v){
  }return typeof v==="string";
 }
 function anDepth(scope){const a=anVal(scope,"space"),b=anVal(scope,"catheter");if(!a||!b||!anValid(anF("","",null,"positive"),a)||!anValid(anF("","",null,"positive"),b))return null;return Number(b)>=Number(a)?Math.round((Number(b)-Number(a))*100)/100:null;}
-function anResetReview(){const s=anState();s.review=false;s.edit=null;}
+function anResetReview(){const s=anState();s.review=false;if(s.edit!==null)s.editStale=true;}   // v2.277: a field change no longer discards manual edits; Restore rebuilds
 function anPut(scope,key,value){
  const f=anFields(scope).find(x=>x.key===key);if(!f||!anVisible(scope,f))return;
  const s=anState(),obj=s.fields[scope]||(s.fields[scope]={});obj[key]=value;
@@ -8443,6 +8461,7 @@ function anPreviewUpdate(){
  const s=anState(),el=document.getElementById("an-preview"),issues=document.getElementById("an-issues"),btn=document.querySelector("[data-ancopy]"),rev=document.querySelector("[data-anreview]");
  if(el&&document.activeElement!==el)el.value=anText();
  if(issues)issues.textContent=anIssues().join(" · ");
+ const st=document.getElementById("an-stale");if(st)st.hidden=!s.editStale;
  if(btn)btn.disabled=!s.tech.length||!anText().trim()||!s.review||anIssues().length>0;
  if(rev)rev.checked=!!s.review;
  const dep=document.querySelector(".an-depth b");if(dep&&["EA","CSE"].includes(s.tab)){const d=anDepth(s.tab);dep.textContent=d===null?"Enter valid depths":d+" cm";}
@@ -8454,13 +8473,13 @@ gaCards.anotes=()=>{
  return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note">'+   // v2.272: Review & copy moved to the bottom bar
 
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
- '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p></div>'+
+ '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p>'+anPlanVsDone()+anFromPreop()+'</div>'+
  anSection("case","Case, times & team",(anCount("case")+anCount("times")+anCount("staff"))+" fields entered",'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
  anSection("prep","Monitoring & preparation",anCount("common")+" fields entered",AN_COMMON.map(f=>anInput("common",f)).join(""))+
  anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"Select technique",technique)+
  anSection("meds","Drugs & fluids",anCount("meds")+" fields entered",AN_MEDS.map(f=>anInput("meds",f)).join(""))+
  anSection("end","Events & outcome",anCount("end")+" fields entered",AN_END.map(f=>anInput("end",f)).join(""))+
- anSection("preview","Note preview","Review and edit before copying",'<textarea id="an-preview" class="csnote" rows="8" maxlength="12000" autocomplete="off" aria-label="Editable note preview">'+esc(anText())+'</textarea><button class="iconbtn" data-anregen="1">Restore generated text</button><p class="sub">Editing a structured field regenerates this note and discards manual edits. Unentered findings remain undocumented.</p>')+
+ anSection("preview","Note preview","Review and edit before copying",'<textarea id="an-preview" class="csnote" rows="8" maxlength="12000" autocomplete="off" aria-label="Editable note preview">'+esc(anText())+'</textarea><button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"'+(anState().editStale?'':' hidden')+'>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p><p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>')+
  '<div class="card an-actions"><p id="an-issues" class="warn" aria-live="polite">'+esc(anIssues().join(" · "))+'</p><label class="an-review"><input type="checkbox" data-anreview="1"'+(s.review?' checked':'')+'> I reviewed the actual findings and doses, and checked the note for identifiers.</label><button class="homebtn primary" data-ancopy="1"'+(!s.tech.length||!anText().trim()||!s.review||anIssues().length?' disabled':'')+'>Copy note</button><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+
  '<details class="ndet"><summary>Reference and scope</summary><p>MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div>'+src("MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A.")+'</div>';
 };
@@ -8471,6 +8490,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{if(e.target.dataset?.anreview){anState().review=e.target.checked;anPreviewUpdate();}});
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(!Object.keys(d).some(k=>k.startsWith("an")))return;const s=anState();
+ if(d.anfrompre){const dx=pnVal("dx"),op=pnVal("op");if(dx)anPut("case","dx",dx);if(op)anPut("case","op",op);anResetReview();render();return;}
  if(d.antech){const t=d.antech;if(s.tech.includes(t)){if(!window.confirm("Remove "+t+" and its entered details?"))return;s.tech=s.tech.filter(x=>x!==t);delete s.fields[t];s.tab=s.tech[0]||"";}else{s.tech.push(t);s.tab=t;}anResetReview();render();return;}
  if(d.antab){s.tab=d.antab;render();return;}
  if(d.annow){const [sc,k]=d.annow.split("|"),n=new Date();anPut(sc,k,String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"));render();return;}
@@ -8478,7 +8498,7 @@ document.addEventListener("click",e=>{
  if(d.anquick){s.open.preview=true;renderNow();anGoPreview();return;}
  if(d.anpick){const [scope,key,value]=d.anpick.split("|"),f=anFields(scope).find(x=>x.key===key),v=anVal(scope,key);if(!f)return;anPut(scope,key,f.kind==="multi"?(Array.isArray(v)?v.includes(value)?v.filter(x=>x!==value):[...v,value]:[value]):v===value?"":value);render();return;}
  if(d.anmode){s.mode=d.anmode;anResetReview();render();return;}
- if(d.anregen){anResetReview();render();return;}
+ if(d.anregen){const s=anState();s.review=false;s.edit=null;s.editStale=false;render();return;}
  if(d.anclear){if(window.confirm("Clear all anaesthetic note entries?")){S.an=null;render();}return;}
  if(d.ancopy){if(!s.review||!s.tech.length||!anText().trim()||anIssues().length)return;const done=()=>{b.textContent="Copied ✓";};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(anText()).then(done,()=>{b.textContent="Copy failed; select text manually";});else{const t=document.getElementById("an-preview");if(t){t.focus();t.select();if(document.execCommand("copy"))done();}}return;}
 });
@@ -8491,6 +8511,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.277","Documentation 2.0 (part 6): the Intra-op note shows the technique planned in Plan & consent as dashed suggestions (tap to document it as performed) and warns when what was documented differs from the plan. Diagnosis and operation from the Pre-op note can be copied in with one tap. Nothing is filled in automatically. If you edit the note text and then change a field, your edits are now kept (with a reminder) instead of being discarded; Restore generated text rebuilds it."],
   ["2.276","Documentation 2.0 (part 5): Selected findings is now one compact row (\"3 confirmed · From Assess, From Prepare\"); open it to review each confirmed finding and remove it. Only findings you added or confirmed are listed, and nothing unconfirmed goes into a note."],
   ["2.275","Documentation 2.0 (part 4): Post-op note and Ward plan are now one card, \"4. Post-op note & plan\". Pick where the patient is going (ward, home / daycare, HDU, ICU) and only that pathway shows and copies: ward gets the standard ward plan with a Modify plan button; daycare gets PADSS, checks and red flags; HDU / ICU get a free-text handover and no ward plan. Times are kept apart — assessed, criteria met, transfer authorised, left recovery / discharged — and the time the Aldrete score first passes is only shown as \"criteria met\", never as the discharge time. After a spinal or epidural the note explains an Aldrete activity score of 1. Review & copy offers the recovery note, the ward plan or both. Old Ward plan links open this card."],
   ["2.274","Documentation 2.0 (part 3): Plan & consent in five sections — technique, additional plan, individual risks, who / discussion / decision, patient concerns — one open at a time with a summary. Output (notes block or form box, brief or detailed) moved to Output settings. Safety: risks suggested from Assess (cardiac, lung, BMI, age / frailty, airway) are now shown dashed and are only written into the note once you tick them. Consent wording, frequency bands and references unchanged."],
