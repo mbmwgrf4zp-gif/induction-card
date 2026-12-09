@@ -321,6 +321,12 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.273: Pre-op note sections */
+.pnsecs{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px;overflow:hidden;margin:var(--s2) 0}
+.pnsec+.pnsec{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.pnsec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;cursor:pointer}
+.pnsec>summary::-webkit-details-marker{display:none}.pnsec>summary::after{content:"›";color:var(--muted);font-size:1.25rem;transition:transform .2s}.pnsec[open]>summary::after{transform:rotate(90deg)}
+.pss{display:flex;flex-direction:column;flex:1;min-width:0}.pss b{font-size:.96875rem}.pss small{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psb{padding:0 12px 12px}
 /* v2.272: Documentation 2.0 shell */
 .docsum{display:flex;flex-direction:column;flex:1;min-width:0}.docsum .st{flex:none}.docsub{font-size:.8125rem;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .dst{flex:none;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);margin-left:6px;white-space:nowrap}
@@ -1257,7 +1263,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.272.0";
+const APP_VERSION = "2.273.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4330,44 +4336,64 @@ function docGo(id){ const go = () => { const t = document.getElementById(id); if
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
     ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${v}">`}</div>`; };
-const pnHseg = (l, k, opts, f, ph) => `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}<input class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}"></div>`;
+const pnHseg = (l, k, opts, f, ph) => { const show = k === "pnPreg" || pnRaw(f) || (S[k] && !["N","ok","never","neg"].includes(S[k]));   // v2.273: details box only when the answer needs it
+  return `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}${show ? `<input class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}">` : ""}</div>`; };
 const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
-gaCards.pnote = () => { const txt = premedText();
+/* v2.273 (Documentation 2.0 part 2, owner-approved mocks): the same fields grouped into sections A–G, one open at a time, each with a short summary.
+   Output settings (template / MOH order) and the note itself moved into folds; nothing removed. Unanswered questions still print nothing (audited). */
+const pnSec = (k, title, sum, body) => `<details class="pnsec" name="pnsec" data-pnsec="${k}"${S.pnSec === k ? " open" : ""}><summary><span class="pss"><b>${title}</b><small>${esc(sum) || "Not started"}</small></span></summary> <div class="psb"> ${body} </div></details>`;
+const pnJoin = a => a.filter(x => String(x || "").trim()).join(" · ");
+const pnHasA = v => v && !/^(No|Never|Not pregnant|Uneventful)/.test(v);
+gaCards.pnote = () => { const txt = premedText(), hist = pnHist().filter(x => x[1]);
+  const sumA = pnJoin([pnVal("dx"), pnVal("op"), S.pnUrg ? (S.pnUrg === "em" ? "emergency" : "elective") : "", pnVal("allergy") ? "allergy: " + pnVal("allergy") : "", pnRaw("pain") ? "pain " + pnRaw("pain") + "/10" : ""]);
+  const sumB = pnJoin([pnVal("under"), pnVal("curr"), pnVal("meds"), ...hist.map(([h, v]) => h === "Anticoagulants / antiplatelets" || h === "Implanted devices" ? v : pnHasA(v) ? h.toLowerCase() + ": " + v : ""), S.pnPonv === "Y" ? "PONV history" : ""]);
+  const sumC = pnJoin([pnEd(PN_VITALS), pnVal("pe"), S.asa ? "ASA " + S.asa + " (from Assess)" : ""]);
+  const sumD = pnJoin([S.pnMP ? "MP " + S.pnMP : "", pnRaw("tmd") ? "TMD " + pnRaw("tmd") : "", S.pnNeck ? "neck " + S.pnNeck : "", pnVal("dent"), pnVal("back") ? "spine: " + pnVal("back") : ""]);
+  const sumE = pnJoin([pnEd(PN_LABS), pnVal("blood"), pnVal("other")]);
+  const sumF = pnJoin([...pnFast().map(([h, v]) => h.toLowerCase() + " " + v), pnBloodReq(), S.pnTxc ? "transfusion consent " + (S.pnTxc === "Y" ? "yes" : "no") : ""]);
+  const sumG = planLine() || "No plan yet";
   return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
-  <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p> <details class="ndet"><summary>What fills in by itself</summary><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
-  ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}
-  ${pnField("allergy")}${pnField("dent")}
-  <div class="pnf"><span class="sub">Pain score · PONV history</span><div class="pnrow">${pnSmall("pain","Pain score","0–10")}<span class="pned"><span>PONV history</span>${seg("pnPonv",[["Y","Y"],["N","N"]])}</span></div></div>
-  ${pnField("dx")}${pnField("op")}
-  <div class="pnf"><span class="sub">Emergency / Elective</span>${seg("pnUrg",[["el","Elective"],["em","Emergency"]])}</div>
-  ${pnField("under")}${pnField("curr")}${pnField("meds")}
-  <div class="pnf"><span class="sub">History</span>
+  <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p>
+  <div class="pnsecs">
+  ${pnSec("a", "A. Case details", sumA, `${pnField("dx")}${pnField("op")}
+   <div class="pnf"><span class="sub">Emergency / Elective</span>${seg("pnUrg",[["el","Elective"],["em","Emergency"]])}</div>
+   ${pnField("allergy")}
+   <div class="pnf"><span class="sub">Pain score · PONV history</span><div class="pnrow">${pnSmall("pain","Pain score","0–10")}<span class="pned"><span>PONV history</span>${seg("pnPonv",[["Y","Y"],["N","N"]])}</span></div></div>`)}
+  ${pnSec("b", "B. Medical &amp; anaesthetic history", sumB, `${pnField("under")}${pnField("curr")}${pnField("meds")}
+   <div class="pnf"><span class="sub">History</span>
     ${pnHseg("Recent URTI","pnUrti",[["N","No"],["Y","Yes"]],"urti","details")}
     ${pnHseg("Previous anaesthesia","pnPrevGA",[["ok","Uneventful"],["prob","Problems"],["never","Never"]],"prevGA","what happened")}
     ${pnHseg("Family history of anaesthetic problems (MH, sux apnoea)","pnFhx",[["N","No"],["Y","Yes"]],"fhx","who / what")}
     ${pnHseg("Smoking / alcohol / substances","pnSmoke",[["N","No"],["Y","Yes"]],"smoke","what, how much")}
     ${pnPregShow() ? pnHseg("Pregnancy","pnPreg",[["neg","Not pregnant"],["pos","Pregnant"],["unk","Unsure"]],"lmp","LMP") : ""}
     <div class="pnh"><label class="sub" for="pnf-ac">Anticoagulants / antiplatelets (drug, last dose)</label><input id="pnf-ac" class="search pnin" maxlength="160" autocomplete="off" data-pnf="ac" value="${esc(pnRaw("ac"))}"></div>
+    ${pnRaw("ac") && /sab|cse|ea|spinal|epidural|neurax/i.test(planLine()) ? `<div class="warn">Neuraxial planned and an anticoagulant / antiplatelet recorded: check the timing before the block.</div>` : ""}
     <button class="linkish" data-open="2. Anticoagulants & antiplatelets" data-g="premed" data-tab="prepare">Stop / restart timings ›</button>
-    <div class="pnh"><label class="sub" for="pnf-dev">Implanted devices (pacemaker, ICD, stent…)</label><input id="pnf-dev" class="search pnin" maxlength="160" autocomplete="off" data-pnf="dev" value="${esc(pnRaw("dev"))}"></div>
-    <p class="sub">Functional capacity (METs) comes from Assess.</p></div>
-  <div class="pnf"><span class="sub">Fasting</span><div class="pnrow">${pnTime("fastS","Last solids")}${pnTime("fastC","Last clear fluids")}</div></div>
-  ${pnField("pe")}
-  <div class="pnf"><span class="sub">Airway assessment</span>${seg("pnMP",[["1","MP 1"],["2","MP 2"],["3","MP 3"],["4","MP 4"]])}
+    <div class="pnh"><label class="sub" for="pnf-dev">Implanted devices (pacemaker, ICD, stent…)</label><input id="pnf-dev" class="search pnin" maxlength="160" autocomplete="off" data-pnf="dev" value="${esc(pnRaw("dev"))}"></div></div>`)}
+  ${pnSec("c", "C. Clinical assessment", sumC, `${pnField("pe")}
+   <div class="pnf"><span class="sub">Vital signs</span><div class="pngrid">${PN_ED.filter(([k]) => PN_VITALS.includes(k)).map(([k,l,u]) => pnSmall(k, l + (u ? ` (${u})` : ""), k === "bp" ? "120/80" : "")).join("")}</div></div>
+   <p class="sub">Physical status ${S.asa ? `<b>ASA ${S.asa}</b> ` : ""}(from Assess) · functional capacity (METs) comes from Assess.</p>`)}
+  ${pnSec("d", "D. Airway &amp; spine", sumD, `${pnField("dent")}
+   <div class="pnf"><span class="sub">Airway assessment</span>${seg("pnMP",[["1","MP 1"],["2","MP 2"],["3","MP 3"],["4","MP 4"]])}
     <div class="pnrow">${pnSmall("tmd","TMD","e.g. > 6 cm")}<span class="pned"><span>Neck ROM</span>${seg("pnNeck",[["full","Full"],["limited","Limited"]])}</span></div>
     <div class="txck">${tog("pn","airwayok","No predictors of difficulty")}</div><p class="sub">STOP-BANG comes from Assess.</p></div>
-  ${pnField("back")}
-  <div class="pnf"><span class="sub">Essential data</span><div class="pngrid">${PN_ED.map(([k,l,u]) => pnSmall(k, l + (u ? ` (${u})` : ""), k === "hb" ? "e.g. 12.8" : k === "bp" ? "120/80" : "")).join("")}</div>
+   ${pnField("back")}`)}
+  ${pnSec("e", "E. Investigations", sumE, `<div class="pnf"><span class="sub">Essential data</span><div class="pngrid">${PN_ED.filter(([k]) => PN_LABS.includes(k)).map(([k,l,u]) => pnSmall(k, l + (u ? ` (${u})` : ""), k === "hb" ? "e.g. 12.8" : "")).join("")}</div>
     <p class="sub">Creatinine here also feeds the CrCl on the Anticoagulants card.</p></div>
-  ${pnField("blood")}${pnField("other")}
-  <div class="pnf"><span class="sub">Blood</span>${seg("pnGrp",[["gsh","GSH"],["gxm","GXM"],["none","Not needed"]])}
+   ${pnField("blood")}${pnField("other")}`)}
+  ${pnSec("f", "F. Preparation", sumF, `<div class="pnf"><span class="sub">Fasting</span><div class="pnrow">${pnTime("fastS","Last solids")}${pnTime("fastC","Last clear fluids")}</div></div>
+   <div class="pnf"><span class="sub">Blood</span>${seg("pnGrp",[["gsh","GSH"],["gxm","GXM"],["none","Not needed"]])}
     ${S.pnGrp === "gxm" ? `<div class="pnrow">${pnSmall("gxmU","Units","e.g. 2")}</div>` : ""}
-    <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>
+    <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>`)}
+  ${pnSec("g", "G. Plan &amp; consent", sumG, `<p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent).</p><button class="linkish" data-open="2. Plan & consent" data-g="premed" data-tab="consent">Edit plan &amp; consent ›</button>`)}
+  </div>
   <div class="warn">No names, IC or MRN in any box.</div>
-  <div class="cstext" id="doc-pn">${esc(txt).replace(/\n/g,"<br>")}</div>
-  <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button><button class="iconbtn" data-pnclear="1">Clear</button></div>
-  <p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent). Empty headings stay in so you can finish on the hospital system.</p>
+  <details class="ndet"><summary>Output settings</summary> ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])} <p class="sub"><b>What fills in by itself:</b> Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
+  <details class="ndet"><summary>Note as it stands</summary><div class="cstext" id="doc-pn">${esc(txt).replace(/\n/g,"<br>")}</div>
+  <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button></div>
+  <p class="sub">Empty headings stay in so you can finish on the hospital system.</p></details>
+  <div class="psbtns"><button class="iconbtn" data-pnclear="1">Clear</button></div>
   ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`; };
 
 const IM_CHECKED = true, IMM_CHECKED = true;
@@ -8148,7 +8174,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8408,6 +8434,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.273","Documentation 2.0 (part 2): the Pre-op note is grouped into sections A–G (case, history, clinical assessment, airway & spine, investigations, preparation, plan & consent). Only one section opens at a time and each shows a short summary of what you entered. Template / MOH order moved to Output settings; the note itself is in a fold and in Review & copy. Same fields, same note. If a neuraxial technique is planned and an anticoagulant is recorded, a reminder to check timing appears."],
   ["2.272","Documentation 2.0 (part 1): notes grouped by Preoperative / Intraoperative / Postoperative, each row shows a short case summary and its status (Not started, In progress, Ready for review, Copied — copied only means copied to the clipboard). One \"Review & copy\" bar at the bottom opens a full-screen editable preview; if you edit the text and later change a field, your edits are kept and you are asked before they are replaced."],
   ["2.271","Optimise or postpone: new fold \"Anaemia: Malaysia and international side by side\" — MOH PBM 2024 screening, postponement, iron-deficiency thresholds and the transfusion line, with the existing international thresholds (checked)"],
   ["2.270","OSA screen (STOP-BANG): Malaysian MOH OSA CPG 2023 beside the Chung score bands (≥ 3 = high risk locally; refer for sleep study; don't delay surgery), and its peri-operative plan in a fold (checked)"],
@@ -9883,6 +9910,7 @@ document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset |
   const b = [...tile.querySelectorAll("[data-step]")].find(x => (+x.dataset.d > 0) === (e.key === "ArrowUp")); if (!b) return; e.preventDefault(); const id = t.id; b.click();
   requestAnimationFrame(() => { const n = document.getElementById(id); if (n){ n.focus(); try { n.select(); } catch(_){} } }); });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName === "SELECT" && t.dataset.wpsel){ S[t.dataset.wpsel] = t.value; render(); } });   // v2.267 ward plan pickers
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.pnsec){ if (d.open) S.pnSec = d.dataset.pnsec; else if (S.pnSec === d.dataset.pnsec) S.pnSec = null; } }, true);   // v2.273 one Pre-op section open
 document.addEventListener("input", e => { if (e.target.id === "wpNote") S.wpNote = e.target.value.slice(0, 300);
   if (e.target.dataset && e.target.dataset.docedit){ const dd = DOC[e.target.dataset.docedit]; if (dd){ const prev = (S.docEd || {})[dd.k]; (S.docEd = S.docEd || {})[dd.k] = {base: prev ? prev.base : dd.gen(), text: e.target.value.slice(0, 12000)}; if (S.docCopied) delete S.docCopied[dd.k]; } } });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName !== "SELECT" || !t.dataset.oc) return; (S.oc = S.oc || {})[t.dataset.oc] = t.value; render(); });
