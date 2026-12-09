@@ -660,6 +660,7 @@ tr.over td{background:var(--danger-bg)}
 .rmla{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:var(--fs-lg);line-height:1}
 table.blk th{width:32%;font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.04em}
 .bad{color:var(--danger-ink);font-weight:700}
+.sectabs{margin:var(--s2) 0 var(--s3);flex-wrap:wrap}.sectabs button{flex:1 1 auto}.secpane>h3:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .jumprow{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}.jumprow .chip{min-height:40px}h3.irh{scroll-margin-top:72px}
 table.dt tr.rescue,table.dt tr.rescue>td{background:var(--danger-bg)}table.dt tr.rescue .dn,table.dt tr.rescue>td.hl{color:var(--danger-ink)}table.dt tr.dim{opacity:.45}
 .seerow.seeafter{margin-top:var(--s4)}.seerow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:0 0 var(--s3)}.seerow>.sub{flex-basis:100%;margin:0 2px}
@@ -1298,7 +1299,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.281.0";
+const APP_VERSION = "2.282.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4438,7 +4439,7 @@ const IM_CHECKED = true, IMM_CHECKED = true;
 const IMMID = IMM_CHECKED ? "onset 10–15 min · uncooperative patient" : "DRAFT · onset 10–15 min · uncooperative patient";
 const imDraft = () => IM_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — IM doses (BNF / BNFc, RCUK anaphylaxis 2021, APLS, MOH). Not yet ticked by you.</div>`;
 const FX = (name, dose, note, rt) => R(name, "fixed dose", `<b>${dose}</b>`, note, rt);
-gaCards.imAdult = () => `<div class="card"><h2>6. IM doses (no IV access, or ward)</h2>${imDraft()}
+gaCards.imAdult = () => `<div class="card" data-sectabs><h2>6. IM doses (no IV access, or ward)</h2>${imDraft()}
   <p class="sub">Adult. Deep IM into the anterolateral thigh or gluteal muscle. Absorption is slower and less predictable in shock — get IV / IO access as soon as possible.</p>
   <h3>Rescue</h3>${GT([
     FX("Adrenaline 1:1000 (anaphylaxis)","500 mcg = 0.5 mL","onset: peak about 5–10 min · anterolateral thigh; repeat after 5 min if no better","IM"),
@@ -4744,18 +4745,9 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   ${TESTS_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — patient picker (v2.127). Compare with NICE NG45 and your local policy before use.</div>`}
   ${TESTSMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian column (CoA/MSA 2014) not yet checked.</div>`}
   <div class="tmaj"><span class="sub">Surgery, by the CoA definition <small>(major = cranium, thorax or abdomen opened, or expected blood loss &gt; 15% of blood volume)</small></span>${seg("tMaj", [["n", "Not major"], ["y", "Major"], ["tua", "Major · thoracic / upper abdo"]])}</div>
-  <!-- v2.281: inputs first, then this patient's answers, then the comparison folds -->
-  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
-  <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
-  <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
-  <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
-  <p class="sub" style="margin:4px 0 0">Age ${S.age} from the patient box${S.age > 65 ? " (over 65)" : ""}.</p></div>
   <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2014</h3><p class="sub">Routine by age and major surgery; plus findings</p>${(() => { const c = coaPlan(); return c.length ? `<ul>${c.map(([n, w]) => `<li>${n} <small>(${w.join("; ")})</small></li>`).join("")}</ul>` : `<p class="sub">No routine tests${S.tMaj ? "" : " — pick the CoA surgery type"}.</p>`; })()}</div>
    <div class="tcol"><h3>International · NICE NG45</h3><p class="sub">By surgery size × ASA; no age rule</p>${pl ? (() => { const y = pl.filter(r => r[1] === "yes"), c = pl.filter(r => r[1] === "consider"), my = coaPlan().map(x => x[0]);
      return `<ul>${y.map(r => `<li>${r[0]}${r[2] ? ` <small>(${r[2]})</small>` : /^(Serum ferritin|Group, screen & hold)$/.test(r[0]) ? ` <small>(MOH PBM 2024)</small>` : ""}</li>`).join("")}${c.map(r => `<li>Consider ${r[0]} <small>(${r[2]})</small></li>`).join("")}${my.includes("CXR") ? `<li class="tx"><s>CXR</s> <small>not routine</small></li>` : ""}${my.includes("LFT") ? `<li class="tx"><s>LFT</s> <small>not in NG45</small></li>` : ""}</ul>`; })() : `<p class="sub">Pick the surgery size${a ? "" : " and ASA"} below.</p>`}</div></div>
-  ${pl ? `<div class="tres">${[["yes", "Order"], ["consider", "Consider"], ["no", "Not routinely"]].map(([v, l]) => { const rs = pl.filter(r => r[1] === v); return rs.length ? `<div class="trow t-${v}"><b>${l}</b><span>${rs.map(r => v === "consider" ? `${r[0]} <small>(${r[2]})</small>` : r[0]).join(" · ")}</span></div>` : ""; }).join("")}
-    <div class="tbtns"><button class="iconbtn" data-copy="${esc(testText(pl))}">${S.copied ? "Copied ✓" : "Copy"}</button><button class="iconbtn" data-tnote="${esc(testText(pl))}">${S.tNoted ? "✓ Added to pre-op note" : "Add to pre-op note"}</button></div></div>`
-    : `<p class="sub"><b>Pick the surgery size${a ? "" : " and ASA"}</b> to see the list.</p>`}
   <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2014</th><th>NICE NG45</th></tr>
    <tr><td>ECG</td><td>Routine: male &gt; 40 y, female &gt; 50 y</td><td>By surgery size and ASA; no age rule</td></tr>
    <tr><td>CXR</td><td>Routine &gt; 60 y and major thoracic / upper abdominal surgery</td><td>Not routinely</td></tr>
@@ -4768,6 +4760,14 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
    <p><b>CoA/MSA 2014, Table II — tests for abnormal findings:</b> FBC: anaemia, other haematological disease, renal disease, chemotherapy · Renal profile: renal, liver, cardiovascular or metabolic disease (e.g. diabetes), abnormal nutrition, diarrhoea / vomiting, bowel preparation, drugs affecting electrolytes (digitalis, diuretics, steroids) · Blood glucose: diabetes, severe liver disease · ECG: heart disease, hypertension, chronic pulmonary disease, diabetes, renal disease · CXR: significant respiratory disease, cardiovascular disease, malignancy · ABG: debilitated or septic, moderate–severe pulmonary disease, respiratory difficulty, thoracic surgery · Coagulation: haematological disease, severe liver disease, coagulopathy, anticoagulants, intrathoracic / intracranial surgery · Lung function: thoracic surgery, moderate–severe pulmonary disease · LFT: hepatobiliary disease, alcohol, tumour with possible liver metastases · Thyroid function: thyroid surgery or disease, suspected endocrine abnormality · Cardiac function tests: significant cardiovascular disease, atypical cardiac symptoms, significant haemodynamic disturbance.</p>
    <p class="sub">Healthy patients having short, minimally invasive procedures may not need any tests (CoA/MSA 2014 Appendix; MOH 2012 p36).</p>
    <p><b>MOH Anaesthetic Clinic Protocols 2012, Appendix 4</b> (older edition of the same College recommendations) differs: one combined list; renal profile and random blood sugar also routine &gt; 60 y; FBC and renal profile for blood loss &gt; 15%; ECG also after subarachnoid / intracranial bleed, CVA or head trauma; sickle test (African origin, family history); pregnancy test if she may be pregnant. Its validity note reads, as printed: "Tests need not be repeated where there is a normal test result available, any changes to medication, new health problem within three months of the date of surgery."</p></details>
+  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
+  <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
+  <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
+  <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
+  <p class="sub" style="margin:4px 0 0">Age ${S.age} from the patient box${S.age > 65 ? " (over 65)" : ""}.</p></div>
+  ${pl ? `<div class="tres">${[["yes", "Order"], ["consider", "Consider"], ["no", "Not routinely"]].map(([v, l]) => { const rs = pl.filter(r => r[1] === v); return rs.length ? `<div class="trow t-${v}"><b>${l}</b><span>${rs.map(r => v === "consider" ? `${r[0]} <small>(${r[2]})</small>` : r[0]).join(" · ")}</span></div>` : ""; }).join("")}
+    <div class="tbtns"><button class="iconbtn" data-copy="${esc(testText(pl))}">${S.copied ? "Copied ✓" : "Copy"}</button><button class="iconbtn" data-tnote="${esc(testText(pl))}">${S.tNoted ? "✓ Added to pre-op note" : "Add to pre-op note"}</button></div></div>`
+    : `<p class="sub"><b>Pick the surgery size${a ? "" : " and ASA"}</b> to see the list.</p>`}
   <ul><li><b>HbA1c:</b> known diabetes if none in the last 3 months; not for non-diabetics</li><li><b>Echo:</b> murmur with cardiac symptoms, or signs of heart failure — not routine</li>
   <li><b>CXR, urine dipstick:</b> not routine</li><li><b>Lung function / ABG:</b> ASA 3–4 with respiratory disease, on senior advice</li><li><b>Pregnancy test:</b> ask every woman of child-bearing age on the day; test with consent if any doubt</li>
   <li><b>Group &amp; screen / crossmatch:</b> by expected blood loss and local blood-ordering schedule</li>
@@ -5182,28 +5182,28 @@ gaCards.vent = () => {
 // left DLT starting size: Asian / Malaysian adults; confirm with fibreoptic
 function dltSize(){ const h = S.height; return S.sex==="F" ? (h<160 ? 35 : 37) : (h<170 ? 37 : 39); }
 gaCards.olv = () => { const d = dltSize(), dep = 12 + S.height/10;
-  return `<div class="card"><h2>5. One-lung ventilation</h2>${ventDraft()}
-  <h3>Left double-lumen tube (DLT)</h3>
+  return `<div class="card" data-sectabs><h2>5. One-lung ventilation</h2>${ventDraft()}
+  <h3 data-tab="DLT">Left double-lumen tube (DLT)</h3>
   ${f6Draft()}${ET([EQ("Starting size", `(${sxi(S.sex)} ${S.height} cm)`, `${d} Fr`, null), EQ("Depth", "(12 + height/10)", `≈ ${sig(dep)} cm`, "at mouth corner")])}
   <p class="sub">${sxi("F")} &lt; 160 cm 35 Fr, ≥ 160 cm 37 Fr · ${sxi("M")} &lt; 170 cm 37 Fr, ≥ 170 cm 39 Fr (41 rarely needed). Height predicts size poorly in Asian patients: have one size smaller ready, and <b>always confirm with a fibreoptic scope</b>.</p>
   <p class="sub"><b>Right DLT</b> only if the left main bronchus can't be used: left pneumonectomy, tumour or stenosis of the left main bronchus.</p>
-  <h3>Bronchial blocker instead</h3><ul><li>Difficult airway, already intubated with a single-lumen tube, or post-op ventilation planned</li>
+  <h3 data-tab="Blocker">Bronchial blocker instead</h3><ul><li>Difficult airway, already intubated with a single-lumen tube, or post-op ventilation planned</li>
   <li>9 Fr blocker: <b>ETT ≥ 7.5</b> (8.0 is easier with the fibreoptic scope); 7 Fr: ETT ≥ 6.0</li></ul>
-  <h3>Confirm isolation</h3><ol>
+  <h3 data-tab="Confirm">Confirm isolation</h3><ol>
   <li>Inflate tracheal cuff → ventilate → both sides move and sound equal</li>
   <li>Inflate bronchial (blue) cuff with ≤ 2 mL</li>
   <li>Clamp each side in turn and listen: only the expected lung moves</li>
   <li>Fibreoptic via <b>tracheal lumen</b>: carina seen; top edge of the blue cuff just below it</li>
   <li>Fibreoptic via <b>bronchial lumen</b>: left upper lobe opening clear</li>
   <li><b>Check again after turning lateral</b> — tubes move</li></ol>
-  <h3>Settings on one lung</h3>
+  <h3 data-tab="Settings">Settings on one lung</h3>
   <table><tr><th>Tidal volume</th><td class="hl">${mlr(4,6)}<div class="sub">4–6 mL/kg × PBW ${sig(pbw())} kg</div></td></tr>
   <tr><th>PEEP</th><td>5 cmH₂O to the ventilated lung (individualise 5–10)</td></tr>
   <tr><th>FiO₂</th><td>Start 0.8–1.0, then lower for SpO₂ ≥ 92%</td></tr>
   <tr><th>Pressures</th><td>Peak &lt; 30; driving pressure &lt; 15 cmH₂O</td></tr>
   <tr><th>CO₂</th><td>Accept higher CO₂; raise RR rather than TV</td></tr></table>
   <p class="sub">End of OLV: suction, then recruit the collapsed lung under vision before returning to two-lung ventilation.</p>
-  <h3>Low SpO₂ on one lung</h3>
+  <h3 data-tab="Low SpO₂">Low SpO₂ on one lung</h3>
   <div class="danger">Severe or sudden fall → <b>back to two-lung ventilation now</b> (tell the surgeon).</div>
   <ol><li>FiO₂ 1.0</li><li>Fibreoptic: tube or blocker moved?</li><li>Suction the ventilated lung</li>
   <li>Recruit the ventilated lung; adjust its PEEP</li><li><b>CPAP 5–10</b> cmH₂O to the non-ventilated lung (warn the surgeon first)</li>
@@ -6170,18 +6170,18 @@ gaCards.txa = () => `<div class="card"><h2>2. Tranexamic acid</h2>${gaDraft()}
 
 /* WAKE & POST-OP */
 gaCards.reversal = () => { const W2 = wts(); const neo = Math.min(0.05*W2.ibw, 5);
-  return `<div class="card"><h2>1. Reversal</h2>${gaDraft()}
-  <h3>Sugammadex (rocuronium / vecuronium) · TBW ${sig(W2.tbw)} kg · 100 mg/mL</h3>
+  return `<div class="card" data-sectabs><h2>1. Reversal</h2>${gaDraft()}
+  <h3 data-tab="Sugammadex">Sugammadex (rocuronium / vecuronium) · TBW ${sig(W2.tbw)} kg · 100 mg/mL</h3>
   ${f1Draft()}${GT([
     R("TOF ≥ 2 twitches","2 mg/kg",`${sig(dz(2*W2.tbw/100,"mL")*100)} mg (${dz(2*W2.tbw/100,"mL")} mL)`,null,"IV"),
     R("1–2 post-tetanic counts","4 mg/kg",`${sig(dz(4*W2.tbw/100,"mL")*100)} mg (${dz(4*W2.tbw/100,"mL")} mL)`,null,"IV"),
     R("Immediate (after RSI dose)","16 mg/kg",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg (${dz(16*W2.tbw/100,"mL")} mL)`,null,"IV")])}${nmbObese() ? SUG_SAFE : ""}${nmbSugAlt()}
-  <h3>Neostigmine + glycopyrrolate · IBW ${sig(W2.ibw)} kg</h3>
+  <h3 data-tab="Neostigmine">Neostigmine + glycopyrrolate · IBW ${sig(W2.ibw)} kg</h3>
   ${GT([
     R("Neostigmine","0.05 mg/kg",`${sig(dz(neo/2.5,"mL")*2.5)} mg`,`(${dz(neo/2.5,"mL")} mL of 2.5 mg/mL, max 5 mg)`,"IV"),
     R("+ glycopyrrolate","(200 mcg per 1 mg neostigmine)",`${dz(neo*0.2,"mg")} mg`,null,"IV")])}
   <p class="sub">Only when TOF ≥ 2–4 twitches. Confirm TOF ratio ≥ 0.9 before extubation.</p>
-  <h3 id="reparalysis">Re-paralysis after sugammadex</h3>
+  <h3 id="reparalysis" data-anchor="reparalysis" data-tab="Re-paralysis">Re-paralysis after sugammadex</h3>
   ${(() => { const ib = W2.ibw, roc = k => `${sig(dz(k*ib/10,"mL")*10)} mg (${dz(k*ib/10,"mL")} mL)`, vec = `${dz(0.1*ib,"mg")} mg`;
   return `<table><tr><th>After</th><th>Wait at least</th><th>Then · IBW ${sig(ib)} kg</th></tr>
   <tr><td rowspan="2">Routine reversal (≤ 4 mg/kg)</td><td><b>5 min</b></td><td class="hl">Rocuronium 1.2 mg/kg = ${roc(1.2)}</td></tr>
@@ -6206,7 +6206,7 @@ gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   <button class="linkbtn" data-apf-confirm="1" aria-pressed="${!!S.apfelConfirmed}">${S.apfelConfirmed ? "Factors confirmed" : n ? "Confirm factors" : "Confirm none"}</button>
   ${S.apfelConfirmed ? `<div class="result"${scR(`Apfel ${n} · ${risk}%`, n===0?"ok":n<=2?"warn":"danger")}><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
   ${stepGauge([10,21,39,61,79].map((r, i) => [`${r}%`, i === 0 ? "ok" : i <= 2 ? "mid" : "hi"]), n, `Apfel ${n} factors, risk ${risk}%`)}<div class="sgx" style="grid-template-columns:repeat(5,1fr)">${[0,1,2,3,4].map(i => `<span>${i}</span>`).join("")}</div>
-  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="warn"${scR("")}><b>Assessment incomplete</b><div class="sub">Select all applicable factors, then confirm.</div></div>`}
+  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><b>Assessment incomplete</b><div class="sub">Select all applicable factors, then confirm.</div></div>`}
   ${f1Draft()}${FT([
     R("Dexamethasone","at induction","4–8 mg",null,"IV"),
     R("Ondansetron","end of surgery","4 mg",null,"IV"),
@@ -7577,9 +7577,9 @@ function scorer(id, items, pass, okText){
   const zero = items.some(([k]) => st[k] === 0);
   const rows = items.map(([k,label,opts]) => `<div class="scrow"><div class="sclab">${label}</div><div class="scopts">${opts.map((t,i) => t===null ? "" :
       `<button class="scopt ${st[k]===2-i?"on":""}" data-score="${id}:${k}:${2-i}"><b>${2-i}</b> ${t}</button>`).join("")}</div></div>`).join("");
-  const verdict = !done ? `<div class="result"><div class="sub">Score so far</div><div class="big">${total} / 10</div><div class="sub">Tap every row.</div></div>`
-    : total >= pass && !zero ? `<div class="result ok"><div class="big">${total} / 10 ✓</div><div><b>${okText}</b> (≥ ${pass}, no zero)</div></div>`
-    : `<div class="danger"><div class="big">${total} / 10</div>Not yet — needs ≥ ${pass} with no zero. Reassess.</div>`;
+  const verdict = !done ? `<div class="result"${scR("")}><div class="sub">Score so far</div><div class="big">${total} / 10</div><div class="sub">Tap every row.</div></div>`
+    : total >= pass && !zero ? `<div class="result ok"${scR(`${total}/10 ✓`, "ok")}><div class="big">${total} / 10 ✓</div><div><b>${okText}</b> (≥ ${pass}, no zero)</div></div>`
+    : `<div class="danger"${scR(`${total}/10 · not yet`, "danger")}><div class="big">${total} / 10</div>Not yet — needs ≥ ${pass} with no zero. Reassess.</div>`;
   return rows + verdict + `<button class="linkbtn" data-screset="${id}">Reset score</button>`;
 }
 const REDFLAGS = `<h3>Do not discharge — consider admission</h3><ul class="redlist">
@@ -8547,7 +8547,8 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
-  ["2.281","Pre-op tidy. Echo report: tick what the report shows and only those findings open in full; all 13 stay in a fold. Which tests to order: pick surgery and ASA first, then both answer columns and the list. Optimise or postpone: How to optimise is a tap-to-open list. Pacemaker plan: stacked rows instead of narrow columns. Layout only — same words and numbers."],
+  ["2.282","General tidy. Reversal, One-lung ventilation and IM doses show one section at a time: tap the buttons at the top (e.g. Sugammadex · Neostigmine · Re-paralysis). Discharge from recovery and Discharge home open with the Aldrete / PADSS result, also shown in the card title. Apfel \"Assessment incomplete\" is now a plain box, not a yellow warning. Which tests to order: back to the earlier order — each surgery-size picker sits next to its own answer (the Malaysian CoA \"major\" and NICE minor / intermediate / major definitions differ). Layout only — same words and numbers."],
+  ["2.281","Pre-op tidy. Echo report: tick what the report shows and only those findings open in full; all 13 stay in a fold. Optimise or postpone: How to optimise is a tap-to-open list. Pacemaker plan: stacked rows instead of narrow columns. Layout only — same words and numbers."],
   ["2.280","Score cards open with the answer: RCRI, ARISCAT, STOP-BANG, frailty, DASI, airway, Apfel and the paeds scores (PAAS, STBUR, FLACC, PONV) show the result box first, with Reset beside it. A finished score also shows in the card title, so you see it without opening the card (Bromage shows both legs). Layout only — no wording or numbers changed."],
   ["2.279","Pre-op › Assess and Prepare get the same look as Documentation: cards sit in grouped lists (Examine · Score · Decide; Medications · Before theatre) with thin dividers, quieter favourite stars. Layout only — no content changed."],
   ["2.278","Documentation 2.0 (visual pass): the notes sit in grouped lists under Preoperative / Intraoperative / Postoperative with thin dividers instead of separate boxes; an open note has \"‹ All notes\" at the top; the Intra-op note and Selected findings lose their boxes-within-boxes, and Intra-op sections show what you entered instead of \"n fields entered\"; quieter favourite stars. Layout only — no content changed."],
@@ -8810,7 +8811,7 @@ const shareDesc = (id, card) => { const e = findEntry(id), t = e ? bareLabel(e.l
 const shareClean = t => { t = (t || "").replace(/\s+/g, " ").replace(/^[^\p{L}]+/u, "").split(" · ")[0].replace(/\([^)]*\)/g, "").replace(/\s\S*\d.*$/, "").replace(/^\s*(\+|or|and)\s+/i, "").replace(/[\s+·:–—-]+$/, "").trim();
   return /\d/.test(t) || t.length > 32 || (t.match(/[a-z]/gi) || []).length < 3 || SHARE_SKIP.test(t) ? "" : t; };
 const SHARE_SKIP = /^(g\/dL|g\/L|mmol\/L|kPa|mmHg|mcg|mg|mL|Male|Female|Mine|Protocol|Option|Also|Items|Drug & volume|Infusion|Neonate)$/i;   // units, toggles and repeated sub-headings say nothing about the card
-const shareItems = card => { if (!card) return []; const row = [...card.querySelectorAll(".vpk, .vband, .sedchips, .seg, [role=tablist]")].find(r => !r.querySelector('[data-seg="sedMode"]')),   // v2.247: the By procedure / By technique switch is not what the card covers
+const shareItems = card => { if (!card) return []; const row = [...card.querySelectorAll(".vpk, .vband, .sedchips, .seg:not(.sectabs), [role=tablist]")].find(r => !r.querySelector('[data-seg="sedMode"]')),   // v2.247: the By procedure / By technique switch is not what the card covers
     first = n => n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].textContent : n.textContent;
   const hs = [...card.querySelectorAll("h3")], it = [...(row ? [...row.querySelectorAll("button")].map(b => b.textContent.replace(/ref$/, "")) : []), ...(hs.length ? hs.map(h => h.textContent) : [...card.querySelectorAll(".dn")].map(first))].map(shareClean).filter(Boolean);
   const seen = new Set(); const out = it.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8); return out.length >= 2 ? out : []; };   // one stray item is not a list
@@ -9715,6 +9716,16 @@ function accordion(c, t, gid, label, tab, id){
     const prog = nx && nx.matches(".scdone") ? nx : null, rb = (prog ? prog.nextElementSibling : nx);
     if (prog) bar.appendChild(prog); if (rb && rb.matches("button[data-screset]")) bar.appendChild(rb);
     cl.insertBefore(scEl, at); if (bar.children.length) scEl.after(bar); }
+  if (cl.hasAttribute("data-sectabs") && id){ const hs = [...cl.querySelectorAll(":scope > h3")];   // v2.282 (owner chose mock C, 9 Dec 2026): long sectioned cards show one section at a time
+    if (hs.length > 1){ const k = "sec_" + id.replace(/\W/g, "_"); let cur = Math.min(+S[k] || 0, hs.length - 1);
+      const panes = hs.map(h => { const box = document.createElement("div"); box.className = "secpane"; h.before(box); let n = h;
+        while (n && !(n !== h && n.tagName === "H3") && !n.matches(".src, .homebtn, .cfoot")){ const nx = n.nextElementSibling; box.appendChild(n); n = nx; } return box; });
+      if (S.anchor){ const i = panes.findIndex(b => b.querySelector(`[data-anchor="${S.anchor}"]`)); if (i >= 0) cur = i; }
+      panes.forEach((b, i) => { if (i !== cur) b.hidden = true; });
+      const seg = document.createElement("div"); seg.className = "seg sectabs";
+      seg.innerHTML = hs.map((h, i) => `<button data-seg="${k}" data-val="${i}" aria-pressed="${i === cur}">${esc(h.dataset.tab || h.textContent)}</button>`).join("");
+      const jr = cl.querySelector(":scope > .jumprow"); if (jr) jr.remove();   // the tabs replace the jump chips
+      panes[0].before(seg); } }
   const scPill = scEl && scEl.dataset.scres ? `<span class="dst scpill ${scEl.dataset.sccls}">${esc(scEl.dataset.scres)}</span>` : "";
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
