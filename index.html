@@ -1235,7 +1235,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.264.1";
+const APP_VERSION = "2.264.2";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4711,11 +4711,11 @@ gaCards.consent = () => { const auto = csAuto(), txt = consentText(), tech = CS_
   const ind = S.csOut === "ind"; let n = 0; const h = t => `<h3>${++n}. ${t}</h3>`;
   S.csMode = csMode();
   if (S.csMode === "le") return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>
-  <p class="sub">Decide the plan, explain it, then copy. Nothing here is saved. The Pre-op note (card 2) picks this up.</p>
+  <p class="sub">Decide the plan, explain it, then copy. Nothing here is saved. The Pre-op note (card 1) picks this up.</p>
   ${seg("csMode",[["ga","Anaesthetic"],["le","Labour epidural"]])}<h3>Plan extras</h3><div class="txck">${plUI()}</div>
   <div class="planout"><span class="sub">Anaesthetic plan</span><b>${esc(planLine()) || "— tick a technique"}</b>${planLine() ? `<button class="iconbtn" data-copy="${esc(planLine())}">Copy plan</button>` : ""}</div>${lepBody()}</div>`;
   return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>${consDraft()}${cs2Draft()}${cs3Draft()}${napDraft()}
-  <p class="sub">Decide the plan, explain it, then copy. Not a consent form. Nothing here is saved. The Pre-op note (card 2) picks this up.</p>
+  <p class="sub">Decide the plan, explain it, then copy. Not a consent form. Nothing here is saved. The Pre-op note (card 1) picks this up.</p>
   ${seg("csMode",[["ga","Anaesthetic"],["le","Labour epidural"]])}
   ${seg("csOut",[["full","Notes block"],["ind","Individual risks only (form box)"]])}
   ${ind ? "" : h("Techniques explained") + `<div class="txck">${CS_TECH.map(([k,l]) => tg(k,l)).join("")}${csOn("pnb", {}) ? tog("cs","pnbchest","Nerve block near chest / neck (adds pneumothorax)") : ""}</div>`}
@@ -8192,7 +8192,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
-  ["2.264","Pre-op › Documentation: new 4. Post-op note — Aldrete for leaving recovery, PADSS for going home, tick the checks, copy one note (checked)"],
+  ["2.264","Pre-op › Documentation: new 4. Post-op note — Aldrete for leaving recovery, PADSS for going home, tick the checks, copy one note (checked). Plan & consent now points to the Pre-op note as card 1 (it said card 2)."],
   ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search. The tab buttons size to their words so \"Documentation\" fits on small phones."],
   ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
   ["2.261","Sedation – MAC: the duplicate crisis links under \"If breathing or circulation worsens\" are gone (the red \"If it goes wrong\" box below has all of them); the Monitoring & rescue button now shows only on By procedure — By technique uses its Safety tile."],
