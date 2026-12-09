@@ -324,7 +324,7 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 /* v2.264 (draft): Post-op note */
 .ponc .ponh{margin:var(--s3) 0 var(--s1)}.ponc .ponans{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;min-height:30px}.ponc .ponans .ba{font-size:1.25rem;font-weight:700}
 .ponc .ponok{color:var(--ok-ink,#1b7a3a);font-weight:600;font-size:.875rem}.ponc .ponno{color:var(--danger-ink);font-weight:600;font-size:.875rem}
-.ponc .ponchips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s1) 0}.ponc .ponchips .txci{flex:0 1 auto;min-height:44px;border-radius:999px;padding:6px 12px;font-size:.875rem}
+.ponc .txck{margin:var(--s1) 0}
 .ponc .pondoc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:var(--s3) 0 var(--s2)}
 .ponc .poncopy{min-height:44px;min-width:110px;padding:0 16px;border-radius:10px;border:1.5px solid var(--gc);background:var(--card);color:var(--gc);font-weight:700;font-size:.9375rem;cursor:pointer}.ponc .poncopy:disabled{opacity:.45;cursor:default}
 .ponc .ponpre{white-space:pre-wrap;font-family:inherit;font-size:.8125rem;line-height:1.45;margin:0;padding:10px;border:1px dashed var(--line);border-radius:10px}
@@ -1217,7 +1217,8 @@ details.ptx .pbs{margin-top:2px}
 .nfcard .nfsum{display:grid;gap:var(--s2);grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--s2) 0}.nfcard .nfsum>div{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--field);padding:var(--s2);min-width:0}.nfcard .nfsum>div:last-child{grid-column:1/-1;background:var(--field);border-color:var(--gc)}.nfcard .nfsum b{font-size:var(--fs-lg);display:block;overflow-wrap:anywhere}.nfcard .nfsum small{display:block;font-size:var(--fs-xs);color:var(--muted)}.nfcard .nfinputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);min-width:0}.nfcard .nfinputs input{width:100%;min-width:0;box-sizing:border-box}.nfcard .nfinputs label{min-width:0}.nfcard table{font-size:var(--fs-xs)}
 
 .pnf .an-time{display:flex;gap:8px;align-items:center}.pnf .an-time input{flex:1;min-width:0}.pnh{margin-top:var(--s2)}.pnh>input{margin-top:6px;width:100%}.pnh>label.sub{display:block}.an-note{max-width:760px;margin:0 auto;min-width:0}.an-note .an-time{display:flex;gap:8px;align-items:center}.an-time input{flex:1}
-.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.an-note .chip{min-height:44px;white-space:normal;text-align:left}.an-note .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}.an-note .an-field{margin:0 0 12px;min-width:0}.an-note .an-field label{display:block;margin-bottom:4px}.an-note textarea,.an-note input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:9px 12px}.an-note .an-section-head{width:100%;background:none;border:0;color:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;min-height:44px}.an-section-head small{grid-column:1;grid-row:2;color:var(--muted)}.an-section-head span{grid-column:2;grid-row:1 / 3;align-self:center}.an-body{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}.an-actions #an-issues:empty{display:none}.an-review{display:flex;gap:8px;align-items:center;min-height:44px}.an-review input{flex-shrink:0}.an-actions button:disabled{opacity:.5;cursor:not-allowed}.an-depthbar{display:flex;justify-content:space-between;border-bottom:4px solid var(--gc);margin:8px 0}.an-note .an-actions{position:static;scroll-margin-top:64px}.an-quick{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.an-quick .iconbtn{min-height:44px;white-space:nowrap}.an-note .an-field{scroll-margin-top:64px}.an-note #an-preview{scroll-margin-top:64px}.an-note .an-actions .homebtn{margin:6px 0}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.an-note .chip{min-height:44px;white-space:normal;text-align:left}.an-note .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}.an-note .an-field{margin:0 0 12px;min-width:0}.an-note .an-field label{display:block;margin-bottom:4px}.an-note textarea,.an-note input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:9px 12px}.an-note .an-section-head{width:100%;background:none;border:0;color:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;min-height:44px}.an-section-head small{grid-column:1;grid-row:2;color:var(--muted)}.an-section-head span{grid-column:2;grid-row:1 / 3;align-self:center}.an-body{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}.an-actions #an-issues:empty{display:none}.an-review{display:flex;gap:8px;align-items:center;min-height:44px}.an-review input{flex-shrink:0}.an-actions button:disabled{opacity:.5;cursor:not-allowed}.an-depthbar{display:flex;justify-content:space-between;border-bottom:4px solid var(--gc);margin:8px 0}.an-note .an-actions{position:static;scroll-margin-top:64px}.an-quick{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.an-quick .iconbtn{min-height:44px;white-space:nowrap}
+.docbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.docbar .iconbtn{min-height:44px;white-space:nowrap}   /* v2.265: same bar as Intra-op .an-quick */.an-note .an-field{scroll-margin-top:64px}.an-note #an-preview{scroll-margin-top:64px}.an-note .an-actions .homebtn{margin:6px 0}
 
 /* v2.241.2: older Chrome (before 111) has no color-mix, and a rule using var() cannot fall back on its own; these plain tints stand in. */
 @supports not (color:color-mix(in srgb,red 50%,transparent)){details[data-id="ga-intra-sedation-mac"] .sedt{background:var(--gc-soft);border:1px solid var(--line)}.content details[data-id="ga-intra-sedation-mac"] .seddl p{box-shadow:inset 3px 0 0 rgba(22,163,74,0.45)}details[data-id="ga-intra-sedation-mac"] .kfstep button[aria-pressed=true]{background:var(--gc-soft)}details[data-id="ga-intra-sedation-mac"] .kft.k{background:var(--g-spinal-soft);border-color:var(--line)}details[data-id="ga-intra-sedation-mac"] .kft.p{background:var(--g-airway-soft);border-color:var(--line)}details[data-id="ga-intra-sedation-mac"] .kfsw.kp{background:var(--g-airway-soft)}details[data-id="ga-intra-sedation-mac"] .kfpc{background:var(--gc-soft);border:1px solid var(--line)}details[data-id="ga-intra-sedation-mac"] .kfl .bar{background:var(--g-airway-soft)}details[data-id="ga-intra-sedation-mac"] .kfkey .p::before{background:var(--g-airway-soft)}.content details.acc table.dt tr.pr1>td,.content details.acc table.dt tr.thn>td{background:var(--gc-soft)}.content details.acc table.dt tr.pr1>td{border-bottom:1px dashed var(--gc)!important}@media (max-width:699px){.content details.acc table.dt tr.pr1,.content details.acc table.dt tr.thn{background:var(--gc-soft)}.content details.acc table.dt tr.pr1{border-bottom:1px dashed var(--gc)!important}}:root{--glass-bg:var(--card)}:root[data-theme="dark"]{--glass-bg:var(--card)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass-bg:var(--card)}}.quick .lcd .qans{text-shadow:0 0 10px transparent}.samplewarn.swdone{background:var(--g-paeds-soft);border-color:var(--g-paeds,#16a34a)}.ahmon b{text-shadow:0 0 10px transparent}details.ndet.obair{background:var(--gc-soft)}.txit td.in{background:var(--gc-soft)}.acc>.cfoot{background:var(--gc-soft);border-top:1px solid var(--line)}.vband{background:var(--gc,var(--accent))}[data-theme="dark"] .vband{background:var(--gc-soft)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vband{background:var(--gc-soft)}}.vpanel{background:var(--gc,var(--accent))}[data-theme="dark"] .vpanel{background:var(--gc-soft)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vpanel{background:var(--gc-soft)}}.acc>.cfoot>.lbar{border-bottom:1px solid var(--line)}.acc>.cfoot>.lbar>button.lchip{border:1px solid var(--line)}.bfov{background:var(--card)}.bfempty{border:1.5px dashed var(--gc);background:var(--gc-soft)}.acok{color:var(--g-paeds,#16a34a)}.z-ok{background:rgba(22,163,74,0.35)}.z-mid{background:rgba(245,158,11,0.45)}.z-hi{background:rgba(220,38,38,0.45)}.ombar{background:linear-gradient(to right,rgba(22,163,74,0.22) 0 26.7%,rgba(245,158,11,0.25) 26.7% 66.7%,rgba(220,38,38,0.22) 66.7% 100%)}.ftno{background:repeating-linear-gradient(135deg,var(--line) 0 5px,var(--card) 5px 10px)}.mx td.on,.mxh.on{background:var(--gc-soft)}.mx-u{background:rgba(22,163,74,0.28)}.mx-c{background:rgba(245,158,11,0.32)}.mx-a{background:rgba(220,38,38,0.28)}.pbbmi{background:var(--gc-soft)}.pscale .bar{background:linear-gradient(90deg,var(--line),var(--gc-soft))}}
@@ -1235,7 +1236,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.264.2";
+const APP_VERSION = "2.265.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4229,6 +4230,11 @@ function premedText(){
 function noteFmt(L, keepAll, keep){ const blocks = [[]]; L.forEach(x => x === "" ? blocks.push([]) : blocks[blocks.length - 1].push(x));
   return blocks.map(b => { const rows = b.filter(x => typeof x === "string" || keepAll || x.v || keep.includes(x.h)), w = Math.max(0, ...rows.filter(x => typeof x !== "string").map(x => x.h.length));
     return rows.map(x => typeof x === "string" ? x : (x.h.padEnd(w) + " : " + String(x.v).split(/\s*;\s*|\n/).filter(Boolean).join("\n" + " ".repeat(w + 3))).trimEnd()).join("\n"); }).filter(Boolean).join("\n\n"); }
+/* v2.265: same top bar on all 4 Documentation cards (owner 9 Dec 2026) — status left, "Review & copy ›" jumps to the note (Intra-op pattern). */
+const docBar = (status, target, ok = true) => `
+  <div class="docbar"><span class="sub">${esc(status)}</span><button class="iconbtn" data-docgo="${target}"${ok ? "" : " disabled"}>Review &amp; copy ›</button></div>`;
+function docGo(id){ const go = () => { const t = document.getElementById(id); if (!t) return; const bar = document.querySelector(".topbar,header"); const off = (bar && getComputedStyle(bar).position.match(/sticky|fixed/) ? bar.getBoundingClientRect().height : 0) + 8;
+  window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - off); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
     ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${v}">`}</div>`; };
@@ -4236,7 +4242,7 @@ const pnHseg = (l, k, opts, f, ph) => `<div class="pnh"><span class="sub">${l}</
 const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 gaCards.pnote = () => { const txt = premedText();
-  return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}
+  return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
   <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p> <details class="ndet"><summary>What fills in by itself</summary><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
   ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}
   ${pnField("allergy")}${pnField("dent")}
@@ -4267,7 +4273,7 @@ gaCards.pnote = () => { const txt = premedText();
     ${S.pnGrp === "gxm" ? `<div class="pnrow">${pnSmall("gxmU","Units","e.g. 2")}</div>` : ""}
     <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>
   <div class="warn">No names, IC or MRN in any box.</div>
-  <div class="cstext">${esc(txt).replace(/\n/g,"<br>")}</div>
+  <div class="cstext" id="doc-pn">${esc(txt).replace(/\n/g,"<br>")}</div>
   <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button><button class="iconbtn" data-pnclear="1">Clear</button></div>
   <p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent). Empty headings stay in so you can finish on the hospital system.</p>
   ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`; };
@@ -4710,11 +4716,11 @@ gaCards.consent = () => { const auto = csAuto(), txt = consentText(), tech = CS_
   const ch = ([k]) => { const on = csChosen(k); return `<button class="txci ${on?"on":""}" data-score="csc:${k}:${on?0:1}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span>${CS_META[k][1]}</span></button>`; };
   const ind = S.csOut === "ind"; let n = 0; const h = t => `<h3>${++n}. ${t}</h3>`;
   S.csMode = csMode();
-  if (S.csMode === "le") return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>
+  if (S.csMode === "le") return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>${docBar("Labour epidural", "doc-le")}
   <p class="sub">Decide the plan, explain it, then copy. Nothing here is saved. The Pre-op note (card 1) picks this up.</p>
   ${seg("csMode",[["ga","Anaesthetic"],["le","Labour epidural"]])}<h3>Plan extras</h3><div class="txck">${plUI()}</div>
   <div class="planout"><span class="sub">Anaesthetic plan</span><b>${esc(planLine()) || "— tick a technique"}</b>${planLine() ? `<button class="iconbtn" data-copy="${esc(planLine())}">Copy plan</button>` : ""}</div>${lepBody()}</div>`;
-  return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>${consDraft()}${cs2Draft()}${cs3Draft()}${napDraft()}
+  return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>${consDraft()}${cs2Draft()}${cs3Draft()}${napDraft()}${docBar(txt ? (planLine() || "Consent note ready") : "Tick a technique first", "doc-cs", !!txt)}
   <p class="sub">Decide the plan, explain it, then copy. Not a consent form. Nothing here is saved. The Pre-op note (card 1) picks this up.</p>
   ${seg("csMode",[["ga","Anaesthetic"],["le","Labour epidural"]])}
   ${seg("csOut",[["full","Notes block"],["ind","Individual risks only (form box)"]])}
@@ -4726,7 +4732,7 @@ gaCards.consent = () => { const auto = csAuto(), txt = consentText(), tech = CS_
   ${ind ? "" : h("Discussion and decision") + dxUI()}
   ${h("This patient's concerns or questions")}
   <textarea id="csNote" class="csnote" rows="2" maxlength="300" placeholder="e.g. concerned about awareness — risk factors and depth monitoring discussed. No names or IC.">${esc(S.csNote || "")}</textarea>
-  ${txt ? `<div class="cstext">${esc(txt).replace(/\n/g,"<br>")}</div>
+  ${txt ? `<div class="cstext" id="doc-cs">${esc(txt).replace(/\n/g,"<br>")}</div>
   <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy consent"}</button><button class="iconbtn" data-csclear="1">Clear</button></div>
   <div class="warn"><b>Edit for this patient before filing.</b> Add anything that matters to them in particular (occupation, loose teeth, previous problems). An identical note for every patient is weak evidence of a real discussion.</div>`
   : `<div class="result">${ind ? "Tick the individual risks, or type the patient's concerns, to fill the form's individual-risks box." : "Tick at least one technique to build the block."}</div>`}
@@ -4776,7 +4782,7 @@ function lepBody(){ const txt = lepText();
   <h3>Discussion and decision</h3>${dxUI()}
   <h3>4. This patient's concerns or questions</h3>
   <textarea id="leNote" class="csnote" rows="2" maxlength="300" placeholder="e.g. worried about the baby — explained minimal drug reaches baby. No names or IC.">${esc(S.leNote || "")}</textarea>
-  <div class="cstext">${esc(txt).replace(/\n/g,"<br>")}</div>
+  <div class="cstext" id="doc-le">${esc(txt).replace(/\n/g,"<br>")}</div>
   <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy text"}</button><button class="iconbtn" data-leclear="1">Clear</button></div>
   <div class="warn"><b>Edit for this patient before filing.</b> Add anything specific to her (previous back surgery, tattoo, low platelets, needle phobia).</div>
   <p class="sub">Frequencies are estimates from published data and may differ between units.</p>
@@ -7392,8 +7398,8 @@ function ponText(){ ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage
   return L.join("\n"); }
 gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), txt = ponText(), n = txt.split("\n").length - 1;
   const ans = (s, name, okt, t) => `<div class="ponans"><b class="ba">${name} ${s.any ? s.total : "–"} / 10</b> <span class="${s.pass ? "ponok" : s.done ? "ponno" : "sub"}">${s.pass ? `✓ ${okt}${t ? " · " + t : ""}` : s.done ? "Not yet — needs ≥ 9, no zero" : s.any ? "Tap every row" : "Not scored"}</span></div>`;
-  const chips = (id, list) => `<div class="ponchips">${list.map(([k, l]) => tog(id, k, l)).join("")}</div>`;
-  return `<div class="card"><h2>4. Post-op note</h2><div class="ponc">${PONOTE_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Post-op note not yet checked. Built only from Post-op cards 4 and 5.</div>`}
+  const chips = (id, list) => `<div class="txck">${list.map(([k, l]) => tog(id, k, l)).join("")}</div>`;
+  return `<div class="card"><h2>4. Post-op note</h2><div class="ponc">${PONOTE_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Post-op note not yet checked. Built only from Post-op cards 4 and 5.</div>`}${docBar(`Aldrete ${r.any ? r.total : "–"} · PADSS ${h.any ? h.total : "–"}`, "doc-pon", !!n)}
   <h3 class="ponh">Leaving recovery</h3>${ans(r, "Aldrete", "Ready", S.ponT.r)}
   <details class="ndet"${r.any && !r.done ? " open" : ""}><summary>Score rows (5) · modified Aldrete</summary>${scorer("ald", ALDRETE, 9, "Ready to leave recovery")}</details>
   ${chips("ponr", PON_R)}
@@ -7404,7 +7410,7 @@ gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = pon
   <details class="ndet"${ponTicked("ponh", PON_HS).length ? " open" : ""}><summary>After spinal / nerve block</summary>${chips("ponh", PON_HS)}<p class="sub">Voiding before home only if high risk — see ${gLinkId("ga-post-discharge-home-daycare", "Discharge home (daycare)")}</p></details>
   <details class="ndet"><summary>Do not discharge — red flags${(S.sc.ponh || {}).rf === 1 ? " · none ✓" : ""}</summary>${REDFLAGS}${chips("ponh", [["rf","None of these","No red flags"]])}</details>
   <div class="pondoc"><span class="sub">${n ? `Note ready · ${n} line${n > 1 ? "s" : ""}` : "Score or tick something to start the note"}</span><button class="poncopy" data-poncopy="1"${n ? "" : " disabled"}>Copy note</button></div>
-  <details class="ndet"><summary>Preview note</summary><pre class="ponpre">${esc(txt)}</pre></details></div>
+  <details class="ndet" id="doc-pon"${S.ponPrev ? " open" : ""}><summary>Preview note</summary><pre class="ponpre">${esc(txt)}</pre></details></div>
   ${src("Built from General › Post-op: Discharge from recovery (Aldrete 1995; ASA PACU 2013) and Discharge home (Chung PADSS 1995; Association of Anaesthetists / BADS day case 2019)")}</div>`; };
 pCards.disch = () => { const w = W();
   return `<div class="card"><h2>Paeds discharge</h2>${disDraft()}
@@ -7933,7 +7939,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8192,6 +8198,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.265","Pre-op › Documentation: all four note cards now open with the same bar — status on the left, \"Review & copy ›\" on the right jumps to the note. Post-op note ticks are full-width rows like the other cards."],
   ["2.264","Pre-op › Documentation: new 4. Post-op note — Aldrete for leaving recovery, PADSS for going home, tick the checks, copy one note (checked). Plan & consent now points to the Pre-op note as card 1 (it said card 2)."],
   ["2.263","Pre-op: the \"Plan & notes\" tab is now \"Documentation\" — 1. Pre-op note, 2. Plan & consent, 3. Intra-op note (was Anaesthetic Notes). Same cards and content; old names still find them in search. The tab buttons size to their words so \"Documentation\" fits on small phones."],
   ["2.262","New Bromage score card in Regional and Obstetric: tap what the leg can do, see the score, copy a note line (checked)"],
@@ -9730,6 +9737,7 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
+  if (d.docgo){ if (d.docgo === "doc-pon"){ S.ponPrev = true; renderNow(); } docGo(d.docgo); return; }
   if (d.poncopy){ const t = ponText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy note"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.bromcopy){ const t = bromLine(), ln = b.parentNode.querySelector(".bmline"); if (ln) ln.textContent = t; const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy"; }, 1500); };
