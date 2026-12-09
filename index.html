@@ -321,6 +321,23 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.278 (Documentation 2.0 visual pass, owner 9 Dec 2026): grouped lists, fewer borders and nested boxes, quieter chrome. Layout only. */
+.docs2 .acchead{margin:var(--s4) 4px 6px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.docs2>details.acc{margin:0;border-radius:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-top-width:0;box-shadow:none}
+.docs2>.acchead+details.acc{border-top-width:1px;border-radius:14px 14px 0 0}
+.docs2>details.acc:has(+ .acchead),.docs2>details.acc:last-of-type{border-radius:0 0 14px 14px}
+.docs2>.acchead+details.acc:has(+ .acchead),.docs2>.acchead+details.acc:last-of-type{border-radius:14px}
+.docs2>details.acc>summary{padding:10px 12px;min-height:56px;gap:10px}
+.docs2>details.acc>summary .stepno{min-width:30px;height:30px;border-radius:9px;padding:0}
+.docs2>details.acc>summary .favbtn,.docs2>details.acc>summary [data-fav]{opacity:.55;transform:scale(.85)}
+.docs2>details.acc[open]{border-radius:14px;border-top-width:1px;margin:var(--s2) 0}
+.docs2 .docback{display:block;background:none;border:0;color:var(--gc);font:inherit;font-weight:600;font-size:.9375rem;min-height:44px;padding:0 12px;cursor:pointer}
+.docs2 details.acc .card{border:0;box-shadow:none;background:none;padding:0;margin:0 0 var(--s2)}
+.docs2 .an-section{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:2px 0}
+.docs2 .an-section-head{min-height:52px;padding:8px 0}.docs2 .an-section-head b{font-size:1rem}
+.docs2 .pnsecs{border-color:color-mix(in srgb,var(--line) 55%,transparent)}
+.docs2 .selfind{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px;padding:10px 12px;margin:0 0 var(--s2);background:var(--card)}
+.docs2 .ndet{margin:var(--s2) 0}
 /* v2.277: Intra-op planned vs performed */
 .anplan{margin:var(--s2) 0;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--gc) 6%,var(--card))}.chip.ansug{border-style:dashed;border-color:var(--gc);color:var(--gc)}
 .from2{display:inline-block;font-size:.6875rem;font-weight:700;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--gc) 14%,transparent);color:var(--gc);margin-left:4px}
@@ -337,7 +354,7 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .pnsecs{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px;overflow:hidden;margin:var(--s2) 0}
 .pnsec+.pnsec{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.pnsec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;cursor:pointer}
 .pnsec>summary::-webkit-details-marker{display:none}.pnsec>summary::after{content:"›";color:var(--muted);font-size:1.25rem;transition:transform .2s}.pnsec[open]>summary::after{transform:rotate(90deg)}
-.pss{display:flex;flex-direction:column;flex:1;min-width:0}.pss b{font-size:.96875rem}.pss small{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pss{display:flex;flex-direction:column;flex:1;min-width:0}.pss b{font-size:1rem}.pss small{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psb{padding:0 12px 12px}
 /* v2.272: Documentation 2.0 shell */
 .docsum{display:flex;flex-direction:column;flex:1;min-width:0}.docsum .st{flex:none}.docsub{font-size:.8125rem;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -1275,7 +1292,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.277.0";
+const APP_VERSION = "2.278.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -8453,6 +8470,7 @@ function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview
 function anSection(key,title,summary,body){
  const o=!!anState().open[key];return '<div class="card an-section"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><b>'+esc(title)+'</b><small>'+esc(summary)+'</small><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
 }
+function anBrief(...scopes){const v=[];scopes.forEach(sc=>anFields(sc).forEach(f=>{if(!anVisible(sc,f))return;const x=String(anVal(sc,f.key)).trim();if(x)v.push(x.length>28?x.slice(0,27)+"…":x);}));return v.length?v.slice(0,4).join(" · ")+(v.length>4?" · +"+(v.length-4):""):"Not started";}   // v2.278: a short summary instead of "n fields entered"
 function anCount(scope){return anFields(scope).filter(f=>anVisible(scope,f)&&String(anVal(scope,f.key)).trim()).length;}
 function anDepthUI(scope){
  const d=anDepth(scope);return '<div class="pgbox an-depth"><div class="sub">Calculated catheter length in space (same skin reference)</div><div class="an-depthbar"><span>Skin</span><span>Epidural space</span></div><b>'+ (d===null?"Enter valid depths":esc(d+" cm"))+'</b></div>';
@@ -8474,11 +8492,11 @@ gaCards.anotes=()=>{
 
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
  '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p>'+anPlanVsDone()+anFromPreop()+'</div>'+
- anSection("case","Case, times & team",(anCount("case")+anCount("times")+anCount("staff"))+" fields entered",'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
- anSection("prep","Monitoring & preparation",anCount("common")+" fields entered",AN_COMMON.map(f=>anInput("common",f)).join(""))+
+ anSection("case","Case, times & team",anBrief("case","times","staff"),'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
+ anSection("prep","Monitoring & preparation",anBrief("common"),AN_COMMON.map(f=>anInput("common",f)).join(""))+
  anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"Select technique",technique)+
- anSection("meds","Drugs & fluids",anCount("meds")+" fields entered",AN_MEDS.map(f=>anInput("meds",f)).join(""))+
- anSection("end","Events & outcome",anCount("end")+" fields entered",AN_END.map(f=>anInput("end",f)).join(""))+
+ anSection("meds","Drugs & fluids",anBrief("meds"),AN_MEDS.map(f=>anInput("meds",f)).join(""))+
+ anSection("end","Events & outcome",anBrief("end"),AN_END.map(f=>anInput("end",f)).join(""))+
  anSection("preview","Note preview","Review and edit before copying",'<textarea id="an-preview" class="csnote" rows="8" maxlength="12000" autocomplete="off" aria-label="Editable note preview">'+esc(anText())+'</textarea><button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"'+(anState().editStale?'':' hidden')+'>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p><p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>')+
  '<div class="card an-actions"><p id="an-issues" class="warn" aria-live="polite">'+esc(anIssues().join(" · "))+'</p><label class="an-review"><input type="checkbox" data-anreview="1"'+(s.review?' checked':'')+'> I reviewed the actual findings and doses, and checked the note for identifiers.</label><button class="homebtn primary" data-ancopy="1"'+(!s.tech.length||!anText().trim()||!s.review||anIssues().length?' disabled':'')+'>Copy note</button><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+
  '<details class="ndet"><summary>Reference and scope</summary><p>MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div>'+src("MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A.")+'</div>';
@@ -8511,6 +8529,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.278","Documentation 2.0 (visual pass): the notes sit in grouped lists under Preoperative / Intraoperative / Postoperative with thin dividers instead of separate boxes; an open note has \"‹ All notes\" at the top; the Intra-op note and Selected findings lose their boxes-within-boxes, and Intra-op sections show what you entered instead of \"n fields entered\"; quieter favourite stars. Layout only — no content changed."],
   ["2.277","Documentation 2.0 (part 6): the Intra-op note shows the technique planned in Plan & consent as dashed suggestions (tap to document it as performed) and warns when what was documented differs from the plan. Diagnosis and operation from the Pre-op note can be copied in with one tap. Nothing is filled in automatically. If you edit the note text and then change a field, your edits are now kept (with a reminder) instead of being discarded; Restore generated text rebuilds it."],
   ["2.276","Documentation 2.0 (part 5): Selected findings is now one compact row (\"3 confirmed · From Assess, From Prepare\"); open it to review each confirmed finding and remove it. Only findings you added or confirmed are listed, and nothing unconfirmed goes into a note."],
   ["2.275","Documentation 2.0 (part 4): Post-op note and Ward plan are now one card, \"4. Post-op note & plan\". Pick where the patient is going (ward, home / daycare, HDU, ICU) and only that pathway shows and copies: ward gets the standard ward plan with a Modify plan button; daycare gets PADSS, checks and red flags; HDU / ICU get a free-text handover and no ward plan. Times are kept apart — assessed, criteria met, transfer authorised, left recovery / discharged — and the time the Aldrete score first passes is only shown as \"criteria met\", never as the discharge time. After a spinal or epidural the note explains an Aldrete activity score of 1. Review & copy offers the recovery note, the ward plan or both. Old Ward plan links open this card."],
@@ -9672,7 +9691,7 @@ function accordion(c, t, gid, label, tab, id){
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
   const dm = id && DOC[id] && gid === "premed";   // v2.272: Documentation rows show a case summary and a status
   const summ = mm ? `<span class="stepno">${mm[1]}</span>${dm ? `<span class="docsum"><span class="st">${mm[2]}</span>${docMetaHTML(id)}</span>${docPill(id)}` : `<span class="st">${mm[2]}</span>`}` : `<span class="st">${sum}</span>`;
-  return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
+  return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${dm ? `<button class="docback" data-docback="1">‹ All notes</button>` : ""}${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
 }
 function ptScale(W2, P){   // P (v2.181): optional [[label, kg], …] — paeds passes APLS + actual
   const pts = (P || [["LBW", W2.lbw], ["IBW", W2.ibwRaw], ["AdjBW", W2.adj], ["actual", W2.tbw]]).sort((a, b) => a[1] - b[1]);
@@ -9731,7 +9750,7 @@ function groupScreen(g){
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
-      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain">` + (tab.top ? tab.top() : "") +
+      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
   }
@@ -10071,6 +10090,7 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
+  if (d.docback){ S.open = null; S.docSheet = null; render(); window.scrollTo(0, 0); return; }
   if (d.wpmod){ S.wpMod = !S.wpMod; render(); return; }
   if (d.pontnow){ const n = new Date(); (S.ponTimes = S.ponTimes || {})[d.pontnow] = String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0"); render(); return; }
   if (d.docsheet){ S.docSheet = d.docsheet; renderNow(); const t = document.getElementById("docsheet-text"); if (t) t.scrollTop = 0; return; }
