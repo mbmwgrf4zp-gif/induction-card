@@ -1285,9 +1285,39 @@ details.ptx .pbs{margin-top:2px}
 
 /* v2.241.2: older Chrome (before 111) has no color-mix, and a rule using var() cannot fall back on its own; these plain tints stand in. */
 @supports not (color:color-mix(in srgb,red 50%,transparent)){details[data-id="ga-intra-sedation-mac"] .sedt{background:var(--gc-soft);border:1px solid var(--line)}.content details[data-id="ga-intra-sedation-mac"] .seddl p{box-shadow:inset 3px 0 0 rgba(22,163,74,0.45)}details[data-id="ga-intra-sedation-mac"] .kfstep button[aria-pressed=true]{background:var(--gc-soft)}details[data-id="ga-intra-sedation-mac"] .kft.k{background:var(--g-spinal-soft);border-color:var(--line)}details[data-id="ga-intra-sedation-mac"] .kft.p{background:var(--g-airway-soft);border-color:var(--line)}details[data-id="ga-intra-sedation-mac"] .kfsw.kp{background:var(--g-airway-soft)}details[data-id="ga-intra-sedation-mac"] .kfpc{background:var(--gc-soft);border:1px solid var(--line)}details[data-id="ga-intra-sedation-mac"] .kfl .bar{background:var(--g-airway-soft)}details[data-id="ga-intra-sedation-mac"] .kfkey .p::before{background:var(--g-airway-soft)}.content details.acc table.dt tr.pr1>td,.content details.acc table.dt tr.thn>td{background:var(--gc-soft)}.content details.acc table.dt tr.pr1>td{border-bottom:1px dashed var(--gc)!important}@media (max-width:699px){.content details.acc table.dt tr.pr1,.content details.acc table.dt tr.thn{background:var(--gc-soft)}.content details.acc table.dt tr.pr1{border-bottom:1px dashed var(--gc)!important}}:root{--glass-bg:var(--card)}:root[data-theme="dark"]{--glass-bg:var(--card)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass-bg:var(--card)}}.quick .lcd .qans{text-shadow:0 0 10px transparent}.samplewarn.swdone{background:var(--g-paeds-soft);border-color:var(--g-paeds,#16a34a)}.ahmon b{text-shadow:0 0 10px transparent}details.ndet.obair{background:var(--gc-soft)}.txit td.in{background:var(--gc-soft)}.acc>.cfoot{background:var(--gc-soft);border-top:1px solid var(--line)}.vband{background:var(--gc,var(--accent))}[data-theme="dark"] .vband{background:var(--gc-soft)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vband{background:var(--gc-soft)}}.vpanel{background:var(--gc,var(--accent))}[data-theme="dark"] .vpanel{background:var(--gc-soft)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vpanel{background:var(--gc-soft)}}.acc>.cfoot>.lbar{border-bottom:1px solid var(--line)}.acc>.cfoot>.lbar>button.lchip{border:1px solid var(--line)}.bfov{background:var(--card)}.bfempty{border:1.5px dashed var(--gc);background:var(--gc-soft)}.acok{color:var(--g-paeds,#16a34a)}.z-ok{background:rgba(22,163,74,0.35)}.z-mid{background:rgba(245,158,11,0.45)}.z-hi{background:rgba(220,38,38,0.45)}.ombar{background:linear-gradient(to right,rgba(22,163,74,0.22) 0 26.7%,rgba(245,158,11,0.25) 26.7% 66.7%,rgba(220,38,38,0.22) 66.7% 100%)}.ftno{background:repeating-linear-gradient(135deg,var(--line) 0 5px,var(--card) 5px 10px)}.mx td.on,.mxh.on{background:var(--gc-soft)}.mx-u{background:rgba(22,163,74,0.28)}.mx-c{background:rgba(245,158,11,0.32)}.mx-a{background:rgba(220,38,38,0.28)}.pbbmi{background:var(--gc-soft)}.pscale .bar{background:linear-gradient(90deg,var(--line),var(--gc-soft))}}
+/* v2.286 (owner chose mock C, 9 Dec 2026): opening animation — monitor power-on, 0.5 s, cold start on Home only; taps pass through and end it */
+#boot{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+#boot[hidden]{display:none}
+#boot .bp{position:absolute;left:0;right:0;height:50.5%;background:var(--mon-bg)}
+#boot .bt{top:0;animation:bootT .5s cubic-bezier(.5,0,.75,0) both}
+#boot .bb{bottom:0;animation:bootB .5s cubic-bezier(.5,0,.75,0) both}
+#boot .bt::after,#boot .bb::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--etco2);box-shadow:0 0 12px var(--etco2);opacity:0;animation:bootL .5s linear both}
+#boot .bt::after{bottom:0}#boot .bb::before{top:0}
+#boot .bm{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--etco2);animation:bootM .5s linear both}
+#boot .bm svg{width:44px;height:44px}#boot .bm b{font-size:1.0625rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mon-ink)}
+#boot .bm i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--mon-muted)}
+@keyframes bootT{0%,44%{transform:none}100%{transform:translateY(-101%)}}
+@keyframes bootB{0%,44%{transform:none}100%{transform:translateY(101%)}}
+@keyframes bootL{0%,28%{opacity:0}38%,92%{opacity:1}100%{opacity:0}}
+@keyframes bootM{0%,26%{opacity:1}38%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){#boot{display:none!important}}
 </style>
 </head>
 <body>
+<div id="boot" hidden aria-hidden="true"><div class="bp bt"></div><div class="bp bb"></div><div class="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h4l1.5-9c3 0 6-.6 8.5-1.2L17.5 16H22"/></svg><b>Induction Card</b><i></i></div></div>
+<script>
+/* v2.286: opening animation — only when the app opens on Home (no card in the address), not with Reduce motion, not if switched off in Customise. Any tap or key ends it. */
+(function(){ var b = document.getElementById("boot"); try {
+  var h = location.hash, onHome = !h || h === "#" || h === "#home";
+  var off = localStorage.getItem("ic.bootAnim") === "false";
+  var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!onHome || off || rm) { b.parentNode.removeChild(b); return; }
+  b.hidden = false;
+  var end = function(){ if (b.parentNode) b.parentNode.removeChild(b); };
+  setTimeout(end, 520);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(e){ window.addEventListener(e, end, {once: true, capture: true, passive: true}); });
+} catch (e) { if (b.parentNode) b.parentNode.removeChild(b); } })();
+</script>
 <main id="app"></main>
 <script>
 "use strict";
@@ -1299,7 +1329,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.285.0";
+const APP_VERSION = "2.286.0";
+{ const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7188,9 +7219,11 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
     <div class="seg"><button data-hapticset="on" aria-pressed="${!!store.get("haptic", true)}">On</button><button data-hapticset="off" aria-pressed="${!store.get("haptic", true)}">Off</button></div></div>
   <div class="card"><h2>Glass look</h2><p class="cnow">Now: <b>${store.get("glass", false) ? "on" : "off"}</b></p><p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>
     <div class="seg"><button data-glassset="on" aria-pressed="${!!store.get("glass", false)}">On</button><button data-glassset="off" aria-pressed="${!store.get("glass", false)}">Off</button></div></div>
+  <div class="card"><h2>Opening animation</h2><p class="cnow">Now: <b>${store.get("bootAnim", true) ? "on" : "off"}</b></p><p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Never plays with Reduce motion, or when the app opens straight to a card.</p>
+    <div class="seg"><button data-bootset="on" aria-pressed="${!!store.get("bootAnim", true)}">On</button><button data-bootset="off" aria-pressed="${!store.get("bootAnim", true)}">Off</button></div></div>
   <div class="card"><h2>Sources</h2><p class="cnow">Now: <b>${store.get("srcShow", false) ? "always shown" : "one tap away"}</b></p><p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>
     <div class="seg"><button data-srcset="on" aria-pressed="${!!store.get("srcShow", false)}">Always show</button><button data-srcset="off" aria-pressed="${!store.get("srcShow", false)}">One tap away</button></div></div>
-  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look and sources. Your cases and Values-sheet ticks are kept.</p>
+  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look, sources and opening animation. Your cases and Values-sheet ticks are kept.</p>
     ${S.resetArm ? `<button class="homebtn danger" data-resetall="2">Tap again to reset everything</button> <button class="linkbtn" data-resetall="0">Cancel</button>` : `<button class="homebtn" data-resetall="1">Reset all to default</button>`}</div>` + disc; };
 
 /* ---------- DERMATOMES (schematic) — DRAFT: ASIA/ISNCSCI 2019 key sensory points ---------- */
@@ -8552,6 +8585,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.286","Opening animation: when the app opens on Home, a 0.5 s monitor power-on — a yellow trace line across the middle that opens up and down. Any tap ends it at once. It never plays when the app opens straight to a card or link, never with Reduce motion, and can be switched off in Customise › Opening animation."],
   ["2.285","Obstetric: Ward (OAS) problems & catheter care shows one problem at a time — After IT morphine · Hypotension · Pruritus · Nausea · High block · Catheter. Layout only — same words and numbers. Kidney Transplant cards already short: no change."],
   ["2.284","Paediatric tidy. Intra-op drugs, Inotropes (BP & pressors) and Double-lumen CVC show one section at a time — tap the buttons at the top, as on the adult cards. Congenital conditions A–Z: tap a condition to open its anaesthetic notes. Layout only — same words and numbers."],
   ["2.283","Regional: every block card opens with this patient's drug & volume, then Indication and Cautions (and Misses where there is one); Position & probe, Sonoanatomy and Needle sit under Technique, one tap away. Which tests to order: one surgery selector on view (Malaysian CoA); the NICE calculator, with its own size and ASA picker, is in a fold below. A range with the same number at both ends now shows once (PENG 20 mL, not 20–20 mL). Layout only — same words and numbers."],
@@ -10199,13 +10233,14 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else location.hash = "#about"; return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
   if (d.hapticset){ store.set("haptic", d.hapticset === "on"); if (d.hapticset === "on") HAPTIC(); render(); return; }   // v2.205: moved from About to Customise
   if (d.srcset){ store.set("srcShow", d.srcset === "on"); render(); return; }
+  if (d.bootset){ store.set("bootAnim", d.bootset === "on"); render(); return; }
   if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
   if (d.dermback){ S.dermBack = !S.dermBack; render(); return; }
   if (d.open === "1. Block finder") S.bfView = d.bfview || "op";
