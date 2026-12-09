@@ -1243,7 +1243,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.269.1";
+const APP_VERSION = "2.270.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4480,7 +4480,18 @@ gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<d
     : `<div class="result" style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}Score so far — answer every question for the risk.</div>`; })()}${reset("sb")}
   <p class="sub">Screening, not a diagnosis. 0–2 low · 3–4 intermediate · 5–8 high. Also high if ≥ 2 STOP items plus male, BMI &gt; 35 or neck &gt; 40 cm.</p>
   ${n>=5?`<button class="homebtn" data-open="8. Intra-op analgesia" data-g="ga" data-tab="maint">Opioid-sparing plan → Intra-op analgesia ›</button>`:""}
+  ${OSAMY_CHECKED ? "" : `<div class="warn">DRAFT — Malaysian column (MOH OSA CPG 2023) not yet checked.</div>`}
+  <div class="tcols"><div class="tcol"><h3>Malaysia · MOH OSA CPG 2023</h3><p class="sub">Same 8 questions (Appendix 6)</p><ul><li><b>≥ 3 yes = high risk</b> <small>(below 3 = low; no intermediate band)</small>${fin ? ` — this patient: <b>${n >= 3 ? "high" : "low"}</b>` : ""}</li>
+    <li>Clinical suspicion of OSA and <b>≥ 3</b>: refer for a sleep study</li><li><b>Don't cancel or delay</b> surgery for suspected OSA unless systemic disease is uncontrolled</li></ul></div>
+   <div class="tcol"><h3>International · Chung 2008 / 2012</h3><p class="sub">Score bands</p><ul><li>0–2 low · 3–4 intermediate · <b>5–8 high</b></li><li>Also high: ≥ 2 STOP items plus male, BMI &gt; 35 or neck &gt; 40 cm</li></ul></div></div>
+  <details class="ndet"><summary>Peri-operative plan for suspected or known OSA (MOH OSA CPG 2023 §3.4)</summary><ul>
+   <li><b>Before:</b> screen everyone at risk — STOP-BANG is the preferred tool. Ask patients on PAP to bring their device; the hospital should have PAP available</li>
+   <li><b>During:</b> treat as a possible difficult mask ventilation and intubation; regional preferred over GA where applicable; TIVA preferred over volatile; caution with IV benzodiazepines, opioids and propofol sedation; risk of residual neuromuscular block</li>
+   <li><b>After:</b> monitor closely; wear PAP at the usual times before and after surgery; untreated OSA with optimised comorbidities may proceed if steps to reduce post-op complications are in place. Opioid-induced respiratory depression mostly occurs in the first 24 h; the CPG cites evidence that monitoring should continue to at least the third post-op night</li></ul></details>
+  ${src("MOH Malaysia CPG Management of Obstructive Sleep Apnoea (2023): §3.4 General principles of perioperative management (Recommendation 11), key recommendations, Appendix 6.")}
   ${src("Chung et al. STOP-BANG (Anesthesiology 2008; BJA 2012); SASM guidance.")}</div>`; };
+/* v2.270 (draft, owner brief 9 Dec 2026): Malaysian column from the MOH OSA CPG 2023 (uploaded). The 2018 Malaysian peri-operative OSA guideline is not in hand yet. */
+const OSAMY_CHECKED = true;   // checked by author 9 Dec 2026;
 const ARI = () => [
   ["spo2","Pre-op SpO₂ on air",[["≥ 96%",0],["91–95%",8],["≤ 90%",24]]],
   ["inf","Respiratory infection in the last month",[["No",0],["Yes",17]]],
@@ -7775,6 +7786,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
+VGROUPS.find(g => g[0]==="General")[1].push(["OSA screen — Malaysia","9 Dec 2026",["MOH OSA CPG 2023: STOP-BANG preferred pre-op screen; ≥ 3 yes = high risk (binary); refer for sleep study if clinical suspicion and ≥ 3; don't cancel or delay unless uncontrolled systemic disease","Peri-op: PAP device available / brought and worn; regional preferred where applicable; TIVA preferred; caution IV benzodiazepines, opioids, propofol sedation; difficult airway precautions; close post-op monitoring"]]);   // v2.270
 VGROUPS.find(g => g[0]==="General")[1].push(["Fasting — Malaysia and 2026 consensus","9 Dec 2026",["CoA/MSA 2008 adults: clear fluids 2 h; milk, solids 6 h (large meal may take > 8 h); morning list no solids from midnight; afternoon list light breakfast 7 am; clear until 2–3 h; oral premed 1–2 h with ≤ 150 mL water; sodium citrate 0.3 M 30 mL for caesarean","2026 consensus (Anaesthesia 81: 840–51): solids ≥ 6 h (fatty meal 8 h or longer may be needed); non-clear liquids 6 h; clear liquids until 2 h (< 2 h if institutional protocol); chewing gum until transfer; gastric ultrasound; early post-op intake","Ranitidine regimen (2008) not carried over"]]);   // v2.269
 VGROUPS.find(g => g[0]==="General")[1].push(["Which tests to order — Malaysia","9 Dec 2026",["CoA/MSA 2014 Table I routine: FBC > 60 y or major; renal profile major; ECG male > 40 y, female > 50 y; CXR > 60 y or major thoracic / upper abdominal; LFT major and > 50 y","Major surgery: cranium, thorax or abdomen opened, or blood loss > 15% of blood volume","Validity: FBC / renal / glucose 1 week, ECG 1 month, CXR 6 months","MOH 2012 Appendix 4 = older edition (shown as historical)","Fix: NICE major surgery renal profile now shows in the patient answer (line lost in v2.190.0)"]]);   // v2.268
 VGROUPS.find(g => g[0]==="General")[1].push(["Ward plan","9 Dec 2026",["Author's template (stable adults after PACU; not HDU / ICU)","Observations to record: NICE CG50 (BP, HR, RR, SpO₂, temperature, level of consciousness)","SpO₂ target 94–98%, or 88–92% if at risk of hypercapnic respiratory failure; PCA 2-hourly oximetry: BTS 2017","APS option: pain, sedation, RR, BP, pulse hourly × 4 h then 4-hourly; intrathecal opioid sedation and RR ≥ 24 h; when to call APS (sedation 2 + RR < 8; sedation 3; pain ≥ 4; persistent vomiting; SBP < 90; Bromage ≥ 2): MOH Pain Management Handbook 3rd ed."]]);   // v2.267
@@ -8328,6 +8340,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.270","OSA screen (STOP-BANG): Malaysian MOH OSA CPG 2023 beside the Chung score bands (≥ 3 = high risk locally; refer for sleep study; don't delay surgery), and its peri-operative plan in a fold (checked)"],
   ["2.269","Fasting: Malaysian (CoA/MSA 2008) and 2026 international consensus side by side under the timeline, a differences table and the Malaysian practical guide (morning / afternoon lists, emergencies, acid prophylaxis) in folds (checked)"],
   ["2.268","Which tests to order: Malaysian answer (CoA/MSA 2014) side by side with NICE NG45 for this patient, a Major surgery switch, Hypertension tick, a differences table and the older MOH 2012 list in a fold. Fixed: major surgery now lists the renal profile in the NICE answer (checked)"],
   ["2.267","Pre-op › Documentation: new 5. Ward plan — post-anaesthesia ward plan for stable adults: techniques pre-ticked from the Intra-op note, monitoring / O₂ / intake / fluids pickers, patient-specific lines, MOH call criteria, copy (checked)"],
