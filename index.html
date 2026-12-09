@@ -163,6 +163,13 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 
 /* search */
 .searchbox{position:relative}
+.qhint{display:none}
+.searchbox.hinting .search::placeholder{color:transparent}
+.searchbox.hinting .qhint{display:flex;align-items:center;position:absolute;left:40px;top:0;height:48px;pointer-events:none;color:var(--muted);font-size:var(--fs-base);white-space:pre;max-width:calc(100% - 52px);overflow:hidden}
+.searchbox.hinting .search:focus ~ .qhint,.searchbox.hinting .search:not(:placeholder-shown) ~ .qhint{display:none}
+.qw{display:inline-block;position:relative;height:1.3em;line-height:1.3em;clip-path:inset(0 -100vw 0 0)}.qw span{display:block}
+.qw .n{position:absolute;left:0;top:0;transform:translateY(100%);opacity:0}
+.qw.go .o,.qw.go .n{transition:transform .3s ease,opacity .3s ease}.qw.go .o{transform:translateY(-100%);opacity:0}.qw.go .n{transform:none;opacity:1}
 .searchbox svg{position:absolute;left:12px;top:14px;width:20px;height:20px;color:var(--muted)}
 .search{width:100%;height:48px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:var(--fs-base);padding:0 var(--s3) 0 40px}
 #results:not(:empty){margin-top:var(--s2);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 var(--s3)}
@@ -1329,7 +1336,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.286.0";
+const APP_VERSION = "2.287.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1341,6 +1348,16 @@ const r05 = x => Math.round(x*2)/2;               // nearest 0.5
 const floor05 = x => Math.floor(x*2+1e-9)/2;      // round down to 0.5
 const f1 = x => (Math.round(x*10)/10).toFixed(1);
 const fmt = x => { const v = Math.round(x*100)/100; return String(v); };
+/* v2.287 (owner chose mock A, 9 Dec 2026): Home search hint rolls to a new example every 3 s. Home only; stops while the box is in use,
+   in the background and with Reduce motion (fixed placeholder instead). Every hint must lead to a card (tests/search-hint.test.js). */
+const QHINTS = ["caudal", "sugammadex", "LSCS spinal", "PONV", "fasting", "LAST", "MH", "remi", "PENG", "steroid cover", "STOP-BANG", "tranexamic"];
+let HINT_I = 0;
+const hintOn = () => !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+setInterval(() => { if (document.hidden || !hintOn()) return; const box = document.querySelector(".searchbox.hinting"), q = box && box.querySelector(".search"), w = box && box.querySelector(".qw");
+  if (!w || document.activeElement === q || q.value) return;
+  const old = QHINTS[HINT_I]; HINT_I = (HINT_I + 1) % QHINTS.length;
+  w.innerHTML = `<span class="o">${old}…</span><span class="n">${QHINTS[HINT_I]}…</span>`; void w.offsetWidth; w.classList.add("go");
+  setTimeout(() => { if (w.isConnected){ w.classList.remove("go"); w.innerHTML = `<span>${QHINTS[HINT_I]}…</span>`; } }, 320); }, 3000);
 const store = {
   get(k,d){ try{ const v = localStorage.getItem("ic."+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("ic."+k, JSON.stringify(v)); }catch(e){} }
@@ -1785,7 +1802,7 @@ screens.home = () => {
     <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
     ${ticker()}
   </section>${tmrPanel()}
-  <div class="searchbox">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"></div><div id="results"></div>
+  <div class="searchbox${hintOn() ? " hinting" : ""}">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"><span class="qhint" aria-hidden="true">Search <span class="qw"><span>${QHINTS[HINT_I]}…</span></span></span></div><div id="results"></div>
   ${recentRow()}
   ${caseStrip()}
   <div class="toprow"><div class="tr-emerg"><div class="label wideonly" aria-hidden="true">&nbsp;</div>${tile("t-emerg","emerg","Emergencies","Crisis steps with doses",'data-go="g-emerg"')}</div><div class="tr-quick">
@@ -8585,6 +8602,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.287","Home search bar: the example word rolls to a new search every 3 s (caudal, sugammadex, LSCS spinal, PONV …). It stops as soon as you tap the box or type, and stays still with Reduce motion."],
   ["2.286","Opening animation: when the app opens on Home, a 0.5 s monitor power-on — a yellow trace line across the middle that opens up and down. Any tap ends it at once. It never plays when the app opens straight to a card or link, never with Reduce motion, and can be switched off in Customise › Opening animation."],
   ["2.285","Obstetric: Ward (OAS) problems & catheter care shows one problem at a time — After IT morphine · Hypotension · Pruritus · Nausea · High block · Catheter. Layout only — same words and numbers. Kidney Transplant cards already short: no change."],
   ["2.284","Paediatric tidy. Intra-op drugs, Inotropes (BP & pressors) and Double-lumen CVC show one section at a time — tap the buttons at the top, as on the adult cards. Congenital conditions A–Z: tap a condition to open its anaesthetic notes. Layout only — same words and numbers."],
