@@ -44,6 +44,7 @@
   --mon-bg:#0b1517; --mon-ink:#e6f1ef; --mon-muted:#8fa7a3; --mon-grid:rgba(255,255,255,.06); --etco2:#facc15;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --r-sm:10px; --r:14px;
   /* neutrals (slight teal bias) */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   --bg:#f3f6f6; --card:#ffffff; --ink:#14201f; --muted:#5a6866; --line:#dbe3e2; --field:#f3f6f6;
   --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e3f3f1; --on:#ffffff;
   --warn-bg:#fff6dc; --warn-ink:#7a4b00; --warn-line:#efc35a; --rt-bg:#eef2f4; --rt-ink:#334155; --rt-line:#cbd5e1;
@@ -64,6 +65,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
     --bg:#0e1514; --card:#162120; --ink:#e4eeec; --muted:#9db0ad; --line:#2a3836; --field:#0e1514;
     --accent:#2dd4bf; --accent-ink:#04201c; --accent-soft:#11302c; --on:#0e1514;
     --warn-bg:#2e2410; --warn-ink:#f5cf7a; --warn-line:#6b5420; --rt-bg:#1e293b; --rt-ink:#e2e8f0; --rt-line:#475569;
@@ -82,6 +84,7 @@
   }
 }
 :root[data-theme="dark"]{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   --bg:#0e1514; --card:#162120; --ink:#e4eeec; --muted:#9db0ad; --line:#2a3836; --field:#0e1514;
   --accent:#2dd4bf; --accent-ink:#04201c; --accent-soft:#11302c; --on:#0e1514;
   --warn-bg:#2e2410; --warn-ink:#f5cf7a; --warn-line:#6b5420; --rt-bg:#1e293b; --rt-ink:#e2e8f0; --rt-line:#475569;
@@ -276,6 +279,12 @@ details[data-id="ga-intra-sedation-mac"] .kfkey .k::before{background:var(--g-sp
 :root{--glass-bg:color-mix(in srgb,var(--card) 62%,transparent);--glass-edge:rgba(255,255,255,.6);--glass-hi:rgba(255,255,255,.75);--glass-sh:0 8px 24px rgba(0,0,0,.10)}
 :root[data-theme="dark"]{--glass-bg:color-mix(in srgb,var(--card) 60%,transparent);--glass-edge:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.18);--glass-sh:0 8px 24px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass-bg:color-mix(in srgb,var(--card) 60%,transparent);--glass-edge:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.18);--glass-sh:0 8px 24px rgba(0,0,0,.35)}}
+/* v2.291 (owner chose mock B, 10 Dec 2026): with Glass look on — a barely visible still grain on the page around the cards (card surfaces stay plain),
+   and a fine dot matrix on the Home Quick tiles instead of grid lines. Off with "increase contrast", in print and in shared card images. */
+html.glass,html.glass body{background-image:var(--grain)}
+html.glass .quick .qbtn.lcd::before{background-image:radial-gradient(circle,color-mix(in srgb,var(--lcd) 16%,transparent) 1px,transparent 1.4px);background-size:5px 5px}
+@media (prefers-contrast: more){html.glass,html.glass body{background-image:none}html.glass .quick .qbtn.lcd::before{background-image:none}}
+@media print{html.glass,html.glass body{background-image:none!important}}
 html.glass .seg.emtabs{position:sticky;top:8px;z-index:6;margin:0 4px var(--s3);padding:5px;gap:4px;border-radius:999px;background:var(--glass-bg);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)}
 html.glass .seg.emtabs button{border-radius:999px;background:transparent;border-color:transparent}
 html.glass .seg.emtabs button[aria-pressed="true"]{background:var(--gc);border-color:var(--gc)}
@@ -1359,7 +1368,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.290.0";
+const APP_VERSION = "2.291.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8673,6 +8682,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.291","Glass look (Customise) now adds texture: a barely visible grain on the page around the cards — card surfaces stay plain — and a fine dot-matrix on the Home Quick tiles instead of grid lines. Still, no movement; off with \"increase contrast\" and in print."],
   ["2.290","Quick tiles: pick a colour for each tile — Quick tiles page › Your tiles, tap a tile, then a colour. \"By section\" stays the default. Pre-op tiles (Plan & consent, Pre-op summary, Fasting) now use Pre-op blue instead of General's yellow. Emergency tiles stay red."],
   ["2.289","Tooltips now work on phones too: press and hold a button (a normal tap still works), or tap things like the risk-matrix \"·\" (\"No specific note here — not the same as safe\"). On a computer, hover or tab to it. Same dark bubble as the Customise hint; fades in over 0.12 s."],
   ["2.288","Home Quick tiles glow softly inside the edge, like a lit monitor, each in its own colour (or your chosen monitor colour); a little brighter under your finger. No pulsing. Off with the phone's \"increase contrast\" setting."],
