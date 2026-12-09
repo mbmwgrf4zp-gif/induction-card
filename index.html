@@ -321,6 +321,11 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.276: Selected findings, compact */
+.selfind>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}.selfind>summary::-webkit-details-marker{display:none}
+.selfind>summary::after{content:"›";color:var(--muted);font-size:1.25rem;transition:transform .2s}.selfind[open]>summary::after{transform:rotate(90deg)}
+.selfind>summary h2{display:block;margin:0;font-size:1rem}.sfrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.sftx{flex:1;min-width:0;display:flex;flex-direction:column}.sftx small{color:var(--muted);font-size:.8125rem}
 /* v2.275: Post-op note & plan */
 .wpol{margin:var(--s2) 0;padding-left:22px;font-size:.875rem;line-height:1.45}.wpol li{margin:3px 0}.wpol li.wpph{color:var(--warn-ink,#6b4b00);font-weight:600}
 /* v2.274: suggested risk not yet ticked */
@@ -1267,7 +1272,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.275.0";
+const APP_VERSION = "2.276.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4761,10 +4766,18 @@ function planPick(item){
   const on = S.planPicks?.[item.key] === (item.value || true);
   return `<button class="linkbtn" data-plan-pick="${esc(item.key)}" aria-pressed="${on}">${on?"Remove from Plan":"Add to Plan"} · ${item.label}</button>`;
 }
+/* v2.276 (Documentation 2.0 part 5, owner-approved): Selected findings as one compact row; open it to review each confirmed item and remove it.
+   Only items the clinician added (Add to Plan) or confirmed (Apfel) appear — nothing is carried into a note unconfirmed. */
 function selectedPlan(){
-  const chosen = planOptions().filter(item=>S.planPicks?.[item.key] === (item.value || true));
+  const opts = planOptions(), chosen = opts.filter(item=>S.planPicks?.[item.key] === (item.value || true));
   if (!chosen.length && !S.apfelConfirmed) return "";
-  return `<div class="card"><h2>Selected findings</h2>${S.apfelConfirmed ? `<p><b>${apfelSummary()}</b><br><small>Confirmed Apfel assessment</small></p>` : ""}${chosen.map(item=>`<p><b>${item.label}</b><br><small>From ${item.source}</small></p>`).join("")}${chosen.some(item=>item.key.startsWith("aw-") || item.key==="mp" || item.key==="neck") ? `<details class="ndet"><summary>${pnRaw("airPlan") ? "Airway plan · "+esc(pnRaw("airPlan")) : "Add airway plan"}</summary><label>Airway plan<textarea data-pnf="airPlan" maxlength="300">${esc(pnRaw("airPlan"))}</textarea></label></details>` : ""}<button class="linkbtn" data-go-tab="premed:assess">View full assessment ›</button></div>`;
+  const n = chosen.length + (S.apfelConfirmed ? 1 : 0), src = [...new Set(chosen.map(x => x.source))];
+  const row = (label, from, pick) => `<div class="sfrow"><span class="sftx"><b>${label}</b><small>From ${from} · confirmed</small></span>${pick ? `<button class="linkbtn" data-plan-pick="${esc(pick)}" aria-label="Remove ${esc(label)}">Remove</button>` : ""}</div>`;
+  return `<details class="card selfind" data-sfopen="1"${S.sfOpen ? " open" : ""}><summary><span class="pss"><h2>Selected findings</h2> <small>${n} confirmed${src.length ? " · " + src.map(x => "From " + x).join(", ") : ""}</small></span></summary>
+   ${S.apfelConfirmed ? row(apfelSummary(), "Assess (Apfel)", "") : ""}${chosen.map(item => row(item.label, item.source, item.key)).join("")}
+   ${chosen.some(item=>item.key.startsWith("aw-") || item.key==="mp" || item.key==="neck") ? `<details class="ndet"><summary>${pnRaw("airPlan") ? "Airway plan · "+esc(pnRaw("airPlan")) : "Add airway plan"}</summary><label>Airway plan<textarea data-pnf="airPlan" maxlength="300">${esc(pnRaw("airPlan"))}</textarea></label></details>` : ""}
+   <p class="sub">Only findings you added or confirmed are listed. Suggested items stay out of every note until confirmed.</p>
+   <button class="linkbtn" data-go-tab="premed:assess">View full assessment ›</button></details>`;
 }
 function preSummary(){
   const p = [];
@@ -8218,7 +8231,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8478,6 +8491,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.276","Documentation 2.0 (part 5): Selected findings is now one compact row (\"3 confirmed · From Assess, From Prepare\"); open it to review each confirmed finding and remove it. Only findings you added or confirmed are listed, and nothing unconfirmed goes into a note."],
   ["2.275","Documentation 2.0 (part 4): Post-op note and Ward plan are now one card, \"4. Post-op note & plan\". Pick where the patient is going (ward, home / daycare, HDU, ICU) and only that pathway shows and copies: ward gets the standard ward plan with a Modify plan button; daycare gets PADSS, checks and red flags; HDU / ICU get a free-text handover and no ward plan. Times are kept apart — assessed, criteria met, transfer authorised, left recovery / discharged — and the time the Aldrete score first passes is only shown as \"criteria met\", never as the discharge time. After a spinal or epidural the note explains an Aldrete activity score of 1. Review & copy offers the recovery note, the ward plan or both. Old Ward plan links open this card."],
   ["2.274","Documentation 2.0 (part 3): Plan & consent in five sections — technique, additional plan, individual risks, who / discussion / decision, patient concerns — one open at a time with a summary. Output (notes block or form box, brief or detailed) moved to Output settings. Safety: risks suggested from Assess (cardiac, lung, BMI, age / frailty, airway) are now shown dashed and are only written into the note once you tick them. Consent wording, frequency bands and references unchanged."],
   ["2.273","Documentation 2.0 (part 2): the Pre-op note is grouped into sections A–G (case, history, clinical assessment, airway & spine, investigations, preparation, plan & consent). Only one section opens at a time and each shows a short summary of what you entered. Template / MOH order moved to Output settings; the note itself is in a fold and in Review & copy. Same fields, same note. If a neuraxial technique is planned and an anticoagulant is recorded, a reminder to check timing appears."],
@@ -9954,6 +9968,7 @@ document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset |
   const b = [...tile.querySelectorAll("[data-step]")].find(x => (+x.dataset.d > 0) === (e.key === "ArrowUp")); if (!b) return; e.preventDefault(); const id = t.id; b.click();
   requestAnimationFrame(() => { const n = document.getElementById(id); if (n){ n.focus(); try { n.select(); } catch(_){} } }); });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName === "SELECT" && t.dataset.wpsel){ S[t.dataset.wpsel] = t.value; render(); } });   // v2.267 ward plan pickers
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.sfopen) S.sfOpen = d.open; }, true);   // v2.276
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.cssec){ if (d.open) S.csSec = d.dataset.cssec; else if (S.csSec === d.dataset.cssec) S.csSec = null; } }, true);   // v2.274
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.pnsec){ if (d.open) S.pnSec = d.dataset.pnsec; else if (S.pnSec === d.dataset.pnsec) S.pnSec = null; } }, true);   // v2.273 one Pre-op section open
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.pontime){ (S.ponTimes = S.ponTimes || {})[t.dataset.pontime] = t.value; render(); } });   // v2.275
