@@ -321,6 +321,20 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.272: Documentation 2.0 shell */
+.docsum{display:flex;flex-direction:column;flex:1;min-width:0}.docsum .st{flex:none}.docsub{font-size:.8125rem;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dst{flex:none;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);margin-left:6px;white-space:nowrap}
+.dst.prog{background:color-mix(in srgb,#d08a00 16%,transparent);color:#9a6400}.dst.rev{background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc)}.dst.cop{background:color-mix(in srgb,#2e7d4f 16%,transparent);color:#2e7d4f}
+:root[data-theme="dark"] .dst.prog{color:#f0b54a}:root[data-theme="dark"] .dst.cop{color:#7fd6a0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dst.prog{color:#f0b54a}:root:not([data-theme="light"]) .dst.cop{color:#7fd6a0}}
+.docbar2{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.docbar2 .dbpri{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--gc);color:var(--bg);font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.docbar2 .dbsec{min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#app:has(.docbar2) .gmain{padding-bottom:84px}
+.docsheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 110px;max-width:760px;margin:0 auto}
+.dshead{display:flex;justify-content:space-between;align-items:center}.dsclose{background:none;border:0;color:var(--gc);font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:0;cursor:pointer}
+.dstitle{font-size:1.3125rem;margin:2px 0}.dstext{width:100%;min-height:52vh;font-size:.9375rem;line-height:1.5;box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){.docsheet{animation:dsin .18s ease-out}@keyframes dsin{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}}
 /* v2.268 (draft): Which tests to order — Malaysia beside NICE */
 .tmaj{margin:0 0 var(--s2)}.tmaj .sub small{display:block}.tcols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--s2)}
 .tcol{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}.tcol h3{margin:0;font-size:.875rem;color:var(--gc)}.tcol .sub{font-size:.8125rem;margin:2px 0 6px}
@@ -1243,7 +1257,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.271.1";
+const APP_VERSION = "2.272.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4272,7 +4286,44 @@ function noteFmt(L, keepAll, keep){ const blocks = [[]]; L.forEach(x => x === ""
   return blocks.map(b => { const rows = b.filter(x => typeof x === "string" || keepAll || x.v || keep.includes(x.h)), w = Math.max(0, ...rows.filter(x => typeof x !== "string").map(x => x.h.length));
     return rows.map(x => typeof x === "string" ? x : (x.h.padEnd(w) + " : " + String(x.v).split(/\s*;\s*|\n/).filter(Boolean).join("\n" + " ".repeat(w + 3))).trimEnd()).join("\n"); }).filter(Boolean).join("\n\n"); }
 /* v2.265: same top bar on all 4 Documentation cards (owner 9 Dec 2026) — status left, "Review & copy ›" jumps to the note (Intra-op pattern). */
-const docBar = (status, target, ok = true) => `
+/* v2.272 (Documentation 2.0, release 1 — owner-approved mocks 9 Dec 2026): journey groups, a summary and status on each note row,
+   one bottom "Review & copy" bar, and a full-screen editable preview that protects manual edits. No clinical text or logic changes. */
+const DOC_ST = {none: ["Not started", ""], prog: ["In progress", "prog"], rev: ["Ready for review", "rev"], cop: ["Copied", "cop"]};
+const docCopied = k => !!(S.docCopied || {})[k];
+const pnAny = () => Object.values(S.pnF || {}).some(v => String(v || "").trim()) || Object.keys(S.sc.pn || {}).length > 0 || ["pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc"].some(k => S[k]);
+const DOC = {
+  "premed-plan-premed-note": {k: "pn", t: "Pre-op note", gen: () => premedText(),
+    sub: () => [(S.pnF || {}).dx, (S.pnF || {}).op, S.pnUrg === "E" ? "emergency" : S.pnUrg ? "elective" : ""].filter(x => String(x || "").trim()).join(" · ") || "Diagnosis, history, airway, investigations",
+    st: () => pnAny() ? "prog" : "none"},
+  "premed-plan-anaesthetic-plan-and-consent": {k: "cs", t: "Plan & consent", gen: () => csMode() === "le" ? lepText() : consentText(),
+    sub: () => csMode() === "le" ? "Labour epidural" : (planLine() || "Technique, risks, discussion and decision"),
+    st: () => { const any = Object.keys(S.sc.cs || {}).length || Object.keys(S.sc.le || {}).length; return any && S.csDec ? "rev" : any ? "prog" : "none"; }},
+  "premed-plan-anaesthetic-notes": {k: "an", t: "Intra-op note", gen: null,
+    sub: () => { const s = anState(); return s.tech.length ? s.tech.join(" + ") + " performed" : "Technique performed, times, drugs, events"; },
+    st: () => { const s = anState(), any = Object.keys(s.fields || {}).some(k => Object.values(s.fields[k] || {}).some(v => String(v || "").trim())); return s.tech.length && any && !anIssues().length ? "rev" : s.tech.length || any ? "prog" : "none"; }},
+  "premed-plan-post-op-note": {k: "pon", t: "Post-op note", gen: () => ponText(),
+    sub: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS); return r.any || h.any ? `Aldrete ${r.any ? r.total : "–"} · PADSS ${h.any ? h.total : "–"}` : "Recovery and day-case discharge"; },
+    st: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS); return r.done || h.done ? "rev" : r.any || h.any || Object.keys(S.sc.ponr || {}).length ? "prog" : "none"; }},
+  "premed-plan-ward-plan": {k: "wp", t: "Ward plan", gen: () => wpText(),
+    sub: () => `${wpTechLabel()} · ${wpLines().length} lines`,
+    st: () => Object.keys(S.sc.wpt || {}).length || Object.keys(S.sc.wpp || {}).length || S.wpNote || ["wpMon","wpO2","wpOral","wpIV"].some(k => S[k]) || anState().tech.length ? "rev" : "none"}};
+const docStatus = id => { const d = DOC[id]; return d ? DOC_ST[docCopied(d.k) ? "cop" : d.st()] : null; };
+const docMetaHTML = id => { const d = DOC[id], s = docStatus(id); return `<small class="docsub">${esc(d.sub())}</small>`; };
+const docPill = id => { const s = docStatus(id); return `<span class="dst ${s[1]}">${s[0]}</span>`; };
+const docOpenId = () => { const g = GROUPS.find(x => x.id === "premed"), t = g.tabs.find(x => x.id === "consent");
+  for (const it of t.cards){ if (isHead(it)) continue; const [o, l] = Array.isArray(it) ? it : [it, it]; if (S.open === l || S.open === o) return CARD_IDS[o]; } return null; };
+function docBottomBar(){ const id = docOpenId(); if (!id || !DOC[id]) return "";
+  return `<div class="docbar2"><button class="dbpri" ${DOC[id].k === "an" ? 'data-anquick="1"' : `data-docsheet="${id}"`}>Review &amp; copy</button></div>`; }
+function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) return "";
+  const gen = d.gen(), ed = (S.docEd || {})[d.k], changed = ed && ed.base !== gen, txt = ed ? ed.text : gen, ac = activeCase();
+  return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="${esc(d.t)} preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button>${ed ? `<span class="dst prog">Edited by you</span>` : `<span class="dst ${docStatus(id)[1]}">${docStatus(id)[0]}</span>`}</div>
+   <h2 class="dstitle">${esc(d.t)}</h2><p class="sub">${ac ? esc(caseName(ac)) + " · " : ""}${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
+   ${changed ? `<div class="warn"><b>Fields changed after you edited this text.</b> Your edits are kept. <button class="flink" data-docrestore="${id}">Use the new generated text</button></div>`
+     : ed ? `<div class="warn">You edited this text. Changing a field later will not replace it without asking. <button class="flink" data-docrestore="${id}">Restore generated version</button></div>` : ""}
+   <textarea id="docsheet-text" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note" data-docedit="${id}">${esc(txt)}</textarea>
+   <p class="sub">No names, IC or MRN. A copied note is not an official signed anaesthesia record.</p>
+   <div class="docbar2 dsbar"><button class="dbsec" data-docclose="1">Edit fields</button><button class="dbpri" data-doccopy="${id}">${S.docJustCopied === id ? "Copied ✓" : "Copy note"}</button></div></div>`; }
+const docBar = (status, target, ok = true) => "" && `
   <div class="docbar"><span class="sub">${esc(status)}</span><button class="iconbtn" data-docgo="${target}"${ok ? "" : " disabled"}>Review &amp; copy ›</button></div>`;
 function docGo(id){ const go = () => { const t = document.getElementById(id); if (!t) return; const bar = document.querySelector(".topbar,header"); const off = (bar && getComputedStyle(bar).position.match(/sticky|fixed/) ? bar.getBoundingClientRect().height : 0) + 8;
   window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - off); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
@@ -8097,7 +8148,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8317,7 +8368,8 @@ gaCards.anotes=()=>{
  { const s0=anState(),a0=activeCase(); if(a0&&a0.label&&!s0.opPre){s0.opPre=1;const o=s0.fields.case||(s0.fields.case={});if(!o.op)o.op=a0.label;} }   // operation starts as the case name
  const s=anState(),ac=activeCase(),tab=s.tech.includes(s.tab)?s.tab:s.tech[0],f=tab?AN_SPEC[tab]:[];
  const technique=s.tech.length?(s.tech.length>1?'<div class="an-chips">'+s.tech.map(t=>anButton(t,'data-antab="'+t+'"',tab===t)).join("")+'</div>':'')+f.map(x=>anInput(tab,x)).join("")+(["EA","CSE"].includes(tab)?anDepthUI(tab):""):'<p class="sub">Select actual technique(s) above.</p>';
- return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note"><div class="an-quick"><span class="sub">'+esc(s.tech.length?s.tech.join(' + '):'Select technique')+'</span><button class="iconbtn" data-anquick="1">Review &amp; copy ›</button></div>'+
+ return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note">'+   // v2.272: Review & copy moved to the bottom bar
+
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
  '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p></div>'+
  anSection("case","Case, times & team",(anCount("case")+anCount("times")+anCount("staff"))+" fields entered",'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
@@ -8356,6 +8408,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.272","Documentation 2.0 (part 1): notes grouped by Preoperative / Intraoperative / Postoperative, each row shows a short case summary and its status (Not started, In progress, Ready for review, Copied — copied only means copied to the clipboard). One \"Review & copy\" bar at the bottom opens a full-screen editable preview; if you edit the text and later change a field, your edits are kept and you are asked before they are replaced."],
   ["2.271","Optimise or postpone: new fold \"Anaemia: Malaysia and international side by side\" — MOH PBM 2024 screening, postponement, iron-deficiency thresholds and the transfusion line, with the existing international thresholds (checked)"],
   ["2.270","OSA screen (STOP-BANG): Malaysian MOH OSA CPG 2023 beside the Chung score bands (≥ 3 = high risk locally; refer for sleep study; don't delay surgery), and its peri-operative plan in a fold (checked)"],
   ["2.269","Fasting: Malaysian (CoA/MSA 2008) and 2026 international consensus side by side under the timeline, a differences table and the Malaysian practical guide (morning / afternoon lists, emergencies, acid prophylaxis) in folds (checked)"],
@@ -8946,7 +8999,7 @@ const GROUPS = [
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
    {id:"consent", label:"Documentation", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
     see:[["premed-assess-airway-assessment-and-plan","Airway assessment"]],
-    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note","4. Post-op note","5. Ward plan"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
+    cards:["§Preoperative","1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"§Intraoperative","3. Intra-op note","§Postoperative","4. Post-op note","5. Ward plan"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
@@ -9511,7 +9564,8 @@ function accordion(c, t, gid, label, tab, id){
   const cl = c.cloneNode(true), h = cl.querySelector("h2"), sum = label ? esc(label) : h.innerHTML; h.remove();
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
-  const summ = mm ? `<span class="stepno">${mm[1]}</span><span class="st">${mm[2]}</span>` : `<span class="st">${sum}</span>`;
+  const dm = id && DOC[id] && gid === "premed";   // v2.272: Documentation rows show a case summary and a status
+  const summ = mm ? `<span class="stepno">${mm[1]}</span>${dm ? `<span class="docsum"><span class="st">${mm[2]}</span>${docMetaHTML(id)}</span>${docPill(id)}` : `<span class="st">${mm[2]}</span>`}` : `<span class="st">${sum}</span>`;
   return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
 }
 function ptScale(W2, P){   // P (v2.181): optional [[label, kg], …] — paeds passes APLS + actual
@@ -9573,7 +9627,7 @@ function groupScreen(g){
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain">` + (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
-      (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + `</div></div>` + disc;
+      (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
   }
   return head(g.name,"home",g.id) + sbox + (g.calc ? g.calc() : "") + (g.weight ? `<div class="card">${pInputs()}</div>` : "") +
     acc(g.cards, null) + disc;
@@ -9829,7 +9883,8 @@ document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset |
   const b = [...tile.querySelectorAll("[data-step]")].find(x => (+x.dataset.d > 0) === (e.key === "ArrowUp")); if (!b) return; e.preventDefault(); const id = t.id; b.click();
   requestAnimationFrame(() => { const n = document.getElementById(id); if (n){ n.focus(); try { n.select(); } catch(_){} } }); });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName === "SELECT" && t.dataset.wpsel){ S[t.dataset.wpsel] = t.value; render(); } });   // v2.267 ward plan pickers
-document.addEventListener("input", e => { if (e.target.id === "wpNote") S.wpNote = e.target.value.slice(0, 300); });
+document.addEventListener("input", e => { if (e.target.id === "wpNote") S.wpNote = e.target.value.slice(0, 300);
+  if (e.target.dataset && e.target.dataset.docedit){ const dd = DOC[e.target.dataset.docedit]; if (dd){ const prev = (S.docEd || {})[dd.k]; (S.docEd = S.docEd || {})[dd.k] = {base: prev ? prev.base : dd.gen(), text: e.target.value.slice(0, 12000)}; if (S.docCopied) delete S.docCopied[dd.k]; } } });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName !== "SELECT" || !t.dataset.oc) return; (S.oc = S.oc || {})[t.dataset.oc] = t.value; render(); });
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.indt) return; S.indT = /^\d{1,2}:\d{2}$/.test(t.value) ? t.value : ""; render(); });
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-indtclr]"); if (!t) return; S.indT = ""; render(); });
@@ -9905,6 +9960,11 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
+  if (d.docsheet){ S.docSheet = d.docsheet; renderNow(); const t = document.getElementById("docsheet-text"); if (t) t.scrollTop = 0; return; }
+  if (d.docclose){ S.docSheet = null; render(); return; }
+  if (d.docrestore){ const dd = DOC[d.docrestore]; if (dd && S.docEd) delete S.docEd[dd.k]; renderNow(); return; }
+  if (d.doccopy){ const dd = DOC[d.doccopy], ta = document.getElementById("docsheet-text"), t = ta ? ta.value : dd.gen(); const done = () => { (S.docCopied = S.docCopied || {})[dd.k] = true; S.docJustCopied = d.doccopy; renderNow(); setTimeout(() => { S.docJustCopied = null; if (S.docSheet) renderNow(); }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.wpcopy){ const t = wpText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy ward plan"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.docgo){ if (d.docgo === "doc-wp"){ S.wpPrev = true; renderNow(); } if (d.docgo === "doc-pon"){ S.ponPrev = true; renderNow(); } docGo(d.docgo); return; }
