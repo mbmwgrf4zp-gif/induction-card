@@ -162,6 +162,12 @@ header h1{font-size:var(--fs-lg);font-weight:700;margin:0;flex:1;display:flex;al
 .tile.t-emerg .ts,.tile.t-emerg .chev{color:rgba(255,255,255,.88)}
 
 /* search */
+.tip{position:fixed;z-index:2147482000;max-width:min(260px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;border:1px solid rgba(250,204,21,.45);background:rgba(10,18,20,.94);color:var(--mon-ink);font:600 .8125rem/1.35 "IBM Plex Sans",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease;visibility:hidden}
+.tip.on{opacity:1;transform:none;visibility:visible}.tip.below{transform:translateY(-4px)}.tip.below.on{transform:none}
+.tip::after{content:"";position:absolute;left:var(--ax);bottom:-6px;width:10px;height:10px;background:rgba(10,18,20,.94);border-right:1px solid rgba(250,204,21,.45);border-bottom:1px solid rgba(250,204,21,.45);transform:translateX(-50%) rotate(45deg)}
+.tip.below::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+[data-tip]{-webkit-touch-callout:none}
+@media (prefers-reduced-motion: reduce){.tip{transition:none;transform:none}.tip.below{transform:none}}
 .searchbox{position:relative}
 .qhint{display:none}
 .searchbox.hinting .search::placeholder{color:transparent}
@@ -1260,7 +1266,7 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .mxc{width:100%;height:30px;border:0;border-radius:6px;font:700 0.9375rem var(--font-sans);cursor:pointer}
 .mx-u{background:color-mix(in srgb,#16a34a 28%,var(--card));color:#15803d}.mx-c{background:color-mix(in srgb,#f59e0b 32%,var(--card));color:#92400e}.mx-a{background:color-mix(in srgb,#dc2626 28%,var(--card));color:#b91c1c}
 .mx td:not(.on) .mxc{opacity:.5}.mxc.sel{outline:2px solid var(--ink);opacity:1!important}
-.mxn{color:var(--muted);font-size:0.9375rem}
+.mxn{color:var(--muted);font-size:0.9375rem;cursor:help}   /* v2.289: focusable so a phone tap lands on it (not a neighbouring button) and shows its tooltip */
 .mxr{font-size:0.875rem;min-height:2.6em;margin:6px 0 2px;padding:6px 8px;border-radius:8px;background:var(--field)}
 .mx-ut{color:#15803d;font-weight:700}.mx-ct{color:#b45309;font-weight:700}.mx-at{color:#b91c1c;font-weight:700}
 :root[data-theme="dark"] .mx-u,:root[data-theme="dark"] .mx-ut{color:#4ade80}:root[data-theme="dark"] .mx-c,:root[data-theme="dark"] .mx-ct{color:#fbbf24}:root[data-theme="dark"] .mx-a,:root[data-theme="dark"] .mx-at{color:#f87171}
@@ -1342,7 +1348,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.288.0";
+const APP_VERSION = "2.289.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1364,6 +1370,43 @@ setInterval(() => { if (document.hidden || !hintOn()) return; const box = docume
   const old = QHINTS[HINT_I]; HINT_I = (HINT_I + 1) % QHINTS.length;
   w.innerHTML = `<span class="o">${old}…</span><span class="n">${QHINTS[HINT_I]}…</span>`; void w.offsetWidth; w.classList.add("go");
   setTimeout(() => { if (w.isConnected){ w.classList.remove("go"); w.innerHTML = `<span>${QHINTS[HINT_I]}…</span>`; } }, 320); }, 3000);
+/* v2.289 (owner chose mock A "fade + rise", 9 Dec 2026): one app tooltip for every title= tooltip, so they also work on phones.
+   Phone: press and hold a button (0.5 s) — a normal tap still does the action; tap anything else (e.g. the risk-matrix "·").
+   Desktop: hover 0.4 s or keyboard focus. Above the item, flips below if no room; gone after 2.5 s, on scroll or a tap elsewhere.
+   The text is moved from title to data-tip (and aria-description), so it is still read out and the browser's own tooltip doesn't double up. */
+const TIP = { el: null, on: null, t: 0, hide: 0, press: 0, swallow: false };
+const tipOf = n => { let e = n && n.closest && n.closest("[title], [data-tip]");
+  if (!e && n && n.matches && n.matches("td, th")) e = n.querySelector(":scope > [title]:not(button), :scope > [data-tip]:not(button)");   // tapping the cell around a small "·" counts
+  if (!e || e.closest("#tip")) return null;
+  if (e.hasAttribute("title")){ const t = e.getAttribute("title"); e.removeAttribute("title"); if (!t) return null; e.dataset.tip = t;
+    if (!e.hasAttribute("aria-description")) e.setAttribute("aria-description", t);
+    if (!e.matches("button, a, input, select, textarea, [tabindex]")) e.tabIndex = 0; }
+  return e.dataset.tip ? e : null; };
+const tipIsBtn = e => e.matches("button:not([disabled]), a[href], [role=button]");
+function tipShow(e){ clearTimeout(TIP.hide); if (!TIP.el){ TIP.el = document.createElement("div"); TIP.el.id = "tip"; TIP.el.className = "tip"; TIP.el.setAttribute("role", "tooltip"); document.body.appendChild(TIP.el); }
+  const t = TIP.el; t.textContent = e.dataset.tip; t.classList.remove("on", "below"); t.style.left = "0px"; t.style.top = "0px";
+  const r = e.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth;
+  const cx = r.left + r.width / 2, left = Math.max(8, Math.min(vw - 8 - w, cx - w / 2)); let top = r.top - h - 10;
+  if (top < 8){ top = r.bottom + 10; t.classList.add("below"); }
+  t.style.left = left + "px"; t.style.top = top + "px"; t.style.setProperty("--ax", (cx - left) + "px");
+  void t.offsetWidth; t.classList.add("on"); TIP.on = e; TIP.hide = setTimeout(tipHide, 2500); }
+function tipHide(){ clearTimeout(TIP.t); clearTimeout(TIP.hide); if (TIP.el) TIP.el.classList.remove("on"); TIP.on = null; }
+document.addEventListener("pointerover", ev => { if (ev.pointerType !== "mouse") return; const e = tipOf(ev.target); clearTimeout(TIP.t); if (e) TIP.t = setTimeout(() => tipShow(e), 400); });
+document.addEventListener("pointerout", ev => { if (ev.pointerType !== "mouse") return; const e = tipOf(ev.target); if (e && !e.contains(ev.relatedTarget)) tipHide(); });
+document.addEventListener("focusin", ev => { const e = tipOf(ev.target); if (e && e.matches(":focus-visible")) tipShow(e); });
+document.addEventListener("focusout", ev => { if (TIP.on && TIP.on.contains(ev.target)) tipHide(); });
+document.addEventListener("pointerdown", ev => { clearTimeout(TIP.press); if (TIP.on && !(TIP.el && TIP.el.contains(ev.target))) tipHide(); if (ev.pointerType === "mouse") return;
+  const e = tipOf(ev.target); if (!e) return; const x = ev.clientX, y = ev.clientY;
+  if (tipIsBtn(e)){ TIP.press = setTimeout(() => { TIP.swallow = true; tipShow(e); }, 500);
+    const mv = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) clearTimeout(TIP.press); };
+    const up = () => { clearTimeout(TIP.press); removeEventListener("pointermove", mv, true); };
+    addEventListener("pointermove", mv, true); addEventListener("pointerup", up, {capture: true, once: true}); addEventListener("pointercancel", up, {capture: true, once: true}); }
+  else TIP.tap = e; }, true);
+document.addEventListener("click", ev => { if (TIP.swallow){ TIP.swallow = false; ev.preventDefault(); ev.stopPropagation(); return; }
+  if (TIP.tap && (TIP.tap.contains(ev.target) || ev.target.contains(TIP.tap))){ const e = TIP.tap; TIP.tap = null; tipShow(e); } }, true);
+document.addEventListener("contextmenu", ev => { if (TIP.swallow || tipOf(ev.target)) ev.preventDefault(); }, true);
+addEventListener("scroll", () => { if (TIP.on) tipHide(); }, {passive: true, capture: true});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && TIP.on) tipHide(); });
 const store = {
   get(k,d){ try{ const v = localStorage.getItem("ic."+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("ic."+k, JSON.stringify(v)); }catch(e){} }
@@ -5793,7 +5836,7 @@ function ioaMatrix(act){
   const ga = numV(S.preg, "ga"), np = ga != null && !isNaN(ga) && ga >= 28 ? ["a","NSAIDs contraindicated ≥ 28 weeks (MHRA); FDA avoid ≥ 30 weeks"] : ["c", ga != null && !isNaN(ga) && ga < 20 ? "Not routine < 20 weeks (BJA)" : "Avoid from 20 weeks unless essential; ≥ 28 weeks contraindicated — see weeks"];
   const rows = MX_ROWS(np), sel = S.mxSel || "", [sr, sc] = sel.split(":"), cell = rows[+sr] && rows[+sr][1][sc];
   const head = MX_COLS.map(([k, l, auto]) => auto ? `<th class="mxh${act[k] ? " on" : ""}" title="${auto}"><span>${l}</span></th>` : `<th class="mxh${act[k] ? " on" : ""}"><button data-score="ioa:${k}:${act[k] ? 0 : 1}" aria-pressed="${!!act[k]}"><span>${l}</span></button></th>`).join("");
-  const body = rows.map(([d, c], i) => `<tr><th class="mxd">${d}</th>${MX_COLS.map(([k]) => { const v = c[k]; return `<td class="${act[k] ? "on" : ""}">${v ? `<button class="mxc mx-${v[0]}${sel === i + ":" + k ? " sel" : ""}" data-mx="${i}:${k}" aria-label="${d}, ${k}: ${MX_WORD[v[0]]}">${MX_SYM[v[0]]}</button>` : `<span class="mxn" title="No specific note here — not the same as safe">·</span>`}</td>`; }).join("")}</tr>`).join("\n");
+  const body = rows.map(([d, c], i) => `<tr><th class="mxd">${d}</th>${MX_COLS.map(([k]) => { const v = c[k]; return `<td class="${act[k] ? "on" : ""}">${v ? `<button class="mxc mx-${v[0]}${sel === i + ":" + k ? " sel" : ""}" data-mx="${i}:${k}" aria-label="${d}, ${k}: ${MX_WORD[v[0]]}">${MX_SYM[v[0]]}</button>` : `<span class="mxn" tabindex="0" role="note" title="No specific note here — not the same as safe">·</span>`}</td>`; }).join("")}</tr>`).join("\n");
   return `${mxDraft()}<div class="mxw"><table class="mx"><tr><th></th>${head}</tr>${body}</table></div>
   <div class="mxr">${cell ? `<b>${rows[+sr][0]} · ${MX_COLS.find(x => x[0] === sc)[1]}:</b> <span class="mx-${cell[0]}t">${MX_WORD[cell[0]]}</span> — ${cell[1]}` : `Tap a column to set the patient (Elderly and Obese come from the patient box). Tap a symbol for the reason.`}</div>
   <p class="sub mxk"><span class="mx-ut">✓ use</span> · <span class="mx-ct">⚠ caution / adjust</span> · <span class="mx-at">✗ avoid</span> · <b>·</b> no specific note here (not the same as safe)</p>`;
@@ -8608,6 +8651,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.289","Tooltips now work on phones too: press and hold a button (a normal tap still works), or tap things like the risk-matrix \"·\" (\"No specific note here — not the same as safe\"). On a computer, hover or tab to it. Same dark bubble as the Customise hint; fades in over 0.12 s."],
   ["2.288","Home Quick tiles glow softly inside the edge, like a lit monitor, each in its own colour (or your chosen monitor colour); a little brighter under your finger. No pulsing. Off with the phone's \"increase contrast\" setting."],
   ["2.287","Home search bar: the example word rolls to a new search every 3 s (caudal, sugammadex, LSCS spinal, PONV …). It stops as soon as you tap the box or type, and stays still with Reduce motion."],
   ["2.286","Opening animation: when the app opens on Home, a 0.5 s monitor power-on — a yellow trace line across the middle that opens up and down. Any tap ends it at once. It never plays when the app opens straight to a card or link, never with Reduce motion, and can be switched off in Customise › Opening animation."],
