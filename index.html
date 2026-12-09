@@ -1243,7 +1243,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.268.1";
+const APP_VERSION = "2.269.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3764,13 +3764,34 @@ const fastTL = (rows, max) => `<div class="fti"><label>Induction time <input typ
   <div class="ftax"><span>${max} h before</span><b>induction</b></div>
   ${rows.map(([name, h]) => `<div class="ftr"> <div class="ftn">${name}</div> <div class="ftb"><span class="ftok" style="width:${(1 - h/max)*100}%"></span><span class="ftno" style="width:${h/max*100}%"></span></div> <div class="ftv"><span class="hl">${h} h</span> <span class="sub">${ftClock(h)}</span></div></div>`).join("\n")}`;
 const FAST_ADULT = [["Clear fluids", 2], ["Light meal, milk", 6], ["Fatty / heavy meal", 8]];   // v2.195: shared with the Fasting Quick tile
+/* v2.269 (draft, owner brief 9 Dec 2026): Malaysia (CoA/MSA Guidelines on Preoperative Fasting, revised 2008, pp5–8; scanned — read from page images) beside the
+   2026 international multidisciplinary consensus (Rüggeberg et al., Anaesthesia 2026; 81: 840–51, Table 2). Adults only; children stay on Paeds fasting. */
+const FASTMY_CHECKED = true;   // checked by author 9 Dec 2026;
 gaCards.fasting = () => `<div class="card"><h2>5. Fasting</h2>${gaDraft()}
+  ${FASTMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian and 2026 consensus columns not yet checked.</div>`}
   ${fastTL(FAST_ADULT, 8)}
+  <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2008</h3><p class="sub">Adults</p><ul><li>Clear fluids <b>2 h</b></li><li>Milk, solids <b>6 h</b> <small>(a large meal may take &gt; 8 h to empty)</small></li><li><small>Clear: water, glucose drink, Ribena, cordial, clear fruit juice, black tea</small></li></ul></div>
+   <div class="tcol"><h3>International · 2026 consensus</h3><p class="sub">Adults, elective</p><ul><li>Clear liquids: <b>encourage until 2 h</b> <small>(&lt; 2 h if your institution's protocol allows)</small></li><li>Solids <b>≥ 6 h</b>; large fatty meal <b>8 h or longer</b> may be needed</li><li>Milk, milk drinks, meal replacement, enteral feeds <b>6 h</b></li><li><small>Clear: water, tea, coffee with sugar or honey (milk up to ⅕ of the volume), clear juice, lemonade, clear carbohydrate drinks</small></li></ul></div></div>
+  <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2008</th><th>2026 consensus</th></tr>
+   <tr><td>Large / fatty meal</td><td>6 h for solids kept on purpose (ASA's 8 h not adopted); warns a large meal may need &gt; 8 h</td><td>≥ 6 h; 8 h or longer may be needed</td></tr>
+   <tr><td>Tea / coffee</td><td>Black tea</td><td>Tea or coffee with a little milk (up to ⅕ of the volume) counts as clear</td></tr>
+   <tr><td>Clear fluids in practice</td><td>Until 2–3 h before the list time</td><td>Encourage until 2 h; institutions may allow less than 2 h</td></tr>
+   <tr><td>Chewing gum, lollipops</td><td>Not mentioned</td><td>May be used until transfer for the procedure</td></tr>
+   <tr><td>Gastric ultrasound</td><td>Not mentioned</td><td>By a trained provider when more information is needed</td></tr>
+   <tr><td>After surgery</td><td>Not covered</td><td>Restart drinks and diet as soon as clinically feasible</td></tr>
+   <tr><td>Who</td><td>Adults and children; emergencies discussed</td><td>Adults, elective; not for bowel preparation or conditions that greatly raise aspiration risk (e.g. severe reflux) — decide case by case</td></tr></table></details>
+  <details class="ndet"><summary>Malaysian practical guide (CoA/MSA 2008)</summary><ul>
+   <li><b>Morning list:</b> no solid food from midnight; clear fluids until 2–3 h before the scheduled time</li>
+   <li><b>Afternoon list:</b> light breakfast at 7 am; clear fluids until 2–3 h before the scheduled time</li>
+   <li><b>Oral premedication:</b> 1–2 h before, with up to 150 mL of water</li>
+   <li><b>Emergencies:</b> semi-emergency — follow the above where possible; if surgery can't wait, consider regional anaesthesia where feasible; trauma and labour delay gastric emptying — be careful even if "fasted"; gastric outlet or bowel obstruction — extreme care however long the fast</li>
+   <li><b>Acid aspiration prophylaxis:</b> routine in pregnant patients and with oesophageal reflux, not otherwise; PPI when reflux risk is raised; sodium citrate 0.3 M 30 mL by mouth on arrival in theatre for caesarean section</li></ul>
+   <p class="sub">Older 2008 items not carried into this card: the ranitidine regimen (historical) and the children's times (clear 2 h, breast milk 4 h, formula and solids 6 h) — children: see Paeds fasting.</p></details>
   <h3>GLP-1 agonists (semaglutide, liraglutide…)</h3>${updNote("2024 multisociety GLP-1 guidance","AGA (gastro.org) + EMJ / News-Medical coverage of the guidance")}
   <ul><li><b>Most patients continue</b> the drug as prescribed; assess individual risk</li>
   <li><b>Higher risk</b> (dose-escalation phase, higher doses, GI symptoms, other causes of slow gastric emptying): <b>clear-liquid diet for 24 h</b> before; adjust the anaesthetic plan (e.g. RSI, gastric ultrasound); holding the drug may be considered, weighed against glycaemic risk; rarely, delay</li>
   <li>Nausea, vomiting or bloating on the day: treat as <b>full stomach</b></li></ul>
-  ${src("ASA / ESAIC fasting guidance; Multisociety GLP-1 guidance (ASA, AGA, ASMBS, ISPCOP, SAGES) 2024.")}</div>`;
+  ${src("College of Anaesthesiologists, Academy of Medicine of Malaysia / Malaysian Society of Anaesthesiologists: Guidelines on Preoperative Fasting, revised 2008, pp5–8.")}${src("Rüggeberg A, El-Boghdadly K, et al. Peri-operative fasting in adults: an international, multidisciplinary consensus statement. Anaesthesia 2026; 81: 840–51 (Table 2).")}${src("ASA / ESAIC fasting guidance; Multisociety GLP-1 guidance (ASA, AGA, ASMBS, ISPCOP, SAGES) 2024.")}</div>`;
 gaCards.meds = () => `<div class="card"><h2>1. Regular drugs: stop or continue</h2>${gaDraft()}
   <table>
   <tr><th>Continue</th><td>Beta-blockers, statins, antiepileptics, inhalers, thyroxine, antiparkinson, steroids</td></tr>
@@ -7754,6 +7775,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
+VGROUPS.find(g => g[0]==="General")[1].push(["Fasting — Malaysia and 2026 consensus","9 Dec 2026",["CoA/MSA 2008 adults: clear fluids 2 h; milk, solids 6 h (large meal may take > 8 h); morning list no solids from midnight; afternoon list light breakfast 7 am; clear until 2–3 h; oral premed 1–2 h with ≤ 150 mL water; sodium citrate 0.3 M 30 mL for caesarean","2026 consensus (Anaesthesia 81: 840–51): solids ≥ 6 h (fatty meal 8 h or longer may be needed); non-clear liquids 6 h; clear liquids until 2 h (< 2 h if institutional protocol); chewing gum until transfer; gastric ultrasound; early post-op intake","Ranitidine regimen (2008) not carried over"]]);   // v2.269
 VGROUPS.find(g => g[0]==="General")[1].push(["Which tests to order — Malaysia","9 Dec 2026",["CoA/MSA 2014 Table I routine: FBC > 60 y or major; renal profile major; ECG male > 40 y, female > 50 y; CXR > 60 y or major thoracic / upper abdominal; LFT major and > 50 y","Major surgery: cranium, thorax or abdomen opened, or blood loss > 15% of blood volume","Validity: FBC / renal / glucose 1 week, ECG 1 month, CXR 6 months","MOH 2012 Appendix 4 = older edition (shown as historical)","Fix: NICE major surgery renal profile now shows in the patient answer (line lost in v2.190.0)"]]);   // v2.268
 VGROUPS.find(g => g[0]==="General")[1].push(["Ward plan","9 Dec 2026",["Author's template (stable adults after PACU; not HDU / ICU)","Observations to record: NICE CG50 (BP, HR, RR, SpO₂, temperature, level of consciousness)","SpO₂ target 94–98%, or 88–92% if at risk of hypercapnic respiratory failure; PCA 2-hourly oximetry: BTS 2017","APS option: pain, sedation, RR, BP, pulse hourly × 4 h then 4-hourly; intrathecal opioid sedation and RR ≥ 24 h; when to call APS (sedation 2 + RR < 8; sedation 3; pain ≥ 4; persistent vomiting; SBP < 90; Bromage ≥ 2): MOH Pain Management Handbook 3rd ed."]]);   // v2.267
 VGROUPS.find(g => g[0]==="General")[1].push(["Anaesthetic Notes", "27 Nov 2026", ["Narrative documentation of actual observations and doses; MOH Malaysia PRP-BOR-38/A (2024), pages 2–3 and Appendix A; MAC-specific fields are proposed extensions. No dose recommendations."]]);
@@ -8306,6 +8328,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.269","Fasting: Malaysian (CoA/MSA 2008) and 2026 international consensus side by side under the timeline, a differences table and the Malaysian practical guide (morning / afternoon lists, emergencies, acid prophylaxis) in folds (checked)"],
   ["2.268","Which tests to order: Malaysian answer (CoA/MSA 2014) side by side with NICE NG45 for this patient, a Major surgery switch, Hypertension tick, a differences table and the older MOH 2012 list in a fold. Fixed: major surgery now lists the renal profile in the NICE answer (checked)"],
   ["2.267","Pre-op › Documentation: new 5. Ward plan — post-anaesthesia ward plan for stable adults: techniques pre-ticked from the Intra-op note, monitoring / O₂ / intake / fluids pickers, patient-specific lines, MOH call criteria, copy (checked)"],
   ["2.266","Bromage score: each grade now quotes the MOH Pain Management Handbook (Table 10.12, scored 0–3), with Bromage 1965 side by side in a fold (checked)"],
