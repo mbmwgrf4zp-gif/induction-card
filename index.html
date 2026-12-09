@@ -1299,7 +1299,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.282.0";
+const APP_VERSION = "2.283.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4760,6 +4760,7 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
    <p><b>CoA/MSA 2014, Table II — tests for abnormal findings:</b> FBC: anaemia, other haematological disease, renal disease, chemotherapy · Renal profile: renal, liver, cardiovascular or metabolic disease (e.g. diabetes), abnormal nutrition, diarrhoea / vomiting, bowel preparation, drugs affecting electrolytes (digitalis, diuretics, steroids) · Blood glucose: diabetes, severe liver disease · ECG: heart disease, hypertension, chronic pulmonary disease, diabetes, renal disease · CXR: significant respiratory disease, cardiovascular disease, malignancy · ABG: debilitated or septic, moderate–severe pulmonary disease, respiratory difficulty, thoracic surgery · Coagulation: haematological disease, severe liver disease, coagulopathy, anticoagulants, intrathoracic / intracranial surgery · Lung function: thoracic surgery, moderate–severe pulmonary disease · LFT: hepatobiliary disease, alcohol, tumour with possible liver metastases · Thyroid function: thyroid surgery or disease, suspected endocrine abnormality · Cardiac function tests: significant cardiovascular disease, atypical cardiac symptoms, significant haemodynamic disturbance.</p>
    <p class="sub">Healthy patients having short, minimally invasive procedures may not need any tests (CoA/MSA 2014 Appendix; MOH 2012 p36).</p>
    <p><b>MOH Anaesthetic Clinic Protocols 2012, Appendix 4</b> (older edition of the same College recommendations) differs: one combined list; renal profile and random blood sugar also routine &gt; 60 y; FBC and renal profile for blood loss &gt; 15%; ECG also after subarachnoid / intracranial bleed, CVA or head trauma; sickle test (African origin, family history); pregnancy test if she may be pregnant. Its validity note reads, as printed: "Tests need not be repeated where there is a normal test result available, any changes to medication, new health problem within three months of the date of surgery."</p></details>
+  <details class="ndet"${pl || S.tSize || S.asa ? " open" : ""}><summary>International · NICE NG45 calculator (surgery size × ASA)</summary>   <!-- v2.283 owner: one surgery selector on view; the NICE picker sits in its own fold -->
   <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
   <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
   <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
@@ -4768,6 +4769,7 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   ${pl ? `<div class="tres">${[["yes", "Order"], ["consider", "Consider"], ["no", "Not routinely"]].map(([v, l]) => { const rs = pl.filter(r => r[1] === v); return rs.length ? `<div class="trow t-${v}"><b>${l}</b><span>${rs.map(r => v === "consider" ? `${r[0]} <small>(${r[2]})</small>` : r[0]).join(" · ")}</span></div>` : ""; }).join("")}
     <div class="tbtns"><button class="iconbtn" data-copy="${esc(testText(pl))}">${S.copied ? "Copied ✓" : "Copy"}</button><button class="iconbtn" data-tnote="${esc(testText(pl))}">${S.tNoted ? "✓ Added to pre-op note" : "Add to pre-op note"}</button></div></div>`
     : `<p class="sub"><b>Pick the surgery size${a ? "" : " and ASA"}</b> to see the list.</p>`}
+  </details>
   <ul><li><b>HbA1c:</b> known diabetes if none in the last 3 months; not for non-diabetics</li><li><b>Echo:</b> murmur with cardiac symptoms, or signs of heart failure — not routine</li>
   <li><b>CXR, urine dipstick:</b> not routine</li><li><b>Lung function / ABG:</b> ASA 3–4 with respiratory disease, on senior advice</li><li><b>Pregnancy test:</b> ask every woman of child-bearing age on the day; test with consent if any doubt</li>
   <li><b>Group &amp; screen / crossmatch:</b> by expected blood loss and local blood-ordering schedule</li>
@@ -6328,14 +6330,17 @@ function blk(o){
   const x = wts(), conc = o.anal ? 0.25 : 0.5, bi = o.bilat ? 2 : 1;
   const mgLo = o.vol[0]*conc*10*bi, mgHi = o.vol[1]*conc*10*bi, pct = mgHi / laMaxMg("bupi","a") * 100;
   return `<div class="card"><h2>${o.t}</h2>${raDraft()}${(o.draft === 4 ? !BLK4_CHECKED : o.draft === 3 ? !BLK3_CHECKED : o.draft && !BLK2_CHECKED) ? `<div class="warn" style="margin-top:0">DRAFT — new card (${o.draft === 4 ? "v2.113" : o.draft === 3 ? "v2.111" : "v2.99"}). Check every line against your local practice / NYSORA before use.</div>` : ""}${o.rc && !RC_CHECKED ? `<div class="warn" style="margin-top:0"><b>DRAFT — re-checked against NYSORA (v2.114):</b> ${o.rc}.</div>` : ""}
+  <!-- v2.283 (owner chose mock B, 9 Dec 2026): this patient's drug & volume first; Indication and Cautions stay visible; technique rows one tap away -->
+  <h3>Drug &amp; volume</h3>${f2Draft()}${FT([
+    R(`bupi/levobupi ${conc}%`,`(${o.anal?"analgesia":"surgical"})`,`${o.vol[0] === o.vol[1] ? o.vol[0] : `${o.vol[0]}–${o.vol[1]}`} mL${o.bilat?" per side":""}`,`= ${mgLo === mgHi ? dz(mgHi,"mg") : `${dz(mgLo,"mg")}–${dz(mgHi,"mg")}`} mg${o.bilat?" both sides":""} · <span class="${pct>100?"bad":""}">${Math.round(pct)}% of max</span>`,"perineural")])}
+  ${laAddBtn("a","bupi",conc,o.vol[0],bi,o.t)}${laSoFar("a")}
   <table class="blk"><tr><th>Indication</th><td>${o.ind}</td></tr>
+  <tr><th>Cautions</th><td>${o.caut}</td></tr>${o.miss ? `<tr class="blkmiss"><th>Misses</th><td>${o.miss}${MISS_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</td></tr>` : ""}</table>
+  <details class="ndet"><summary>Technique</summary><table class="blk">
   <tr><th>Position &amp; probe</th><td>${o.pos}</td></tr>
   <tr><th>Sonoanatomy</th><td>${o.sono}</td></tr>
-  <tr><th>Needle</th><td>${o.needle}</td></tr>
-  <tr><th>Cautions</th><td>${o.caut}</td></tr>${o.miss ? `<tr class="blkmiss"><th>Misses</th><td>${o.miss}${MISS_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</td></tr>` : ""}</table>
-  <h3>Drug &amp; volume</h3>${f2Draft()}${FT([
-    R(`bupi/levobupi ${conc}%`,`(${o.anal?"analgesia":"surgical"})`,`${o.vol[0]}–${o.vol[1]} mL${o.bilat?" per side":""}`,`= ${dz(mgLo,"mg")}–${dz(mgHi,"mg")} mg${o.bilat?" both sides":""} · <span class="${pct>100?"bad":""}">${Math.round(pct)}% of max</span>`,"perineural")])}
-  ${laAddBtn("a","bupi",conc,o.vol[0],bi,o.t)}${laSoFar("a")}${src(o.src || RSRC)}</div>`;
+  <tr><th>Needle</th><td>${o.needle}</td></tr></table></details>
+${src(o.src || RSRC)}</div>`;
 }
 const raCards = {};
 raCards.spinalNonObs = () => `<div class="card"><h2>Spinal dose: non-obstetric</h2><div class="spcalc">${nonObsCalc()}</div></div>`;   // the calculator, listed as a card (v2.69)
@@ -8547,6 +8552,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.283","Regional: every block card opens with this patient's drug & volume, then Indication and Cautions (and Misses where there is one); Position & probe, Sonoanatomy and Needle sit under Technique, one tap away. Which tests to order: one surgery selector on view (Malaysian CoA); the NICE calculator, with its own size and ASA picker, is in a fold below. A range with the same number at both ends now shows once (PENG 20 mL, not 20–20 mL). Layout only — same words and numbers."],
   ["2.282","General tidy. Reversal, One-lung ventilation and IM doses show one section at a time: tap the buttons at the top (e.g. Sugammadex · Neostigmine · Re-paralysis). Discharge from recovery and Discharge home open with the Aldrete / PADSS result, also shown in the card title. Apfel \"Assessment incomplete\" is now a plain box, not a yellow warning. Which tests to order: back to the earlier order — each surgery-size picker sits next to its own answer (the Malaysian CoA \"major\" and NICE minor / intermediate / major definitions differ). Layout only — same words and numbers."],
   ["2.281","Pre-op tidy. Echo report: tick what the report shows and only those findings open in full; all 13 stay in a fold. Optimise or postpone: How to optimise is a tap-to-open list. Pacemaker plan: stacked rows instead of narrow columns. Layout only — same words and numbers."],
   ["2.280","Score cards open with the answer: RCRI, ARISCAT, STOP-BANG, frailty, DASI, airway, Apfel and the paeds scores (PAAS, STBUR, FLACC, PONV) show the result box first, with Reset beside it. A finished score also shows in the card title, so you see it without opening the card (Bromage shows both legs). Layout only — no wording or numbers changed."],
