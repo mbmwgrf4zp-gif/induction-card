@@ -53,11 +53,28 @@ Design for the **10-second glance mid-case**. Pre-op / study material goes into 
 - **Move, never delete:** shortening only moves text into `<details class="ndet">`. Register it in `REDESIGNED` (every old word kept). Removing text is a clinical change and needs "Check and pass".
 - **Keep qualifiers next to the number:** when a number moves to the top, its condition goes with it in small text ("FFP if bleeding with INR > 1.5×", "planning estimate; not valid in fast bleeding").
 - **Drug row order:** drug · dose for this patient · volume · route, then the rule in small text.
-- **Sources:** one small grey line at the bottom of the card, always visible.
-- **Warning boxes:** yellow / red only for safety warnings, never for plain information. List any box you want to change and get approval first.
+- **Sources:** every card has them, one tap away: the card ends with a section-tinted footer strip — "Share this card" left, a dotted "Sources · N" button right (one source per line when opened). Customise › Sources can show them always. (Owner-changed 3 Dec 2026; sources next to a specific number, in warnings, tables or More, stay where they are.)
+- **Warning boxes:** yellow / red only for safety warnings, never for plain information. List any box you want to change and get approval first. The solid-red "If it goes wrong" box (white buttons) is the route to the crisis cards and counts as safety — keep it red (owner, 3 Dec 2026).
 - **Emergency cards** stay as written (QRH-matched). Only check that step 1 and its dose show without opening anything.
 - **Writing style:** clipped instructions ("Give 0.5 mg/kg IV"), not "should be considered". Always a unit. Only abbreviations common in Malaysian practice.
 - **One card per release** when reworking cards, mocks first (3–5 options at iPhone width).
+
+## 3b. Card layout patterns (owner-approved 9 Dec 2026 — keep permanently)
+
+The 9 Dec 2026 tidy (v2.279–v2.285) is the standard. New and changed cards follow these patterns; reuse the code, don't invent new styles.
+
+- **Pre-op tabs are grouped lists** (`grp2` / `docs2`): cards sit under small headings (Examine · Score · Decide; Medications · Before theatre) with thin dividers.
+- **Score cards: result first.** Mark the result box with `scR(pill, boxClass)`. It moves to the top with Reset beside it (`.scbar`); "Rest are No" stays at the end of the questions. A finished score shows as a pill in the card title; **no pill (and no risk) until the score is complete**. Questions must not jump when the result changes size (`resBottom` anchoring).
+- **Long cards with sections: one section at a time.** Put `data-sectabs` on the card; each top-level `<h3>` becomes a tab (short label in `data-tab`). The first section shows by default; a link with `data-anchor` opens the right tab. Tabs replace jump chips.
+- **Except glance cards:** cards read mid-case in seconds keep everything visible — adult and paeds Induction drugs keep their jump chips; uterotonics, crisis cards and numbered steps stay as they are.
+- **Long reference tables become rows:** tap-open rows (`.frows` of `details.ndet`, e.g. How to optimise, Congenital A–Z) or stacked rows (`.erow`) instead of narrow 2–3-column tables on a phone. Thresholds that are the answer stay visible.
+- **Pick-what-applies cards:** tick what the report or patient shows; only those open in full; every item stays in an "All N …" fold (Echo report).
+- **Block cards:** this patient's drug & volume first, then Indication and Cautions (and Misses); Position & probe, Sonoanatomy and Needle under **Technique**.
+- **One selector per decision.** Never show two pickers for the same thing with different definitions. Malaysian definition on view; the international calculator goes in its own fold (Which tests to order).
+- **Numbers:** a range with the same number at both ends shows once ("20 mL", not "20–20 mL").
+- **Yellow / red boxes only for safety** — information ("Assessment incomplete") uses the plain result box.
+- **Leave alone:** emergency cards (QRH), "Mine vs departmental protocol" comparisons, and Malaysia-vs-international columns.
+- **Every layout change:** mocks first (3–5 at iPhone width), move-never-delete (register in `REDESIGNED`), check 320 / 390 / 820 / 1366 px, light and dark. Tests guarding these patterns: `score-top`, `preop-tidy`, `ga-tidy` (extend them for new cards).
 
 ## 4. Code map (search for these names)
 
@@ -67,6 +84,7 @@ Design for the **10-second glance mid-case**. Pre-op / study material goes into 
 - Card registry `GROUPS` (tabs, order), stable ids `CARD_IDS`, search `SEARCH_EXTRA`.
 - Values sheet `VGROUPS`; changelog `CHANGES`; draft flags `*_CHECKED`; source line `src(...)`.
 - Dose-number auto-highlighter skips selectors in `DOSE_SKIP`.
+- Layout helpers (3b): `scR` (score result), `data-sectabs` / `data-tab` (section tabs, built in `accordion()`), `.frows`, `.erow`, `ECHO_ROWS`, `blk()` (block cards).
 
 ## 5. Tests — the safety net
 
