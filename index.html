@@ -1299,7 +1299,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.283.0";
+const APP_VERSION = "2.284.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2607,13 +2607,13 @@ pCards.drugs = () => {
   <p class="sub">Full stomach: RSI (child). Remifentanil: TIVA card. Ketamine top-ups and MRI / EUA use: Ketamine anaesthesia card.</p>
   <button class="homebtn" data-id="paeds-blocks-la-dose-calculator" data-open="1. LA dose calculator" data-g="paeds" data-tab="blocks">Local anaesthetic maximum → Blocks › LA dose calculator (child) ›</button>${psrc()}</div>
   <div class="card"><h2>Paeds intra-op analgesia</h2>${paedAnalgesia()}${src("Paediatric Anaesthesia Clinical Practice Manual (20 Nov 2025), PDF p. 18; Paediatric Pain &amp; Regional Anaesthesia Protocol (20 Nov 2025), PDF pp. 6–8; MOH Paediatric Pain Management Guidelines 2023, IV paracetamol and NSAID tables.")}</div>
-  <div class="card"><h2>Paeds intra-op drugs</h2><button class="homebtn navonly" data-id="paeds-intra-analgesia" data-open="9. Intra-op analgesia" data-g="paeds" data-tab="intra">Intra-op analgesia ›</button>${pindDraft()}${neoDraft()}${pbDraft()}<div class="jumprow navonly"><button class="chip" data-jump="haem">Haemostasis</button><button class="chip" data-jump="steroid">Steroids</button><button class="chip" data-jump="electrolyte">Electrolytes &amp; metabolic</button><button class="chip" data-jump="other">Other indications</button><button class="chip" data-jump="svt">Arrhythmia</button></div><div class="jumprow navonly" aria-label="A–Z drug index"><button class="chip" data-jump="pd-12">A</button><button class="chip" data-jump="pd-3">C</button><button class="chip" data-jump="pd-1">D</button><button class="chip" data-jump="pd-6">F</button><button class="chip" data-jump="pd-2">H</button><button class="chip" data-jump="pd-11">I</button><button class="chip" data-jump="pd-9">M</button><button class="chip" data-jump="pd-5">O</button><button class="chip" data-jump="pd-10">P</button><button class="chip" data-jump="pd-7">S</button><button class="chip" data-jump="pd-0">T</button></div>
+  <div class="card" data-sectabs><h2>Paeds intra-op drugs</h2><button class="homebtn navonly" data-id="paeds-intra-analgesia" data-open="9. Intra-op analgesia" data-g="paeds" data-tab="intra">Intra-op analgesia ›</button>${pindDraft()}${neoDraft()}${pbDraft()}<div class="jumprow navonly"><button class="chip" data-jump="haem">Haemostasis</button><button class="chip" data-jump="steroid">Steroids</button><button class="chip" data-jump="electrolyte">Electrolytes &amp; metabolic</button><button class="chip" data-jump="other">Other indications</button><button class="chip" data-jump="svt">Arrhythmia</button></div><div class="jumprow navonly" aria-label="A–Z drug index"><button class="chip" data-jump="pd-12">A</button><button class="chip" data-jump="pd-3">C</button><button class="chip" data-jump="pd-1">D</button><button class="chip" data-jump="pd-6">F</button><button class="chip" data-jump="pd-2">H</button><button class="chip" data-jump="pd-11">I</button><button class="chip" data-jump="pd-9">M</button><button class="chip" data-jump="pd-5">O</button><button class="chip" data-jump="pd-10">P</button><button class="chip" data-jump="pd-7">S</button><button class="chip" data-jump="pd-0">T</button></div>
   <h3 class="irh" data-anchor="haem">Haemostasis</h3>${T([
     pdRow("pd-0", R("Tranexamic acid","15 mg/kg over 30 min, then 2–5 mg/kg/h",`${pk(15,"mg",1000)}, then ${pk([2,5],"mg")}/h`,"bolus: &gt; 1 y laparotomy; infusion: craniofacial, scoliosis","IV"))])}
   <h3 class="irh" data-anchor="steroid">Steroids</h3>${T([
     pdRow("pd-1", R("Dexamethasone (oedema)","0.2 mg/kg (up to 0.6)",`${pk(0.2,"mg")} (up to ${sigDn(0.6*w)} mg${limD()})`,"watch for tumour lysis syndrome","IV")),
     pdRow("pd-2", DR("Hydrocortisone",[2,4],"mg","max 200 mg (local manual)",200,"IV"))])}
-  <h3 class="irh" data-anchor="electrolyte">Electrolytes &amp; metabolic</h3>${T([
+  <h3 class="irh" data-anchor="electrolyte" data-tab="Electrolytes">Electrolytes &amp; metabolic</h3>${T([
     pdRow("pd-3", R("Calcium gluconate 10%","0.5 mL/kg over 30–60 min, max 20 mL",pk(0.5,"mL",20),`replacement rate${AUD_CHECKED?"":" · DRAFT"} · <b>hyperkalaemia with ECG changes or arrest: over 5–10 min</b> (RCUK 2025: 0.5 mL/kg, max 30 mL)`,"IV")),
     pdRow("pd-4", R("Calcium chloride 10%","0.2 mL/kg over 1 h, max 10 mL",pk(0.2,"mL",10),"central line preferred","IV")),
     pdRow("pd-8", R("Hypertonic saline 3%","3–5 mL/kg over 15–30 min (via CVL)",pk([3,5],"mL"),"raises Na by about 3 mmol/L","IV")),
@@ -2621,14 +2621,14 @@ pCards.drugs = () => {
     pdRow("pd-10", R("Potassium chloride","0.2–0.4 mmol/kg/h",`${sig(Math.round(0.2*w*10)/10)}–${sig(Math.round(0.4*w*10)/10)} mmol/h`,`1 g / 10 mL = 13.3 mmol; dilute 1:10 with NS${AUD_CHECKED?"":" · DRAFT"}<br><b>1:10 gives about 130 mmol/L — central line only, with continuous ECG (OT / ICU).</b> Peripheral: max about 40 mmol/L and 0.2 mmol/kg/h. Above 0.2 mmol/kg/h: ECG and K⁺ every 1–2 h; check urine output first. Confirm with local / MOH paediatric protocol and pharmacy.`,"IV infusion")),
     pdRow("pd-11", R("Insulin","0.1 unit/kg",`${sig(Math.round(0.1*w*10)/10)} units`,"with glucose; check glucose hourly","IV")),
     pdRow("pd-13", R("Sodium bicarbonate 8.4% (losses)","BE × weight × 0.16 (&lt; 5 kg × 0.25)","Resuscitation card","1 mL = 1 mmol; 4.2% under 2 y","IV"))])}
-  <h3 class="irh" data-anchor="other">Other indications</h3>${T([
+  <h3 class="irh" data-anchor="other" data-tab="Other">Other indications</h3>${T([
     pdRow("pd-5", DR("Omeprazole","1","mg","over 5 min; aspiration / stress ulcer (ranitidine withdrawn 2020)",40,"IV")),
     pdRow("pd-6", DR("Furosemide",[0.5,1],"mg","consider in blood transfusion; watch for polyuria",null,"IV")),
     pdRow("pd-7", R("Salbutamol (1 mL = 5 mg)","&lt; 5 y 2.5 mg; ≥ 5 y 5 mg",S.pY<5?"2.5 mg (0.5 mL + 0.5 mL saline)":"5 mg (1 mL + 1 mL saline)","local manual","neb"))])}
   <h3 class="irh" data-anchor="svt">Arrhythmia</h3><p class="warn navonly">Adenosine: the local drug table and PACU crisis card give different repeat doses. Confirm the intended protocol before use.</p>${T([
     pdRow("pd-12", DR("Adenosine",[0.1,0.25],"mg","rapid push with flush",12,"IV"))])}<button class="homebtn navonly" data-id="emerg-paeds-pacu-crises" data-open="PACU crises" data-g="emerg" data-tab="paeds">PACU crises: SVT ›</button>
   <h3 class="irh" data-anchor="albumin">Albumin</h3><p><b>Albumin 5%:</b> 25 mL of 20% + 75 mL NS = 100 mL.</p>${psrc()}${src("Local paediatric anaesthesia manual (Nov 2025), drug table.")}</div>
-  <div class="card"><h2>Inotropes (50 mL syringe)</h2>${pindDraft()}${pbDraft()}${sbpBlock()}<h3>Bolus pressors</h3>${T([
+  <div class="card" data-sectabs><h2>Inotropes (50 mL syringe)</h2>${pindDraft()}${pbDraft()}${sbpBlock()}<h3 data-tab="Bolus">Bolus pressors</h3>${T([
     DR("Phenylephrine",[2,10],"mcg","local manual; repeat to effect",100,"IV"),
     DR("Ephedrine",[0.1,0.2],"mg",null,9,"IV"),
     DR("Adrenaline (push dose)",[0.5,1],"mcg","dilute to 10 mcg/mL; for arrest use the resuscitation dose",20,"IV"),
@@ -2640,7 +2640,7 @@ pCards.drugs = () => {
     R("Phenylephrine","1.5 mg/kg in 50 mL",`<b>${dz(1.5*w,"mg")} mg</b> in 50 mL`,"1 mL/h = 0.5 mcg/kg/min; range 0.5–2 (1–4 mL/h)","IV infusion"),
     R("Vasopressin","1 unit/kg in 50 mL",`<b>${sig(Math.round(w*10)/10)} units</b> in 50 mL`,"1 mL/h = 0.02 unit/kg/h; range 0.02–0.06 (1–3 mL/h)","IV infusion")])}
   <p class="sub">Max per 50 mL syringe (local manual): dopamine 200 mg · dobutamine 250 mg · noradrenaline 4 mg · adrenaline 3 mg.</p>
-  <h3>Antihypertensives (local manual)</h3>${T([
+  <h3 data-tab="Antihypertensives">Antihypertensives (local manual)</h3>${T([
     R("Sodium nitroprusside","3 mg/kg in 50 mL D5%",`<b>${dz(3*w,"mg")} mg</b> in 50 mL`,"1 mL/h = 1 mcg/kg/min; range 0.5–4 (0.5–4 mL/h)","IV infusion"),
     DR("Esmolol load","0.5","mg","over 1 min; undiluted 10 mg/mL",null,"IV"),
     R("Esmolol infusion","25–300 mcg/kg/min (10 mg/mL)",`${dz(25*w*60/10000,"mL/h")}–${dz(300*w*60/10000,"mL/h")} mL/h`,"1 mL/h = 167 mcg/min","IV infusion"),
@@ -2812,7 +2812,7 @@ pCards.im = () => { const w = W(), y = S.pY, mo = AGEM();
 function sbpBlock(){ const w = W(), y = S.pY, mo = AGEM(); let sbp, sbpRule, low = null;
   if (mo < 1 && w <= 3.5){ sbp = w < 1.5 ? 40 : w < 2.5 ? 50 : 60; sbpRule = "1 kg 40 · 2 kg 50 · 3 kg 60"; }
   else { sbp = 90 + 2*y; sbpRule = "median 90 + (age × 2)"; low = 70 + 2*y; }
-  return `<h3>Expected systolic BP</h3><div class="row"><div><div class="sub">Expected</div><div class="big">${sbp} mmHg</div><div class="sub">${sbpRule}</div></div>
+  return `<h3 data-tab="Expected BP">Expected systolic BP</h3><div class="row"><div><div class="sub">Expected</div><div class="big">${sbp} mmHg</div><div class="sub">${sbpRule}</div></div>
   ${low?`<div><div class="sub">Hypotension below</div><div class="big">${low} mmHg</div><div class="sub">lower limit 70 + (age × 2)</div></div>`:""}</div>`; }
 pCards.rsi = () => { const w = W(), mo = AGEM(), inf = mo < 12, neo = mo < 1;
   return `<div class="card"><h2>RSI (child)</h2>${pindDraft()}
@@ -2928,7 +2928,7 @@ pCards.procs = () => {
   <div class="card"><h2>Laryngospasm & extubation</h2><h3>Deep extubation (MAC 1)</h3><div class="danger"><b>DO NOT TRY IF NOT FAMILIAR</b></div>
   <ul><li>Choose the correct patient</li><li>Rule out airway / aspiration risk / difficult mask ventilation</li><li>Consider lateral position</li></ul>
   <h3>Laryngospasm: prevent &amp; treat</h3>${lsBody}${psrc()}</div>
-  <div class="card"><h2>Double-lumen CVC</h2>
+  <div class="card" data-sectabs><h2>Double-lumen CVC</h2>
   ${step("pHt","Height","cm",30,190,1)}<p>Length = height/10 − 1 = <b>${sig(len)} cm</b> · Arrow sizes 5, 8, 13 cm</p>
   <table><tr><td>4 Fr</td><td>5, 13 cm</td><td>&lt; 1 y, &lt; 10 kg</td></tr><tr><td>5 Fr</td><td>5, 8, 13 cm</td><td>&gt; 1 y, &gt; 10 kg</td></tr></table>
   <p>Jugular length by weight: 0.13 × kg + 4.9 = <b>${sig(0.13*w+4.9)} cm</b></p>
@@ -3049,7 +3049,7 @@ const CONG = [["Pierre Robin / micrognathia","Severe airway obstruction; fibreop
   ["Endocrine (hypothyroid, adrenal)","Stress-dose steroids; airway in hypothyroidism; temperature"],["JIA / connective tissue","TMJ restriction; unstable C-spine"],
   ["Epidermolysis bullosa","No adhesives; gentle airway; mucosal trauma"],["Osteogenesis imperfecta","Gentle handling; avoid neck hyperextension; difficult IV; MH-like hyperthermia"]];
 pCards.congen = () => `<div class="card"><h2>Congenital conditions (A–Z)</h2>${p3Draft()}
-  <table><tr><th>Condition</th><th>Anaesthetic notes</th></tr>${CONG.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>`<tr><td><b>${c}</b></td><td>${n}</td></tr>`).join("")}</table>
+  <div class="frows">${CONG.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>`<details class="ndet"><summary>${c}</summary><p>${n}</p></details>`).join("\n")}</div>   <!-- v2.284: tap a condition for its anaesthetic notes (fold rows, as on Optimise or postpone) -->
   <p class="sub">Search works on any condition name. MH risk: central core disease, King–Denborough, some myopathies.</p>${src(PLOC+".")}</div>`;
 pCards.exprem = () => { const pma = pmaWk(), b = pma<44?0:pma<55?1:pma<=60?2:3; const h = i => i===b?' class="hl"':"";
   return `<div class="card"><h2>Ex-prem: apnoea risk &amp; admission</h2>${p3Draft()}
@@ -8552,6 +8552,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.284","Paediatric tidy. Intra-op drugs, Inotropes (BP & pressors) and Double-lumen CVC show one section at a time — tap the buttons at the top, as on the adult cards. Congenital conditions A–Z: tap a condition to open its anaesthetic notes. Layout only — same words and numbers."],
   ["2.283","Regional: every block card opens with this patient's drug & volume, then Indication and Cautions (and Misses where there is one); Position & probe, Sonoanatomy and Needle sit under Technique, one tap away. Which tests to order: one surgery selector on view (Malaysian CoA); the NICE calculator, with its own size and ASA picker, is in a fold below. A range with the same number at both ends now shows once (PENG 20 mL, not 20–20 mL). Layout only — same words and numbers."],
   ["2.282","General tidy. Reversal, One-lung ventilation and IM doses show one section at a time: tap the buttons at the top (e.g. Sugammadex · Neostigmine · Re-paralysis). Discharge from recovery and Discharge home open with the Aldrete / PADSS result, also shown in the card title. Apfel \"Assessment incomplete\" is now a plain box, not a yellow warning. Which tests to order: back to the earlier order — each surgery-size picker sits next to its own answer (the Malaysian CoA \"major\" and NICE minor / intermediate / major definitions differ). Layout only — same words and numbers."],
   ["2.281","Pre-op tidy. Echo report: tick what the report shows and only those findings open in full; all 13 stay in a fold. Optimise or postpone: How to optimise is a tap-to-open list. Pacemaker plan: stacked rows instead of narrow columns. Layout only — same words and numbers."],
@@ -9730,7 +9731,7 @@ function accordion(c, t, gid, label, tab, id){
       panes.forEach((b, i) => { if (i !== cur) b.hidden = true; });
       const seg = document.createElement("div"); seg.className = "seg sectabs";
       seg.innerHTML = hs.map((h, i) => `<button data-seg="${k}" data-val="${i}" aria-pressed="${i === cur}">${esc(h.dataset.tab || h.textContent)}</button>`).join("");
-      const jr = cl.querySelector(":scope > .jumprow"); if (jr) jr.remove();   // the tabs replace the jump chips
+      cl.querySelectorAll(":scope > .jumprow").forEach(j => j.remove());   // the tabs replace the jump chips
       panes[0].before(seg); } }
   const scPill = scEl && scEl.dataset.scres ? `<span class="dst scpill ${scEl.dataset.sccls}">${esc(scEl.dataset.scres)}</span>` : "";
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
