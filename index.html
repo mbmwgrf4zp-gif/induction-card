@@ -321,6 +321,10 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.268 (draft): Which tests to order — Malaysia beside NICE */
+.tmaj{margin:0 0 var(--s2)}.tmaj .sub small{display:block}.tcols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--s2)}
+.tcol{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}.tcol h3{margin:0;font-size:.875rem;color:var(--gc)}.tcol .sub{font-size:.8125rem;margin:2px 0 6px}
+.tcol ul{margin:0;padding-left:16px;font-size:.875rem}.tcol li{margin:3px 0}.tcol li small{color:var(--muted)}.tcol li.tx{color:var(--muted)}
 /* v2.267 (draft): Ward plan */
 .wpc .wprow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--line);padding:4px 0}.wpc .wprow b{font-size:.9375rem;font-weight:600}
 .wpc .wprow select{min-height:44px;max-width:62%;font:inherit;font-size:.875rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px}
@@ -1239,7 +1243,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.267.1";
+const APP_VERSION = "2.268.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -4524,7 +4528,26 @@ gaCards.echo = () => `<div class="card"><h2>Echo report: what matters</h2>${echo
   ${src("ASE/EACVI chamber quantification 2015 and diastolic function 2016; ASE valvular regurgitation 2017; ACC/AHA valvular heart disease 2020; ESC/ERS pulmonary hypertension 2022; ESC 2022 / ACC-AHA 2024 perioperative guidelines; BJA Education reviews.")}</div>`;
 // v2.127: answers for this patient from NICE NG45 (adults); the full table stays below
 const TESTS_CHECKED = true;   // checked by author 25 Nov 2026;
-const TK = [["heart", "Heart disease"], ["renal", "Kidney disease / AKI risk"], ["dm", "Diabetes"], ["liver", "Liver disease or on an anticoagulant"], ["noecg", "No ECG in the last 12 months"], ["resp", "Respiratory disease"]];
+const TK = [["heart", "Heart disease"], ["htn", "Hypertension"], ["renal", "Kidney disease / AKI risk"], ["dm", "Diabetes"], ["liver", "Liver disease or on an anticoagulant"], ["noecg", "No ECG in the last 12 months"], ["resp", "Respiratory disease"]];   // v2.268: + Hypertension (CoA/MSA Table II: ECG)
+/* v2.268 (draft, owner brief 9 Dec 2026): Malaysian answer beside NICE (Ward-plan pattern, mock A).
+   CoA/MSA "Recommendations on Pre-Anaesthetic Assessment" (revised 2014) §3.3 and Appendix Tables I–II (printed pp18–20) = current Malaysian source.
+   MOH Anaesthetic Clinic Protocols 2012, Appendix 4 (printed p36) = the older edition of the same College recommendations — shown as historical only. */
+const TESTSMY_CHECKED = true;   // checked by author 9 Dec 2026;
+function coaPlan(){ const age = +S.age || 0, m = S.tMaj || "", maj = m === "y" || m === "tua", t = k => !!(S.tk || {})[k], R = {};
+  const add = (n, why) => { (R[n] = R[n] || []).includes(why) || R[n].push(why); };
+  if (age > 60) add("FBC", "> 60 y"); if (maj) add("FBC", "major surgery"); if (maj) add("Renal profile", "major surgery");
+  if (S.sex === "F" ? age > 50 : age > 40) add("ECG", S.sex === "F" ? "female > 50 y" : "male > 40 y");
+  if (age > 60) add("CXR", "> 60 y"); if (m === "tua") add("CXR", "major thoracic / upper abdominal");
+  if (maj && age > 50) add("LFT", "major surgery, > 50 y");
+  if (t("heart")){ add("ECG", "heart disease"); add("CXR", "cardiovascular disease"); add("Renal profile", "cardiovascular disease"); }
+  if (t("htn")) add("ECG", "hypertension");
+  if (t("renal")){ add("FBC", "renal disease"); add("Renal profile", "renal disease"); add("ECG", "renal disease"); }
+  if (t("dm")){ add("Renal profile", "diabetes"); add("Blood glucose", "diabetes"); add("ECG", "diabetes"); }
+  if (t("liver")){ add("Renal profile", "liver disease"); add("Coagulation screen", "liver disease / anticoagulant"); add("LFT", "hepatobiliary disease"); }
+  if (t("resp")){ add("CXR", "significant respiratory disease"); add("ECG", "chronic pulmonary disease"); }
+  return Object.entries(R); }
+function coaText(){ const p = coaPlan(); return `Tests (CoA/MSA 2014): ${p.length ? p.map(([n]) => n).join(", ") : "none routinely"}`; }
+
 function testPlan(){ const z = S.tSize, a = +S.asa || 0, g = a >= 3 ? 3 : a, t = k => !!(S.tk || {})[k], old = S.age > 65, out = [];   // [test, "yes" | "consider" | "no", reason]
   if (!z || !a) return null;
   const add = (n, v, r) => out.push([n, v, r || ""]);
@@ -4534,7 +4557,9 @@ function testPlan(){ const z = S.tSize, a = +S.asa || 0, g = a >= 3 ? 3 : a, t =
     add("ECG", g >= 3 ? "yes" : g === 2 && (t("heart") || t("renal") || t("dm")) ? "consider" : "no", g === 2 ? "heart, kidney disease or diabetes" : "");
     add("Coagulation", g >= 3 && t("liver") ? "consider" : "no", "ASA 3–4, liver disease or anticoagulant");
     if (g >= 3 && t("resp")) add("Lung function / ABG", "consider", "ASA 3–4 with respiratory disease, on senior advice"); }
-  if (z === "major"){ add("FBC", "yes"); add("Serum ferritin", "yes"); add("Group, screen & hold", "yes");   // MOH PBM 2024: expected loss > 500 mL add("Renal profile", g >= 2 ? "yes" : t("renal") ? "consider" : "no", g === 1 ? "AKI risk" : "");
+  if (z === "major"){ add("FBC", "yes"); add("Serum ferritin", "yes"); add("Group, screen & hold", "yes");   // MOH PBM 2024: expected loss > 500 mL
+    add("Renal profile",   // v2.268 fix: this line had been joined onto the comment above in v2.190.0, so the major-surgery renal profile never showed
+       g >= 2 ? "yes" : t("renal") ? "consider" : "no", g === 1 ? "AKI risk" : "");
     add("ECG", g >= 2 ? "yes" : old && t("noecg") ? "consider" : "no", g === 1 ? "age over 65 and no ECG in 12 months" : "");
     add("Coagulation", g >= 3 && t("liver") ? "consider" : "no", "ASA 3–4, liver disease or anticoagulant");
     if (g >= 3 && t("resp")) add("Lung function / ABG", "consider", "ASA 3–4 with respiratory disease, on senior advice"); }
@@ -4547,7 +4572,24 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   const chip = (k, v, l) => `<button aria-pressed="${S[k] === v}" data-seg="${k}" data-val="${v}">${l}</button>`;
   return `<div class="card"><h2>Which tests to order</h2>${preDraft()}
   ${TESTS_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — patient picker (v2.127). Compare with NICE NG45 and your local policy before use.</div>`}
-  <p class="sub">Adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
+  ${TESTSMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian column (CoA/MSA 2014) not yet checked.</div>`}
+  <div class="tmaj"><span class="sub">Surgery, by the CoA definition <small>(major = cranium, thorax or abdomen opened, or expected blood loss &gt; 15% of blood volume)</small></span>${seg("tMaj", [["n", "Not major"], ["y", "Major"], ["tua", "Major · thoracic / upper abdo"]])}</div>
+  <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2014</h3><p class="sub">Routine by age and major surgery; plus findings</p>${(() => { const c = coaPlan(); return c.length ? `<ul>${c.map(([n, w]) => `<li>${n} <small>(${w.join("; ")})</small></li>`).join("")}</ul>` : `<p class="sub">No routine tests${S.tMaj ? "" : " — pick the CoA surgery type"}.</p>`; })()}</div>
+   <div class="tcol"><h3>International · NICE NG45</h3><p class="sub">By surgery size × ASA; no age rule</p>${pl ? (() => { const y = pl.filter(r => r[1] === "yes"), c = pl.filter(r => r[1] === "consider"), my = coaPlan().map(x => x[0]);
+     return `<ul>${y.map(r => `<li>${r[0]}${r[2] ? ` <small>(${r[2]})</small>` : /^(Serum ferritin|Group, screen & hold)$/.test(r[0]) ? ` <small>(MOH PBM 2024)</small>` : ""}</li>`).join("")}${c.map(r => `<li>Consider ${r[0]} <small>(${r[2]})</small></li>`).join("")}${my.includes("CXR") ? `<li class="tx"><s>CXR</s> <small>not routine</small></li>` : ""}${my.includes("LFT") ? `<li class="tx"><s>LFT</s> <small>not in NG45</small></li>` : ""}</ul>`; })() : `<p class="sub">Pick the surgery size${a ? "" : " and ASA"} below.</p>`}</div></div>
+  <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2014</th><th>NICE NG45</th></tr>
+   <tr><td>ECG</td><td>Routine: male &gt; 40 y, female &gt; 50 y</td><td>By surgery size and ASA; no age rule</td></tr>
+   <tr><td>CXR</td><td>Routine &gt; 60 y and major thoracic / upper abdominal surgery</td><td>Not routinely</td></tr>
+   <tr><td>FBC, renal, LFT</td><td>FBC &gt; 60 y or major; renal profile major; LFT major and &gt; 50 y</td><td>FBC major; renal by size × ASA; LFT not covered</td></tr>
+   <tr><td>Major surgery</td><td>Cranium, thorax or abdomen opened, or blood loss &gt; 15% of blood volume</td><td>Examples: hysterectomy, colectomy, joint replacement, thyroid</td></tr>
+   <tr><td>Still valid</td><td>Normal results: FBC, urea / renal profile, glucose 1 week · ECG 1 month · CXR 6 months; repeat if new symptoms or to check treatment</td><td>ECG: none in the last 12 months (ASA 3–4 minor); HbA1c in diabetes: none in 3 months</td></tr>
+   <tr><td>Who</td><td>All patients; healthy children for minor surgery usually need no tests (§8.1.3)</td><td>Over-16s; not pregnant, cardiothoracic or neurosurgery</td></tr></table>
+   <p class="sub">Both are about 10 years old. NICE's move away from age-based testing reflects later evidence; local policy decides.</p></details>
+  <details class="ndet"><summary>Malaysian guidance in full · MOH 2012 (older edition)</summary>
+   <p><b>CoA/MSA 2014, Table II — tests for abnormal findings:</b> FBC: anaemia, other haematological disease, renal disease, chemotherapy · Renal profile: renal, liver, cardiovascular or metabolic disease (e.g. diabetes), abnormal nutrition, diarrhoea / vomiting, bowel preparation, drugs affecting electrolytes (digitalis, diuretics, steroids) · Blood glucose: diabetes, severe liver disease · ECG: heart disease, hypertension, chronic pulmonary disease, diabetes, renal disease · CXR: significant respiratory disease, cardiovascular disease, malignancy · ABG: debilitated or septic, moderate–severe pulmonary disease, respiratory difficulty, thoracic surgery · Coagulation: haematological disease, severe liver disease, coagulopathy, anticoagulants, intrathoracic / intracranial surgery · Lung function: thoracic surgery, moderate–severe pulmonary disease · LFT: hepatobiliary disease, alcohol, tumour with possible liver metastases · Thyroid function: thyroid surgery or disease, suspected endocrine abnormality · Cardiac function tests: significant cardiovascular disease, atypical cardiac symptoms, significant haemodynamic disturbance.</p>
+   <p class="sub">Healthy patients having short, minimally invasive procedures may not need any tests (CoA/MSA 2014 Appendix; MOH 2012 p36).</p>
+   <p><b>MOH Anaesthetic Clinic Protocols 2012, Appendix 4</b> (older edition of the same College recommendations) differs: one combined list; renal profile and random blood sugar also routine &gt; 60 y; FBC and renal profile for blood loss &gt; 15%; ECG also after subarachnoid / intracranial bleed, CVA or head trauma; sickle test (African origin, family history); pregnancy test if she may be pregnant. Its validity note reads, as printed: "Tests need not be repeated where there is a normal test result available, any changes to medication, new health problem within three months of the date of surgery."</p></details>
+  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
   <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
   <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
   <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
@@ -4575,7 +4617,7 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   <tr><td>Renal profile</td><td${h(1)}>Consider (AKI risk)</td><td${h(2)}><b>Yes</b></td><td${h(3)}><b>Yes</b></td></tr>
   <tr><td>ECG</td><td${h(1)}>Consider (age &gt; 65, none in 12 months)</td><td${h(2)}><b>Yes</b></td><td${h(3)}><b>Yes</b></td></tr>
   <tr><td>Coagulation</td><td${h(1)}>Not routinely</td><td${h(2)}>Not routinely</td><td${h(3)}>Consider (liver disease, anticoagulant)</td></tr></table></div></details>
-  ${src("NICE NG45 Routine preoperative tests for elective surgery (2016, checked 2023). Follow local policy.")}</div>`; };
+  ${src("College of Anaesthesiologists, Academy of Medicine of Malaysia / Malaysian Society of Anaesthesiologists: Recommendations on Pre-Anaesthetic Assessment (revised 2014) §3.3, Appendix Tables I–II, pp18–20.")}${src("MOH Malaysia Anaesthetic Clinic Protocols (Nov 2012), Appendix 4, p36 — older edition.")}${src("NICE NG45 Routine preoperative tests for elective surgery (2016, checked 2023). Follow local policy.")}</div>`; };
 /* summary at top of the Pre-op tab */
 function planOptions(){
   const airway = [...AW_HX,...AW_EX,...AW_RX,...AW_ASP].filter(([key])=>awOn(key))
@@ -7712,6 +7754,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
+VGROUPS.find(g => g[0]==="General")[1].push(["Which tests to order — Malaysia","9 Dec 2026",["CoA/MSA 2014 Table I routine: FBC > 60 y or major; renal profile major; ECG male > 40 y, female > 50 y; CXR > 60 y or major thoracic / upper abdominal; LFT major and > 50 y","Major surgery: cranium, thorax or abdomen opened, or blood loss > 15% of blood volume","Validity: FBC / renal / glucose 1 week, ECG 1 month, CXR 6 months","MOH 2012 Appendix 4 = older edition (shown as historical)","Fix: NICE major surgery renal profile now shows in the patient answer (line lost in v2.190.0)"]]);   // v2.268
 VGROUPS.find(g => g[0]==="General")[1].push(["Ward plan","9 Dec 2026",["Author's template (stable adults after PACU; not HDU / ICU)","Observations to record: NICE CG50 (BP, HR, RR, SpO₂, temperature, level of consciousness)","SpO₂ target 94–98%, or 88–92% if at risk of hypercapnic respiratory failure; PCA 2-hourly oximetry: BTS 2017","APS option: pain, sedation, RR, BP, pulse hourly × 4 h then 4-hourly; intrathecal opioid sedation and RR ≥ 24 h; when to call APS (sedation 2 + RR < 8; sedation 3; pain ≥ 4; persistent vomiting; SBP < 90; Bromage ≥ 2): MOH Pain Management Handbook 3rd ed."]]);   // v2.267
 VGROUPS.find(g => g[0]==="General")[1].push(["Anaesthetic Notes", "27 Nov 2026", ["Narrative documentation of actual observations and doses; MOH Malaysia PRP-BOR-38/A (2024), pages 2–3 and Appendix A; MAC-specific fields are proposed extensions. No dose recommendations."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal fluid management", "27 Nov 2026", ["Existing NICU prescription takes priority; confirmed patient values, elapsed hours and selected calculation weight required. Local birth-weight table and MOH 2025 neonatal day-specific references kept separate. No routine neonatal fasting deficit or universal fluid composition. GIR = sum(IV glucose % × mL/h)/(6 × selected kg); enteral intake excluded from IV GIR but included in total planned intake. Missing inputs suppress affected results."]]);
@@ -8004,7 +8047,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8263,6 +8306,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.268","Which tests to order: Malaysian answer (CoA/MSA 2014) side by side with NICE NG45 for this patient, a Major surgery switch, Hypertension tick, a differences table and the older MOH 2012 list in a fold. Fixed: major surgery now lists the renal profile in the NICE answer (checked)"],
   ["2.267","Pre-op › Documentation: new 5. Ward plan — post-anaesthesia ward plan for stable adults: techniques pre-ticked from the Intra-op note, monitoring / O₂ / intake / fluids pickers, patient-specific lines, MOH call criteria, copy (checked)"],
   ["2.266","Bromage score: each grade now quotes the MOH Pain Management Handbook (Table 10.12, scored 0–3), with Bromage 1965 side by side in a fold (checked)"],
   ["2.265","Pre-op › Documentation: all four note cards now open with the same bar — status on the left, \"Review & copy ›\" on the right jumps to the note. Post-op note ticks are full-width rows like the other cards."],
