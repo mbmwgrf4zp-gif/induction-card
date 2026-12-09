@@ -322,15 +322,16 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
 /* v2.278 (Documentation 2.0 visual pass, owner 9 Dec 2026): grouped lists, fewer borders and nested boxes, quieter chrome. Layout only. */
-.docs2 .acchead{margin:var(--s4) 4px 6px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.docs2>details.acc{margin:0;border-radius:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-top-width:0;box-shadow:none}
-.docs2>.acchead+details.acc{border-top-width:1px;border-radius:14px 14px 0 0}
-.docs2>details.acc:has(+ .acchead),.docs2>details.acc:last-of-type{border-radius:0 0 14px 14px}
-.docs2>.acchead+details.acc:has(+ .acchead),.docs2>.acchead+details.acc:last-of-type{border-radius:14px}
-.docs2>details.acc>summary{padding:10px 12px;min-height:56px;gap:10px}
-.docs2>details.acc>summary .stepno{min-width:30px;height:30px;border-radius:9px;padding:0}
-.docs2>details.acc>summary .favbtn,.docs2>details.acc>summary [data-fav]{opacity:.55;transform:scale(.85)}
-.docs2>details.acc[open]{border-radius:14px;border-top-width:1px;margin:var(--s2) 0}
+.grp2 .acchead{margin:var(--s4) 4px 6px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.grp2>details.acc{margin:0;border-radius:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-top-width:0;box-shadow:none}
+.grp2>.acchead+details.acc{border-top-width:1px;border-radius:14px 14px 0 0}
+.grp2>details.acc:has(+ .acchead),.grp2>details.acc:last-of-type{border-radius:0 0 14px 14px}
+.grp2>.acchead+details.acc:has(+ .acchead),.grp2>.acchead+details.acc:last-of-type{border-radius:14px}
+.grp2>details.acc>summary{padding:10px 12px;min-height:56px;gap:10px}
+.grp2>details.acc>summary .stepno{min-width:30px;height:30px;border-radius:9px;padding:0}
+.grp2>details.acc>summary .favbtn,.grp2>details.acc>summary [data-fav]{opacity:.55;transform:scale(.85)}
+.grp2>details.acc[open]{border-radius:14px;border-top-width:1px;margin:var(--s2) 0}
+/* v2.279: same grouped lists on Pre-op › Assess and Prepare */
 .docs2 .docback{display:block;background:none;border:0;color:var(--gc);font:inherit;font-weight:600;font-size:.9375rem;min-height:44px;padding:0 12px;cursor:pointer}
 .docs2 details.acc .card{border:0;box-shadow:none;background:none;padding:0;margin:0 0 var(--s2)}
 .docs2 .an-section{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:2px 0}
@@ -1292,7 +1293,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.278.0";
+const APP_VERSION = "2.279.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -8529,6 +8530,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.279","Pre-op › Assess and Prepare get the same look as Documentation: cards sit in grouped lists (Examine · Score · Decide; Medications · Before theatre) with thin dividers, quieter favourite stars. Layout only — no content changed."],
   ["2.278","Documentation 2.0 (visual pass): the notes sit in grouped lists under Preoperative / Intraoperative / Postoperative with thin dividers instead of separate boxes; an open note has \"‹ All notes\" at the top; the Intra-op note and Selected findings lose their boxes-within-boxes, and Intra-op sections show what you entered instead of \"n fields entered\"; quieter favourite stars. Layout only — no content changed."],
   ["2.277","Documentation 2.0 (part 6): the Intra-op note shows the technique planned in Plan & consent as dashed suggestions (tap to document it as performed) and warns when what was documented differs from the plan. Diagnosis and operation from the Pre-op note can be copied in with one tap. Nothing is filled in automatically. If you edit the note text and then change a field, your edits are now kept (with a reminder) instead of being discarded; Restore generated text rebuilds it."],
   ["2.276","Documentation 2.0 (part 5): Selected findings is now one compact row (\"3 confirmed · From Assess, From Prepare\"); open it to review each confirmed finding and remove it. Only findings you added or confirmed are listed, and nothing unconfirmed goes into a note."],
@@ -9750,7 +9752,7 @@ function groupScreen(g){
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
-      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (tab.top ? tab.top() : "") +
+      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id === "premed" ? " grp2" : ""}${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
   }
