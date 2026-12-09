@@ -1243,7 +1243,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.270.1";
+const APP_VERSION = "2.271.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3836,6 +3836,18 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
   <tr><th>Anaemia</th><td>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery with expected blood loss &gt; 500 mL: investigate and treat <span class="sub">(WHO definition uses &lt; 12 g/dL for women; 13 avoids under-treating women)</span><div class="medadd sub"><b>MOH PBM 2024:</b> postpone non-urgent elective surgery at least 4 weeks to investigate and treat; ferritin &lt; 100 µg/L with large expected loss → iron; cancer surgery: individualise the timing</div>
   <details class="ndet medadd"><summary>IV iron dose (Ganzoni)<span data-iron-summary>${ironSummary()}</span></summary><div class="fbgrid">${numIn("gz", "now", "Hb now", "g/dL")}${numIn("gz", "tgt", "Target Hb", "g/dL")}</div><div id="gzres">${gzText()}</div></details></td></tr>
   <tr><th>Platelets · INR</th><td>Platelets &lt; 50 ×10⁹/L or INR &gt; 1.5 for major surgery: correct / discuss. Neuraxial: Regional › Anticoagulant timing</td></tr></table>
+  <details class="ndet"><summary>Anaemia: Malaysia and international side by side</summary>${ANMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian anaemia column (MOH PBM 2024) not yet checked.</div>`}
+   <div class="tcols"><div class="tcol"><h3>Malaysia · MOH PBM 2024</h3><p class="sub">Consensus §2.3 (cardiac §5.2)</p><ul>
+    <li>Major surgery (expected loss &gt; 500 mL): FBC, serum ferritin and group, screen &amp; hold for all</li><li>Evaluate as early as possible; schedule surgery to allow optimisation</li>
+    <li>Non-urgent elective: postpone <b>≥ 4 weeks</b> to investigate and treat <small>(2–4 weeks usually needed)</small></li><li>Cancer: individualise the timing</li>
+    <li>Ferritin <b>&lt; 100 µg/L</b> with substantial expected loss → pre-op iron</li><li>ESA only together with iron <small>(anaemia of chronic disease)</small></li></ul></div>
+    <div class="tcol"><h3>International · consensus 2017 / WHO</h3><p class="sub">As already on this card</p><ul><li>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery &gt; 500 mL: investigate and treat</li><li>WHO anaemia: &lt; 12 g/dL in women</li><li>IV iron needs 2–4 weeks to work</li></ul></div></div>
+   <table class="txit"><tr><th></th><th>MOH PBM 2024</th><th>International</th></tr>
+    <tr><td>Hb that starts the work-up</td><td>No Hb cut-off in the general surgical section (screen every major case); cardiac surgery: Hb &lt; 13 g/dL → evaluate for iron deficiency</td><td>&lt; 13 g/dL, both sexes</td></tr>
+    <tr><td>Iron deficiency</td><td>Ferritin &lt; 30 µg/L confirms; &lt; 100 µg/L = low stores → iron; &gt; 100 µg/L with TSAT &lt; 20% may be iron deficiency with inflammation (O&amp;G Table 1.2). Cardiac: &lt; 30, or &lt; 100 with inflammation</td><td>—</td></tr>
+    <tr><td>Reticulocyte Hb</td><td>Two values in the same consensus: &lt; 27.2 pg (O&amp;G Table 1.2) · &lt; 25 pg (cardiac §5.2)</td><td>—</td></tr>
+    <tr><td>Transfusion</td><td>Cardiac: packed cells not recommended when Hb &gt; 10 g/dL</td><td>—</td></tr></table>
+   <p class="sub">Diagnostic thresholds (anaemia, iron deficiency) are not transfusion thresholds and not automatic cancellation thresholds.</p></details>
   <div class="result" style="margin-top:var(--s2)">None of these: proceed with a plan — this is not a fitness certificate.</div>
   <h3>How to optimise</h3>
   <table><tr><td><b>Hypertension</b></td><td>If postponed: refer with the readings for treatment, then relist. Most antihypertensives continue; see Prepare › Regular drugs</td></tr>
@@ -3850,6 +3862,7 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
   <tr><td><b>Smoking / alcohol</b></td><td>Stop smoking ≥ 4 weeks before if possible (any time helps); screen for alcohol dependence</td></tr></table>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesions and EF → Echo report ›</button>
   <button class="homebtn" data-open="3. PONV: Apfel score" data-g="ga" data-tab="maint">PONV risk (Apfel) → General › Intra-op ›</button>
+  ${src("MOH Malaysia Consensus Statement on Patient Blood Management (2024): Submodule 2 §2.3 Recommendations 2–3 and practice points; O&G Table 1.2; cardiac §5.2.")}
   ${src("Association of Anaesthetists / BHS peri-operative BP guideline (2016, updated 2026); CPOC diabetes 2021; ESC 2022 / ACC-AHA 2024 non-cardiac surgery; International consensus on peri-operative anaemia 2017; WHO anaemia thresholds; BHRS / Association CIED guidance.")}</div>`;
 
 /* ---------- v2.145 INTRA-OP: FLUIDS, BLOOD, ABG (adult) ---------- */
@@ -4492,6 +4505,8 @@ gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<d
   ${src("Chung et al. STOP-BANG (Anesthesiology 2008; BJA 2012); SASM guidance.")}</div>`; };
 /* v2.270 (draft, owner brief 9 Dec 2026): Malaysian column from the MOH OSA CPG 2023 (uploaded). The 2018 Malaysian peri-operative OSA guideline is not in hand yet. */
 const OSAMY_CHECKED = true;   // checked by author 9 Dec 2026;
+/* v2.271 (draft, owner brief 9 Dec 2026): Optimise or postpone — anaemia: MOH PBM 2024 (§2.3, Table 1.2, cardiac §5.2) beside the card's existing international lines. ICCAMS 2017 text not in hand: its cells stay "—". */
+const ANMY_CHECKED = true;   // checked by author 9 Dec 2026;
 const ARI = () => [
   ["spo2","Pre-op SpO₂ on air",[["≥ 96%",0],["91–95%",8],["≤ 90%",24]]],
   ["inf","Respiratory infection in the last month",[["No",0],["Yes",17]]],
@@ -7786,6 +7801,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
+VGROUPS.find(g => g[0]==="General")[1].push(["Anaemia — MOH PBM 2024 side by side","9 Dec 2026",["Major surgery > 500 mL: FBC, ferritin, GSH; postpone non-urgent elective ≥ 4 weeks; cancer individualise; ferritin < 100 µg/L + substantial loss → iron; ESA only with iron","Iron deficiency: ferritin < 30 confirms; < 100 low stores; > 100 with TSAT < 20% possible ID with inflammation (O&G Table 1.2); cardiac: Hb < 13 → evaluate IDA; ferritin < 30 or < 100 with inflammation","RET-He: < 27.2 pg (O&G) vs < 25 pg (cardiac) — both shown","Cardiac: no packed cells when Hb > 10 g/dL"]]);   // v2.271
 VGROUPS.find(g => g[0]==="General")[1].push(["OSA screen — Malaysia","9 Dec 2026",["MOH OSA CPG 2023: STOP-BANG preferred pre-op screen; ≥ 3 yes = high risk (binary); refer for sleep study if clinical suspicion and ≥ 3; don't cancel or delay unless uncontrolled systemic disease","Peri-op: PAP device available / brought and worn; regional preferred where applicable; TIVA preferred; caution IV benzodiazepines, opioids, propofol sedation; difficult airway precautions; close post-op monitoring"]]);   // v2.270
 VGROUPS.find(g => g[0]==="General")[1].push(["Fasting — Malaysia and 2026 consensus","9 Dec 2026",["CoA/MSA 2008 adults: clear fluids 2 h; milk, solids 6 h (large meal may take > 8 h); morning list no solids from midnight; afternoon list light breakfast 7 am; clear until 2–3 h; oral premed 1–2 h with ≤ 150 mL water; sodium citrate 0.3 M 30 mL for caesarean","2026 consensus (Anaesthesia 81: 840–51): solids ≥ 6 h (fatty meal 8 h or longer may be needed); non-clear liquids 6 h; clear liquids until 2 h (< 2 h if institutional protocol); chewing gum until transfer; gastric ultrasound; early post-op intake","Ranitidine regimen (2008) not carried over"]]);   // v2.269
 VGROUPS.find(g => g[0]==="General")[1].push(["Which tests to order — Malaysia","9 Dec 2026",["CoA/MSA 2014 Table I routine: FBC > 60 y or major; renal profile major; ECG male > 40 y, female > 50 y; CXR > 60 y or major thoracic / upper abdominal; LFT major and > 50 y","Major surgery: cranium, thorax or abdomen opened, or blood loss > 15% of blood volume","Validity: FBC / renal / glucose 1 week, ECG 1 month, CXR 6 months","MOH 2012 Appendix 4 = older edition (shown as historical)","Fix: NICE major surgery renal profile now shows in the patient answer (line lost in v2.190.0)"]]);   // v2.268
@@ -8340,6 +8356,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.271","Optimise or postpone: new fold \"Anaemia: Malaysia and international side by side\" — MOH PBM 2024 screening, postponement, iron-deficiency thresholds and the transfusion line, with the existing international thresholds (checked)"],
   ["2.270","OSA screen (STOP-BANG): Malaysian MOH OSA CPG 2023 beside the Chung score bands (≥ 3 = high risk locally; refer for sleep study; don't delay surgery), and its peri-operative plan in a fold (checked)"],
   ["2.269","Fasting: Malaysian (CoA/MSA 2008) and 2026 international consensus side by side under the timeline, a differences table and the Malaysian practical guide (morning / afternoon lists, emergencies, acid prophylaxis) in folds (checked)"],
   ["2.268","Which tests to order: Malaysian answer (CoA/MSA 2014) side by side with NICE NG45 for this patient, a Major surgery switch, Hypertension tick, a differences table and the older MOH 2012 list in a fold. Fixed: major surgery now lists the renal profile in the NICE answer (checked)"],
