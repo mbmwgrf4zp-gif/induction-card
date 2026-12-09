@@ -1299,7 +1299,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.284.0";
+const APP_VERSION = "2.285.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2071,9 +2071,9 @@ obsCards.pNsaid = () => `<div class="card"><h2>2. NSAID yes / no</h2>
     R("Supp diclofenac","stat (according to body weight)","100 mg OR 50 mg",null,"PR"),
     R("Then tab diclofenac","TDS × 3 days","50 mg","(max 150 mg/day, including the suppository on day 1)","PO")])}${protoSrc()}</div>`;
 obsCards.pPca = () => `<div class="card"><h2>3. PCA morphine (after GA)</h2><p><b>1 mg/mL:</b> 50 mg morphine (5 mL) made up to 50 mL NS.</p>${protoSrc()}</div>`;
-obsCards.pWard = () => `<div class="card"><h2>4. Ward (OAS) problems &amp; catheter care</h2>
+obsCards.pWard = () => `<div class="card" data-sectabs><h2>4. Ward (OAS) problems &amp; catheter care</h2>
   <p class="sub">Instructions for ward / OAS nurses.</p>
-  <h3>After IT morphine: observe &amp; call</h3>${locNote()}
+  <h3 data-tab="After IT morphine">After IT morphine: observe &amp; call</h3>${locNote()}
   <p>Observations <b>hourly for 4 h, then 4-hourly</b>: RR, sedation score, pain (VAS), BP, pulse.</p>
   <div class="danger" style="font-weight:400"><b>Call anaesthetic doctor / OAS nurse if:</b> RR &lt; 8/min · sedation score &gt; 2 · VAS &gt; 50% · SBP &lt; 90 mmHg (call ward doctor first)</div>
   <h3>Hypotension</h3><p>SBP &lt; 90 mmHg or 20% below baseline: stop epidural infusion; call doctor (OAS or ward); run 250 mL Hartmann's fast.</p>
@@ -2082,9 +2082,9 @@ obsCards.pWard = () => `<div class="card"><h2>4. Ward (OAS) problems &amp; cathe
     R("Severe: IV Piriton","stat","10 mg",null,"IV"),
     R("Persistent: naloxone","","0.1–0.4 mg",null,"IV"),
     R("or nalbuphine","","2.5–5 mg",null,"IV")])}
-  <h3>Nausea &amp; vomiting</h3><p>Check NIBP first. IV metoclopramide (Maxolon) 10 mg.</p>
+  <h3 data-tab="Nausea">Nausea &amp; vomiting</h3><p>Check NIBP first. IV metoclopramide (Maxolon) 10 mg.</p>
   <h3>High block</h3><p>Stop epidural infusion; prop up; O₂ by mask; inform OAS / on-call anaesthetist; resus trolley at bedside — KIV intubation; monitor ECG, NIBP, SpO₂.</p>
-  <h3>Epidural catheter</h3><ul><li>Disconnected from filter → removed by OAS doctor / nurse immediately</li><li>Only OAS nurse and doctor inject through the catheter</li><li>After dural puncture catheter: do NOT flush before removal</li></ul>${protoSrc()}</div>`;
+  <h3 data-tab="Catheter">Epidural catheter</h3><ul><li>Disconnected from filter → removed by OAS doctor / nurse immediately</li><li>Only OAS nurse and doctor inject through the catheter</li><li>After dural puncture catheter: do NOT flush before removal</li></ul>${protoSrc()}</div>`;
 
 /* ---------- PAEDS ---------- */
 const LMA_TBL_CHECKED = true   // checked by author 5 Dec 2026;
@@ -8552,6 +8552,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.285","Obstetric: Ward (OAS) problems & catheter care shows one problem at a time — After IT morphine · Hypotension · Pruritus · Nausea · High block · Catheter. Layout only — same words and numbers. Kidney Transplant cards already short: no change."],
   ["2.284","Paediatric tidy. Intra-op drugs, Inotropes (BP & pressors) and Double-lumen CVC show one section at a time — tap the buttons at the top, as on the adult cards. Congenital conditions A–Z: tap a condition to open its anaesthetic notes. Layout only — same words and numbers."],
   ["2.283","Regional: every block card opens with this patient's drug & volume, then Indication and Cautions (and Misses where there is one); Position & probe, Sonoanatomy and Needle sit under Technique, one tap away. Which tests to order: one surgery selector on view (Malaysian CoA); the NICE calculator, with its own size and ASA picker, is in a fold below. A range with the same number at both ends now shows once (PENG 20 mL, not 20–20 mL). Layout only — same words and numbers."],
   ["2.282","General tidy. Reversal, One-lung ventilation and IM doses show one section at a time: tap the buttons at the top (e.g. Sugammadex · Neostigmine · Re-paralysis). Discharge from recovery and Discharge home open with the Aldrete / PADSS result, also shown in the card title. Apfel \"Assessment incomplete\" is now a plain box, not a yellow warning. Which tests to order: back to the earlier order — each surgery-size picker sits next to its own answer (the Malaysian CoA \"major\" and NICE minor / intermediate / major definitions differ). Layout only — same words and numbers."],
