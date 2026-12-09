@@ -858,6 +858,9 @@ a{color:var(--accent)}
 .ticker.still .tktrack{animation:none;width:100%;display:grid;align-items:center}.ticker.still .tkdup{display:none}
 .ticker.still .tki{grid-area:1/1;white-space:normal;text-align:left;line-height:1.35;padding:6px var(--s4);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.ticker.still .tki.on{opacity:1;visibility:visible}
 .echo td{vertical-align:top}.echo td:first-child{width:36%}
+.echips{margin:6px 0 10px}.echips .chip{min-height:40px}.echips .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}
+.frows details.ndet{margin:0;border-radius:0;border-top-width:0}.frows details.ndet:first-child{border-top-width:1px;border-radius:12px 12px 0 0}.frows details.ndet:last-child{border-radius:0 0 12px 12px}.frows details.ndet:only-child{border-radius:12px}
+.erow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.erow>.sub{margin:2px 0 6px}
 .egoal{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.egoal span{font-size:var(--fs-xs);padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--muted)}.egoal b{color:var(--ink);font-weight:600}
 .casestrip{position:relative;display:flex;align-items:center;gap:var(--s2);min-height:46px;margin-top:var(--s3);padding:6px 6px 6px var(--s3);background:var(--mon-bg);border:1px solid #1f2c2e;border-radius:var(--r-sm);color:var(--mon-ink);overflow:hidden;--cs:var(--lcdx,var(--etco2))}
 .casestrip::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--mon-grid) 1px,transparent 1px),linear-gradient(90deg,var(--mon-grid) 1px,transparent 1px);background-size:12px 12px;pointer-events:none}
@@ -1295,7 +1298,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.280.0";
+const APP_VERSION = "2.281.0";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3907,16 +3910,16 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
    <p class="sub">Diagnostic thresholds (anaemia, iron deficiency) are not transfusion thresholds and not automatic cancellation thresholds.</p></details>
   <div class="result" style="margin-top:var(--s2)">None of these: proceed with a plan — this is not a fitness certificate.</div>
   <h3>How to optimise</h3>
-  <table><tr><td><b>Hypertension</b></td><td>If postponed: refer with the readings for treatment, then relist. Most antihypertensives continue; see Prepare › Regular drugs</td></tr>
-  <tr><td><b>Diabetes</b></td><td>First on the list; glucose 6–10 mmol/L (accept 4–12). Day-of-surgery plan: Prepare › Diabetes</td></tr>
-  <tr><td><b>Coronary stent</b></td><td>Continue aspirin; plan the P2Y12 inhibitor with cardiology. Prepare › Anticoagulants &amp; antiplatelets</td></tr>
-  <tr><td><b>Heart failure</b></td><td>Echo if none in the last year or symptoms have changed; optimise diuretics and medicines first</td></tr>
-  <tr><td><b>Severe aortic stenosis</b></td><td>Symptomatic: cardiology first. Asymptomatic: invasive monitoring, avoid tachycardia and hypotension</td></tr>
-  <tr><td><b>Pacemaker / ICD</b></td><td>Checked within 12 months (ICD 6 months). Details: Prepare › Pacemaker / ICD</td></tr>
-  <tr><td><b>Asthma / COPD</b></td><td>Postpone if exacerbation, new wheeze, or recent oral steroids / admission. Continue inhalers; bronchodilator before induction</td></tr>
-  <tr><td><b>Anaemia</b></td><td>Find the cause; treat iron deficiency first. IV iron needs 2–4 weeks to work</td></tr>
-  <tr><td><b>Thyroid disease</b></td><td>Clinically and biochemically euthyroid before elective surgery</td></tr>
-  <tr><td><b>Smoking / alcohol</b></td><td>Stop smoking ≥ 4 weeks before if possible (any time helps); screen for alcohol dependence</td></tr></table>
+  <div class="frows"><details class="ndet"><summary>Hypertension</summary><p>If postponed: refer with the readings for treatment, then relist. Most antihypertensives continue; see Prepare › Regular drugs</p></details>
+  <details class="ndet"><summary>Diabetes</summary><p>First on the list; glucose 6–10 mmol/L (accept 4–12). Day-of-surgery plan: Prepare › Diabetes</p></details>
+  <details class="ndet"><summary>Coronary stent</summary><p>Continue aspirin; plan the P2Y12 inhibitor with cardiology. Prepare › Anticoagulants &amp; antiplatelets</p></details>
+  <details class="ndet"><summary>Heart failure</summary><p>Echo if none in the last year or symptoms have changed; optimise diuretics and medicines first</p></details>
+  <details class="ndet"><summary>Severe aortic stenosis</summary><p>Symptomatic: cardiology first. Asymptomatic: invasive monitoring, avoid tachycardia and hypotension</p></details>
+  <details class="ndet"><summary>Pacemaker / ICD</summary><p>Checked within 12 months (ICD 6 months). Details: Prepare › Pacemaker / ICD</p></details>
+  <details class="ndet"><summary>Asthma / COPD</summary><p>Postpone if exacerbation, new wheeze, or recent oral steroids / admission. Continue inhalers; bronchodilator before induction</p></details>
+  <details class="ndet"><summary>Anaemia</summary><p>Find the cause; treat iron deficiency first. IV iron needs 2–4 weeks to work</p></details>
+  <details class="ndet"><summary>Thyroid disease</summary><p>Clinically and biochemically euthyroid before elective surgery</p></details>
+  <details class="ndet"><summary>Smoking / alcohol</summary><p>Stop smoking ≥ 4 weeks before if possible (any time helps); screen for alcohol dependence</p></details></div>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesions and EF → Echo report ›</button>
   <button class="homebtn" data-open="3. PONV: Apfel score" data-g="ga" data-tab="maint">PONV risk (Apfel) → General › Intra-op ›</button>
   ${src("MOH Malaysia Consensus Statement on Patient Blood Management (2024): Submodule 2 §2.3 Recommendations 2–3 and practice points; O&G Table 1.2; cardiac §5.2.")}
@@ -4201,11 +4204,11 @@ gaCards.cied = () => `<div class="card"><h2>7. Pacemaker / ICD</h2>${pm2Draft()}
   <h3>Find out</h3><ul><li>Device type (pacemaker, ICD, CRT), maker, reason fitted, last check and battery</li>
   <li><b>Pacing-dependent?</b> (underlying rhythm on ECG, device card or clinic letter)</li>
   <li>Where the surgery and diathermy will be relative to the device</li></ul>
-  <h3>Plan</h3><table>
-  <tr><th>ICD, monopolar diathermy above the umbilicus</th><td>Suspend shock therapy: reprogramming by the device team, or a <b>magnet</b> held over the ICD during diathermy</td></tr>
-  <tr><th>ICD, surgery below the umbilicus</th><td>Often left active (newer guidance) — follow local device team</td></tr>
-  <tr><th>Pacing-dependent, diathermy near the device</th><td>Reprogram to <b>asynchronous</b> pacing (VOO / DOO). A magnet on an ICD does <b>not</b> make pacing asynchronous; magnet response on pacemakers varies by model</td></tr>
-  <tr><th>Not dependent, surgery below the umbilicus</th><td>Usually no change</td></tr></table>
+  <h3>Plan</h3>
+  <div class="erow"><b>ICD, monopolar diathermy above the umbilicus</b><div>Suspend shock therapy: reprogramming by the device team, or a <b>magnet</b> held over the ICD during diathermy</div></div>
+  <div class="erow"><b>ICD, surgery below the umbilicus</b><div>Often left active (newer guidance) — follow local device team</div></div>
+  <div class="erow"><b>Pacing-dependent, diathermy near the device</b><div>Reprogram to <b>asynchronous</b> pacing (VOO / DOO). A magnet on an ICD does <b>not</b> make pacing asynchronous; magnet response on pacemakers varies by model</div></div>
+  <div class="erow"><b>Not dependent, surgery below the umbilicus</b><div>Usually no change</div></div>
   <h3>In theatre</h3><ul><li><b>Defibrillator pads on</b> whenever shock therapy is suspended</li><li>Bipolar diathermy if possible; monopolar in short bursts; return plate so current does not cross the device</li>
   <li>Watch the pulse (pleth / arterial line), not only the ECG, for pacing inhibition</li></ul>
   <h3>After</h3><ul><li>Restore original settings and <b>re-enable shock therapy</b> before leaving monitored care</li><li>Device check if reprogrammed, or if diathermy was close to the device</li></ul>
@@ -4651,37 +4654,45 @@ const ECHO_CHECKED = true;
 const echoDraft = () => ECHO_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — echo cut-offs (ASE/EACVI, ACC/AHA 2020 valve, ESC/ERS 2022 PH) and intra-op goals (BJA Education, Miller). Not yet ticked by you.</div>`;
 const EG = (hr, pre, aft, con) => `<div class="egoal"><span>HR <b>${hr}</b></span><span>Preload <b>${pre}</b></span><span>Afterload <b>${aft}</b></span><span>Contractility <b>${con}</b></span></div>`;
 const ER = (name, sev, goals, body) => `<tr><td><b>${name}</b><div class="sub">${sev}</div></td><td>${goals||""}${body}</td></tr>`;
+/* v2.281 (owner chose mock B, 9 Dec 2026): tick what the echo report shows; those findings open in full. Every finding (same words) stays in the "All 13 findings" fold. */
+const ERd = (k, name, sev, goals, body) => ({k, name, sev, goals, body});
+const ECHO_SHORT = {"lv": "LV systolic", "dd": "Diastolic", "as": "Aortic stenosis", "ms": "Mitral stenosis", "ar": "Aortic regurgitation", "mr": "Mitral regurgitation", "ph": "Pulmonary hypertension", "hocm": "HOCM", "rwma": "RWMA", "eff": "Effusion / tamponade", "thr": "LV thrombus · PFO", "pv": "Prosthetic valve", "ivc": "Dilated IVC"};
+const ECHO_ROWS = () => [
+  ERd("lv", "LV systolic function","EF ≥ 50 normal · 41–49 mildly reduced · ≤ 40 reduced · &lt; 30 severe", EG("=","careful","avoid ↑","support"),
+    `Slow, titrated induction (low-dose propofol, or ketamine / etomidate). Keep SVR with noradrenaline. Inotrope ready (dobutamine, milrinone, adrenaline). EF &lt; 30% or major surgery: <b>art line before induction</b>, consider cardiac-output monitor.`),
+  ERd("dd", "Diastolic dysfunction","≥ 3 of: average E/e′ &gt; 14 · septal e′ &lt; 7 or lateral &lt; 10 cm/s · TR &gt; 2.8 m/s · LAVI &gt; 34 mL/m²", EG("↓ (sinus)","careful","=","="),
+    `Needs atrial kick: <b>keep sinus rhythm, avoid tachycardia</b>. Narrow fluid window — small boluses. New AF: rate / rhythm control early.`),
+  ERd("as", "Aortic stenosis","Severe: Vmax ≥ 4 m/s · mean gradient ≥ 40 mmHg · AVA ≤ 1.0 cm²", EG("↓ 50–70, sinus","↑ full","↑","="),
+    `<b>Hypotension kills</b> (coronary perfusion): phenylephrine / noradrenaline early, treat before it falls. Avoid tachycardia. <b>Art line before induction</b>; defib pads if severe. <b>No single-shot spinal</b>; slowly titrated epidural / CSE or GA.`),
+  ERd("ms", "Mitral stenosis","Severe: MVA ≤ 1.5 cm²", EG("↓ (control AF)","adequate, not overloaded","=","="),
+    `Avoid tachycardia (beta-blocker / esmolol). Avoid PVR rise: <b>hypoxia, hypercarbia, acidosis</b>. Pulmonary oedema with excess fluid. Neuraxial: slowly titrated only.`),
+  ERd("ar", "Aortic regurgitation","Severe: vena contracta &gt; 0.6 cm · EROA ≥ 0.3 cm² · RVol ≥ 60 mL", EG("↑ 80–100","=","↓","="),
+    `Avoid bradycardia (longer diastole = more regurgitation). Avoid big afterload rises. Neuraxial usually well tolerated.`),
+  ERd("mr", "Mitral regurgitation","Severe (primary): vena contracta ≥ 0.7 cm · EROA ≥ 0.4 cm² · RVol ≥ 60 mL · RF ≥ 50%", EG("↑ normal–high","=","↓","="),
+    `Avoid bradycardia and afterload rises. Avoid PVR rise (hypoxia, hypercarbia, acidosis).`),
+  ERd("ph", "Pulmonary hypertension","High probability: TR velocity &gt; 3.4 m/s (≈ PASP &gt; 50 mmHg). RV strain: TAPSE &lt; 17 mm or TAPSE/sPAP &lt; 0.55", EG("=, sinus","keep RV filled","SVR ↑ · PVR ↓","support RV"),
+    `<b>Keep SVR above PVR</b> (noradrenaline, vasopressin). Avoid hypoxia, hypercarbia, acidosis, cold, pain, high PEEP. RV failing: milrinone, inhaled NO. <b>Art line before induction</b>; senior / cardiac anaesthetist. Avoid single-shot spinal.`),
+  ERd("hocm", "HOCM / LVOT obstruction","LVOT gradient ≥ 30 mmHg (≥ 50 significant) · SAM of the mitral valve", EG("↓","↑ full","↑","↓"),
+    `Continue beta-blocker; esmolol for laryngoscopy. Hypotension → <b>fluid + phenylephrine</b>. <b>Avoid inotropes</b> (adrenaline, dobutamine), nitrates, vasodilators, hypovolaemia, tachycardia. No single-shot spinal.`),
+  ERd("rwma", "Regional wall motion abnormality","Hypokinetic / akinetic segment = previous MI or ischaemia", "",
+    `Protect coronary perfusion: avoid tachycardia and hypotension. ST monitoring (V5). Continue beta-blocker, statin.`),
+  ERd("eff", "Pericardial effusion / tamponade","Large &gt; 2 cm. Tamponade: RA systolic / RV diastolic collapse, plethoric IVC, mitral inflow variation &gt; 25%", EG("↑ fast","↑ full","↑ tight","="),
+    `Drain under LA before GA if possible. Induction and positive-pressure ventilation can cause <b>arrest</b>: surgeon scrubbed, spontaneous breathing, low PEEP, pressors drawn up.`),
+  ERd("thr", "LV thrombus · PFO / ASD","Thrombus: embolic risk. PFO / ASD: paradoxical air or clot", "",
+    `Thrombus: anticoagulation plan, postpone elective surgery. PFO / ASD: <b>de-air every line</b>, air filters; caution with laparoscopy, sitting position, central lines; right-to-left shunt if PVR rises.`),
+  ERd("pv", "Prosthetic valve","Mechanical or bioprosthetic", "",
+    `Mechanical: anticoagulation bridging plan (cardiology / haematology). Endocarditis prophylaxis for dental work — see Antibiotic prophylaxis.`),
+  ERd("ivc", "Dilated IVC","&gt; 2.1 cm with &lt; 50% collapse → RAP ≈ 15 mmHg (≤ 2.1 cm and &gt; 50% → 3; mixed → 8)", "",
+    `Fluid overload or RV failure: cautious fluids. Not valid on positive-pressure ventilation.`)];
 gaCards.echo = () => `<div class="card"><h2>Echo report: what matters</h2>${echoDraft()}
   <p class="sub">Severe cut-off on the left; what it changes in theatre on the right. ↑ keep high · ↓ keep low · = keep normal.</p>
   <div class="danger"><b>Discuss before elective surgery</b> (cardiology / senior): new or unexplained <b>severe AS</b> (especially with symptoms) · <b>EF &lt; 30%</b> or decompensated heart failure without recent review · <b>severe pulmonary hypertension</b> with RV dysfunction · <b>LV thrombus</b> · <b>tamponade physiology</b>.</div>
-  <div style="overflow-x:auto"><table class="echo">
-  ${ER("LV systolic function","EF ≥ 50 normal · 41–49 mildly reduced · ≤ 40 reduced · &lt; 30 severe", EG("=","careful","avoid ↑","support"),
-    `Slow, titrated induction (low-dose propofol, or ketamine / etomidate). Keep SVR with noradrenaline. Inotrope ready (dobutamine, milrinone, adrenaline). EF &lt; 30% or major surgery: <b>art line before induction</b>, consider cardiac-output monitor.`)}
-  ${ER("Diastolic dysfunction","≥ 3 of: average E/e′ &gt; 14 · septal e′ &lt; 7 or lateral &lt; 10 cm/s · TR &gt; 2.8 m/s · LAVI &gt; 34 mL/m²", EG("↓ (sinus)","careful","=","="),
-    `Needs atrial kick: <b>keep sinus rhythm, avoid tachycardia</b>. Narrow fluid window — small boluses. New AF: rate / rhythm control early.`)}
-  ${ER("Aortic stenosis","Severe: Vmax ≥ 4 m/s · mean gradient ≥ 40 mmHg · AVA ≤ 1.0 cm²", EG("↓ 50–70, sinus","↑ full","↑","="),
-    `<b>Hypotension kills</b> (coronary perfusion): phenylephrine / noradrenaline early, treat before it falls. Avoid tachycardia. <b>Art line before induction</b>; defib pads if severe. <b>No single-shot spinal</b>; slowly titrated epidural / CSE or GA.`)}
-  ${ER("Mitral stenosis","Severe: MVA ≤ 1.5 cm²", EG("↓ (control AF)","adequate, not overloaded","=","="),
-    `Avoid tachycardia (beta-blocker / esmolol). Avoid PVR rise: <b>hypoxia, hypercarbia, acidosis</b>. Pulmonary oedema with excess fluid. Neuraxial: slowly titrated only.`)}
-  ${ER("Aortic regurgitation","Severe: vena contracta &gt; 0.6 cm · EROA ≥ 0.3 cm² · RVol ≥ 60 mL", EG("↑ 80–100","=","↓","="),
-    `Avoid bradycardia (longer diastole = more regurgitation). Avoid big afterload rises. Neuraxial usually well tolerated.`)}
-  ${ER("Mitral regurgitation","Severe (primary): vena contracta ≥ 0.7 cm · EROA ≥ 0.4 cm² · RVol ≥ 60 mL · RF ≥ 50%", EG("↑ normal–high","=","↓","="),
-    `Avoid bradycardia and afterload rises. Avoid PVR rise (hypoxia, hypercarbia, acidosis).`)}
-  ${ER("Pulmonary hypertension","High probability: TR velocity &gt; 3.4 m/s (≈ PASP &gt; 50 mmHg). RV strain: TAPSE &lt; 17 mm or TAPSE/sPAP &lt; 0.55", EG("=, sinus","keep RV filled","SVR ↑ · PVR ↓","support RV"),
-    `<b>Keep SVR above PVR</b> (noradrenaline, vasopressin). Avoid hypoxia, hypercarbia, acidosis, cold, pain, high PEEP. RV failing: milrinone, inhaled NO. <b>Art line before induction</b>; senior / cardiac anaesthetist. Avoid single-shot spinal.`)}
-  ${ER("HOCM / LVOT obstruction","LVOT gradient ≥ 30 mmHg (≥ 50 significant) · SAM of the mitral valve", EG("↓","↑ full","↑","↓"),
-    `Continue beta-blocker; esmolol for laryngoscopy. Hypotension → <b>fluid + phenylephrine</b>. <b>Avoid inotropes</b> (adrenaline, dobutamine), nitrates, vasodilators, hypovolaemia, tachycardia. No single-shot spinal.`)}
-  ${ER("Regional wall motion abnormality","Hypokinetic / akinetic segment = previous MI or ischaemia", "",
-    `Protect coronary perfusion: avoid tachycardia and hypotension. ST monitoring (V5). Continue beta-blocker, statin.`)}
-  ${ER("Pericardial effusion / tamponade","Large &gt; 2 cm. Tamponade: RA systolic / RV diastolic collapse, plethoric IVC, mitral inflow variation &gt; 25%", EG("↑ fast","↑ full","↑ tight","="),
-    `Drain under LA before GA if possible. Induction and positive-pressure ventilation can cause <b>arrest</b>: surgeon scrubbed, spontaneous breathing, low PEEP, pressors drawn up.`)}
-  ${ER("LV thrombus · PFO / ASD","Thrombus: embolic risk. PFO / ASD: paradoxical air or clot", "",
-    `Thrombus: anticoagulation plan, postpone elective surgery. PFO / ASD: <b>de-air every line</b>, air filters; caution with laparoscopy, sitting position, central lines; right-to-left shunt if PVR rises.`)}
-  ${ER("Prosthetic valve","Mechanical or bioprosthetic", "",
-    `Mechanical: anticoagulation bridging plan (cardiology / haematology). Endocarditis prophylaxis for dental work — see Antibiotic prophylaxis.`)}
-  ${ER("Dilated IVC","&gt; 2.1 cm with &lt; 50% collapse → RAP ≈ 15 mmHg (≤ 2.1 cm and &gt; 50% → 3; mixed → 8)", "",
-    `Fluid overload or RV failure: cautious fluids. Not valid on positive-pressure ventilation.`)}
-  </table></div>
+  <p class="sub" style="margin-bottom:0">Tick what the report shows:</p>
+  <div class="chips echips">${ECHO_ROWS().map(r => { const on = scv("echo", r.k) === 1; return `<button class="chip" data-score="echo:${r.k}:${on?0:1}" aria-pressed="${on}">${ECHO_SHORT[r.k]}</button>`; }).join("")}</div>
+  ${(() => { const on = ECHO_ROWS().filter(r => scv("echo", r.k) === 1); return on.length ? on.map(r => `<div class="erow"><b>${r.name}</b><div class="sub">${r.sev}</div>${r.goals||""}<div>${r.body}</div></div>`).join("") : `<p class="sub">Ticked findings open here.</p>`; })()}
+  <details class="ndet"><summary>All 13 findings</summary><div style="overflow-x:auto"><table class="echo">
+  ${ECHO_ROWS().map(r => ER(r.name, r.sev, r.goals, r.body)).join("\n")}
+  </table></div></details>
   <p class="sub">Severe lesion → arterial line before induction; cardiac-output monitor or TOE if available for major surgery. Valve severity is graded on several measures together — read the report's conclusion.</p>
   <button class="homebtn" data-open="10. Vasopressors & inotropes" data-g="ga" data-tab="maint">Pressor and inotrope doses → General › Intra-op ›</button>
   ${src("ASE/EACVI chamber quantification 2015 and diastolic function 2016; ASE valvular regurgitation 2017; ACC/AHA valvular heart disease 2020; ESC/ERS pulmonary hypertension 2022; ESC 2022 / ACC-AHA 2024 perioperative guidelines; BJA Education reviews.")}</div>`;
@@ -4733,9 +4744,18 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   ${TESTS_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — patient picker (v2.127). Compare with NICE NG45 and your local policy before use.</div>`}
   ${TESTSMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian column (CoA/MSA 2014) not yet checked.</div>`}
   <div class="tmaj"><span class="sub">Surgery, by the CoA definition <small>(major = cranium, thorax or abdomen opened, or expected blood loss &gt; 15% of blood volume)</small></span>${seg("tMaj", [["n", "Not major"], ["y", "Major"], ["tua", "Major · thoracic / upper abdo"]])}</div>
+  <!-- v2.281: inputs first, then this patient's answers, then the comparison folds -->
+  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
+  <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
+  <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
+  <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
+  <p class="sub" style="margin:4px 0 0">Age ${S.age} from the patient box${S.age > 65 ? " (over 65)" : ""}.</p></div>
   <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2014</h3><p class="sub">Routine by age and major surgery; plus findings</p>${(() => { const c = coaPlan(); return c.length ? `<ul>${c.map(([n, w]) => `<li>${n} <small>(${w.join("; ")})</small></li>`).join("")}</ul>` : `<p class="sub">No routine tests${S.tMaj ? "" : " — pick the CoA surgery type"}.</p>`; })()}</div>
    <div class="tcol"><h3>International · NICE NG45</h3><p class="sub">By surgery size × ASA; no age rule</p>${pl ? (() => { const y = pl.filter(r => r[1] === "yes"), c = pl.filter(r => r[1] === "consider"), my = coaPlan().map(x => x[0]);
      return `<ul>${y.map(r => `<li>${r[0]}${r[2] ? ` <small>(${r[2]})</small>` : /^(Serum ferritin|Group, screen & hold)$/.test(r[0]) ? ` <small>(MOH PBM 2024)</small>` : ""}</li>`).join("")}${c.map(r => `<li>Consider ${r[0]} <small>(${r[2]})</small></li>`).join("")}${my.includes("CXR") ? `<li class="tx"><s>CXR</s> <small>not routine</small></li>` : ""}${my.includes("LFT") ? `<li class="tx"><s>LFT</s> <small>not in NG45</small></li>` : ""}</ul>`; })() : `<p class="sub">Pick the surgery size${a ? "" : " and ASA"} below.</p>`}</div></div>
+  ${pl ? `<div class="tres">${[["yes", "Order"], ["consider", "Consider"], ["no", "Not routinely"]].map(([v, l]) => { const rs = pl.filter(r => r[1] === v); return rs.length ? `<div class="trow t-${v}"><b>${l}</b><span>${rs.map(r => v === "consider" ? `${r[0]} <small>(${r[2]})</small>` : r[0]).join(" · ")}</span></div>` : ""; }).join("")}
+    <div class="tbtns"><button class="iconbtn" data-copy="${esc(testText(pl))}">${S.copied ? "Copied ✓" : "Copy"}</button><button class="iconbtn" data-tnote="${esc(testText(pl))}">${S.tNoted ? "✓ Added to pre-op note" : "Add to pre-op note"}</button></div></div>`
+    : `<p class="sub"><b>Pick the surgery size${a ? "" : " and ASA"}</b> to see the list.</p>`}
   <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2014</th><th>NICE NG45</th></tr>
    <tr><td>ECG</td><td>Routine: male &gt; 40 y, female &gt; 50 y</td><td>By surgery size and ASA; no age rule</td></tr>
    <tr><td>CXR</td><td>Routine &gt; 60 y and major thoracic / upper abdominal surgery</td><td>Not routinely</td></tr>
@@ -4748,14 +4768,6 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
    <p><b>CoA/MSA 2014, Table II — tests for abnormal findings:</b> FBC: anaemia, other haematological disease, renal disease, chemotherapy · Renal profile: renal, liver, cardiovascular or metabolic disease (e.g. diabetes), abnormal nutrition, diarrhoea / vomiting, bowel preparation, drugs affecting electrolytes (digitalis, diuretics, steroids) · Blood glucose: diabetes, severe liver disease · ECG: heart disease, hypertension, chronic pulmonary disease, diabetes, renal disease · CXR: significant respiratory disease, cardiovascular disease, malignancy · ABG: debilitated or septic, moderate–severe pulmonary disease, respiratory difficulty, thoracic surgery · Coagulation: haematological disease, severe liver disease, coagulopathy, anticoagulants, intrathoracic / intracranial surgery · Lung function: thoracic surgery, moderate–severe pulmonary disease · LFT: hepatobiliary disease, alcohol, tumour with possible liver metastases · Thyroid function: thyroid surgery or disease, suspected endocrine abnormality · Cardiac function tests: significant cardiovascular disease, atypical cardiac symptoms, significant haemodynamic disturbance.</p>
    <p class="sub">Healthy patients having short, minimally invasive procedures may not need any tests (CoA/MSA 2014 Appendix; MOH 2012 p36).</p>
    <p><b>MOH Anaesthetic Clinic Protocols 2012, Appendix 4</b> (older edition of the same College recommendations) differs: one combined list; renal profile and random blood sugar also routine &gt; 60 y; FBC and renal profile for blood loss &gt; 15%; ECG also after subarachnoid / intracranial bleed, CVA or head trauma; sickle test (African origin, family history); pregnancy test if she may be pregnant. Its validity note reads, as printed: "Tests need not be repeated where there is a normal test result available, any changes to medication, new health problem within three months of the date of surgery."</p></details>
-  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
-  <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
-  <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
-  <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
-  <p class="sub" style="margin:4px 0 0">Age ${S.age} from the patient box${S.age > 65 ? " (over 65)" : ""}.</p></div>
-  ${pl ? `<div class="tres">${[["yes", "Order"], ["consider", "Consider"], ["no", "Not routinely"]].map(([v, l]) => { const rs = pl.filter(r => r[1] === v); return rs.length ? `<div class="trow t-${v}"><b>${l}</b><span>${rs.map(r => v === "consider" ? `${r[0]} <small>(${r[2]})</small>` : r[0]).join(" · ")}</span></div>` : ""; }).join("")}
-    <div class="tbtns"><button class="iconbtn" data-copy="${esc(testText(pl))}">${S.copied ? "Copied ✓" : "Copy"}</button><button class="iconbtn" data-tnote="${esc(testText(pl))}">${S.tNoted ? "✓ Added to pre-op note" : "Add to pre-op note"}</button></div></div>`
-    : `<p class="sub"><b>Pick the surgery size${a ? "" : " and ASA"}</b> to see the list.</p>`}
   <ul><li><b>HbA1c:</b> known diabetes if none in the last 3 months; not for non-diabetics</li><li><b>Echo:</b> murmur with cardiac symptoms, or signs of heart failure — not routine</li>
   <li><b>CXR, urine dipstick:</b> not routine</li><li><b>Lung function / ABG:</b> ASA 3–4 with respiratory disease, on senior advice</li><li><b>Pregnancy test:</b> ask every woman of child-bearing age on the day; test with consent if any doubt</li>
   <li><b>Group &amp; screen / crossmatch:</b> by expected blood loss and local blood-ordering schedule</li>
@@ -8535,6 +8547,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.281","Pre-op tidy. Echo report: tick what the report shows and only those findings open in full; all 13 stay in a fold. Which tests to order: pick surgery and ASA first, then both answer columns and the list. Optimise or postpone: How to optimise is a tap-to-open list. Pacemaker plan: stacked rows instead of narrow columns. Layout only — same words and numbers."],
   ["2.280","Score cards open with the answer: RCRI, ARISCAT, STOP-BANG, frailty, DASI, airway, Apfel and the paeds scores (PAAS, STBUR, FLACC, PONV) show the result box first, with Reset beside it. A finished score also shows in the card title, so you see it without opening the card (Bromage shows both legs). Layout only — no wording or numbers changed."],
   ["2.279","Pre-op › Assess and Prepare get the same look as Documentation: cards sit in grouped lists (Examine · Score · Decide; Medications · Before theatre) with thin dividers, quieter favourite stars. Layout only — no content changed."],
   ["2.278","Documentation 2.0 (visual pass): the notes sit in grouped lists under Preoperative / Intraoperative / Postoperative with thin dividers instead of separate boxes; an open note has \"‹ All notes\" at the top; the Intra-op note and Selected findings lose their boxes-within-boxes, and Intra-op sections show what you entered instead of \"n fields entered\"; quieter favourite stars. Layout only — no content changed."],
