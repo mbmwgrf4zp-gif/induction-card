@@ -321,6 +321,9 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .warn,.danger,.unv{border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:var(--s2) 0;font-size:var(--fs-sm);line-height:1.45}
 .warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.tagdraft{font-size:0.8125rem;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;white-space:nowrap}.nxesc{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--danger-line,var(--line));border-left:4px solid var(--danger-ink);border-radius:var(--r-sm)}.nxesc ul{margin:0 0 var(--s2)}
 .danger{background:var(--danger-bg);color:var(--danger-ink);border:1px solid var(--danger-line);font-weight:400}
+/* v2.267 (draft): Ward plan */
+.wpc .wprow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--line);padding:4px 0}.wpc .wprow b{font-size:.9375rem;font-weight:600}
+.wpc .wprow select{min-height:44px;max-width:62%;font:inherit;font-size:.875rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px}
 /* v2.264 (draft): Post-op note */
 .ponc .ponh{margin:var(--s3) 0 var(--s1)}.ponc .ponans{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;min-height:30px}.ponc .ponans .ba{font-size:1.25rem;font-weight:700}
 .ponc .ponok{color:var(--ok-ink,#1b7a3a);font-weight:600;font-size:.875rem}.ponc .ponno{color:var(--danger-ink);font-weight:600;font-size:.875rem}
@@ -1236,7 +1239,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.266.1";
+const APP_VERSION = "2.267.1";
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7417,6 +7420,61 @@ gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = pon
   <div class="pondoc"><span class="sub">${n ? `Note ready · ${n} line${n > 1 ? "s" : ""}` : "Score or tick something to start the note"}</span><button class="poncopy" data-poncopy="1"${n ? "" : " disabled"}>Copy note</button></div>
   <details class="ndet" id="doc-pon"${S.ponPrev ? " open" : ""}><summary>Preview note</summary><pre class="ponpre">${esc(txt)}</pre></details></div>
   ${src("Built from General › Post-op: Discharge from recovery (Aldrete 1995; ASA PACU 2013) and Discharge home (Chung PADSS 1995; Association of Anaesthetists / BADS day case 2019)")}</div>`; };
+/* v2.267 (owner mock A, 9 Dec 2026): Pre-op › Documentation › 5. Ward plan — post-anaesthesia ward plan for stable adults after PACU.
+   Template wording = owner's (author's template). Numbers only where a source is in hand: NICE CG50 (observations), BTS 2017 (SpO₂ targets; PCA oximetry),
+   MOH Pain Management Handbook 3rd ed. (APS monitoring, PCA, intrathecal opioid ≥ 24 h, when to call APS). No hospital schedules, no doses, no oxygen duration. */
+const WARDPLAN_CHECKED = true;   // checked by author 9 Dec 2026;
+const WP_T = [["ga","GA"],["sp","Spinal"],["itm","IT morphine"],["ep","Epidural"],["pnb","Nerve block"],["mac","MAC"],["pca","PCA"]];
+const WP_P = [["osa","OSA"],["dm","Diabetes"],["dai","Difficult airway"],["bl","Bleeding risk"]];
+const WP_SEL = {wpMon: [["loc","Local post-op protocol"],["aps","APS: hourly × 4 h, then 4-hourly"],["enh","Enhanced (write in)"]],
+  wpO2: [["std","94–98%"],["hyp","88–92% (hypercapnia risk)"],["ind","Individual target"]], wpOral: [["safe","When safe"],["nbm","NBM"]], wpIV: [["ind","As indicated"],["sep","Separate prescription"]]};
+const wpSel = k => S[k] || WP_SEL[k][0][0];
+const wpFromAn = () => { const t = (anState().tech || []).map(String); return {ga: t.includes("GA"), mac: t.includes("MAC"), sp: t.includes("SAB") || t.includes("CSE"), ep: t.includes("EA") || t.includes("CSE")}; };
+const wpOn = k => { const v = (S.sc.wpt || {})[k]; return v === undefined ? !!wpFromAn()[k] : v === 1; };
+function wpLines(){ const L = [], on = wpOn, a = ponStage("ald", ALDRETE), bm = v => v === "" || v == null ? "–" : v;
+  L.push(a.pass ? `PACU discharge criteria fulfilled (modified Aldrete ${a.total}/10).` : "Transfer to ward once PACU discharge criteria are fulfilled.");
+  const mon = wpSel("wpMon");
+  L.push(mon === "aps" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score; pain score, sedation score, RR, BP and pulse rate hourly for the first 4 h, then 4-hourly (APS)."
+    : mon === "enh" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score — enhanced monitoring: ____."
+    : "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score as per local postoperative observation protocol.");
+  const o2 = wpSel("wpO2");
+  L.push(o2 === "hyp" ? "Oxygen if indicated, titrated to target SpO₂ 88–92% (risk of hypercapnic respiratory failure)." : o2 === "ind" ? "Oxygen if indicated, titrated to target SpO₂ ____." : "Oxygen if indicated, titrated to target SpO₂ 94–98%.");
+  L.push(wpSel("wpOral") === "nbm" ? "Nil by mouth: ____." : "Resume oral intake once fully awake and safe to swallow, subject to surgical restrictions.");
+  L.push(wpSel("wpIV") === "sep" ? "IV fluids as per separate fluid prescription." : "IV fluids as clinically indicated until adequate oral intake is established.");
+  L.push("Regular multimodal analgesia with rescue analgesia as prescribed.", "Antiemetics PRN.", "Monitor fluid balance and urine output as indicated.",
+    "Encourage early mobilisation with assistance, subject to surgical and anaesthetic restrictions.", "DVT prophylaxis as per surgical team, with appropriate precautions following regional anaesthesia.",
+    "Resume regular medications as clinically appropriate.");
+  if (on("ep") || on("pca")) L.push("Refer to APS.");
+  if (on("ga")) L.push("GA: observe for airway obstruction, hypoventilation and excessive sedation; monitor for residual neuromuscular weakness; encourage deep breathing and coughing.");
+  if (on("sp")) L.push(`Spinal: monitor regression of sensory and motor block${S.bmL || S.bmR ? ` (Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)})` : ""}; assist mobilisation until adequate motor and sensory recovery; observe for urinary retention; inform anaesthetist if block regression is delayed or new neurological symptoms develop.`);
+  if (on("itm")) L.push("Intrathecal morphine: monitor sedation score and RR for at least 24 h after the dose; observe for delayed respiratory depression, pruritus, PONV and urinary retention; no additional sedatives or opioids without review.");
+  if (on("ep")) L.push("Epidural: monitor BP, pulse, sensory level, motor block (Bromage), pain and sedation; document catheter site and infusion settings; coordinate anticoagulation and catheter removal; report new neurological deficit immediately.");
+  if (on("pnb")) L.push("Nerve block: protect the insensate limb from pressure, injury and heat; assist mobilisation if motor block present; monitor sensory and motor recovery; start analgesia before the block wears off; observe for local anaesthetic systemic toxicity.");
+  if (on("mac")) L.push("MAC / sedation: monitor airway patency, respiration and conscious level; observe for recurrent sedation after reversal agents; assist initial mobilisation.");
+  if (on("pca")) L.push("PCA: monitor pain, sedation score, RR and SpO₂ (2-hourly oximetry); only the patient presses the button; no other opioids or sedatives without APS approval.");
+  WP_P.forEach(([k, l]) => { if ((S.sc.wpp || {})[k] === 1) L.push(`${l}: ____.`); });
+  const note = (S.wpNote || "").trim(); if (note) L.push(note);
+  L.push("Inform anaesthesia or surgical team if any deterioration or anaesthesia-related complications occur.");
+  return L; }
+const wpText = () => "Post-anaesthesia ward plan\n" + wpLines().map((l, i) => `${i + 1}. ${l}`).join("\n");
+const wpTechLabel = () => WP_T.filter(([k]) => wpOn(k)).map(x => x[1]).join(" + ") || "No technique";
+gaCards.wplan = () => { const txt = wpText(), n = wpLines().length;
+  const chip = (k, l) => { const on = wpOn(k); return `<button class="txci ${on ? "on" : ""}" data-score="wpt:${k}:${on ? 0 : 1}" aria-pressed="${on}"><span class="box">${on ? "✓" : ""}</span><span>${l}</span></button>`; };
+  const sel = (k, l) => `<label class="wprow"><b>${l}</b><select data-wpsel="${k}" aria-label="${l}">${WP_SEL[k].map(([v, t]) => `<option value="${v}"${wpSel(k) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  return `<div class="card"><h2>5. Ward plan</h2><div class="wpc ponc">
+  ${WARDPLAN_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Ward plan not yet checked. Author's template; numbers from NICE CG50, BTS 2017 and the MOH Pain Management Handbook only.</div>`}${docBar(`${wpTechLabel()} · ${n} lines`, "doc-wp")}
+  <p class="sub">Stable adults after PACU discharge criteria are met. Not for HDU / ICU patients. Does not replace the surgical post-op plan.</p>
+  <h3>Technique <span class="sub">(pre-ticked from the Intra-op note)</span></h3><div class="txck">${WP_T.map(([k, l]) => chip(k, l)).join("")}</div>
+  <h3>Plan</h3>${sel("wpMon", "Monitoring")}${sel("wpO2", "O₂ target")}${sel("wpOral", "Oral intake")}${sel("wpIV", "IV fluids")}
+  <h3>Patient-specific</h3><div class="txck">${WP_P.map(([k, l]) => tog("wpp", k, l)).join("")}</div><p class="sub">Each adds a line for you to complete.</p>
+  <label class="sub" for="wpNote">Additional instructions</label><textarea id="wpNote" class="csnote" rows="2" maxlength="300" placeholder="No names, IC or MRN.">${esc(S.wpNote || "")}</textarea>
+  <details class="ndet"><summary>Call the anaesthetist if… (MOH)</summary>
+   <p><b>MOH Pain Management Handbook — when to call the APS doctor / anaesthetist on call:</b></p><ul><li>Sedation score = 2, respiratory rate &lt; 8</li><li>Sedation score = 3, irrespective of RR</li><li>The pain score is ≥ 4</li><li>Vomiting is persistent despite anti-emetics</li><li>Hypotension (systolic &lt; 90 mmHg)</li><li>Bromage score ≥ 2</li></ul>
+   <table class="txit"><tr><th>MOH handbook, same book</th><th>RR</th></tr><tr><td>"When to call the APS doctor"</td><td>sedation 2 with RR &lt; 8</td></tr><tr><td>Definition of respiratory depression (APS patient)</td><td>sedation 2 with RR &lt; 10, or sedation 3 at any RR</td></tr></table>
+   <p class="sub">Also (author): airway obstruction, apnoea or respiratory distress · SpO₂ below target or rising O₂ need · significant hypotension, tachycardia or suspected bleeding · new chest pain or neurological deficit · unexpectedly persistent or progressive neuraxial motor block · any local early warning score trigger. Activate the hospital emergency response when indicated; do not delay ABC while waiting for review.</p></details>
+  <div class="pondoc"><span class="sub">Edit before filing</span><button class="poncopy" data-wpcopy="1">Copy ward plan</button></div>
+  <details class="ndet" id="doc-wp"${S.wpPrev ? " open" : ""}><summary>Preview ward plan</summary><pre class="ponpre">${esc(txt)}</pre></details></div>
+  ${src("Author's template. NICE CG50 (2007): observations to record. BTS oxygen guideline 2017: SpO₂ 94–98% / 88–92%; PCA oximetry 2-hourly. MOH Pain Management Handbook 3rd ed. (2024): APS monitoring, PCA rules, intrathecal opioid ≥ 24 h, when to call APS.")}</div>`; };
 pCards.disch = () => { const w = W();
   return `<div class="card"><h2>Paeds discharge</h2>${disDraft()}
   <h3>Leaving recovery: modified Aldrete</h3>${scorer("pald", ALDRETE, 9, "Ready to leave recovery")}
@@ -7654,6 +7712,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal cards & local manual", "2
   "Manual's internal conflicts resolved to its drug table: D10 2.5 mL/kg, ondansetron 0.15 mg/kg",
   "Condition cards (international, not in local manual): OA / TOF, CDH (PIP ≤ 25, PaCO₂ 45–60, preductal SpO₂ 80–95%), gastroschisis / exomphalos (compartment: PIP > 25–30, bladder > 20 mmHg), NEC, PDA ligation (test clamp), malrotation / volvulus, myelomeningocele"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Post-op note","9 Dec 2026",["Built only from Post-op cards 4 and 5: modified Aldrete ≥ 9 with no zero (recovery), PADSS ≥ 9 with no zero (home), their checklists and red flags; Bromage pulled from the Bromage card","Times stamp when a score first passes"]]);   // v2.264
+VGROUPS.find(g => g[0]==="General")[1].push(["Ward plan","9 Dec 2026",["Author's template (stable adults after PACU; not HDU / ICU)","Observations to record: NICE CG50 (BP, HR, RR, SpO₂, temperature, level of consciousness)","SpO₂ target 94–98%, or 88–92% if at risk of hypercapnic respiratory failure; PCA 2-hourly oximetry: BTS 2017","APS option: pain, sedation, RR, BP, pulse hourly × 4 h then 4-hourly; intrathecal opioid sedation and RR ≥ 24 h; when to call APS (sedation 2 + RR < 8; sedation 3; pain ≥ 4; persistent vomiting; SBP < 90; Bromage ≥ 2): MOH Pain Management Handbook 3rd ed."]]);   // v2.267
 VGROUPS.find(g => g[0]==="General")[1].push(["Anaesthetic Notes", "27 Nov 2026", ["Narrative documentation of actual observations and doses; MOH Malaysia PRP-BOR-38/A (2024), pages 2–3 and Appendix A; MAC-specific fields are proposed extensions. No dose recommendations."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal fluid management", "27 Nov 2026", ["Existing NICU prescription takes priority; confirmed patient values, elapsed hours and selected calculation weight required. Local birth-weight table and MOH 2025 neonatal day-specific references kept separate. No routine neonatal fasting deficit or universal fluid composition. GIR = sum(IV glucose % × mL/h)/(6 × selected kg); enteral intake excluded from IV GIR but included in total planned intake. Missing inputs suppress affected results."]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal age inputs", "22 Nov 2026", [
@@ -7945,7 +8004,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8204,6 +8263,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.267","Pre-op › Documentation: new 5. Ward plan — post-anaesthesia ward plan for stable adults: techniques pre-ticked from the Intra-op note, monitoring / O₂ / intake / fluids pickers, patient-specific lines, MOH call criteria, copy (checked)"],
   ["2.266","Bromage score: each grade now quotes the MOH Pain Management Handbook (Table 10.12, scored 0–3), with Bromage 1965 side by side in a fold (checked)"],
   ["2.265","Pre-op › Documentation: all four note cards now open with the same bar — status on the left, \"Review & copy ›\" on the right jumps to the note. Post-op note ticks are full-width rows like the other cards."],
   ["2.264","Pre-op › Documentation: new 4. Post-op note — Aldrete for leaving recovery, PADSS for going home, tick the checks, copy one note (checked). Plan & consent now points to the Pre-op note as card 1 (it said card 2)."],
@@ -8789,7 +8849,7 @@ const GROUPS = [
       "§Before theatre","5. Fasting","6. Premedication drugs","7. Pacemaker / ICD"], links:[]},
    {id:"consent", label:"Documentation", input:()=>gaInputs(), top:selectedPlan, noHint:true, hint:"Decide the plan and explain it, then copy the pre-op note.",
     see:[["premed-assess-airway-assessment-and-plan","Airway assessment"]],
-    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note","4. Post-op note"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
+    cards:["1. Pre-op note",["Anaesthetic plan & consent","2. Plan & consent"],"3. Intra-op note","4. Post-op note","5. Ward plan"], links:[]}], cards:[]},   // v2.263: Documentation tab renamed (owner 9 Dec 2026); hidden card keys kept
  {id:"ga", name:"General", sub:"Induction · Intra-op · Post-op", tabKey:"gaTab", tabs:[
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
@@ -8886,6 +8946,7 @@ const GROUPS = [
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
 const SEARCH_EXTRA = {
+  "premed-plan-ward-plan":"ward plan post-anaesthesia plan post anaesthesia ward orders post-op orders postop instructions ward instructions documentation copy",
   "premed-plan-post-op-note":"post-op note postop note post anaesthetic note recovery discharge daycare discharge home aldrete padss documentation copy",
   "regional-neuraxial-bromage-score":"bromage motor block leg weakness score epidural spinal",
   "premed-plan-anaesthetic-notes":"anaesthetic notes intra-op note intraoperative note anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
@@ -9103,6 +9164,7 @@ const CARD_IDS = {
   "1. Pre-op note":"premed-plan-premed-note",
   "3. Intra-op note":"premed-plan-anaesthetic-notes",
   "4. Post-op note":"premed-plan-post-op-note",
+  "5. Ward plan":"premed-plan-ward-plan",
   "2. Induction drugs & relaxants":"ga-ind-induction-drugs",
   "3. RSI":"ga-ind-rsi",
   "1. Tube & airway kit":"ga-ind-tube-and-airway-kit",
@@ -9328,7 +9390,7 @@ const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".wpc, .ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
@@ -9669,6 +9731,8 @@ document.addEventListener("toggle", e => { const d = e.target; if (!d.matches ||
 document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset || !t.dataset.in || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return; const tile = t.closest(".ptile"); if (!tile) return;
   const b = [...tile.querySelectorAll("[data-step]")].find(x => (+x.dataset.d > 0) === (e.key === "ArrowUp")); if (!b) return; e.preventDefault(); const id = t.id; b.click();
   requestAnimationFrame(() => { const n = document.getElementById(id); if (n){ n.focus(); try { n.select(); } catch(_){} } }); });
+document.addEventListener("change", e => { const t = e.target; if (t.tagName === "SELECT" && t.dataset.wpsel){ S[t.dataset.wpsel] = t.value; render(); } });   // v2.267 ward plan pickers
+document.addEventListener("input", e => { if (e.target.id === "wpNote") S.wpNote = e.target.value.slice(0, 300); });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName !== "SELECT" || !t.dataset.oc) return; (S.oc = S.oc || {})[t.dataset.oc] = t.value; render(); });
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.indt) return; S.indT = /^\d{1,2}:\d{2}$/.test(t.value) ? t.value : ""; render(); });
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-indtclr]"); if (!t) return; S.indT = ""; render(); });
@@ -9744,7 +9808,9 @@ document.addEventListener("click", e => {
     const copy = () => { try { navigator.clipboard.writeText(APP_URL).then(done, () => {}); } catch (err) {} };
     if (navigator.share) navigator.share({title:"Induction Card", text:SHARE_TEXT, url:APP_URL}).catch(e => { if (e && e.name !== "AbortError") copy(); });
     else copy(); return; }
-  if (d.docgo){ if (d.docgo === "doc-pon"){ S.ponPrev = true; renderNow(); } docGo(d.docgo); return; }
+  if (d.wpcopy){ const t = wpText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy ward plan"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
+  if (d.docgo){ if (d.docgo === "doc-wp"){ S.wpPrev = true; renderNow(); } if (d.docgo === "doc-pon"){ S.ponPrev = true; renderNow(); } docGo(d.docgo); return; }
   if (d.poncopy){ const t = ponText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy note"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.bromcopy){ const t = bromLine(), ln = b.parentNode.querySelector(".bmline"); if (ln) ln.textContent = t; const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy"; }, 1500); };
