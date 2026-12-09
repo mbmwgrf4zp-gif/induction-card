@@ -803,6 +803,12 @@ details.endo summary{cursor:pointer;font-weight:600;font-size:var(--fs-sm)}
 .quick .lcd.qtxt .qans{font-family:var(--font-sans);font-weight:700;font-size:clamp(15px,4.6vw,19px);letter-spacing:0;white-space:normal;line-height:1.15}
 :root[data-lcd="amber"]{--etco2:#fbbf24;--lcdx:#fbbf24}:root[data-lcd="green"]{--etco2:#4ade80;--lcdx:#4ade80}:root[data-lcd="cyan"]{--etco2:#22d3ee;--lcdx:#22d3ee}:root[data-lcd="white"]{--etco2:#f1f5f4;--lcdx:#f1f5f4}:root[data-lcd="red"]{--etco2:#ff7a59;--lcdx:#ff7a59}
 :root[data-lcd]:not([data-lcd="section"]) .quick .qbtn.lcd{--lcd:var(--lcdx)}
+/* v2.288 (owner chose mock B, 9 Dec 2026): Quick tiles glow inside the edge like a lit monitor, in each tile's own colour; brighter under the finger; still (no pulse); off with "more contrast" */
+.quick .qbtn.lcd{border-color:color-mix(in srgb,var(--lcd) 35%,#1f2c2e);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lcd) 25%,transparent),inset 0 0 16px color-mix(in srgb,var(--lcd) 22%,transparent);transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .15s ease}
+.quick .qbtn.lcd:active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lcd) 45%,transparent),inset 0 0 26px color-mix(in srgb,var(--lcd) 38%,transparent)}
+@media (hover:hover){.quick .qbtn.lcd:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lcd) 45%,transparent),inset 0 0 26px color-mix(in srgb,var(--lcd) 38%,transparent)}}
+@media (prefers-reduced-motion: reduce){.quick .qbtn.lcd{transition:none}}
+@media (prefers-contrast: more){.quick .qbtn.lcd,.quick .qbtn.lcd:active,.quick .qbtn.lcd:hover{box-shadow:none;border-color:#1f2c2e}}
 .lcdpick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s2) 0}
 .lcdsw{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer}
 .lcdsw.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.lcdsw .sw{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.2)}
@@ -1336,7 +1342,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.287.0";
+const APP_VERSION = "2.288.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8602,6 +8608,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.288","Home Quick tiles glow softly inside the edge, like a lit monitor, each in its own colour (or your chosen monitor colour); a little brighter under your finger. No pulsing. Off with the phone's \"increase contrast\" setting."],
   ["2.287","Home search bar: the example word rolls to a new search every 3 s (caudal, sugammadex, LSCS spinal, PONV …). It stops as soon as you tap the box or type, and stays still with Reduce motion."],
   ["2.286","Opening animation: when the app opens on Home, a 0.5 s monitor power-on — a yellow trace line across the middle that opens up and down. Any tap ends it at once. It never plays when the app opens straight to a card or link, never with Reduce motion, and can be switched off in Customise › Opening animation."],
   ["2.285","Obstetric: Ward (OAS) problems & catheter care shows one problem at a time — After IT morphine · Hypotension · Pruritus · Nausea · High block · Catheter. Layout only — same words and numbers. Kidney Transplant cards already short: no change."],
