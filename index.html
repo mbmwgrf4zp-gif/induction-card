@@ -1391,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.298.0";
+const APP_VERSION = "2.299.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -6438,7 +6438,7 @@ gaCards.anticoag = () => `<div class="card"><h2>Neuraxial &amp; deep blocks: ant
   <div class="acax">${[[240,"10 d"],[72,"72 h"],[24,"24 h"],[6,"6 h"]].map(([h,l]) => `<span style="left:${(60*(1 - acPos(h, AC_B))).toFixed(1)}%">${l}</span>`).join("")}<b style="left:60%">block</b>${[[6,"6 h"],[24,"24 h"]].map(([h,l]) => `<span style="left:${(60 + 40*acPos(h, AC_A)).toFixed(1)}%">${l}</span>`).join("")}</div>
   <div class="acl0">${AC_ROWS.map(acRow).join("\n")}</div>
   <p><b>Platelets:</b> ≥ 80 × 10⁹/L for neuraxial (obstetric ≥ 70 if stable).</p>
-  <p class="sub">ASRA 5th edition: "low / high dose" replaces "prophylactic / therapeutic"; DOAC intervals are individualised by kidney function and thrombosis risk. The 72 h shown is the <b>high-dose</b> interval. ${AUD_CHECKED?"":"<b>DRAFT</b> — "}<b>Low-dose regimens and restart times: check the ASRA 5th edition table (Kopp et al., RAPM 2025) — not verified in this app.</b></p>
+  <p class="sub">ASRA 5th edition: DOAC intervals are individualised by kidney function and thrombosis risk. The 72 h shown is the <b>high-dose</b> interval. ${AUD_CHECKED?"":"<b>DRAFT</b> — "}<b>Low-dose regimens and restart times: check the ASRA 5th edition table (Kopp et al., RAPM 2025) — not verified in this app.</b></p>
   ${updNote("ASRA 5th edition (2025) — wording only; DOAC table not yet checked against the paper","ESRA newsletter + NYSORA summaries")}${src("ASRA 5th ed. 2025 / ESAIC 2022. Check local policy.")}</div>`;
 
 /* ---------- REGIONAL ANAESTHESIA (adult) + LA dose calculator — DRAFT from standard sources ---------- */
@@ -6490,12 +6490,12 @@ function laCalc(lt){
     ${S.laLbl && S.laLbl.lt === lt ? `<p class="sub" style="margin:4px 0">Set up for <b>${esc(S.laLbl.l)}</b> — check the drug, %, volume and sides, then add.</p>` : ""}${laMaxSel(lt)}<button class="homebtn" data-addla="form" data-lt="${lt}">+ Add ${S.laMl} mL ${D.n} ${S.laC}%${S.laBi==="2"?" × 2":""}</button>
     ${S.laNext && S.laNext.lt === lt && S.laNext.items.length ? `<button class="addla" data-lanext="${lt}">Next: ${esc(S.laNext.items[0].l)} — set up ›</button>` : ""}
     ${lt === "a" ? `<button class="addla" data-addla="${esc(JSON.stringify({d:"lido", c:"1", ml:5, bi:1, l:"Skin infiltration"}))}" data-lt="a">+ Lignocaine 1% skin infiltration, 5 mL</button>` : ""}
-    ${list.length ? `<div style="overflow-x:auto"><table><tr><th>Block</th><th>Dose</th><th>% max</th><th></th></tr>${rows}</table></div>` : `<p class="sub">No blocks added yet. Use the form above or the "+ Add" button on any block card.</p>`}
+    ${list.length ? `<div style="overflow-x:auto"><table><tr><th>Block</th><th>Dose</th><th>% max</th><th></th></tr>${rows}</table></div>` : `<p class="sub">No blocks added yet.</p>`}
     ${state==="over" ? `<div class="danger" style="margin-top:var(--s2)"><b>Total: ${Math.round(total)}% of maximum</b> — ABOVE MAXIMUM. Reduce volume or concentration.</div>` : `<div class="sub" style="margin-top:var(--s2)"><b>Total: ${Math.round(total)}% of maximum</b>${state==="near"?" — close to maximum.":""}</div>`}
     ${list.length?`<button class="linkbtn" data-clrla="${lt}">Clear list</button>`:""}
     <p class="sub"><b>Arithmetic only — the maximum is not a guaranteed safe dose.</b></p>
     <details class="ndet"><summary>Maximums and how it works</summary><p class="sub lamaxl">Max for this patient (${why}): ${maxLine}</p>
-    <p class="sub">Different drugs combine as % of each one's own maximum. Doses apply to one sitting: doses given over the same few hours count together, whatever the order (for example lignocaine first, ropivacaine or levobupivacaine later): LA toxicity is additive.</p>
+    <p class="sub">Different drugs combine as % of each one's own maximum. Doses apply to one sitting: doses given over the same few hours count together, whatever the order: LA toxicity is additive.</p>
     <p class="sub">Use less for the elderly or frail; heart, liver or kidney disease; and vascular sites (intercostal, bilateral blocks).</p></details>`;
 }
 
@@ -7630,7 +7630,7 @@ function dermCard(){
   <table><tr><td class="hl">0</td><td>Full movement of legs and feet</td></tr><tr><td class="hl">1</td><td>Cannot raise extended leg; can move knees and feet</td></tr>
   <tr><td class="hl">2</td><td>Cannot raise leg or flex knee; can move feet</td></tr><tr><td class="hl">3</td><td>Cannot move legs or feet (complete)</td></tr></table>
   <p><button class="rellink" data-id="regional-neuraxial-bromage-score">Bromage score: tap-to-score ›</button></p>
-  <p class="sub">Tap the body to pick a level.</p> <details class="ndet"><summary>About the diagram</summary> <p class="sub">Schematic diagram: band shapes are simplified; dots are the ASIA key sensory points (patient's right on the left of each figure).</p></details>
+  <details class="ndet"><summary>About the diagram</summary> <p class="sub">Schematic diagram: band shapes are simplified; dots are the ASIA key sensory points (patient's right on the left of each figure).</p></details>
   ${src("ASIA/ISNCSCI 2019; Bromage 1965; Miller's Anesthesia; OAA.")}`;
 }
 /* the block spreads: bands colour in one after another from the feet up (≈1 s), or recede from the top (≈0.6 s). Display only. */
@@ -7726,9 +7726,8 @@ raCards.bromage = () => {
    <li>If not, can they just move the knee? → 1.</li>
    <li>If not, can they move the foot? → 2. Nothing → 3.</li>
    <li>Record both legs and the time. Repeat at your unit's interval.</li></ul>
-   <p class="sub">Bromage 1965 graded the block 30–40 min after a single epidural dose, in patients with analgesia above T9 (sensory block to S5). He scored the grades 0, 33, 66 and 100% and labelled them IV (none) to I (complete).</p>
   <details class="ndet"><summary>MOH and Bromage 1965 side by side</summary><table class="txit"><tr><th>Score</th><th>MOH Pain Management Handbook 2024 (Table 10.12)</th><th>Bromage 1965 (Fig. 3)</th></tr>${BROM_G.map((g, i) => `<tr><td>${g[0]}</td><td>${g[4]}</td><td>${BROM_1965[i]}</td></tr>`).join("")}</table>
-   <p class="sub">MOH numbers the grades 0–3 (0 = no block); Bromage labelled them IV–I (I = complete). Same four grades.</p></details>
+   <p class="sub">Same four grades, numbered the other way.</p></details>
   <div class="danger bmred"><b>Red flags — urgent review now, don't wait for it to wear off:</b>
   <ul><li>New, increasing or one-sided leg weakness, or a dense motor block on a low-dose analgesic infusion</li>
   <li>A block lasting longer than the drug should</li>
@@ -8732,6 +8731,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.299","Regional cards trimmed — same numbers and warnings. Cut: app how-to (LA calculators, adult and paeds, \"Use the form above…\", Dermatomes \"Tap the body to pick a level\"), the lignocaine-then-ropivacaine example, the ASRA low/high-dose terminology note, and the Bromage 1965 study background (timing, T9/S5, IV–I labels); the MOH vs Bromage numbering note shortened. Block cards were already lean — unchanged."],
   ["2.298","Pre-op cards trimmed — same numbers and warnings. Cut: app how-to lines (Airway \"Tick what you find…\", Echo \"Ticked findings open here\", Which tests \"Choose the ASA grade…\" and calculator instructions), explanations (DASI vs stairs, \"longer diastole = more regurgitation\", \"13 avoids under-treating women\", \"Whether to delay depends…\", NICE vs CoA age note, \"The tier is advice\"), the \"As already on this card\" label. Shortened: OSA monitoring line, anticoagulant intro, Fasting 2008 note."],
   ["2.297","Post-op cards trimmed — same numbers and warnings. Cut: \"Tap every row\" on the discharge scores, the opioid-conversion intro (oMEDD explanation), \"not a rescue effect\" on IM hydrocortisone, and the IM doses intro shortened (\"Deep IM (thigh or gluteal). Slower and unpredictable in shock — get IV / IO.\")."],
   ["2.296","Induction cards trimmed. Sedation – MAC: study narratives and their figures cut (ketamine meta-analysis, propofol-TCI study targets, ketofol study table and TCI review, compatibility details, dental PCS evidence, version and owner notes); every dose, rate, protocol criterion and source tag kept. Tube kit, Induction drugs: shorter notes."],
