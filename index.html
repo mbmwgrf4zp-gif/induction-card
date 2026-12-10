@@ -1391,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.294.0";
+const APP_VERSION = "2.295.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4137,27 +4137,23 @@ gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("heigh
   return `<div class="card"><h2>9. Fluid management</h2>
   <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"} · starting estimate`)}
     ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion; reassess")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
-  <p class="sub" style="margin-top:0">Maintenance, replacement of losses and resuscitation are separate questions. Reassess after every bolus.</p>
-  <details class="ndet"><summary>Assess</summary><ul><li>Volume status, ongoing bleeding, expected surgical losses</li><li>HR, BP, perfusion, lactate trend, urine output</li><li>Tolerance: heart, kidney and lung disease; procedure and stage of surgery</li></ul></details>
   <details class="ndet"><summary>Maintenance — starting estimate</summary><div class="result"><b>${sm ? "Enter weight and height" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`}</b> <span class="sub">25–30 mL/kg/day on ${ob ? `ideal weight ${sig(x.ibw)} kg (BMI ≥ 30)` : `actual weight ${sig(x.tbw)} kg`}</span>
-    <div class="sub">A starting point, not a prescription. No fasting-deficit or "third-space" replacement. Intra-op: replace measured losses and aim for a roughly zero balance — overly restrictive regimens increased kidney injury (RELIEF 2018).</div></div></details>
-  <details class="ndet"><summary>Fluid challenge</summary><ul><li>Only with signs of poor perfusion <b>and</b> a likely response — low BP under anaesthesia is often vasodilation: treat with a vasopressor</li>
-    <li>250 mL (about 3–4 mL/kg) over 5–10 min, then reassess BP, HR and stroke volume if monitored; stop if no response — don't repeat ineffective boluses</li>
+    <div class="sub">No fasting-deficit or third-space replacement. Replace measured losses; aim for a roughly zero balance (too restrictive ↑ kidney injury, RELIEF 2018).</div></div></details>
+  <details class="ndet"><summary>Fluid challenge</summary><ul><li>Only with poor perfusion <b>and</b> a likely response; low BP under GA → vasopressor first</li>
+    <li>250 mL (3–4 mL/kg) over 5–10 min; reassess; no response → stop</li>
     <li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
     <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul></details>
   <details class="ndet"><summary>Which fluid</summary><table>
-    <tr><th>Balanced crystalloid</th><td>Hartmann's, Plasma-Lyte: the usual choice. The small K⁺ content is not a reason to avoid it in kidney disease</td></tr>
-    <tr><th>0.9% saline</th><td>Large volumes → hyperchloraemic acidosis. Prefer in brain injury / raised ICP (Hartmann's is slightly hypotonic), hyponatraemia, vomiting with alkalosis</td></tr>
+    <tr><th>Balanced crystalloid</th><td>Hartmann's, Plasma-Lyte: usual choice; fine in kidney disease</td></tr>
+    <tr><th>0.9% saline</th><td>Large volumes → hyperchloraemic acidosis. Prefer in raised ICP, hyponatraemia, vomiting with alkalosis</td></tr>
     <tr><th>Albumin</th><td>Specific uses only; not routine</td></tr>
     <tr><th>Starches (HES)</th><td><b>Avoid</b>: kidney injury and bleeding</td></tr>
-    <tr><th>Gelatins</th><td>No proven advantage over crystalloid; anaphylaxis risk</td></tr>
-    <tr><th>Blood</th><td>For bleeding, not crystalloid — see Blood management</td></tr></table></details>
+    <tr><th>Gelatins</th><td>No proven advantage over crystalloid; anaphylaxis risk</td></tr></table></details>
   <details class="ndet"><summary>Special situations</summary><ul>
     <li><b>Kidney impairment:</b> balanced crystalloid; avoid hypotension and overload; measure urine output</li>
     <li><b>Heart failure:</b> small boluses (100–250 mL) with reassessment; early vasopressor or inotrope; consider cardiac-output monitoring</li>
     <li><b>Major abdominal or long surgery:</b> goal-directed therapy with a cardiac-output monitor for high-risk patients (ERAS)</li>
     <li><b>Sepsis / vasodilatory shock:</b> 30 mL/kg crystalloid within 3 h for sepsis-induced hypoperfusion, reassessing as you go (SSC 2021); noradrenaline early</li>
-    <li><b>Bleeding:</b> blood and products, control the source — see Blood management</li>
     <li><b>High risk of overload</b> (heart, kidney or lung disease, the elderly): smaller volumes, set limits, reassess often</li></ul></details>
   <details class="ndet"><summary>Running fluid balance <small data-fluid-summary>${fluidSummary()}</small></summary>
     <div class="fbgrid">${numIn("fb", "crys", "Crystalloid", "mL")}${numIn("fb", "coll", "Colloid", "mL")}${numIn("fb", "bld", "Blood products", "mL")}${numIn("fb", "ebl", "Blood loss (estimate)", "mL")}${numIn("fb", "uo", "Urine", "mL")}${numIn("fb", "oth", "Other measured losses", "mL")}</div>
@@ -4167,7 +4163,7 @@ gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("heigh
 
 // 11. Blood management
 function ablText(){ if (isSample("aw")) return `<p class="sub">Enter weight in the patient box first.</p>`; const x = wts(), ebv = 70 * x.tbw, b = S.blIn || {}, a = hbToGdl(numV(b, "now")), l = hbToGdl(numV(b, "low"));
-  if (a == null || l == null) return `<p class="sub">Enter Hb now and the lowest Hb you would accept for this patient.</p>`;
+  if (a == null || l == null) return `<p class="sub">Enter Hb now and lowest acceptable Hb.</p>`;
   if (isNaN(a) || isNaN(l) || a < 3 || a > 25 || l < 3 || l > 25) return `<div class="danger">Hb must be between 3 and 25 g/dL (30–250 g/L).</div>`;
   if (l >= a) return `<div class="warn">The lowest acceptable Hb is at or above Hb now — no allowable loss.</div>`;
   const abl = ebv * (a - l) / a;
@@ -4226,7 +4222,7 @@ function bmTiles(){ const x = wts(), sm = isSample("aw"), w = x.tbw, b = S.blIn 
     ${t("Cryo if fib &lt; 1.5", sm ? "1 per 10 kg" : `${Math.round(w/10)} units`, "1 unit per 10 kg, bleeding")}
     ${t("Platelets", "1 adult dose", "keep &gt; 50 ×10⁹/L if bleeding")}</div>`; }
 function abgForBlood(){ const g = S.abg || {}, p = [["hb", "Hb", hbU() === "gl" ? "g/L" : "g/dL"], ["lac", "Lactate", "mmol/L"], ["ph", "pH", ""], ["ica", "Ionised Ca", "mmol/L"], ["k", "K⁺", "mmol/L"]].filter(([k]) => numV(g, k) != null && !isNaN(numV(g, k)));
-  return p.length ? `<p class="sub"><b>From the ABG card:</b> ${p.map(([k, l, u]) => `${l} ${numV(g, k)}${u ? " " + u : ""}`).join(" · ")} — for context only.</p>` : ""; }
+  return p.length ? `<p class="sub"><b>From the ABG card:</b> ${p.map(([k, l, u]) => `${l} ${numV(g, k)}${u ? " " + u : ""}`).join(" · ")}</p>` : ""; }
 gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, w = x.tbw;
   return `<div class="card"><h2>11. Blood management</h2>
   ${gLinkId("emerg-adult-massive-blood-loss", "⚠ Emergency: Massive blood loss")}
@@ -4241,14 +4237,14 @@ gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, 
   <details class="ndet"><summary>Estimated blood volume</summary><div class="result"><b>${sm ? "Enter weight" : `EBV ≈ ${dz(ebv, "mL")} mL (${sig(ebv/1000)} L)`}</b> <span class="sub">70 mL/kg × actual weight ${sig(x.tbw)} kg (MOH PBM 2024)</span>
     <div class="sub">An estimate only.${x.bmi >= 30 ? " <b>Obese:</b> overestimates (fat holds little blood) — read it as an upper limit." : ""}</div></div></details>
   <details class="ndet"><summary>Allowable blood loss</summary><div id="blres">${ablText()}</div></details>
-  <details class="ndet"><summary>Measuring loss</summary><ul><li>Suction volume minus irrigation; weigh swabs (1 g ≈ 1 mL); count packs</li><li>Watch the trend and the field, not one number; repeat Hb and gases while bleeding</li></ul></details>
+  <details class="ndet"><summary>Measuring loss</summary><ul><li>Suction volume minus irrigation; weigh swabs (1 g ≈ 1 mL); count packs</li><li>Repeat Hb and gases while bleeding</li></ul></details>
   <details class="ndet"><summary>Visual guide (MOH PBM 2024)</summary><table>
     <tr><th>Gauze 7 × 7 cm</th><td>10 mL partly · 30 mL fully soaked</td></tr><tr><th>Abdominal pad 15 × 20 cm</th><td>50–100 mL</td></tr><tr><th>Gamgee 20 × 20 cm</th><td>250 mL</td></tr>
     <tr><th>Maternity pad 21 × 7.5 cm</th><td>30–90 mL; with soaked sheet 150 mL</td></tr><tr><th>Kidney dish (full)</th><td>500 mL</td></tr><tr><th>Floor pool</th><td>≈ 50 cm across: 500 mL · ≈ 100 cm: 1500 mL</td></tr>
     <tr><th>Closed fractures</th><td>Pelvis 2–4 L · femur 1–1.5 L · tibia or humerus 0.5–1 L · each rib 150 mL; one haemothorax 2 L; fist-sized haematoma 500 mL. Open fractures: up to double</td></tr></table></details>
   <details class="ndet"><summary>Red cells</summary><ul><li><b>Stable adults:</b> transfuse at Hb <b>&lt; 7 g/dL</b>; <b>&lt; 7.5</b> in cardiac surgery; <b>&lt; 8</b> in orthopaedic surgery or known cardiovascular disease (AABB 2023)</li>
     <li><b>Acute myocardial infarction:</b> a higher threshold may be safer (MINT 2023) — discuss</li>
-    <li>Hb alone is not the trigger: weigh ongoing loss, haemodynamics, signs of poor oxygen delivery and reserve. Stable patient: one unit, then reassess (≈ +1 g/dL in an average adult)</li>
+    <li>Stable patient: one unit, then reassess (≈ +1 g/dL in an average adult)</li>
     <li><b>Special groups (MOH critical care):</b> acute coronary syndrome Hb &gt; 8 · stable angina &gt; 7 · sepsis 7 · traumatic brain injury 7–9 (&gt; 9 with cerebral ischaemia) · subarachnoid haemorrhage 8–10 · acute ischaemic stroke &gt; 9 g/dL</li>
     <li><b>MOH PBM 2024:</b> restrictive during surgery unless unstable; no transfusion at Hb ≥ 10; after surgery, Hb &gt; 8 usually needs none unless acute myocardial or cerebral ischaemia — then at Hb 7–10 give <b>one unit and reassess</b></li></ul></details>
   <details class="ndet"><summary>Products</summary><table>
@@ -4329,7 +4325,7 @@ function abgResult(){ const o = S.abg || {}; if (!ABG_F.some(([k]) => numV(o, k)
   return `${r.flag.map(f => `<div class="danger">${f}</div>`).join("")}<div class="result"><b>${r.prim}</b></div>${sec("Compensation", r.comp)}${sec("Other findings", [...r.extra, ...r.oxy])}${sec("Consider (depends on the clinical picture)", r.cons)}${sec("Limits", r.lim)}`; }
 const abgFields = keys => ABG_F.filter(([k])=>keys.includes(k)).map(([k,l,u,,,req])=>numIn("abg",k,l+(req?" *":""),k==="hb"?(hbU()==="gl"?"g/L":"g/dL"):u)).join("");
 gaCards.abg = () => `<div class="card"><h2>12. ABG analysis</h2>
-  <p class="sub" style="margin-top:0">Step-by-step acid–base and oxygenation. Units: mmHg, mmol/L, albumin g/L. Blank fields are left out, never assumed normal. No treatment advice.</p>
+  <p class="sub" style="margin-top:0">Blank fields are never assumed normal.</p>
   <div class="fbgrid">${abgFields(["ph","pco2","hco3"])}</div>
   <div id="abgres">${abgResult()}</div>
   <details class="ndet"><summary>Oxygenation</summary><div class="fbgrid">${abgFields(["po2","fio2"])}</div></details>
@@ -5349,25 +5345,21 @@ gaCards.vent = () => {
     : ventTiles(sc) + `<details class="ndet"><summary>${sc.n}: details</summary>` + ventSettings(sc) + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul></details>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
       <table><tr><th>FiO₂</th><th>PEEP cmH₂O</th></tr>${ARDS_TBL.map(([f,p])=>`<tr class="${S.vfio===f?"hl":""}"><td><button class="linkish" data-seg="vfio" data-val="${f}">${f}</button></td><td>${p}</td></tr>`).join("")}</table>` : "");
   return `<div class="card"><h2>4. Ventilation strategies</h2>${ventDraft()}
-  <p class="sub">Predicted body weight from sex + height: <b>PBW ${sig(pbw())} kg</b>. Tidal volume always from height, never actual weight.</p>
+  <p class="sub"><b>PBW ${sig(pbw())} kg</b> (from height, never actual weight)</p>
   ${vpanel("ventSc", "STRATEGY", Object.entries(VENT_SC).map(([k,v])=>[k, v.n, VENT_SH[k], VENT_IC[k]]), S.ventSc, "", true)}
   ${body}
-  <div class="warn" style="margin:6px 0">Limits: plateau &lt; 30 cmH₂O · driving pressure &lt; 15 · lowest FiO₂ for SpO₂ ≥ 94%</div>
-  <details class="ndet"><summary>Limits for every patient</summary><ul><li><b>Plateau &lt; 30</b> cmH₂O; <b>driving pressure (plateau − PEEP) &lt; 15</b></li><li>Lowest FiO₂ for SpO₂ ≥ 94% (88–95% in sick lungs)</li></ul></details>
-  <details class="ndet"><summary>Which mode</summary><table>
-    <tr><th>Volume control</th><td>Fixed volume; pressure climbs if compliance falls — set a pressure alarm</td></tr>
-    <tr><th>Pressure control</th><td>Fixed pressure; volume falls with pneumoperitoneum, position or bronchospasm — set a low-volume alarm</td></tr>
-    <tr><th>PCV-VG / PRVC</th><td><b>Default where available</b>: delivers the set volume at the lowest pressure</td></tr></table></details>
+  <div class="warn" style="margin:6px 0">Limits: plateau &lt; 30 cmH₂O · driving pressure (plateau − PEEP) &lt; 15 · lowest FiO₂ for SpO₂ ≥ 94% (88–95% in sick lungs)</div>
+  <details class="ndet"><summary>Which mode</summary><p><b>PCV-VG / PRVC</b> where available · volume control: set a pressure alarm · pressure control: set a low-volume alarm</p></details>
   <details class="ndet"><summary>Recruitment manoeuvre</summary>
-  <p class="sub">When: after intubation, after disconnection, after insufflation, falling SpO₂ or compliance. Tell the team; BP first.</p>
+  <p class="sub">After intubation, disconnection or insufflation; falling SpO₂ or compliance. BP first.</p>
   <ol><li><b>Breath-hold:</b> APL / CPAP 30–40 cmH₂O for 30 s (bag or ventilator)</li>
   <li><b>Stepwise PEEP (gentler):</b> PCV with driving pressure 15; raise PEEP 5 → 10 → 15 (→ 20) every 3–5 breaths, then step back to the working PEEP</li>
-  <li>Use the lowest pressure and shortest time that works; <b>keep PEEP up afterwards</b></li></ol>
+  <li>Lowest pressure, shortest time; <b>keep PEEP up afterwards</b></li></ol>
   <div class="warn">Avoid or go gently: hypotension / hypovolaemia, pneumothorax or bullae, raised ICP, fresh bronchial stump.</div></details>
   <details class="ndet"><summary>High pressure or low SpO₂ under GA</summary><ol>
   <li><b>100% O₂, hand-ventilate</b> — feels stiff, or easy?</li>
   <li><b>DOPES:</b> Displaced tube (endobronchial / out) · Obstruction (kink, secretions, cuff herniation) · Pneumothorax · Equipment (circuit, valve, O₂ supply) · Stacked breaths (auto-PEEP)</li>
-  <li>Capnography trace (shape, value), tube depth at mouth corner, listen both sides, pass a suction catheter</li>
+  <li>Capnography · tube depth · listen both sides · suction catheter</li>
   <li>Bronchospasm? Anaphylaxis? Aspiration? Light anaesthesia? Surgical cause (packs, retractor, head-down, insufflation)?</li>
   <li>Recruit once the cause is fixed; fibreoptic scope if still unclear</li></ol></details>
   <button class="emlink" data-open="Bronchospasm" data-g="emerg" data-tab="adult">⚠ Bronchospasm → Emergencies</button>
@@ -5381,24 +5373,24 @@ gaCards.olv = () => { const d = dltSize(), dep = 12 + S.height/10;
   return `<div class="card" data-sectabs><h2>5. One-lung ventilation</h2>${ventDraft()}
   <h3 data-tab="DLT">Left double-lumen tube (DLT)</h3>
   ${f6Draft()}${ET([EQ("Starting size", `(${sxi(S.sex)} ${S.height} cm)`, `${d} Fr`, null), EQ("Depth", "(12 + height/10)", `≈ ${sig(dep)} cm`, "at mouth corner")])}
-  <p class="sub">${sxi("F")} &lt; 160 cm 35 Fr, ≥ 160 cm 37 Fr · ${sxi("M")} &lt; 170 cm 37 Fr, ≥ 170 cm 39 Fr (41 rarely needed). Height predicts size poorly in Asian patients: have one size smaller ready, and <b>always confirm with a fibreoptic scope</b>.</p>
-  <p class="sub"><b>Right DLT</b> only if the left main bronchus can't be used: left pneumonectomy, tumour or stenosis of the left main bronchus.</p>
+  <p class="sub">${sxi("F")} &lt; 160 cm 35 Fr, ≥ 160 cm 37 Fr · ${sxi("M")} &lt; 170 cm 37 Fr, ≥ 170 cm 39 Fr (41 rarely). One size smaller ready; <b>confirm with fibreoptic</b>.</p>
+  <p class="sub"><b>Right DLT</b> only if the left main bronchus can't be used (left pneumonectomy, tumour, stenosis).</p>
   <h3 data-tab="Blocker">Bronchial blocker instead</h3><ul><li>Difficult airway, already intubated with a single-lumen tube, or post-op ventilation planned</li>
-  <li>9 Fr blocker: <b>ETT ≥ 7.5</b> (8.0 is easier with the fibreoptic scope); 7 Fr: ETT ≥ 6.0</li></ul>
+  <li>9 Fr blocker: <b>ETT ≥ 7.5</b> (8.0 easier with fibreoptic); 7 Fr: ETT ≥ 6.0</li></ul>
   <h3 data-tab="Confirm">Confirm isolation</h3><ol>
   <li>Inflate tracheal cuff → ventilate → both sides move and sound equal</li>
   <li>Inflate bronchial (blue) cuff with ≤ 2 mL</li>
   <li>Clamp each side in turn and listen: only the expected lung moves</li>
   <li>Fibreoptic via <b>tracheal lumen</b>: carina seen; top edge of the blue cuff just below it</li>
   <li>Fibreoptic via <b>bronchial lumen</b>: left upper lobe opening clear</li>
-  <li><b>Check again after turning lateral</b> — tubes move</li></ol>
+  <li><b>Check again after turning lateral</b></li></ol>
   <h3 data-tab="Settings">Settings on one lung</h3>
   <table><tr><th>Tidal volume</th><td class="hl">${mlr(4,6)}<div class="sub">4–6 mL/kg × PBW ${sig(pbw())} kg</div></td></tr>
   <tr><th>PEEP</th><td>5 cmH₂O to the ventilated lung (individualise 5–10)</td></tr>
   <tr><th>FiO₂</th><td>Start 0.8–1.0, then lower for SpO₂ ≥ 92%</td></tr>
   <tr><th>Pressures</th><td>Peak &lt; 30; driving pressure &lt; 15 cmH₂O</td></tr>
   <tr><th>CO₂</th><td>Accept higher CO₂; raise RR rather than TV</td></tr></table>
-  <p class="sub">End of OLV: suction, then recruit the collapsed lung under vision before returning to two-lung ventilation.</p>
+  <p class="sub">End of OLV: suction, recruit the collapsed lung under vision.</p>
   <h3 data-tab="Low SpO₂">Low SpO₂ on one lung</h3>
   <div class="danger">Severe or sudden fall → <b>back to two-lung ventilation now</b> (tell the surgeon).</div>
   <ol><li>FiO₂ 1.0</li><li>Fibreoptic: tube or blocker moved?</li><li>Suction the ventilated lung</li>
@@ -5677,7 +5669,7 @@ function tvTci(){ const a = S.age, w = S.aw, W2 = wts(), bmi = W2.bmi, f = S.sex
   <p class="tvah"><span class="sedsl">Local · College TIVA pocket reference 2013</span> <span class="mpd">This patient: ${gl}</span></p>
   <div class="tvag">${tl.join("")}</div>
   ${g === "old" && heavy ? `<p class="sub">Also 90 kg+: the College start for that group is 3 mcg/mL — the 65 y+ / ASA III column is shown as the lower.</p>` : ""}
-  <p class="sub">Start low and titrate. Model: Marsh (Cp) propofol, Minto (Ce) remifentanil${g === "std" ? "; Schnider for effect-site propofol" : ""}. Total body weight into the pump. ${g === "std" ? "No-relaxant intubation needs remifentanil 8–12 ng/mL — only with a clear indication." : g === "heavy" ? "No-relaxant intubation not advisable; suxamethonium after TCI induction acceptable." : "Elderly: target plasma, not effect-site, propofol (overshoot → hypotension)."}</p>
+  <p class="sub">Model: Marsh (Cp) propofol, Minto (Ce) remifentanil${g === "std" ? "; Schnider for effect-site propofol" : ""}. Total body weight into the pump. ${g === "std" ? "No-relaxant intubation: remifentanil 8–12 ng/mL." : g === "heavy" ? "No-relaxant intubation not advisable; suxamethonium after TCI induction acceptable." : "Elderly: target plasma, not effect-site, propofol (overshoot → hypotension)."}</p>
   <details class="ndet"><summary>All patient groups (College table)</summary>${coll}</details>
   ${txIntl([["Propofol induction", g === "old" ? "2 → 3 → 4 mcg/mL, 1 min each" : `Start ${g === "heavy" ? 3 : 4} mcg/mL, titrate up to LOC`, "4–6 mcg/mL; older, frail or unwell lower — slow induction start 1, step up 0.5–1", "AoA / SIVA 2019"],
     ["Propofol maintenance", g === "old" ? "1.5–4 mcg/mL" : "2–6 mcg/mL (3–6 without BIS)", "3–6 mcg/mL; 2.5–4 with opioid", "AoA / SIVA 2019"],
@@ -5755,8 +5747,8 @@ gaCards.tiva = () => { const tab = tvGet("tab", "tci");
   return `<div class="card tvcard"><h2>6. TIVA</h2>${gaDraft()}
   <div class="warn"><b>Response less than expected / pEEG index high:</b> inspect the cannula and line now. Check signal quality and EMG; do not act on the index alone. Ketamine can raise the index.</div>
   ${tvSeg("tab", "tci", [["tci","TCI"],["man","Manual infusion"]])}
-  ${tab === "man" ? `${tciaDraft()}${tvSeg("drug", "p", [["p","Propofol"],["r","Remifentanil"]])}${tvMan(tvGet("drug", "p"))}<p class="sub">A fixed rate changes concentration slowly — a bolus or faster start is needed, and concentration can keep rising later.</p>` : tvTci()}
-  <div class="warn"><b>Pump stopped mid-case:</b> restart in MANUAL at the running rate — not TCI at the old target.</div>
+  ${tab === "man" ? `${tciaDraft()}${tvSeg("drug", "p", [["p","Propofol"],["r","Remifentanil"]])}${tvMan(tvGet("drug", "p"))}` : tvTci()}
+  <div class="warn"><b>Pump stopped mid-case:</b> restart in MANUAL at the running rate — do NOT restart TCI at the old target (another induction dose).</div>
   <details class="ndet"><summary>Safety &amp; monitoring</summary><ul>
   <li><b>Processed EEG</b> when TIVA is given with a muscle relaxant (consider with TIVA alone): start before induction, continue at least until full neuromuscular recovery. Don't act on the index alone.</li>
   <li><b>Quantitative</b> neuromuscular monitoring whenever a relaxant is given, until TOF ratio &gt; 0.9.</li>
@@ -5769,10 +5761,8 @@ gaCards.tiva = () => { const tab = tvGet("tab", "tci");
   <li>Give the relaxant only after loss of consciousness is confirmed</li>
   <li>At the end: flush the cannula with at least twice its dead space</li></ul></details>
   <details class="ndet"><summary>Troubleshooting</summary><ul>
-  <li><b>Pump shut down or restarted mid-case:</b> do NOT restart TCI at the old target — it gives another induction dose. Restart in manual mode at the rate it was running.</li>
 
-  <li><b>Switching from volatile to TIVA:</b> raise the propofol target as end-tidal volatile falls; start processed EEG before the switch if a relaxant was given.</li>
-  <li><b>Low BP, slow wake-up:</b> see the linked cards.</li></ul>${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-post-reversal", "Reversal")}${gLinkId("ga-post-extubation-criteria", "Extubation criteria")}</details>
+  <li><b>Switching from volatile to TIVA:</b> raise the propofol target as end-tidal volatile falls; start processed EEG before the switch if a relaxant was given.</li></ul>${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-post-reversal", "Reversal")}${gLinkId("ga-post-extubation-criteria", "Extubation criteria")}</details>
   ${src("College of Anaesthesiologists, Academy of Medicine of Malaysia. TIVA using TCI: a pocket reference, 2nd ed. 2013 (local, first); Association of Anaesthetists / SIVA TIVA guidelines (Nimmo et al. Anaesthesia 2019); monitoring standards (Klein et al. Anaesthesia 2021); Eleveld et al. BJA 2018 (propofol), Anesthesiology 2017 (remifentanil).")}</div>`; };
 const macCurve = (age) => {   // v2.167: MAC relative to age 40 (Mapleson), 20–90 y, with the patient's dot
   const W = 300, H = 100, X = a => 34 + (a - 20)/70*(W - 44), Y = r => 10 + (1.15 - r)/0.4*(H - 50), r = a => Math.pow(10, -0.00269*(a - 40));
@@ -6357,7 +6347,7 @@ gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => pressRate(lo,h
   <tr data-dr="1"><td><span class="dn">Noradrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>
   <tr data-dr="1"><td><span class="dn">Adrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>
   <tr data-dr="1"><td><span class="dn">Dobutamine</span><div class="sub dnote">250 mg in 50 mL = 5 mg/mL</div></td><td>2–20 mcg/kg/min</td><td class="hl">${rate(2,20,5000)}${RT("IV infusion")}</td></tr></table></div>
-  <p class="sub">Infusion rates use actual weight. Check your unit's standard concentrations.</p>
+  <p class="sub">Rates on actual weight.</p>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesion or poor EF: goals → General › Pre-op › Echo ›</button>${src("Common UK/Malaysian ICU concentrations.")}</div>`; };
 gaCards.txa = () => `<div class="card"><h2>2. Tranexamic acid</h2>${gaDraft()}
   ${f1Draft()}${GT([
@@ -6402,14 +6392,14 @@ gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   <button class="linkbtn" data-apf-confirm="1" aria-pressed="${!!S.apfelConfirmed}">${S.apfelConfirmed ? "Factors confirmed" : n ? "Confirm factors" : "Confirm none"}</button>
   ${S.apfelConfirmed ? `<div class="result"${scR(`Apfel ${n} · ${risk}%`, n===0?"ok":n<=2?"warn":"danger")}><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
   ${stepGauge([10,21,39,61,79].map((r, i) => [`${r}%`, i === 0 ? "ok" : i <= 2 ? "mid" : "hi"]), n, `Apfel ${n} factors, risk ${risk}%`)}<div class="sgx" style="grid-template-columns:repeat(5,1fr)">${[0,1,2,3,4].map(i => `<span>${i}</span>`).join("")}</div>
-  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><b>Assessment incomplete</b><div class="sub">Select all applicable factors, then confirm.</div></div>`}
+  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><b>Assessment incomplete</b></div>`}
   ${f1Draft()}${FT([
     R("Dexamethasone","at induction","4–8 mg",null,"IV"),
     R("Ondansetron","end of surgery","4 mg",null,"IV"),
     R("Granisetron","end of surgery","1 mg",null,"IV"),
     R("Droperidol","end; QT caution","0.625–1.25 mg",null,"IV"),
     R("Propofol TIVA","avoid volatile / N₂O","—",null,"nd")])}
-  <p class="sub">Combine agents from different classes (e.g. 5-HT₃ antagonist + dexamethasone). High risk of nausea after discharge: consider a long-acting antiemetic before going home.</p>
+  <p class="sub">High risk of nausea after discharge: long-acting antiemetic before home.</p>
   ${updNote("5th consensus PONV guidelines (2025)","NYSORA + UCT Medicines Information summaries")}${src("Apfel 1999 (still used in the 5th consensus); 5th consensus PONV guidelines 2025.")}</div>`; };
 gaCards.extub = () => `<div class="card"><h2>Extubation criteria</h2>${gaDraft()}
   <ul><li>Awake, obeys commands (or deep extubation planned)</li><li>TOF ratio ≥ 0.9</li><li>Regular breathing, RR &gt; 10, Vt &gt; 5 mL/kg</li><li>SpO₂ adequate on FiO₂ ≤ 0.4, normal EtCO₂</li><li>Haemodynamically stable, temperature &gt; 36 °C</li><li>Airway clear, suctioned; bite block</li></ul>
@@ -7321,9 +7311,9 @@ pCards.abx = () => `<div class="card"><h2>Paeds antibiotic prophylaxis</h2>${nag
 // v2.134: timing & redosing and endocarditis are the first two tabs of each antibiotic card (shown once, not under every procedure)
 function abxTiming(paeds){ const big = !paeds && wts().tbw >= 120; return `<div class="nagpage">
 <ul><li><b>60 min before incision</b>, fully infused (vancomycin: up to 120 min before); one dose usually enough, never &gt; 24 h${paeds ? "" : ` (cardiac surgery: up to 48 h — NAG adult)${NAGA48_CHECKED ? "" : ` <span class="pcsst">DRAFT · cardiac 48 h — pending your check</span>`}`}.</li>
-    <li><b>Redose</b> if ${paeds ? `excessive blood loss or the operation lasts &gt; 2 half-lives of the drug (NAG paediatric B3 gives no blood-loss figure)${NAGPT_CHECKED ? "" : ` <span class="pcsst">DRAFT · paeds redose wording — pending your check</span>`}` : "blood loss &gt; 1500 mL, &gt; 2 half-lives, or burns"}. Infection already present: treat it, not prophylaxis.</li></ul>
+    <li><b>Redose</b> if ${paeds ? `excessive blood loss or the operation lasts &gt; 2 half-lives of the drug (NAG paediatric B3 gives no blood-loss figure)${NAGPT_CHECKED ? "" : ` <span class="pcsst">DRAFT · paeds redose wording — pending your check</span>`}` : "blood loss &gt; 1500 mL, &gt; 2 half-lives, or burns"}.</li></ul>
   <table class="nagrt"><tr><th>Redose every</th>${paeds ? "" : "<th>Adult</th>"}<th>Child</th></tr>${[["Cefazolin", "4 h", "4 h"], ["Cefuroxime", "4 h", "4 h"], ["Ampicillin/sulbactam", "2 h", "2 h"], ["Amoxicillin/clavulanate", "2 h", "4 h"], ["Clindamycin", "6 h", "6 h"], ["Cefotaxime", "—", "3 h"], ["Cloxacillin", "—", "4 h"], ["Metronidazole", "—", "8 h"]].filter(r => !paeds || r[2] !== "—").map(([d, a, c]) => `<tr><td>${d}</td>${paeds ? "" : `<td>${a}</td>`}<td>${c}</td></tr>`).join("")}</table>
-  <p class="sub">${paeds ? "" : "Adult intervals: ASHP (NAG's table is an image). "}Child: NAG 2024.</p>
+  <p class="sub">${paeds ? "" : "Adult intervals: ASHP. "}Child: NAG 2024.</p>
   ${big ? `<p class="hl">Cefazolin 2 g (NAG); ASHP gives <b>3 g if ≥ 120 kg</b> (${sig(wts().tbw)} kg).</p>` : ""}
   ${src(paeds ? "Malaysian National Antimicrobial Guideline 2024 (paediatric section B3)." : "Malaysian National Antimicrobial Guideline 2024 (surgical antibiotic prophylaxis principles; paediatric section B3). ASHP 2013: adult redose intervals, cefazolin ≥ 120 kg.")}</div>`; }
 function abxEndo(paeds){ const child = `<h3${paeds ? ' style="margin-top:0"' : ""}>Child</h3>${paeds ? "" : `<p class="sub">Child weight from the Paediatric section: ${sig(W())} kg.</p>`}
@@ -8750,6 +8740,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.295","Intra-op cards trimmed — fewer words, same numbers and safety warnings. Cut: teaching and background (e.g. Fluid \"Assess\" fold, ventilation-mode descriptions, \"start low and titrate\"), caveats said twice (Ventilation limits fold merged into its warning; TIVA pump-stopped line merged into the red box), app how-to lines (Apfel \"Select all…\") and wordy phrasing (ABG intro, DLT notes, fluid challenge, saline, antibiotics, vasopressors, blood management)."],
   ["2.294","Blood management: \"Blood loss so far\" now sits right under the Hb boxes, always open; Measured and Trauma are small folds under it. Once anything is counted, the card title shows the total (amber when the top of the range reaches allowable loss, red when the bottom does). New Quick tile choice: Blood loss tally. Fewer words on the tally (shorter labels; the estimate caveat stays on the Allowable loss tile). Same numbers."],
   ["2.293","Blood management: \"Blood loss so far\" — tap a picture for each swab, pad or spill (MOH PBM 2024 visual guide), add suction and weighed swabs, and closed fractures; the total (kept as a range) shows on a bar against this patient's allowable loss and on the Allowable loss tile. (checked)"],
   ["2.292","Customise is now one short page: settings sit in three lists (Home · Look · Cards & feel) with the current value on the right — tap a row to change it. On/Off settings switch right on the row. Search finds settings too (try \"dark\" or \"vibration\"). Nothing removed."],
