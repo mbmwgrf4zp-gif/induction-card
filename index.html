@@ -652,6 +652,7 @@ tr.over td{background:var(--danger-bg)}
 .quick .qbtn.lcd.t-regional{--lcd:#22d3ee}.quick .qbtn.lcd.t-tx{--lcd:#a78bfa}.quick .qbtn.lcd.t-emerg{--lcd:#ff9b93}.qhead{display:flex;justify-content:space-between;align-items:center}.qhead .aboutlink{text-transform:none;letter-spacing:0;font-size:var(--fs-xs)}
 .quick .qbtn.lcd.t-obs{--lcd:#f472b6}.quick .qbtn.lcd.t-ga{--lcd:#fbbf24}.quick .qbtn.lcd.t-premed{--lcd:#60a5fa}.quick .qbtn.lcd.t-paeds{--lcd:#4ade80}
 /* v2.290 Quick tiles page: preview of your tiles + colour dots */
+.bvsec{margin:var(--s3) 0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--gc) 6%,var(--card))}.bvsec>h3{margin-top:0}   /* v2.294 owner chose mock B: tinted panel */
 .bv-n{margin:2px 0}.bvtot{font-size:1.25rem}
 .bv-bar{position:relative;height:16px;border-radius:8px;background:color-mix(in srgb,var(--line) 70%,transparent);margin:8px 0 2px}
 .bv-band{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--danger-ink) 32%,transparent);border-radius:8px}.bv-lo{position:absolute;left:0;top:0;bottom:0;background:var(--danger-ink);border-radius:8px}
@@ -1390,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.293.1";
+const APP_VERSION = "2.294.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1787,6 +1788,8 @@ const QT = (() => {
     ans:()=>sm("50–100","mcg bolus = 0.5–1 mL of 100 mcg/mL")},
   abl:{lab:"Allowable blood loss", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["11. Blood management","ga","maint"],
     ans:()=>{ const c = ablCalc(); return c.abl == null ? sm("—", c.msg === "Enter Hb" ? "enter Hb now & lowest in the card" : c.msg) : sm(dz(c.abl,"mL"),"mL · estimate; not in fast bleeding"); }},
+  blt:{lab:"Blood loss tally", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["11. Blood management","ga","maint"], anchor:"bloodloss",   // v2.294
+    ans:()=>{ const x = blTally(), c = ablCalc(); return !x.any ? sm("0", "mL") : sm(x.lo === x.hi ? String(Math.round(x.lo)) : `${Math.round(x.lo)}–${Math.round(x.hi)}`, c.abl == null ? "mL so far" : `mL of ${dz(c.abl, "mL")} allowable`); }},
   apf:{lab:"PONV (Apfel)", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>S.apfelConfirmed ? "confirmed" : "shortcut", open:["3. PONV: Apfel score","ga","maint"],
     ans:()=>{ if (!S.apfelConfirmed) return sm("Score","tap to assess"); const m = apfelSummary().match(/(\d+)%/); return sm(`${apfelCount()} of 4`,`${m ? m[1] : "—"}% PONV risk`); }},
   prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI","paeds","ind"],
@@ -1829,7 +1832,7 @@ function quickTile(id){
   const na = why => `—<small>${why}</small>`;
   const blocked = t.kind==="any" ? null : t.kind==="obs" ? (child ? "not for a child case" : male ? "male case" : null) : t.kind==="adult" ? (child ? "child case — see Paeds" : null) : (ac && !child ? "adult case" : null);
   const smp = t.keys.some(isSample), need = {height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height"};
-  const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"`;
+  const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"${t.anchor ? ` data-anchor="${t.anchor}"` : ""}`;
   const qc = qColOf(t);
   return `<button class="qbtn lcd ${t.cls}${smp?" smp":""}${t.txt?" qtxt":""}" ${go}${qc ? ` style="--lcd:${qc}"` : ""}><span class="qlab"><span class="qi qmini">${svg(t.ic)}</span>${t.lab}</span><span class="qans">${blocked?na(blocked):smp?`—<small>enter ${[...new Set(t.keys.filter(isSample).map(k=>need[k]||k))].join(" & ")}</small>`:t.ans()}</span><span class="qin">${t.inp()}${smp?' <span class="stag">sample</span>':""}</span></button>`;
 }
@@ -4177,9 +4180,9 @@ function ablCalc(){ if (isSample("aw")) return {msg: "Enter weight"}; const x = 
    ranges kept as ranges), plus measured loss (suction − irrigation, weighed swabs 1 g ≈ 1 mL), and shows it against this patient's allowable loss.
    One line only, at 100 % of allowable loss — no other threshold. Counts belong to the case (CLIN). */
 const BLT_CHECKED = true;   // checked by author 10 Dec 2026;
-const BLT = [["gz","Gauze 7 × 7 cm · partly",10,10],["gzf","Gauze 7 × 7 cm · fully soaked",30,30],["pad","Abdominal pad 15 × 20 cm",50,100],["gam","Gamgee 20 × 20 cm",250,250],
-  ["mat","Maternity pad 21 × 7.5 cm",30,90],["mats","Maternity pad with soaked sheet",150,150],["kd","Kidney dish (full)",500,500],["p50","Floor pool ≈ 50 cm across",500,500],["p100","Floor pool ≈ 100 cm across",1500,1500]];
-const BLF = [["pel","Pelvis",2000,4000],["fem","Femur",1000,1500],["tib","Tibia or humerus",500,1000],["rib","Each rib",150,150],["htx","One haemothorax",2000,2000],["hae","Fist-sized haematoma",500,500]];
+const BLT = [["gz","Gauze 7×7 · partly",10,10],["gzf","Gauze 7×7 · soaked",30,30],["pad","Abdo pad 15×20",50,100],["gam","Gamgee 20×20",250,250],
+  ["mat","Maternity pad",30,90],["mats","Maternity pad + sheet",150,150],["kd","Kidney dish, full",500,500],["p50","Floor pool ≈ 50 cm",500,500],["p100","Floor pool ≈ 100 cm",1500,1500]];   // v2.294 owner: shorter labels
+const BLF = [["pel","Pelvis",2000,4000],["fem","Femur",1000,1500],["tib","Tibia / humerus",500,1000],["rib","Rib",150,150],["htx","Haemothorax",2000,2000],["hae","Haematoma, fist",500,500]];
 const BL_IC = {gz:`<rect x="7" y="7" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h26M7 23h26M15 7v26M23 7v26" stroke="currentColor" stroke-width="1" opacity=".5"/><circle cx="21" cy="21" r="8" class="blf"/>`,
   gzf:`<rect x="7" y="7" width="26" height="26" rx="2" class="blf" stroke="currentColor" stroke-width="2"/>`, pad:`<rect x="4" y="9" width="32" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="20" cy="20" rx="11" ry="7" class="blf"/>`,
   gam:`<rect x="5" y="5" width="30" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="9" y="9" width="22" height="22" rx="6" class="blf"/>`,
@@ -4198,20 +4201,21 @@ function blTiles(list, store, data){ const t = S[store] || {};
   return `<div class="bvgrid">${list.map(([k, l, lo, hi]) => { const n = +t[k] || 0;
     return `<div class="bvt${n ? " on" : ""}"><button class="bvadd" data-${data}="${k}" aria-label="Add one: ${esc(l)}"><svg class="bvi" viewBox="0 0 40 40" aria-hidden="true">${BL_IC[k] || BL_IC.fx}</svg><span class="lab"><b>${blMl(lo, hi)}</b>${esc(l)}</span></button>${n ? `<span class="cnt" aria-label="${n} counted">${n}</span><button class="mn" data-${data}="${k}" data-blminus="1" aria-label="Remove one: ${esc(l)}">− 1</button>` : ""}</div>`; }).join("")}</div>`; }
 function blBar(){ const c = ablCalc(), x = blTally(), a = c.abl;
-  const tot = `<div class="bv-n"><b class="bvtot">${x.any ? "≈ " + blMl(Math.round(x.lo), Math.round(x.hi)) : "0 mL"}</b> ${a != null ? `<span class="sub">of ${dz(a, "mL")} mL allowable</span>` : `<span class="sub">${c.msg} to compare with allowable loss</span>`}</div>`;
+  const pill = x.any ? ` data-blpill="≈ ${blMl(Math.round(x.lo), Math.round(x.hi))}" data-blcls="${a != null && x.lo >= a ? "dng" : a != null && x.hi >= a ? "prog" : "rev"}"` : "";
+  const tot = `<div class="bv-n"${pill}><b class="bvtot">${x.any ? "≈ " + blMl(Math.round(x.lo), Math.round(x.hi)) : "0 mL"}</b> ${a != null ? `<span class="sub">of ${dz(a, "mL")} mL allowable</span>` : `<span class="sub">${c.msg} to compare with allowable loss</span>`}</div>`;
   if (a == null) return `<div class="bv-tot">${tot}</div>`;
   const top = Math.max(a, x.hi) || 1, pc = v => Math.min(100, v / top * 100);
-  const flag = x.lo >= a ? `<div class="warn" style="margin:6px 0 0"><b>Allowable loss reached</b> on this estimate.</div>` : x.hi >= a ? `<div class="warn" style="margin:6px 0 0"><b>May have reached allowable loss</b> (top of the range).</div>` : "";
+  const flag = x.lo >= a ? `<div class="warn" style="margin:6px 0 0"><b>Allowable loss reached</b></div>` : x.hi >= a ? `<div class="warn" style="margin:6px 0 0"><b>May have reached allowable loss</b></div>` : "";
   return `<div class="bv-tot">${tot}<div class="bv-bar" role="img" aria-label="Estimated loss ${Math.round(x.lo)} to ${Math.round(x.hi)} mL; allowable ${Math.round(a)} mL"><span class="bv-band" style="width:${pc(x.hi)}%"></span><span class="bv-lo" style="width:${pc(x.lo)}%"></span><span class="bv-100" style="left:${pc(a)}%"></span></div>
     <div class="bv-scale"><span>0</span><span>100% · ${dz(a, "mL")} mL</span></div>${flag}
-    <div class="sub">${x.any ? `Visual ${blMl(x.vlo, x.vhi)}${x.fhi ? ` · trauma ${blMl(x.flo, x.fhi)}` : ""}${x.meas ? ` · measured ${blMl(x.meas, x.meas)}` : ""}. ` : ""}A planning estimate, not a transfusion trigger. Not valid in fast bleeding or haemodynamic instability.</div></div>`; }
+    ${x.any ? `<div class="sub">Visual ${blMl(x.vlo, x.vhi)}${x.fhi ? ` · trauma ${blMl(x.flo, x.fhi)}` : ""}${x.meas ? ` · measured ${blMl(x.meas, x.meas)}` : ""}</div>` : ""}</div>`; }   // v2.294 owner: caveat lives on the Allowable loss tile
 const blDraft = () => BLT_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — blood-loss tally (adds up the MOH PBM 2024 visual guide and measured loss against allowable loss). Not yet ticked by you.</div>`;
 function blTallyCard(){ return `${blDraft()}<div id="bvtally">${blBar()}</div>
-  <h3>Swabs, pads and spills</h3><p class="sub">Tap a picture for each one; − 1 to undo.</p>${blTiles(BLT, "blT", "blt")}
-  <h3>Measured</h3><div class="fbgrid">${numIn("blm", "suc", "Suction − irrigation", "mL")}${numIn("blm", "sw", "Weighed swabs (1 g ≈ 1 mL)", "g")}</div>
-  <h3>Trauma (closed fractures)</h3>${blTiles(BLF, "blF", "blfx")}
-  ${tog("blFx", "open", "Open fractures: up to double")}
-  ${(S.blT && Object.values(S.blT).some(Boolean)) || (S.blF && Object.values(S.blF).some(Boolean)) ? `<button class="linkbtn" data-blclear="1">Clear the count</button>` : ""}`; }
+  ${blTiles(BLT, "blT", "blt")}
+  <details class="ndet"${S.blMOpen || numV(S.blmIn || {}, "suc") || numV(S.blmIn || {}, "sw") ? " open" : ""} data-blmfold="1"><summary>Measured${(() => { const x = blTally(); return x.meas ? ` · ${blMl(x.meas, x.meas)}` : ""; })()}</summary><div class="fbgrid">${numIn("blm", "suc", "Suction − irrigation", "mL")}${numIn("blm", "sw", "Weighed swabs (1 g ≈ 1 mL)", "g")}</div></details>
+  <details class="ndet"${S.blFOpen || (S.blF && Object.values(S.blF).some(Boolean)) ? " open" : ""} data-blffold="1"><summary>Trauma (closed fractures)${(() => { const x = blTally(); return x.fhi ? ` · ${blMl(x.flo, x.fhi)}` : ""; })()}</summary>${blTiles(BLF, "blF", "blfx")}
+  ${tog("blFx", "open", "Open fractures: up to double")}</details>
+  ${(S.blT && Object.values(S.blT).some(Boolean)) || (S.blF && Object.values(S.blF).some(Boolean)) ? `<button class="linkbtn" data-blclear="1">Clear</button>` : ""}`; }
 function bmTiles(){ const x = wts(), sm = isSample("aw"), w = x.tbw, b = S.blIn || {}, u = hbU() === "gl" ? "g/L" : "g/dL", c = ablCalc();
   const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;
   return `<div class="bmt" id="bmtiles">
@@ -4233,15 +4237,15 @@ gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, 
     <br><span class="sub">Ready: safe group O on site · first-stage crossmatch ≤ 30 min · full crossmatch ≤ 45 min · FFP, cryo ≤ 30 min · platelets immediately (carried without ice). MOH PBM 2024 template — your hospital's pack may differ.</span></div></details>
   ${bmTiles()}${hbSeg()}
   <div class="fbgrid">${numIn("bl", "now", "Hb now", hbU() === "gl" ? "g/L" : "g/dL")}${numIn("bl", "low", "Lowest acceptable Hb", hbU() === "gl" ? "g/L" : "g/dL")}</div>
+  <section class="bvsec" data-anchor="bloodloss"><h3>Blood loss so far</h3>${blTallyCard()}</section>   <!-- v2.294 (owner, 10 Dec 2026): the tally sits right under the Hb boxes, always open -->
   <details class="ndet"><summary>Estimated blood volume</summary><div class="result"><b>${sm ? "Enter weight" : `EBV ≈ ${dz(ebv, "mL")} mL (${sig(ebv/1000)} L)`}</b> <span class="sub">70 mL/kg × actual weight ${sig(x.tbw)} kg (MOH PBM 2024)</span>
     <div class="sub">An estimate only.${x.bmi >= 30 ? " <b>Obese:</b> overestimates (fat holds little blood) — read it as an upper limit." : ""}</div></div></details>
   <details class="ndet"><summary>Allowable blood loss</summary><div id="blres">${ablText()}</div></details>
   <details class="ndet"><summary>Measuring loss</summary><ul><li>Suction volume minus irrigation; weigh swabs (1 g ≈ 1 mL); count packs</li><li>Watch the trend and the field, not one number; repeat Hb and gases while bleeding</li></ul></details>
-  <details class="ndet"${S.blTOpen ? " open" : ""} data-bltfold="1"><summary>Blood loss so far · visual guide (MOH PBM 2024)</summary>${blTallyCard()}
-  <details class="ndet"><summary>The visual guide as a table</summary><table>
+  <details class="ndet"><summary>Visual guide (MOH PBM 2024)</summary><table>
     <tr><th>Gauze 7 × 7 cm</th><td>10 mL partly · 30 mL fully soaked</td></tr><tr><th>Abdominal pad 15 × 20 cm</th><td>50–100 mL</td></tr><tr><th>Gamgee 20 × 20 cm</th><td>250 mL</td></tr>
     <tr><th>Maternity pad 21 × 7.5 cm</th><td>30–90 mL; with soaked sheet 150 mL</td></tr><tr><th>Kidney dish (full)</th><td>500 mL</td></tr><tr><th>Floor pool</th><td>≈ 50 cm across: 500 mL · ≈ 100 cm: 1500 mL</td></tr>
-    <tr><th>Closed fractures</th><td>Pelvis 2–4 L · femur 1–1.5 L · tibia or humerus 0.5–1 L · each rib 150 mL; one haemothorax 2 L; fist-sized haematoma 500 mL. Open fractures: up to double</td></tr></table></details></details>
+    <tr><th>Closed fractures</th><td>Pelvis 2–4 L · femur 1–1.5 L · tibia or humerus 0.5–1 L · each rib 150 mL; one haemothorax 2 L; fist-sized haematoma 500 mL. Open fractures: up to double</td></tr></table></details>
   <details class="ndet"><summary>Red cells</summary><ul><li><b>Stable adults:</b> transfuse at Hb <b>&lt; 7 g/dL</b>; <b>&lt; 7.5</b> in cardiac surgery; <b>&lt; 8</b> in orthopaedic surgery or known cardiovascular disease (AABB 2023)</li>
     <li><b>Acute myocardial infarction:</b> a higher threshold may be safer (MINT 2023) — discuss</li>
     <li>Hb alone is not the trigger: weigh ongoing loss, haemodynamics, signs of poor oxygen delivery and reserve. Stable patient: one unit, then reassess (≈ +1 g/dL in an average adult)</li>
@@ -8468,7 +8472,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["blT","blF","blmIn","blTOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8746,6 +8750,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.294","Blood management: \"Blood loss so far\" now sits right under the Hb boxes, always open; Measured and Trauma are small folds under it. Once anything is counted, the card title shows the total (amber when the top of the range reaches allowable loss, red when the bottom does). New Quick tile choice: Blood loss tally. Fewer words on the tally (shorter labels; the estimate caveat stays on the Allowable loss tile). Same numbers."],
   ["2.293","Blood management: \"Blood loss so far\" — tap a picture for each swab, pad or spill (MOH PBM 2024 visual guide), add suction and weighed swabs, and closed fractures; the total (kept as a range) shows on a bar against this patient's allowable loss and on the Allowable loss tile. (checked)"],
   ["2.292","Customise is now one short page: settings sit in three lists (Home · Look · Cards & feel) with the current value on the right — tap a row to change it. On/Off settings switch right on the row. Search finds settings too (try \"dark\" or \"vibration\"). Nothing removed."],
   ["2.291","Glass look (Customise) now adds texture: a barely visible grain on the page around the cards — card surfaces stay plain — and a fine dot-matrix on the Home Quick tiles instead of grid lines. Still, no movement; off with \"increase contrast\" and in print."],
@@ -9936,7 +9941,8 @@ function accordion(c, t, gid, label, tab, id){
       seg.innerHTML = hs.map((h, i) => `<button data-seg="${k}" data-val="${i}" aria-pressed="${i === cur}">${esc(h.dataset.tab || h.textContent)}</button>`).join("");
       cl.querySelectorAll(":scope > .jumprow").forEach(j => j.remove());   // the tabs replace the jump chips
       panes[0].before(seg); } }
-  const scPill = scEl && scEl.dataset.scres ? `<span class="dst scpill ${scEl.dataset.sccls}">${esc(scEl.dataset.scres)}</span>` : "";
+  const blp = cl.querySelector("[data-blpill]");   // v2.294: blood loss so far in the Blood management title
+  const scPill = scEl && scEl.dataset.scres ? `<span class="dst scpill ${scEl.dataset.sccls}">${esc(scEl.dataset.scres)}</span>` : blp ? `<span class="dst scpill ${blp.dataset.blcls}">${esc(blp.dataset.blpill)}</span>` : "";
   cl.querySelectorAll("[data-ctx]").forEach(b => ctxLink(b, gid, tab)); markDoses(cl, id);
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
   const dm = id && DOC[id] && gid === "premed";   // v2.272: Documentation rows show a case summary and a status
@@ -10058,7 +10064,7 @@ function runSearch(q){
     + fqHtml : `<div class="sub" style="padding:6px">No card matches "${esc(q.trim())}".</div>`;
 }
 document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest(".crow > summary .cswitch")) ev.preventDefault(); }, true);   // v2.292: a switch on a Customise row doesn't open/close it
-document.addEventListener("toggle", ev => { const d = ev.target; if (d.matches && d.matches("details[data-bltfold]")) { S.blTOpen = d.open; return; } if (!d.matches || !d.matches("details.crow")) return;
+document.addEventListener("toggle", ev => { const d = ev.target; if (d.matches && d.matches("details[data-blmfold]")) { S.blMOpen = d.open; return; } if (d.matches && d.matches("details[data-blffold]")) { S.blFOpen = d.open; return; } if (!d.matches || !d.matches("details.crow")) return;
   if (d.open){ S.cOpen = d.dataset.crow; document.querySelectorAll("details.crow[open]").forEach(x => { if (x !== d) x.open = false; }); }
   else if (S.cOpen === d.dataset.crow) S.cOpen = null; }, true);
 /* recently opened cards: stable id + where it was opened. No patient data. Old {g, t} records are still read. */
@@ -10418,8 +10424,8 @@ document.addEventListener("click", e => {
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
   if (d.hapticset){ store.set("haptic", d.hapticset === "on"); if (d.hapticset === "on") HAPTIC(); render(); return; }   // v2.205: moved from About to Customise
   if (d.srcset){ store.set("srcShow", d.srcset === "on"); render(); return; }
-  if (d.blt || d.blfx){ const key = d.blt ? "blT" : "blF", k = d.blt || d.blfx, o = Object.assign({}, S[key] || {}); o[k] = Math.max(0, (+o[k] || 0) + (d.blminus ? -1 : 1)); if (!o[k]) delete o[k]; S[key] = o; S.blTOpen = true; render(); return; }
-  if (d.blclear){ S.blT = {}; S.blF = {}; if (S.sc) delete S.sc.blFx; S.blTOpen = true; render(); return; }
+  if (d.blt || d.blfx){ const key = d.blt ? "blT" : "blF", k = d.blt || d.blfx, o = Object.assign({}, S[key] || {}); o[k] = Math.max(0, (+o[k] || 0) + (d.blminus ? -1 : 1)); if (!o[k]) delete o[k]; S[key] = o; if (d.blfx) S.blFOpen = true; render(); return; }
+  if (d.blclear){ S.blT = {}; S.blF = {}; if (S.sc) delete S.sc.blFx; render(); return; }
   if (d.setjump){ S.cOpen = d.setjump; S.cJump = d.setjump; if (location.hash === "#settings") render(); else location.hash = "#settings"; return; }
   if (d.bootset){ store.set("bootAnim", d.bootset === "on"); render(); return; }
   if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
@@ -10441,6 +10447,7 @@ document.addEventListener("click", e => {
       const ab = {"ga-intra-antibiotic-prophylaxis":"nag", "paeds-intra-antibiotic-prophylaxis":"nagp"}[ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id], qv = (($("#q") || {}).value || "") + " " + (ID_ALIAS[d.id] ? ID_ALIAS[d.id][2] || "" : "");   // v2.134: "redose" / "endocarditis" opens that antibiotic tab
       if (ab){ const t = /endocard|\bie\b/i.test(qv) ? "e" : /redos|timing|half-life/i.test(qv) ? "t" : null; if (t){ S[ab + "Sp"] = t; S[ab + "Q"] = ""; S[ab + "Open"] = null; } } }
     const og = GROUPS.find(x=>x.id===gid); if (og && og.tabs){ tab = tab || (og.tabs.find(t=>t.cards.some(c=>(Array.isArray(c)?c[1]:c)===open))||og.tabs[0]).id; S[og.tabKey] = tab; }
+    if (d.anchor) S.anchor = d.anchor;   // v2.294: a Quick tile can open its card at a section
     S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, d.id ? (ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id) : idOf(gid, tab, open));
     const target = "#g-"+gid; if (location.hash===target) render(); else { location.hash = target; } if (d.calc) window.scrollTo(0,0); return; }
   if (d.lscs){ S.spOp="lscs"; S.open=null; location.hash="#g-spinal"; window.scrollTo(0,0); return; }
