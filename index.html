@@ -930,6 +930,17 @@ a{color:var(--accent)}
 .adet{font-size:0.8125rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:var(--s4) 2px var(--s1)}
 details.adt>summary{cursor:pointer;font-weight:700;font-size:1.0625rem;min-height:44px;display:flex;align-items:center;list-style:none}details.adt>summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .2s}details.adt[open]>summary::after{transform:rotate(90deg)}
 .alinks{display:grid;gap:6px}
+.chead{margin:var(--s4) 4px 6px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.clist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:640px}
+.crow{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.crow:first-child{border-top:0}
+.crow>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;cursor:pointer;list-style:none}.crow>summary::-webkit-details-marker{display:none}
+.crow .cn{flex:1;font-weight:600;font-size:.9375rem}.crow .cval{color:var(--muted);font-size:.875rem;text-align:right;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow:not(.crsw)>summary::after{content:"›";color:var(--muted);font-size:1.0625rem;transition:transform .15s}.crow:not(.crsw)[open]>summary::after{transform:rotate(90deg)}
+.crow .cbody{padding:4px 12px 12px;background:color-mix(in srgb,var(--gc) 4%,var(--card))}
+.cswitch{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}.cswitch button{min-height:34px;padding:4px 12px;border:0;background:none;font-family:inherit;font-weight:600;font-size:.8125rem;line-height:1;color:var(--ink)}
+.cswitch button[aria-pressed="true"]{background:var(--gc);color:var(--on)}
+.creset{margin-top:var(--s4);max-width:640px}
+@media (prefers-reduced-motion: reduce){.crow>summary::after{transition:none}}
 .cnow{margin:-4px 0 var(--s2);font-size:0.875rem;color:var(--muted)}.cpick>summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;display:flex;align-items:center}
 .gearbtn svg{width:22px;height:22px}.gearbtn{--knob:#1b2427}.agi .ahi{--knob:var(--card)}.homebtn.danger{background:var(--danger-bg);border-color:var(--danger-ink);color:var(--danger-ink)}
 details.faqi{border-top:1px solid var(--line)}details.faqi>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;padding:6px 0}details.faqi p{margin:0 0 10px;color:var(--ink)}
@@ -1368,7 +1379,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.291.0";
+const APP_VERSION = "2.292.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "9 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -7294,33 +7305,34 @@ const lcdNow = () => { const v = store.get("lcd","section"); return LCDS.some(x=
 function applyLcd(){ const v = lcdNow(); if (v==="section") document.documentElement.removeAttribute("data-lcd"); else document.documentElement.setAttribute("data-lcd", v); }
 screens.settings = () => { store.set("hintCust", true); const th = store.get("theme","auto"), can3 = glAvail() && !BF.st.nogl;
   return (showQuotes(), "") + head("Customise","home") + `<p class="sub" style="margin:var(--s2) 2px">Everything here is saved on this phone only.</p>
-  <div class="card"><h2>Quick tiles</h2><p class="cnow">Now: <b>${qSaved().map(id=>QT[id].lab).join(" · ")}</b></p>
-    <details class="cpick" ${S.qOpen ? "open" : ""}><summary>Choose tiles ›</summary>${quickPicker()}</details></div>
-  <div class="card"><h2>Home tile style</h2><p class="cnow">Now: <b>${(TILE_STYLES.find(x=>x[0]===tileStyle())||[0,tileStyle()])[1]}</b></p><p class="sub">Style of the five section tiles on the home screen. Saved on this phone only.</p>
-  <div class="tilepick">${TILE_STYLES.map(([k,l]) => `<button class="tpk ${tileStyle()===k?"on":""}" data-tilestyle="${k}" aria-pressed="${tileStyle()===k}"><span class="tpv">${secTile(GROUPS.find(x=>x.id==="ga"), k, "span")}</span><span class="tpl">${l}</span></button>`).join("")}</div></div>
-  <div class="card"><h2>Light or dark</h2><p class="cnow">Now: <b>${th === "auto" ? "Auto (follows the phone)" : th === "dark" ? "Dark" : "Light"}</b></p>
-    <div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l]) => `<button data-themeset="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div></div>
-  <div class="card"><h2>Display colour</h2><p class="cnow">Now: <b>${(LCDS.find(x=>x[0]===lcdNow())||[0,lcdNow()])[1]}</b></p><p class="sub">Colour of the glowing numbers on the quick tiles, the header clock and the trace. Saved on this phone only.</p>
-  <div class="lcdpick">${LCDS.map(([k,l,c]) => `<button class="lcdsw ${lcdNow()===k?"on":""}" data-lcdpick="${k}" aria-pressed="${lcdNow()===k}"><span class="sw" style="${c?`background:${c}`:"background:conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#f472b6)"}"></span>${l}</button>`).join("")}</div>
-  <div class="lcddemo"><span class="clock">12:34</span><span class="qans">6.5–7.0</span></div></div>
-  <div class="card"><h2>Display name</h2><p class="cnow">Now: <b>${customName() ? esc(customName()) : `rotating TV doctors (today: ${esc(tvDoc()[0])})`}</b></p>
-  <label class="sub" for="dname">Name shown in the greeting (max 24 characters)</label>
-  <input id="dname" class="search" style="padding-left:12px" maxlength="24" autocomplete="off" value="${esc(S.dname ?? customName())}" placeholder="Your name, e.g. Dr Tan">
-  <p class="sub">Saved on this phone only.</p>
-  <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV doctor each day.</p>`}</div>
-  <div class="card"><h2>Tips and tricks</h2><p class="cnow">Now: <b>${showQuotes() ? "tips and quotes" : "tips only"}</b></p><p class="sub">The moving line on the home screen. Press and hold to pause; tap a tip to open its card.</p>
-  ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}</div>
-  <div class="card"><h2>3D figures</h2><p class="cnow">Now: <b>${!can3 ? "not available on this device" : bf3d() ? "on" : "off"}</b></p><p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>
-    ${can3 ? `<div class="seg"><button data-bf3d="on" aria-pressed="${bf3d()}">On</button><button data-bf3d="off" aria-pressed="${!bf3d()}">Off</button></div>` : ""}</div>
-  <div class="card"><h2>Vibration</h2><p class="cnow">Now: <b>${store.get("haptic", true) ? "on" : "off"}</b></p><p class="sub">A small tick on each − / + tap (Android; iPhone with iOS 18 or later).</p>
-    <div class="seg"><button data-hapticset="on" aria-pressed="${!!store.get("haptic", true)}">On</button><button data-hapticset="off" aria-pressed="${!store.get("haptic", true)}">Off</button></div></div>
-  <div class="card"><h2>Glass look</h2><p class="cnow">Now: <b>${store.get("glass", false) ? "on" : "off"}</b></p><p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>
-    <div class="seg"><button data-glassset="on" aria-pressed="${!!store.get("glass", false)}">On</button><button data-glassset="off" aria-pressed="${!store.get("glass", false)}">Off</button></div></div>
-  <div class="card"><h2>Opening animation</h2><p class="cnow">Now: <b>${store.get("bootAnim", true) ? "on" : "off"}</b></p><p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Never plays with Reduce motion, or when the app opens straight to a card.</p>
-    <div class="seg"><button data-bootset="on" aria-pressed="${!!store.get("bootAnim", true)}">On</button><button data-bootset="off" aria-pressed="${!store.get("bootAnim", true)}">Off</button></div></div>
-  <div class="card"><h2>Sources</h2><p class="cnow">Now: <b>${store.get("srcShow", false) ? "always shown" : "one tap away"}</b></p><p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>
-    <div class="seg"><button data-srcset="on" aria-pressed="${!!store.get("srcShow", false)}">Always show</button><button data-srcset="off" aria-pressed="${!store.get("srcShow", false)}">One tap away</button></div></div>
-  <div class="card"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look, sources and opening animation. Your cases and Values-sheet ticks are kept.</p>
+  ${(() => {   /* v2.290+ (owner chose mock A, 10 Dec 2026): grouped rows — name left, current value right; tap a row to open it (one at a time);
+       simple On/Off settings switch on the row, their explanation one tap away. Every setting, option and explanation kept word for word. */
+    const sw = (on, a, lab = ["On", "Off"]) => `<span class="cswitch"><button data-${a}="on" aria-pressed="${on}">${lab[0]}</button><button data-${a}="off" aria-pressed="${!on}">${lab[1]}</button></span>`;
+    const row = (k, name, val, body, swh) => `<details class="crow${swh ? " crsw" : ""}" data-crow="${k}"${S.cOpen === k ? " open" : ""}><summary><span class="cn">${name}</span>${swh || `<span class="cval">${val}</span>`}</summary><div class="cbody">${body}</div></details>`;
+    const glass = !!store.get("glass", false), boot = !!store.get("bootAnim", true), hap = !!store.get("haptic", true), src = !!store.get("srcShow", false);
+    return `<h3 class="chead">Home</h3><div class="clist">
+    ${row("quick", "Quick tiles", qSaved().map(id=>QT[id].lab).join(" · "), quickPicker())}
+    ${row("tile", "Home tile style", (TILE_STYLES.find(x=>x[0]===tileStyle())||[0,tileStyle()])[1], `<p class="sub">Style of the five section tiles on the home screen. Saved on this phone only.</p>
+      <div class="tilepick">${TILE_STYLES.map(([k,l]) => `<button class="tpk ${tileStyle()===k?"on":""}" data-tilestyle="${k}" aria-pressed="${tileStyle()===k}"><span class="tpv">${secTile(GROUPS.find(x=>x.id==="ga"), k, "span")}</span><span class="tpl">${l}</span></button>`).join("")}</div>`)}
+    ${row("name", "Display name", customName() ? esc(customName()) : `rotating TV doctors (today: ${esc(tvDoc()[0])})`, `<label class="sub" for="dname">Name shown in the greeting (max 24 characters)</label>
+      <input id="dname" class="search" style="padding-left:12px" maxlength="24" autocomplete="off" value="${esc(S.dname ?? customName())}" placeholder="Your name, e.g. Dr Tan">
+      <p class="sub">Saved on this phone only.</p>
+      <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV doctor each day.</p>`}`)}
+    ${row("tips", "Tips and tricks", showQuotes() ? "tips and quotes" : "tips only", `<p class="sub">The moving line on the home screen. Press and hold to pause; tap a tip to open its card.</p>
+      ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}`)}
+    </div><h3 class="chead">Look</h3><div class="clist">
+    ${row("theme", "Light or dark", th === "auto" ? "Auto (follows the phone)" : th === "dark" ? "Dark" : "Light", `<div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l]) => `<button data-themeset="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>`)}
+    ${row("lcd", "Display colour", (LCDS.find(x=>x[0]===lcdNow())||[0,lcdNow()])[1], `<p class="sub">Colour of the glowing numbers on the quick tiles, the header clock and the trace. Saved on this phone only.</p>
+      <div class="lcdpick">${LCDS.map(([k,l,c]) => `<button class="lcdsw ${lcdNow()===k?"on":""}" data-lcdpick="${k}" aria-pressed="${lcdNow()===k}"><span class="sw" style="${c?`background:${c}`:"background:conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#f472b6)"}"></span>${l}</button>`).join("")}</div>
+      <div class="lcddemo"><span class="clock">12:34</span><span class="qans">6.5–7.0</span></div>`)}
+    ${row("glass", "Glass look", glass ? "on" : "off", `<p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>`, sw(glass, "glassset"))}
+    ${row("boot", "Opening animation", boot ? "on" : "off", `<p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Never plays with Reduce motion, or when the app opens straight to a card.</p>`, sw(boot, "bootset"))}
+    ${row("3d", "3D figures", !can3 ? "not available on this device" : bf3d() ? "on" : "off", `<p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>`, can3 ? sw(bf3d(), "bf3d") : "")}
+    </div><h3 class="chead">Cards &amp; feel</h3><div class="clist">
+    ${row("src", "Sources", src ? "always shown" : "one tap away", `<p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>`, sw(src, "srcset", ["Always show", "One tap away"]))}
+    ${row("haptic", "Vibration", hap ? "on" : "off", `<p class="sub">A small tick on each − / + tap (Android; iPhone with iOS 18 or later).</p>`, sw(hap, "hapticset"))}
+    </div>`; })()}
+  <div class="card creset"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look, sources and opening animation. Your cases and Values-sheet ticks are kept.</p>
     ${S.resetArm ? `<button class="homebtn danger" data-resetall="2">Tap again to reset everything</button> <button class="linkbtn" data-resetall="0">Cancel</button>` : `<button class="homebtn" data-resetall="1">Reset all to default</button>`}</div>` + disc; };
 
 /* ---------- DERMATOMES (schematic) — DRAFT: ASIA/ISNCSCI 2019 key sensory points ---------- */
@@ -8682,6 +8694,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.292","Customise is now one short page: settings sit in three lists (Home · Look · Cards & feel) with the current value on the right — tap a row to change it. On/Off settings switch right on the row. Search finds settings too (try \"dark\" or \"vibration\"). Nothing removed."],
   ["2.291","Glass look (Customise) now adds texture: a barely visible grain on the page around the cards — card surfaces stay plain — and a fine dot-matrix on the Home Quick tiles instead of grid lines. Still, no movement; off with \"increase contrast\" and in print."],
   ["2.290","Quick tiles: pick a colour for each tile — Quick tiles page › Your tiles, tap a tile, then a colour. \"By section\" stays the default. Pre-op tiles (Plan & consent, Pre-op summary, Fasting) now use Pre-op blue instead of General's yellow. Emergency tiles stay red."],
   ["2.289","Tooltips now work on phones too: press and hold a button (a normal tap still works), or tap things like the risk-matrix \"·\" (\"No specific note here — not the same as safe\"). On a computer, hover or tab to it. Same dark bubble as the Customise hint; fades in over 0.12 s."],
@@ -9974,6 +9987,9 @@ function searchHits(q, here){
       return {e, i, lo, sum}; }).filter(x => x.lo > 0)
     .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i).slice(0, 12).map(x => x.e);
 }
+const CSET = [["quick","Quick tiles","quick tiles shortcuts home"],["tile","Home tile style","tile style section tiles vaporiser dial"],["name","Display name","name greeting doctor"],["tips","Tips and tricks","tips quotes ticker"],
+  ["theme","Light or dark","light dark mode theme night"],["lcd","Display colour","colour color monitor display amber green cyan"],["glass","Glass look","glass frosted texture grain"],["boot","Opening animation","opening animation curtain intro"],
+  ["3d","3D figures","3d figures body model"],["src","Sources","sources references citations"],["haptic","Vibration","vibration haptic buzz"]];
 function runSearch(q){
   const el = $("#results"); if (!el) return;
   if (!q.trim()){ el.innerHTML = ""; return; }
@@ -9981,11 +9997,17 @@ function runSearch(q){
   const hits = searchHits(q, og && og.tabs ? [gid, S[og.tabKey] || og.tabs[0].id] : null);
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), tests = words.map(wordTest);
   const fq = FAQ_FLAT.map((f, i) => ({f, i})).filter(({f}) => tests.every(t => t(f.q.toLowerCase() + " " + f.a.replace(/<[^>]+>/g, "").toLowerCase()))).slice(0, 3);
-  const fqHtml = fq.map(({f, i}) => `<button class="hit" data-faq="${i}">${esc(f.q)}<small><span class="ctag">FAQ</span>About › FAQ</small></button>`).join("");
-  el.innerHTML = (hits.length || fq.length) ? hits.map(e => { const g = GROUPS.find(x=>x.id===e.g), tb = tabOf(e.g, e.tab);
+  const st = CSET.filter(([k, l, t]) => tests.every(x => x((l + " " + t).toLowerCase()))).slice(0, 3);   // v2.292: settings in search
+  const stHtml = st.map(([k, l]) => `<button class="hit" data-setjump="${k}">${esc(l)}<small><span class="ctag">Setting</span>Customise</small></button>`).join("");
+  const fqHtml = stHtml + fq.map(({f, i}) => `<button class="hit" data-faq="${i}">${esc(f.q)}<small><span class="ctag">FAQ</span>About › FAQ</small></button>`).join("");
+  el.innerHTML = (hits.length || fq.length || st.length) ? hits.map(e => { const g = GROUPS.find(x=>x.id===e.g), tb = tabOf(e.g, e.tab);
       return `<button class="hit" data-id="${e.id}" data-open="${esc(e.t)}" data-g="${e.g}" data-tab="${e.tab}">${esc(e.t)}<small><span class="ctag ctag-${e.ctx}">${CTX_TAG[e.ctx]}</span>${esc(g.name+(tb?" › "+tb.label:""))}</small></button>`; }).join("")
     + fqHtml : `<div class="sub" style="padding:6px">No card matches "${esc(q.trim())}".</div>`;
 }
+document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest(".crow > summary .cswitch")) ev.preventDefault(); }, true);   // v2.292: a switch on a Customise row doesn't open/close it
+document.addEventListener("toggle", ev => { const d = ev.target; if (!d.matches || !d.matches("details.crow")) return;
+  if (d.open){ S.cOpen = d.dataset.crow; document.querySelectorAll("details.crow[open]").forEach(x => { if (x !== d) x.open = false; }); }
+  else if (S.cOpen === d.dataset.crow) S.cOpen = null; }, true);
 /* recently opened cards: stable id + where it was opened. No patient data. Old {g, t} records are still read. */
 const recentRaw = () => { const r = store.get("recent", []); return Array.isArray(r) ? r : []; };
 function remember(g, tab, id){ if (!id) return; const r = recentRaw().filter(x => !(x && x.id===id && x.g===g && x.tab===tab)); r.unshift({id, g, tab}); store.set("recent", r.slice(0,5)); }
@@ -10042,6 +10064,7 @@ function renderNow(){
   if (S.srchFocus){ S.srchFocus = false; const q = app.querySelector("#q"); if (q) q.focus(); }
   if (app.querySelector("#bfstage")) BF.mount();
   app.querySelectorAll('.nagtabs [aria-selected="true"]').forEach(t => { const r = t.parentElement, rr = r.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (tr.left < rr.left || tr.right > rr.right) r.scrollLeft += (tr.left - rr.left) - (rr.width - tr.width)/2; });   // v2.149: scroll only if the chosen tab is off-screen   // keep the chosen specialty tab in view
+  if (S.cJump && location.hash === "#settings"){ const el = document.querySelector(`details.crow[data-crow="${S.cJump}"]`); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.cJump = null; }
   if (S.faqOpen != null && location.hash === "#about"){ const el = document.getElementById("faq-" + S.faqOpen); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.faqOpen = null; }
   if (S.dermAnim){ const a = S.dermAnim; S.dermAnim = null; requestAnimationFrame(() => { dermAnimate(a); BF.dermRise(a.prev); }); }
   if (active){ const el = app.querySelector(`[data-in="${active}"]`); if (el){ el.focus(); const v=el.value; el.value=""; el.value=v; } }
@@ -10342,6 +10365,7 @@ document.addEventListener("click", e => {
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
   if (d.hapticset){ store.set("haptic", d.hapticset === "on"); if (d.hapticset === "on") HAPTIC(); render(); return; }   // v2.205: moved from About to Customise
   if (d.srcset){ store.set("srcShow", d.srcset === "on"); render(); return; }
+  if (d.setjump){ S.cOpen = d.setjump; S.cJump = d.setjump; if (location.hash === "#settings") render(); else location.hash = "#settings"; return; }
   if (d.bootset){ store.set("bootAnim", d.bootset === "on"); render(); return; }
   if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
   if (d.dermback){ S.dermBack = !S.dermBack; render(); return; }
