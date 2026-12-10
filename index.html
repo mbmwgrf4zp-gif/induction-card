@@ -1289,6 +1289,17 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .sg i{font-style:normal;display:grid;place-items:center;height:26px;border-radius:6px;font:700 0.8125rem var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink);opacity:.55;transition:height .25s,opacity .25s}
 .sg i.on{height:40px;opacity:1;font-size:1rem;box-shadow:0 0 0 2px var(--ink) inset}
 .sgw.pend .sg i.on{box-shadow:0 0 0 2px var(--muted) inset;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.35) 5px 10px)}
+.sch{margin:14px 0 2px}.schtrk{position:relative;height:14px;border-radius:7px}.sch.pend .schtrk{filter:grayscale(1);opacity:.3}
+.schpin{position:absolute;top:-6px;width:6px;height:26px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--card);transform:translateX(-50%);transition:left .7s cubic-bezier(.3,1.6,.5,1)}
+.schlb{display:grid;font-size:var(--fs-xs);margin-top:5px;color:var(--muted)}.schlb span{text-align:center;padding:0 2px}
+.scdl{display:grid;grid-template-columns:1fr minmax(120px,150px);column-gap:12px;align-items:center}.scdl .sctx{grid-column:1/-1;margin-top:4px}
+.scdial{width:100%;height:auto;overflow:visible;display:block}.scdial text{font-size:11px;fill:var(--muted);font-family:var(--font-sans)}
+.scdial .scnd{transform-box:view-box;transform-origin:80px 84px;transition:transform .9s cubic-bezier(.3,1.7,.5,1)}.scdial .scnd line{stroke:var(--ink)}.scdial .scnd circle{fill:var(--ink)}
+.jolt .schpin,.jolt .scnd{animation:scshake .22s linear 4}
+@keyframes scshake{25%{translate:-3px 0}75%{translate:3px 0}}
+.scglow{animation:scglow 2.4s ease-in-out infinite}
+@keyframes scglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 18px 2px color-mix(in srgb,#dc2626 50%,transparent)}}
+@media (prefers-reduced-motion: reduce){.schpin,.scdial .scnd{transition:none}.scglow,.jolt .schpin,.jolt .scnd{animation:none}}
 .z-ok{background:color-mix(in srgb,#16a34a 35%,var(--card))}.z-mid{background:color-mix(in srgb,#f59e0b 45%,var(--card))}.z-hi{background:color-mix(in srgb,#dc2626 45%,var(--card))}
 .sgx{display:grid;gap:3px;font-size:0.8125rem;color:var(--muted);text-align:center;margin-bottom:6px}.sgz{grid-template-columns:repeat(9,1fr)}
 .ombar{margin-top:6px;height:16px;background:linear-gradient(to right,color-mix(in srgb,#16a34a 22%,var(--card)) 0 26.7%,color-mix(in srgb,#f59e0b 25%,var(--card)) 26.7% 66.7%,color-mix(in srgb,#dc2626 22%,var(--card)) 66.7% 100%)}.ombar span{display:block;height:100%;border-radius:6px 0 0 6px}.ombar span.z-ok{background:#16a34a}.ombar span.z-mid{background:#d97706}.ombar span.z-hi{background:#b91c1c}.ombar + .lagx{margin-bottom:8px}.ombar + .lagx span:last-child{transform:translateX(-100%)}
@@ -1392,7 +1403,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.301.0";
+const APP_VERSION = "2.302.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4808,8 +4819,9 @@ const RCRI_RISK = [["3.9%","0.4%"],["6.0%","0.9%"],["10.1%","6.6%"],["15%","11%"
 gaCards.rcri = () => { const n = cnt("rcri", RCRI.map(x=>x[0])), r = RCRI_RISK[Math.min(n,3)], fin = rcriDone() || n >= 3;   // v2.139: no risk shown until complete (≥ 3 is already the top band)
   return `<div class="card"><h2>Cardiac risk (RCRI)</h2>${preDraft()}
   <div class="txck">${RCRI.map(([k,l])=>tog("rcri",k,l)).join("")}</div>${rcriDone() ? "" : `<div class="scdone"><span class="sub">${RCRI.filter(([k])=>scv("rcri",k)!=null).length} of ${RCRI.length} answered — unticked items count only once you confirm.</span><button class="linkbtn" data-restno="rcri">Rest are No ✓</button></div>`}
-  ${fin ? `<div class="${n>=2?"warn":"result"+(n===0?" ok":"")}"${scR(`${n} · ≈ ${r[0]}`, n>=2?"warn":n===0?"ok":"")} style="margin-top:var(--s2)"><div class="big">${n}</div>RCRI points · risk of MI, cardiac arrest or death at 30 days ≈ <b>${r[0]}</b> <span class="sub">(pooled 2017 data; original 1999 estimate ${r[1]})</span></div>`
-    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="big">${n}</div>Score so far — answer every item, or tap "Rest are No", for the risk.</div>`}${reset("rcri")}
+  ${(() => { const dial = scDial("rcri", Math.min(n, 3), [[0,0,"ok"],[1,1,"nil"],[2,3,"mid"]], fin, `RCRI ${fin ? n : "incomplete"}`, v => v === 3 ? "≥ 3" : v);   // zones = the card's box colours: 0 green, 1 plain, ≥ 2 amber
+    return fin ? `<div class="${n>=2?"warn":"result"+(n===0?" ok":"")}"${scR(`${n} · ≈ ${r[0]}`, n>=2?"warn":n===0?"ok":"")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">RCRI points · risk of MI, cardiac arrest or death at 30 days ≈ <b>${r[0]}</b> <span class="sub">(pooled 2017 data; original 1999 estimate ${r[1]})</span></div></div></div>`
+    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">Score so far — answer every item, or tap "Rest are No", for the risk.</div></div></div>`; })()}${reset("rcri")}
   <table><tr><th>Points</th><th>2017 pooled</th><th>1999 original</th></tr>${RCRI_RISK.map((x,i)=>`<tr class="${fin && Math.min(n,3)===i?"hl":""}"><td>${i===3?"≥ 3":i}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table>
   <ul><li><b>RCRI ≥ 1, age ≥ 65, or known cardiovascular disease</b> before intermediate / high-risk surgery: 12-lead ECG; consider NT-proBNP / troponin baseline</li>
   <li><b>Poor functional capacity, raised NT-proBNP, new murmur or symptoms:</b> echo</li><li>RCRI ≥ 2 with &lt; 4 METs: senior / cardiology discussion; no routine stress test or angiography just for surgery</li></ul>
@@ -4824,8 +4836,8 @@ gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<d
   const lvl = n<=2 ? ["result ok","Low risk of OSA",""] : n<=4 ? ["warn","Intermediate risk","Treat as possible OSA if other features."] : ["danger","High risk of moderate–severe OSA","Opioid-sparing plan, extubate awake and sitting up, monitored bed if opioids needed; consider sleep study / CPAP if time allows."];
   return `<div class="card"><h2>OSA screen (STOP-BANG)</h2>${preDraft()}
   <div class="txck">${SB_MAN.slice(0,4).map(([k,l])=>tog("sb",k,l)).join("")}${auto(x.bmi>35,`<b>B</b>MI &gt; 35 — now ${sig(x.bmi)}`)}${auto(S.age>50,`<b>A</b>ge &gt; 50 — now ${S.age}`)}${tog("sb","n",SB_MAN[4][1])}${auto(S.sex==="M","<b>G</b>ender male")}</div>${sbDone() ? "" : `<div class="scdone"><span class="sub">${SB_MAN.filter(([k])=>scv("sb",k)!=null).length} of ${SB_MAN.length} questions answered${["aw","height","age","sex"].every(k=>S.touched[k]) ? "" : "; enter sex, age, height and weight"} — the note shows \"incomplete\" until then.</span><button class="linkbtn" data-restno="sb">Rest are No ✓</button></div>`}
-  ${(() => { const g = stepGauge([0,1,2,3,4,5,6,7,8].map(i => [i, i <= 2 ? "ok" : i <= 4 ? "mid" : "hi"]), n, `STOP-BANG ${n} of 8`, !fin) + `<div class="sgx sgz"><span style="grid-column:span 3">low</span><span style="grid-column:span 2">intermediate</span><span style="grid-column:span 4">high</span></div>`;
-    return fin ? `<div class="${lvl[0]}"${scR(`${n}/8 · ${n<=2?"low":n<=4?"intermediate":"high"}`, lvl[0])} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}<b>${lvl[1]}.</b> ${lvl[2]}</div>`
+  ${(() => { const g = scHeat("sb", n, [[0,2,"ok","low"],[3,4,"mid","intermediate"],[5,8,"hi","high"]], fin, `STOP-BANG ${n} of 8`);   // v2.302 heat bar (was step gauge)
+    return fin ? `<div class="${lvl[0]}${n >= 5 ? " scglow" : ""}"${scR(`${n}/8 · ${n<=2?"low":n<=4?"intermediate":"high"}`, lvl[0])} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}<b>${lvl[1]}.</b> ${lvl[2]}</div>`
     : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}Score so far — answer every question for the risk.</div>`; })()}${reset("sb")}
   <p class="sub">Screening, not a diagnosis. 0–2 low · 3–4 intermediate · 5–8 high. Also high if ≥ 2 STOP items plus male, BMI &gt; 35 or neck &gt; 40 cm.</p>
   ${n>=5?`<button class="homebtn" data-open="8. Intra-op analgesia" data-g="ga" data-tab="maint">Opioid-sparing plan → Intra-op analgesia ›</button>`:""}
@@ -6403,6 +6415,36 @@ gaCards.reversal = () => { const W2 = wts(); const neo = Math.min(0.05*W2.ibw, 5
   ${src("Bridion (sugammadex) product information, Malaysia (NPRA); UK SmPC.")}
   <p class="sub lblead" style="margin-top:var(--s2)">Other doses:</p>${src(GSRC)}</div>`; };
 /* v2.165 step gauge: one cell per score, coloured by zone; the patient's cell raised */
+/* v2.302 score visuals (owner, 11 Dec 2026 — mocks A heat bar / B dial, "Yes to all"): wide scores get the heat bar, ≤ 5 levels the dial.
+   Bands come only from each card's own written cut-offs; colours are the existing gauge zones. No marker until the score is complete.
+   The marker springs from the last value (scAnim); entering the top band jolts it for 1 s; a red result box glows slowly. Reduce motion: colours only. */
+const SCZ = {ok:"#16a34a", mid:"#f59e0b", hi:"#dc2626", nil:"#94a3b8"};
+const scCells = (bands) => bands.flatMap(([a, b, z, lab]) => Array.from({length: b - a + 1}, (_, i) => ({v: a + i, z, lab})));
+function scHeat(id, n, bands, fin, aria){
+  const cells = scCells(bands), k = cells.length, at = i => (i + .5) / k * 100, idx = cells.findIndex(c => c.v === n), top = bands[bands.length - 1][2];
+  const grad = bands.map(([a, b, z]) => { const i0 = cells.findIndex(c => c.v === a), i1 = cells.findIndex(c => c.v === b); const e0 = i0 / k * 100 + (i0 ? 2 : 0), e1 = (i1 + 1) / k * 100 - (i1 < k - 1 ? 2 : 0); return `${SCZ[z]} ${e0.toFixed(1)}% ${e1.toFixed(1)}%`; }).join(",");
+  const v = fin && idx >= 0 ? at(idx).toFixed(1) : "";
+  return `<div class="sch${fin ? "" : " pend"}" data-scg="${id}" data-v="${v}" data-top="${fin && idx >= 0 && cells[idx].z === top && top !== "ok" ? 1 : 0}" role="img" aria-label="${aria}">
+  <div class="schtrk" style="background:linear-gradient(90deg,${grad})">${v === "" ? "" : `<i class="schpin" style="left:${v}%"></i>`}</div>
+  <div class="schlb" style="grid-template-columns:${bands.map(([a, b]) => `${b - a + 1}fr`).join(" ")}">${bands.map(([a, b, , lab]) => `<span>${lab}</span>`).join("")}</div></div>`;
+}
+function scDial(id, n, bands, fin, aria, fmt){
+  const cells = scCells(bands), k = cells.length, idx = cells.findIndex(c => c.v === n), cx = 80, cy = 84, r = 62, gap = 2.5, top = bands[bands.length - 1][2];
+  const pt = (deg, rr) => [cx + rr * Math.cos((deg - 180) * Math.PI / 180), cy + rr * Math.sin((deg - 180) * Math.PI / 180)].map(x => x.toFixed(1));
+  const arcs = cells.map((c, i) => { const a0 = i / k * 180 + (i ? gap : 0), a1 = (i + 1) / k * 180 - (i < k - 1 ? gap : 0), [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), [lx, ly] = pt((i + .5) / k * 180, r + 17);
+    return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${SCZ[c.z]}" stroke-width="14" fill="none"${fin ? "" : ` opacity=".3"`}/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${fmt ? fmt(c.v) : c.v}</text>`; }).join("");
+  const ang = fin && idx >= 0 ? ((idx + .5) / k * 180 - 90).toFixed(1) : "";
+  return `<svg class="scdial" data-scg="${id}" data-v="${ang}" data-top="${fin && idx >= 0 && cells[idx].z === top && top !== "ok" ? 1 : 0}" viewBox="0 -14 160 104" role="img" aria-label="${aria}">${arcs}
+  ${ang === "" ? "" : `<g class="scnd" style="transform:rotate(${ang}deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 52}" stroke-width="4.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7"/></g>`}</svg>`;
+}
+const SCPREV = {};
+function scAnim(root){ const rm = reduceMotion();
+  (root || document).querySelectorAll("[data-scg]").forEach(g => { const id = g.dataset.scg, v = g.dataset.v, top = g.dataset.top === "1", p = SCPREV[id]; SCPREV[id] = {v, top};
+    if (rm || !p || v === "") return;
+    const el = g.querySelector(".schpin, .scnd"); if (!el) return;
+    const pin = el.classList.contains("schpin"), from = p.v !== "" ? p.v : pin ? "0" : "-90";
+    if (from !== v){ const prop = pin ? "left" : "transform", fin = el.style[prop]; el.style.transition = "none"; el.style[prop] = pin ? from + "%" : `rotate(${from}deg)`; el.getBoundingClientRect(); el.style.transition = ""; el.style[prop] = fin; }
+    if (top && !p.top){ g.classList.add("jolt"); setTimeout(() => g.classList.remove("jolt"), 1000); } }); }
 const stepGauge = (cells, idx, aria, pend) => `<div class="sgw${pend ? " pend" : ""}" role="img" aria-label="${aria}"><div class="sg" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([t, z], i) => `<i class="z-${z}${i === idx ? " on" : ""}">${t}</i>`).join("")}</div></div>`;
 function apfelCount(){ return [0,1,2,3].filter(i => (S.apfel||0) & (1<<i)).length; }
 function apfelSummary(){ return S.apfelConfirmed ? `PONV: Apfel ${apfelCount()} · ${[10,21,39,61,79][apfelCount()]}%` : "PONV: Assessment incomplete"; }
@@ -8761,6 +8803,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.302","Score cards come alive (first two): RCRI shows a dial whose needle swings to the score; STOP-BANG shows a green-to-red heat bar with a marker that springs along it. Colours follow each card's own cut-offs; no marker until the score is complete; entering the top band gives a 1-second jolt and a red result glows slowly. Reduce motion: colours only. Same numbers and wording."],
   ["2.301","New Quick tiles (add them in Customise › Quick tiles; nobody's Home changes): Bromage (left and right legs with the time scored; opens on the leg not yet scored), STOP-BANG, RCRI, Aldrete, Paeds pain (FLACC), Naloxone, Paeds naloxone and Paeds laryngospasm (opens at prevent & treat). Score tiles show no score until the card's score is complete; amber or red only when the card's result is. New picker headings: Pre-op and Recovery."],
   ["2.300","Paediatric cards trimmed — same numbers and warnings. Cut: \"use + add and the LA dose calculator (Blocks › card 1)\" from the LA-max line on every block card, \"a cold neonate becomes apnoeic and acidotic\" in Keeping warm, and \"tap each row\" in the FLACC heading. The rest of Paediatric was already clipped — unchanged."],
   ["2.299","Regional cards trimmed — same numbers and warnings. Cut: app how-to (LA calculators, adult and paeds, \"Use the form above…\", Dermatomes \"Tap the body to pick a level\"), the lignocaine-then-ropivacaine example, the ASRA low/high-dose terminology note, and the Bromage 1965 study background (timing, T9/S5, IV–I labels); the MOH vs Bromage numbering note shortened. Block cards were already lean — unchanged."],
@@ -10124,7 +10167,7 @@ function renderNow(){
   const nav = `<nav class="sidenav" aria-label="Sections"><div class="snbrand">${svg("capno")} Induction Card</div>${navItems.map(([hh,l,ic,cls])=>`<button class="snitem sn-${cls} ${h===hh||(hh==="home"&&!h.startsWith("g-")&&h!=="values"&&h!=="about")?"on":""}" data-go="${hh}"><span class="snico">${svg(ic)}</span>${l}</button>`).join("")}
     <div class="snkeys">Keys: <b>/</b> search · <b>Esc</b> back · <b>1–6</b> tabs</div></nav>`;
   app.innerHTML = `<div class="shell">${nav}<div class="content">${html}</div></div>`;
-  lsyAnimate(app); bromAnimate(app);
+  lsyAnimate(app); bromAnimate(app); scAnim(app);
   if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
     if (gs && sn && gs.innerHTML.trim()){ gs.classList.add("innav"); sn.classList.add("haspt"); const last = [...sn.querySelectorAll(".snitem")].pop(); last.after(gs); gs.parentElement && app.querySelector(".gwrap:not(.fw)").classList.add("noside"); } }
   app.querySelectorAll('.big').forEach(el => { el.innerHTML = el.innerHTML.replace(/(\d)\s+(mg|mcg|mL\/h|mL|g|kg|mmHg|wk|cm|mmol|units?|J)(?=\s|<|$)/g, '$1<span class="bu"> $2</span>').replace(/(\d)\s*[–-]\s*(?=\d)/g, '$1<span class="rgd">–</span>'); });
