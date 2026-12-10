@@ -1391,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.296.0";
+const APP_VERSION = "2.297.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4630,13 +4630,13 @@ const IMMID = IMM_CHECKED ? "onset 10–15 min · uncooperative patient" : "DRAF
 const imDraft = () => IM_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — IM doses (BNF / BNFc, RCUK anaphylaxis 2021, APLS, MOH). Not yet ticked by you.</div>`;
 const FX = (name, dose, note, rt) => R(name, "fixed dose", `<b>${dose}</b>`, note, rt);
 gaCards.imAdult = () => `<div class="card" data-sectabs><h2>6. IM doses (no IV access, or ward)</h2>${imDraft()}
-  <p class="sub">Adult. Deep IM into the anterolateral thigh or gluteal muscle. Absorption is slower and less predictable in shock — get IV / IO access as soon as possible.</p>
+  <p class="sub">Adult. Deep IM (thigh or gluteal). Slower and unpredictable in shock — get IV / IO.</p>
   <h3>Rescue</h3>${GT([
     FX("Adrenaline 1:1000 (anaphylaxis)","500 mcg = 0.5 mL","onset: peak about 5–10 min · anterolateral thigh; repeat after 5 min if no better","IM"),
     FX("Glucagon (hypoglycaemia)","1 mg","onset 10–15 min · recheck glucose at 15 min; less effective in starvation or alcohol excess; then oral carbohydrate","IM"),
     FX("Midazolam (seizure)","10 mg","onset about 5 min · 5 mg if 13–40 kg; still fitting: second dose or IO access; buccal is an alternative","IM"),
     FX("Naloxone (opioid overdose)","400 mcg","onset 2–5 min · repeat every 2–3 min; short-acting — watch for re-sedation","IM"),
-    FX("Hydrocortisone (adrenal crisis)","100 mg","onset: hours — not a rescue effect; treat shock meanwhile · then 50 mg 6-hourly or infusion","IM"),
+    FX("Hydrocortisone (adrenal crisis)","100 mg","onset: hours; treat shock meanwhile · then 50 mg 6-hourly or infusion","IM"),
     FX("Chlorphenamine (anaphylaxis, after adrenaline)","10 mg","onset 15–30 min · for skin symptoms; not a substitute for adrenaline","IM"),
     GD("Ketamine (sedation / induction, no IV)",[4,5],"mg","lbw",null,"onset 3–5 min · emergence reactions; site IV once settled",500,"IM"),
     GD("Suxamethonium (no IV access)",[3,4],"mg","tbw",null,"onset 2–4 min · give atropine IM with it",150,"IM")])}
@@ -5821,7 +5821,7 @@ function ocResult(){ const x = S.oc || {}; let tot = 0, n = 0; const lines = [],
 gaCards.oconv = () => { const x = (S.oc = S.oc || {});
   const row = i => `<div class="ocrow">${ocSel("d" + i, x["d" + i] || "", i === 1 ? "Current opioid…" : "Another opioid (optional)…")}${x["d" + i] && x["d" + i] !== "mtd" ? numIn("oc", "v" + i, "Total per 24 h", ocF(x["d" + i])[3] === "mcg/h" ? "mcg/h (patch)" : ocF(x["d" + i])[3]) : ""}</div>`;
   return `<div class="card"><h2>Opioid conversion</h2>${ocDraft()}
-  <p class="sub">Add up current opioids as oral morphine equivalent (oMEDD), then see the equivalent of another opioid. Include modified- and immediate-release doses.</p>
+  <p class="sub">Include modified- and immediate-release doses.</p>
   ${row(1)}${x.d1 ? row(2) : ""}${x.d2 ? row(3) : ""}
   <div class="ocrow"><div class="tlab" style="margin:0">Convert to</div>${ocSel("to", x.to || "", "— none —")}</div>
   <div id="ocres">${ocResult()}</div>
@@ -7762,7 +7762,7 @@ function scorer(id, items, pass, okText){
   const zero = items.some(([k]) => st[k] === 0);
   const rows = items.map(([k,label,opts]) => `<div class="scrow"><div class="sclab">${label}</div><div class="scopts">${opts.map((t,i) => t===null ? "" :
       `<button class="scopt ${st[k]===2-i?"on":""}" data-score="${id}:${k}:${2-i}"><b>${2-i}</b> ${t}</button>`).join("")}</div></div>`).join("");
-  const verdict = !done ? `<div class="result"${scR("")}><div class="sub">Score so far</div><div class="big">${total} / 10</div><div class="sub">Tap every row.</div></div>`
+  const verdict = !done ? `<div class="result"${scR("")}><div class="sub">Score so far</div><div class="big">${total} / 10</div></div>`
     : total >= pass && !zero ? `<div class="result ok"${scR(`${total}/10 ✓`, "ok")}><div class="big">${total} / 10 ✓</div><div><b>${okText}</b> (≥ ${pass}, no zero)</div></div>`
     : `<div class="danger"${scR(`${total}/10 · not yet`, "danger")}><div class="big">${total} / 10</div>Not yet — needs ≥ ${pass} with no zero. Reassess.</div>`;
   return rows + verdict + `<button class="linkbtn" data-screset="${id}">Reset score</button>`;
@@ -8733,6 +8733,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.297","Post-op cards trimmed — same numbers and warnings. Cut: \"Tap every row\" on the discharge scores, the opioid-conversion intro (oMEDD explanation), \"not a rescue effect\" on IM hydrocortisone, and the IM doses intro shortened (\"Deep IM (thigh or gluteal). Slower and unpredictable in shock — get IV / IO.\")."],
   ["2.296","Induction cards trimmed. Sedation – MAC: study narratives and their figures cut (ketamine meta-analysis, propofol-TCI study targets, ketofol study table and TCI review, compatibility details, dental PCS evidence, version and owner notes); every dose, rate, protocol criterion and source tag kept. Tube kit, Induction drugs: shorter notes."],
   ["2.295","Intra-op cards trimmed — fewer words, same numbers and safety warnings. Cut: teaching and background (e.g. Fluid \"Assess\" fold, ventilation-mode descriptions, \"start low and titrate\"), caveats said twice (Ventilation limits fold merged into its warning; TIVA pump-stopped line merged into the red box), app how-to lines (Apfel \"Select all…\") and wordy phrasing (ABG intro, DLT notes, fluid challenge, saline, antibiotics, vasopressors, blood management)."],
   ["2.294","Blood management: \"Blood loss so far\" now sits right under the Hb boxes, always open; Measured and Trauma are small folds under it. Once anything is counted, the card title shows the total (amber when the top of the range reaches allowable loss, red when the bottom does). New Quick tile choice: Blood loss tally. Fewer words on the tally (shorter labels; the estimate caveat stays on the Allowable loss tile). Same numbers."],
