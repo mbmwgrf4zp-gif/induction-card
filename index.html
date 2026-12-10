@@ -1391,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.295.0";
+const APP_VERSION = "2.296.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1930,7 +1930,7 @@ const ettCalc = (adultOnly, noInputs) => {
     const sz = S.sex==="F" ? ["6.0","6.5 – 7.0","7.5"] : ["6.5","7.0 – 7.5","8.0"];
     out = `${f6Draft()}${ET([
       EQ("Tube ID", `have ${sz[0]} and ${sz[2]} ready`, `${sz[1]} mm`, null),   // v2.197: unit on the number
-      EQ("Oral depth at mouth corner", `4 + height/10 = 4 + ${h}/10`, `${f1(depth)} cm`, `Western 21/23 rule would give ${S.sex==="F"?"21":"23"} cm (21/23 is measured at the incisors).`)])}
+      EQ("Oral depth at mouth corner", `4 + height/10 = 4 + ${h}/10`, `${f1(depth)} cm`, `Western 21/23 rule (at incisors): ${S.sex==="F"?"21":"23"} cm`)])}
       ${src("Depth: Chula formula (Thai adults; measured at the upper canine ≈ mouth corner). Size: my practice, Malaysian adults.")}`;
   } else {
     inputs += pInputs(true);
@@ -5228,13 +5228,13 @@ gaCards.induction = () => `<div class="card"><h2>2. Induction drugs &amp; relaxa
   GD("Atracurium",0.5,"mg","ibw",10,"Hofmann — renal/liver failure",null,"IV"),
   GD("Cisatracurium",0.15,"mg","ibw",2,null,null,"IV"),
   GD("Vecuronium",0.1,"mg","ibw",1,"10 mg in 10 mL",null,"IV")])}
-  <p class="sub">Rocuronium and the other non-depolarising relaxants: IV only (IM onset slow and unreliable).</p>${nmbRocAlt(false)}
+  <p class="sub">Non-depolarising relaxants: IV only.</p>${nmbRocAlt(false)}
   <p class="sub">Top-ups: about ¼ of the intubating dose, guided by TOF.</p>
   ${irHead("noiv")}${GT([
   GD("Ketamine (no IV access)",[4,5],"mg","lbw",null,"onset 3–5 min · site IV once settled",500,"IM"),
   GD("Suxamethonium (no IV access)",[3,4],"mg","tbw",null,"onset 2–4 min · give atropine IM with it",150,"IM"),
   R("Atropine (no IV access, with IM suxamethonium)","fixed dose","<b>0.6 mg</b>","onset 5–15 min","IM")])}
-  <p class="sub"><b>No IV access:</b> IM options are ketamine, or suxamethonium + atropine. Then site IV / IO.</p>${src(GSRC)}</div>`;
+  <p class="sub">Then site IV / IO.</p>${src(GSRC)}</div>`;
 gaCards.rsi = () => { const W2 = wts();
   return `<div class="card"><h2>3. RSI</h2>${gaDraft()}
   <ol><li>Check: suction on, tipping trolley, bougie, VL, SAD, plan A–D said aloud</li><li>Preoxygenate EtO₂ &gt; 0.9 (± high-flow nasal O₂)</li><li>Cricoid 10 N awake → 30 N after LOC; release if view poor</li><li>Induction agent + relaxant, no bag-mask unless SpO₂ falling (then gentle)</li></ol>
@@ -6084,7 +6084,7 @@ const MAC_DEPTH_RANK = {"None":0, "None / on demand":0, "Minimal":1, "Titrated":
 function macProcHtml(){   // v2.249: owner-picked mock C — procedure pills, choices on a lighter → deeper ladder
   const cur = MAC_PROC.find(p => p.k === S.sedProc);
   const pills = `<div class="mppills" role="group" aria-label="Procedure">${MAC_PROC.map(p => `<button data-seg="sedProc" data-val="${p.k}" aria-pressed="${cur && cur.k === p.k}">${p.lab}</button>`).join("")}</div>`;
-  if (!cur) return pills + `<p class="sub">Pick the procedure for choices, or switch to <b>By technique</b>. No drug or dose is chosen for you.</p>`;
+  if (!cur) return pills + `<p class="sub">No drug or dose is chosen for you.</p>`;
   const opts = cur.o.map((o, i) => [o, cur.d[i]]).sort((a, b) => MAC_DEPTH_RANK[a[1]] - MAC_DEPTH_RANK[b[1]]);   // display order only: lighter first
   return pills + `${MACSRC_CHECKED || !cur.rs ? "" : `<div class="pcsst">DRAFT · sources checked claim by claim — pending your check</div>`}${MACDEPTH_CHECKED ? "" : `<div class="pcsst">DRAFT · depth labels — pending your check</div>`}<p class="mpq">${cur.q}</p>
    <div class="mplab"><span><b>${cur.lab}</b> · choices, not orders</span><span>Lighter → deeper ↓</span></div>
@@ -6154,15 +6154,14 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     <p class="sub">MOH formulary (FUKKM): 0.2–0.7 mcg/kg/h${calc ? ` (${dM(0.2,0.7)} mL/h)` : ""}, not more than 24 h — the ICU-sedation range, kept beside the tile.</p>
     ${watch("bradycardia, hypotension, hypertension while loading · obstruction / apnoea still possible")}
     ${more("mixing, sources differ, full hazards", `<p class="sedmix">4 mcg/mL = 200 mcg (2 mL) + 48 mL NS = 50 mL. Ready-to-use 4 mcg/mL: do not dilute again.</p>
-    <p class="sedcf"><b>Sources differ:</b> NPRA insert says typical 0.6, range 0.2–1 mcg/kg/h${calc ? ` (${dM(0.2,1)} mL/h)` : ""}. Above 0.7 is reference only until locally approved. v2.259: the tile now shows this NPRA procedural range; FUKKM 0.2–0.7 (≤ 24 h) is the ICU-sedation range.</p>
+    <p class="sedcf"><b>Sources differ:</b> NPRA insert says typical 0.6, range 0.2–1 mcg/kg/h${calc ? ` (${dM(0.2,1)} mL/h)` : ""}. Above 0.7 is reference only until locally approved. FUKKM 0.2–0.7 (≤ 24 h) is the ICU-sedation range.</p>
     <p class="sedhz">Not enough analgesia for painful steps. Reduce in elderly, liver or kidney impairment.</p>`)}
     ${DEXLOCAL_CHECKED ? "" : `<div class="pcsst">DRAFT · College TIVA 2013 comparison — pending your check</div>`}
     <details class="ndet txi"><summary>Local sources side by side · 4</summary><table class="txit"><thead><tr><th></th><th>This card (NPRA insert · FUKKM)</th><th>College TIVA pocket reference 2013 (§17.3d)</th></tr></thead>
      <tr><td>Load</td><td>1 mcg/kg over 10 min · 0.5 gentler (age &gt; 65, less invasive)</td><td class="in">“0.05–1.0 μg/mg × 10 minutes” — printed as μg/mg. No dose calculated from it until the unit is confirmed.</td></tr>
      <tr><td>Infusion</td><td>0.2–1 mcg/kg/h, usual 0.6 (NPRA, procedural); FUKKM 0.2–0.7 (ICU)</td><td class="in">0.2–1.0 mcg/kg/h${calc ? ` = ${dM(0.2,1)} mL/h` : ""}</td></tr>
      <tr><td>Use</td><td>Not enough analgesia for painful steps</td><td class="in">May be used as a sole agent</td></tr>
-     <tr><td>Duration</td><td>Not more than 24 h</td><td class="in">Not stated</td></tr></table>
-     <p class="sub">The tiles stay on the MOH formulary range; the College figures are a second local source, shown beside it, not merged.</p></details>
+     <tr><td>Duration</td><td>Not more than 24 h</td><td class="in">Not stated</td></tr></table></details>
    </div>
    ${D("ket")}${wLine}<h3 class="sedh">Ketamine <span class="sedsl">dissociative sedation · international guidance</span></h3>
     <p class="sedsl"><span class="mpd">Dissociative</span> not conscious sedation: airway reflexes and breathing kept, but the patient does not respond. Check the strength: 10 mg/mL or 50 mg/mL.${KETSED_CHECKED ? "" : ` <span class="pcsst">DRAFT · new technique — pending your check</span>`}</p>
@@ -6171,11 +6170,10 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
       tile(`Older patient${old ? " ← this patient" : ""}`, "IV", "10–30 mg", "", "initial dose (RCEM, IAEM) · avoid if hypertensive or coronary risk factors (ACEP)", "", true),
       tile("Analgesia only (sub-dissociative)", "IV", `${dz(0.3*w,"mg")} mg`, `= ${sig(dz(0.3*w,"mg")/10)} mL (10 mg/mL)`, "0.3 mg/kg (RCEM) · analgesia with disorientation, not dissociation"))}
     ${watch("laryngospasm (≈ 0.3%, children) · transient apnoea if given fast · emergence reactions — more in adults · vomiting late in recovery · hypertension, tachycardia · random movement")}
-    ${more("adjuncts, IM, contraindications, evidence", `<p class="sedcf"><b>Midazolam:</b> 0.03 mg/kg IV before ketamine may be considered in adults${calc ? ` (${sig(0.03*w)} mg)` : ""} (ACEP; one trial, NNT 6) — prolongs recovery (IAEM). Titrated benzodiazepine treats unpleasant reactions. Routine atropine / glycopyrrolate: not recommended (ACEP).</p>
+    ${more("adjuncts, IM, contraindications, evidence", `<p class="sedcf"><b>Midazolam:</b> 0.03 mg/kg IV before ketamine may be considered in adults${calc ? ` (${sig(0.03*w)} mg)` : ""} (ACEP) — prolongs recovery (IAEM). Titrated benzodiazepine treats unpleasant reactions. Routine atropine / glycopyrrolate: not recommended (ACEP).</p>
     <p class="sedcf"><b>IM:</b> 4–5 mg/kg${calc ? ` (${dz(4*w,"mg")}–${dz(5*w,"mg")} mg)` : ""}, repeat 2–2.5 mg/kg after 5–10 min (RCEM) — IV preferred in adults (ACEP).</p>
     <p class="sedhz"><b>Absolute:</b> known or suspected schizophrenia; age &lt; 3 months. <b>Relative:</b> known or suspected cardiovascular disease (angina, heart failure, hypertension) or older adults with coronary risk factors · procedures stimulating the posterior pharynx (e.g. endoscopy) · airway instability, tracheal surgery or stenosis · active pulmonary infection or asthma · CNS mass, abnormality or hydrocephalus · glaucoma or globe injury · porphyria, thyroid disease or thyroid medication (ACEP 2011; RCEM 2022).</p>
     <p class="sedcf"><b>Not for MRI / CT:</b> random movements degrade images (ACEP). Monitoring: SpO₂, ECG, capnography, NIBP (RCEM); same staffing as other procedural sedation (IAEM).</p>
-    <p class="sedcf"><b>Evidence:</b> network meta-analysis of 82 ED / ICU trials — fewer respiratory adverse events with ketamine than midazolam + opioid (high certainty); more neurological and GI adverse events, longer recovery than propofol (Sharif et al., BJA 2024).</p>
     <p class="sub">No Malaysian ketamine sedation protocol in hand — international sources only.</p>`)}
    </div>
    ${D("remi")}${noCalc}<h3 class="sedh">Remifentanil <span class="sedsl">50 mcg/mL · US label</span></h3>
@@ -6205,7 +6203,7 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     ${watch("All TIVA precautions and GA-standard monitoring · capnography when deep sedation or higher-dose remifentanil · processed EEG advisable for deep sedation (BIS 60–80) · supplemental O₂ always · in conscious sedation keep talking with the patient.")}
     <p class="sub"><b>Cp</b> = predicted plasma, <b>Ce</b> = predicted effect-site concentration (mcg/mL) — not interchangeable. TCI is its own mode, never a conversion from manual rates.</p>
     ${txIntl([
-      ["Propofol target", "0.5–2 mcg/mL, titrated; unresponsive by about 2 (College 2013)", "No pump rate is calculated and no target is recommended. Use your pump's model and mode; follow the manufacturer and local practice. Studies: Marsh Cp started 1.2, titrated by 0.2 mcg/mL after equilibration (BIS-guided, neuraxial) — a universal target it is not (T2). Schnider Ce50 0.94 adequate · 1.52 mcg/mL deep sedation (small spinal modelling study); another spinal study started Ce 1.5 (model to confirm) — not a starting dose or individual target (T3, T4). Eleveld: moderate–deep sedation observed around 2–3 mcg/mL in adults, nearer 2 in elderly / obese (75 patients, 2026, abstract only) — not a starting regimen; not for light sedation, other models or with opioids (T5).", "T2–T5"],
+      ["Propofol target", "0.5–2 mcg/mL, titrated; unresponsive by about 2 (College 2013)", "No pump rate is calculated and no target is recommended. Use your pump's model and mode; follow the manufacturer and local practice. Study figures are not starting targets.", "T2–T5"],
       ["Model", "Marsh and Schnider equally effective", "Some Diprifusor product information does not recommend it for procedural sedation. A target preset needs local pump / model approval first.", "T6"],
       ["Remifentanil", "TCI 0.5–2 ng/mL, steps of 0.2 (Minto, Ce)", "Mass rate per US label (Remi tab); MAC without a secured airway is not in the Malaysian Ultiva insert.", "I4, M4"],
       ["Monitoring", "GA-standard monitoring; capnography for deep / higher-dose remifentanil; BIS 60–80 for deep sedation; O₂ always", "Capnography in moderate / deep sedation (Safety tab).", "MSA 2022, ASA 2018"]])}
@@ -6215,20 +6213,15 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     ${kfPane(calc, W2.tbw)}
     <p class="kfw"><b>Ratios are ketamine : propofol, by mass.</b> Papers sometimes write them reversed — check which drug comes first (1:4 = 4:1 propofol : ketamine). Mass, never volume.</p>
     <div class="kfcomp">${KFCOMP_CHECKED ? "" : `<span class="kfdr">DRAFT</span> `}<b>Compatibility:</b> stable 6 h at 1:5 and 1:6.7 (Izgi 2018); 3 h at 1:1 (Donnelly 2008); no data for 1:10. Stability ≠ sterility.</div>
-    ${more("compatibility: details", `<p class="sub">Izgi 2018: propofol 1% / 2% + ketamine at 5:1 and 6.7:1 propofol : ketamine (= 1:5, 1:6.7) stayed homogeneous and stable for 6 h in polypropylene syringes at room temperature (paediatric anaesthesia study). Donnelly 2008: ketamine 10 mg/mL + propofol 10 mg/mL at 50:50 and 30:70 stayed physically compatible for 3 h, each drug ≥ 97% of its starting concentration. No study found for 1:10. Chemical stability is not microbiological safety — brand, aseptic preparation and pharmacy policy still apply.</p>`)}
     ${more("evidence &amp; ratio choice", `${kfSub("Which ratio — ketamine share of the mix")}${[["1:10",9,1,"Adult MAC trials (Mortero, Badrinath)"],["1:5",17,1,"Adult MAC trial (Badrinath) · stability data 6 h"],["1:4",20,0,"ED trial (K1)"],["1:2",33,0,"Small ED trial (via K6)"],["1:1",50,0,"ED deep-sedation evidence (K1, K2)"]].map(([r, pc, m, t]) =>
       `<div class="kfl${m ? " main" : ""}"><span class="r">${r}</span><span class="b"><span class="bar" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="t">${pc}% ketamine · ${t}</span></span></div>`).join("")}
     <div class="kfkey" aria-hidden="true"><span class="k">ketamine</span><span class="p">propofol</span></div>
-    ${kfSub("Ketofol by TCI")}<p class="sub">No adult study of ketofol by propofol TCI pump for MAC or procedural sedation found (Dec 2026), and no adult targets. UKM 2025 narrative review: ketofol given through standard propofol TCI models (Paedfusor, Kataria, Schnider, Eleveld); ratios 1:3 for bolus, 1:4 for infusion; no validated dual-drug model exists. Its clinical data is a Malaysian case series of 12 children, upper-limb surgery (Khadaied 2024 abstract) — do not use its targets in adults. Bhaire 2019: ketofol 1:5 vs propofol in GA for aneurysm clipping (TCI not confirmed). POKER 2016 (K2): 573 adults, ED deep sedation, 1:1 boluses — respiratory events 3% vs 5% with propofol (no difference); hypotension 1% vs 8%; more emergence delirium with ketofol.</p>
-    ${kfSub("Studied in adult MAC")}<table class="sedtb sedtci kfst"><tr class="dth"><th>Study</th><th>Mix</th><th>What happened</th></tr>
-     <tr><td><b>Mortero 2001</b> · MAC</td><td>1:10 · ketamine 0.98 + propofol 9.8 mg/mL; midazolam 1–3 mg, 1–3 mL bolus</td><td>Mean ketamine 0.2 ± 0.1, propofol 2.0 ± 0.8 mg/kg/h. Adequate sedation and ventilation vs propofol alone; earlier recovery of cognition; longer pain relief</td></tr>
-     <tr><td><b>Badrinath 2000</b> · breast biopsy under LA, 100 women</td><td>1:10 – 1:5 · propofol 9.4 + ketamine 0.94–1.88 mg/mL; midazolam 2 mg IV first</td><td>Less rescue opioid as ketamine rose. Highest mix (ketamine 2.83 mg/mL, ≈ 1:3.3): more PONV, psychomimetic effects, longer discharge. Rates not in the abstract</td></tr></table>
-    <p class="sub">Research regimens, not presets. More ketamine is not necessarily better.</p>
+    ${kfSub("Ketofol by TCI")}<p class="sub">No adult ketofol-by-TCI study or targets found (Dec 2026); no validated dual-drug model. Paediatric targets (Khadaied 2024) are not for adults.</p>
     ${kfSub("ED deep sedation &amp; hazards")}<p class="sedmix">Studied <b>ketamine : propofol</b> mass ratios 1:1 and 1:4; 1:2 also described.</p>
-    <p class="sub">Evidence is mostly deep ED sedation: no fewer airway / breathing interventions than propofol alone (K1, K2); a review suggests benefit in some settings (K3); regional-anaesthesia infusion report is 4 cases (K4). No protection from apnoea or hypotension. 2023 dental review (K6): 1:1 caused less breathing depression than 1:2 / 1:3 in small studies; concludes ketofol is a promising alternative.</p>
+    <p class="sub">Evidence is mostly deep ED sedation (K1–K6). No protection from apnoea or hypotension.</p>
     <p class="sedhz">Ketamine adds analgesia and dissociation; tachycardia, hypertension, secretions, emergence reactions, vomiting, laryngospasm. Propofol adds breathing and circulation depression.</p>`)}
    </div>
-   ${D("cmp")}<p class="sub" style="margin-top:0">Adult, anaesthetist-led, usually spontaneous breathing. MAC is a service, not a depth — from no sedation to GA.</p>
+   ${D("cmp")}
     <h3 class="sedh">Which technique <span class="sedsl">role · limit · recovery</span></h3>
     <div class="sedcmp">${[["Propofol (MCI / TCI)","prop","Titrated hypnosis","No analgesia; apnoea / hypotension","Often rapid after short use"],
      ["Dexmedetomidine","dex","Cooperative sedation","Bradycardia / hypotension; slower onset","Variable, may be slower"],
@@ -6248,15 +6241,15 @@ gaCards.sedation = () => {   // v2.211: owner-picked mock B — one chip row, an
     <div class="row"><span>Lockout</span><b class="big">60 s</b></div>
     <div class="row"><span>Background</span><b class="big">None</b></div>
     <div class="row"><span>Syringe</span><span>propofol 1% 20 mL + lignocaine 2% 1 mL = 9.5 mg/mL</span></div></div>
-    <p class="sub">0.3 mg/kg × actual weight${okP ? ` ${sig(W2.tbw)} kg` : ""} (handwritten amendment in the local protocol) · only the patient presses · mL at 9.5 mg/mL (200 mg in 21 mL), to 0.1 mL · max bolus, cumulative max and bolus delivery rate: not specified — set locally.</p>
+    <p class="sub">0.3 mg/kg × actual weight${okP ? ` ${sig(W2.tbw)} kg` : ""} · only the patient presses · mL at 9.5 mg/mL (200 mg in 21 mL), to 0.1 mL · max bolus, cumulative max and bolus delivery rate: not specified — set locally.</p>
     ${watch("Propofol gives no analgesia — dental LA is needed. Stop sedation <b>and</b> dental work if responsiveness is lost, breathing is inadequate, the airway obstructs or circulation is unstable.")}
-    ${more("Patient selection", `<p class="sub"><b>Local protocol:</b> young ASA I (17 y and over, owner 5 Dec 2026) · elective · fasted · consented · anxious, or failed treatment under LA before · able to obey commands.</p><p class="sub"><b>MOH dental 2023:</b> 16 y and above · ASA I or stable ASA II, BMI more than 18 or less than 30 · ASA III and above: refer to anaesthetist · treatment needing more than 1 h per visit not recommended under sedation.</p>`)}
+    ${more("Patient selection", `<p class="sub"><b>Local protocol:</b> young ASA I (17 y and over) · elective · fasted · consented · anxious, or failed treatment under LA before · able to obey commands.</p><p class="sub"><b>MOH dental 2023:</b> 16 y and above · ASA I or stable ASA II, BMI more than 18 or less than 30 · ASA III and above: refer to anaesthetist · treatment needing more than 1 h per visit not recommended under sedation.</p>`)}
     ${more("Before starting", `<p class="sub"><b>Local protocol:</b> standard monitoring working · atropine and adrenaline · resuscitation trolley · intubation equipment working · IV line 22G or larger · IV drip · PCA pump · 50 mL syringe with unidirectional valve tubing · patient's weight.</p><p class="sub"><b>MOH dental 2023:</b> written consent for sedation and for the dental procedure separately · responsible adult escort · bladder emptied · fasting at least 4 h (written for IV midazolam). <b>ASA:</b> clear fluids 2 h, light meal 6 h. Local protocol: "fasted".</p>`)}
     ${more("Monitoring and depth", `<p class="sub"><b>Target:</b> minimal to moderate sedation — purposeful response to voice or light touch; airway needs no help; breathing adequate.</p><ul class="sedls"><li><b>ASA 2018:</b> response to voice, or a thumbs up when talking is not possible (dental), about every 5 min · continual capnography · continuous SpO₂ · BP and HR about every 5 min · ECG in significant heart disease or expected arrhythmia · supplemental O₂ unless contraindicated · propofol: care as for GA.</li><li><b>MOH dental 2023:</b> SpO₂ throughout · BP, HR and RR every 15 min · expected RR 12–20, HR 40–130, SpO₂ at least 93% · O₂ 3 L/min by nasal prongs if SpO₂ below 95% · sedationist and operator are different people.</li></ul>
       <table><tr><th>MOH sedation score</th><th></th></tr><tr><td>0 None</td><td>awake and alert</td></tr><tr><td>1 Mild</td><td>occasionally drowsy, easy to rouse, stays awake once woken</td></tr><tr><td>2 Moderate</td><td>constantly drowsy, easy to rouse, cannot stay awake</td></tr><tr><td>3 Severe</td><td>somnolent, difficult to rouse, severe respiratory depression</td></tr><tr><td>S</td><td>asleep</td></tr></table>`)}
     ${more("Stop and escalate", `<ul class="sedls"><li><b>MOH dental 2023:</b> if the patient does not respond to voice or stimulation, or breathing or protective reflexes are lost, stop dental treatment and the whole team attends to consciousness and breathing.</li><li><b>MOH, IV midazolam:</b> abandon if SpO₂ below 93% despite O₂, BP persistently more than 20% below baseline, or allergic reaction.</li><li><b>ASA:</b> hypoxaemia or apnoea — stimulate to breathe, give O₂, ventilate with bag-mask if needed.</li><li>Crises (airway, anaphylaxis, cardiac arrest, LA toxicity): red box below.</li></ul>`)}
     ${more("Recovery and discharge", `<p class="sub"><b>MOH dental 2023:</b> oriented to time, place and person · walks unaided without stumbling · BP, HR and SpO₂ back to the pre-procedure range · pain score below 4 · no active bleeding · cannula out · discharge only to a responsible adult. Advise: rest at home with an adult; no driving, machinery, signing important documents or alcohol; come to the Emergency Department for bleeding or severe pain.</p><p class="sub"><b>ASA 2018:</b> monitor until near baseline consciousness and no longer at risk of cardiorespiratory depression · SpO₂ until no longer at risk of hypoxaemia · ventilation and circulation every 5–15 min · written instructions and an emergency number.</p>`)}
-    ${more("Evidence for this regimen", `<p class="sub"><b>Yeom 2017 (PLoS ONE):</b> healthy volunteers (ASA 1–2, mean age about 27) used propofol PCS 0.3 mg/kg per press at 1500 mL/h with a 1-min lockout, during dental scaling, with an anaesthetist, capnography, ECG, NIBP, SpO₂ and BIS. Repeated loss of consciousness was the study's design (about 2–2.5 times per subject). A physiology study — not proof of clinical safety.</p><p class="sub"><b>ASA 2018</b> excludes patient-controlled sedation from its scope; its moderate-sedation advice is used here as general safety guidance. <b>MOH dental 2023</b> covers midazolam and nitrous oxide, not propofol PCS.</p>`)}`; })()}
+`; })()}
    </div>
    ${D("safety")}<h3 class="sedh">Sedation depth <span class="sedsl">response · airway · breathing</span></h3>
     <div class="sedgz" role="img" aria-label="Sedation depth from minimal to general anaesthesia"><i class="z-ok">Minimal</i><i class="z-ok">Moderate</i><i class="z-mid">Deep</i><i class="z-hi">GA</i></div>
@@ -8740,6 +8733,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.296","Induction cards trimmed. Sedation – MAC: study narratives and their figures cut (ketamine meta-analysis, propofol-TCI study targets, ketofol study table and TCI review, compatibility details, dental PCS evidence, version and owner notes); every dose, rate, protocol criterion and source tag kept. Tube kit, Induction drugs: shorter notes."],
   ["2.295","Intra-op cards trimmed — fewer words, same numbers and safety warnings. Cut: teaching and background (e.g. Fluid \"Assess\" fold, ventilation-mode descriptions, \"start low and titrate\"), caveats said twice (Ventilation limits fold merged into its warning; TIVA pump-stopped line merged into the red box), app how-to lines (Apfel \"Select all…\") and wordy phrasing (ABG intro, DLT notes, fluid challenge, saline, antibiotics, vasopressors, blood management)."],
   ["2.294","Blood management: \"Blood loss so far\" now sits right under the Hb boxes, always open; Measured and Trauma are small folds under it. Once anything is counted, the card title shows the total (amber when the top of the range reaches allowable loss, red when the bottom does). New Quick tile choice: Blood loss tally. Fewer words on the tally (shorter labels; the estimate caveat stays on the Allowable loss tile). Same numbers."],
   ["2.293","Blood management: \"Blood loss so far\" — tap a picture for each swab, pad or spill (MOH PBM 2024 visual guide), add suction and weighed swabs, and closed fractures; the total (kept as a range) shows on a bar against this patient's allowable loss and on the Allowable loss tile. (checked)"],
