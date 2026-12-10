@@ -680,6 +680,7 @@ tr.over td{background:var(--danger-bg)}
 .quick .lcd .qans small{color:var(--mon-muted);text-shadow:none;font-size:0.6875rem;margin-top:4px;white-space:normal;letter-spacing:0}
 .quick .lcd .qin{color:var(--mon-muted);font-size:0.6875rem;margin-top:auto;padding-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .quick .lcd.smp .qans{opacity:.5;text-shadow:none}
+.quick .qans .qnar{font-size:.9em}.quick .qans .bmq2{display:inline-flex;gap:.5em;align-items:baseline}.quick .qans .bmq2 i{font-family:var(--font-sans);font-size:var(--fs-xs);font-weight:600;font-style:normal;margin-left:.15em;opacity:.85}
 .quick .lcd .stag{font-size:0.625rem;padding:0 4px;margin:0;background:rgba(250,204,21,.14);border-color:rgba(250,204,21,.4);color:#facc15;line-height:1.5}
 @media (prefers-contrast: more),(prefers-reduced-motion: reduce){.quick .lcd .qans{text-shadow:none}}
 .stag{font-size:0.6875rem;padding:0 4px;border-radius:5px;line-height:1.45}
@@ -1391,7 +1392,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.300.0";
+const APP_VERSION = "2.301.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1799,7 +1800,34 @@ const QT = (() => {
   fast:{lab:"Fasting", ic:"values", cls:"t-premed", kind:"any", txt:true, keys:[], inp:()=>"adult", open:["5. Fasting","premed","prepare"],
     ans:()=>sm(FAST_ADULT.map(r => r[1]).join(" · "), "h · " + FAST_ADULT.map(r => r[0].split(/[ ,/]/)[0].toLowerCase()).join(" · "))},
   opc:{lab:"Opioid conversion", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["7. Opioid conversion","ga","post"],
-    ans:()=>{ const m = ocResult().match(/Oral morphine equivalent<\/div><div class="big">([^<]+) mg\/day/); return m ? sm(m[1],"mg/day oral morphine equivalent") : sm("Convert","tap to add current opioids"); }}};
+    ans:()=>{ const m = ocResult().match(/Oral morphine equivalent<\/div><div class="big">([^<]+) mg\/day/); return m ? sm(m[1],"mg/day oral morphine equivalent") : sm("Convert","tap to add current opioids"); }},
+  /* v2.301 (owner, 11 Dec 2026): score and rescue tiles. Each shows only what its card shows; no score (and no colour) until the card's score is complete;
+     amber / red only when the card's own result box is amber / red. Not added to anyone's Home — picker only. tests/quick-more.test.js */
+  brom:{lab:"Bromage", ic:"spinal", cls:"t-regional", kind:"any", txt:true, keys:[], inp:()=>"motor block", open:["8. Bromage score","regional","neuraxial"],
+    leg:()=>S.bmL == null || S.bmL === "" ? "L" : S.bmR == null || S.bmR === "" ? "R" : "L",
+    ans:()=>{ const v = x => x == null || x === "" ? "–" : x; return S.bmL == null && S.bmR == null ? sm("Score","tap to score each leg") : sm(`<span class="bmq2"><span>${v(S.bmL)}<i>L</i></span><span>${v(S.bmR)}<i>R</i></span></span>`, S.bmT ? `at ${S.bmT}` : "Bromage"); }},   // owner chose B (two-leg split), 11 Dec 2026
+  sbq:{lab:"STOP-BANG", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"OSA screen", open:["6. OSA screen (STOP-BANG)","premed","assess"],
+    lvl:()=>{ const n = sbScore(); return !(sbDone() || n >= 5) ? "" : n <= 2 ? "" : n <= 4 ? "warn" : "danger"; },
+    ans:()=>{ const n = sbScore(); if (sbDone() || n >= 5) return sm(`${n} / 8`, `${n<=2?"low":n<=4?"intermediate":"high"} OSA risk`); const a = SB_MAN.filter(([k])=>scv("sb",k)!=null).length; return a ? sm(`${a} of ${SB_MAN.length}`, "answered · no risk yet") : sm("Score","tap to screen"); }},
+  rcq:{lab:"RCRI", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"cardiac risk", open:["4. Cardiac risk (RCRI)","premed","assess"],
+    lvl:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); return (rcriDone() || n >= 3) && n >= 2 ? "warn" : ""; },
+    ans:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); if (rcriDone() || n >= 3) return sm(String(n), `points · ≈ ${RCRI_RISK[Math.min(n,3)][0]} 30-day risk`); const a = RCRI.filter(([k])=>scv("rcri",k)!=null).length; return a ? sm(`${a} of ${RCRI.length}`, "answered · no risk yet") : sm("Score","tap to assess"); }},
+  ald:{lab:"Aldrete", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>"leave recovery", open:["4. Discharge from recovery","ga","post"],
+    lvl:()=>{ const st = S.sc.ald || {}; if (!ALDRETE.every(([k]) => st[k] !== undefined)) return ""; const t = ALDRETE.reduce((a,[k]) => a + st[k], 0); return t >= 9 && !ALDRETE.some(([k]) => st[k] === 0) ? "" : "danger"; },
+    ans:()=>{ const st = S.sc.ald || {}, a = ALDRETE.filter(([k]) => st[k] !== undefined).length; if (!a) return sm("Score","tap to score");
+      if (a < ALDRETE.length) return sm(`${a} of ${ALDRETE.length}`, "answered"); const t = ALDRETE.reduce((x,[k]) => x + st[k], 0), ok = t >= 9 && !ALDRETE.some(([k]) => st[k] === 0);
+      return sm(`${t} / 10${ok ? " ✓" : ""}`, ok ? "ready to leave recovery" : "not yet — needs ≥ 9, no zero"); }},
+  flq:{lab:"Paeds pain (FLACC)", ic:"paeds", cls:"t-paeds", kind:"paeds", txt:true, keys:[], inp:()=>"1 month – 4 y · non-verbal", open:["3. Pain scores","paeds","post"],
+    lvl:()=>{ if (!doneOf("flacc",FLACC)) return ""; const t = sumOf("flacc",FLACC); return t >= 7 ? "danger" : t >= 4 ? "warn" : ""; },
+    ans:()=>{ const st = S.sc.flacc || {}, a = FLACC.filter(([k]) => st[k] !== undefined).length; if (!a) return sm("Score","tap to score");
+      if (a < FLACC.length) return sm(`${a} of ${FLACC.length}`, "answered"); const t = sumOf("flacc",FLACC); return sm(`${t} / 10`, t===0 ? "no pain" : t<=3 ? "mild" : t<=6 ? "moderate · > 3 needs action" : "severe · > 3 needs action"); }},
+  nalx:{lab:"Naloxone", ic:"emerg", cls:"t-emerg", kind:"adult", txt:true, keys:[], inp:()=>"adult", open:["3. Analgesia ladder & PCA","ga","post"],
+    ans:()=>sm("100–200","mcg IV · for respiratory depression")},
+  pnalx:{lab:"Paeds naloxone", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:Pk, inp:pAge, open:["4. Analgesia by age","paeds","post"],
+    ans:()=>sm(qRowDose(pCards.pdrug(), "Naloxone").replace(/ mg$/, ""),"mg IV · 0.01 mg/kg, max 0.4")},
+  plar:{lab:"Paeds laryngo\u00adspasm", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:Pk, inp:pAge, open:["2. Laryngospasm & extubation","paeds","post"], anchor:"lspasm",
+    ans:()=>{ const r = (n, per) => qRowDose(DR(n, per, "mg", null, null, "IV"), n).replace(/ mg$/, "");   // same rows as the card (lsBody)
+      return sm(`<span class="qnar">${r("Propofol",[1,2])}</span>`,`mg propofol · sux ${r("Suxamethonium",[0.1,0.5])} mg IV (IM ${qRowDose(paedIMAirway("suxamethonium"), "Suxamethonium (no IV access)")}) + atropine`); }}};
 })();
 /* mini mannequin for the Block finder tile: flat picture, the chosen region in its body-map colour (patient's right on the viewer's left) */
 function bfMini(sel){
@@ -1826,14 +1854,16 @@ function bfMini(sel){
 function custBubble(){ if (store.get("hintCust", false)) return ""; const today = new Date().toDateString(), days = store.get("hintDays", []);
   const d = Array.isArray(days) ? days : []; if (!d.includes(today)){ if (d.length >= 3){ store.set("hintCust", true); return ""; } d.push(today); store.set("hintDays", d); }
   return `<button class="cbub" data-go="settings">Customise tiles &amp; look</button>`; }
+/* v2.301: a tile reads the dose its card shows (same rounding and cap), so no second copy of the maximum */
+const qRowDose = (html, name) => { const i = html.indexOf(`<span class="dn">${name}</span>`), m = i < 0 ? null : html.slice(i).match(/<span class="nw">([^<]+)<\/span>/); return m ? m[1] : "—"; };
 function quickIds(){ const out = [...new Set(qSaved())]; for (const d of QDEF){ if (out.length>=3) break; if (!out.includes(d)) out.push(d); } for (const d of Object.keys(QT)){ if (out.length>=3) break; if (!out.includes(d)) out.push(d); } return out; }
 function quickTile(id){
   const t = QT[id], ac = activeCase(), child = ac && ac.y < 16, male = ac && ac.sex === "M";
   const na = why => `—<small>${why}</small>`;
   const blocked = t.kind==="any" ? null : t.kind==="obs" ? (child ? "not for a child case" : male ? "male case" : null) : t.kind==="adult" ? (child ? "child case — see Paeds" : null) : (ac && !child ? "adult case" : null);
   const smp = t.keys.some(isSample), need = {height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height"};
-  const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"${t.anchor ? ` data-anchor="${t.anchor}"` : ""}`;
-  const qc = qColOf(t);
+  const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"${t.anchor ? ` data-anchor="${t.anchor}"` : ""}${t.leg ? ` data-bmleg="${t.leg()}"` : ""}`;
+  const lv = !blocked && !smp && t.lvl ? t.lvl() : "", qc = lv === "danger" ? "#ff9b93" : lv === "warn" ? "#fbbf24" : qColOf(t);   // v2.301: amber / red only when the card's result box is
   return `<button class="qbtn lcd ${t.cls}${smp?" smp":""}${t.txt?" qtxt":""}" ${go}${qc ? ` style="--lcd:${qc}"` : ""}><span class="qlab"><span class="qi qmini">${svg(t.ic)}</span>${t.lab}</span><span class="qans">${blocked?na(blocked):smp?`—<small>enter ${[...new Set(t.keys.filter(isSample).map(k=>need[k]||k))].join(" & ")}</small>`:t.ans()}</span><span class="qin">${t.inp()}${smp?' <span class="stag">sample</span>':""}</span></button>`;
 }
 /* v2.290 (owner chose mock B, 9 Dec 2026): a colour per Quick tile. "By section" is the default; a tile's own colour beats Customise › monitor colour;
@@ -1850,8 +1880,8 @@ function quickPicker(){ const sel = qSaved();
           return `<button class="qpv lcd ${q.cls}${id === cur ? " sel" : ""}" data-qcolsel="${id}" aria-pressed="${id === cur}"${c ? ` style="--lcd:${c}"` : ""}><span>${q.lab}</span></button>`; }).join("")}</div>
         <p class="sub" style="margin:var(--s2) 0 0">${esc(t.lab)} colour</p>
         ${emg ? `<p class="sub">Emergency tiles stay red, so they always read as emergencies.</p>` : `<div class="qcols" role="group" aria-label="${esc(t.lab)} colour">${QCOLS.map(([k, l, c]) => `<button class="qcol${k === now ? " on" : ""}" data-qcol="${k}" aria-pressed="${k === now}" aria-label="${l}" title="${l}"><span style="background:${c || "conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#60a5fa,#f472b6)"}"></span></button>`).join("")}</div>`}`; })() : ""}
-    ${(() => { const SHORT = ["cons","psum","prp","prt","abg","fast","opc"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ({"t-ga":"Adult","t-premed":"Shortcuts","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
-      return ["Emergency","Adult","Obstetric","Regional","Paeds","Transplant","Shortcuts","Other"].map(g => { const items = Object.entries(QT).filter(([id, t]) => grp(id, t) === g); if (!items.length) return "";
+    ${(() => { const SHORT = ["cons","psum","prp","prt","abg","fast","opc"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ["ald","flq"].includes(id) ? "Recovery" : ({"t-ga":"Adult","t-premed":"Pre-op","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
+      return ["Emergency","Adult","Pre-op","Recovery","Obstetric","Regional","Paeds","Transplant","Shortcuts","Other"].map(g => { const items = Object.entries(QT).filter(([id, t]) => grp(id, t) === g); if (!items.length) return "";
         return `<h3>${g}</h3><div class="txck">${items.map(([id,t]) => { const n = sel.indexOf(id); return `<button class="txci ${n>=0?"on":""}" data-qpick="${id}" aria-pressed="${n>=0}"><span class="box">${n>=0?n+1:""}</span><span>${t.lab}</span></button>`; }).join("")}</div>`; }).join(""); })()}
     ${S.qmsg?`<div class="warn">${S.qmsg}</div>`:""}
     <button class="linkbtn" data-qreset="1">Reset tiles to default</button>`; }
@@ -3080,7 +3110,7 @@ pCards.procs = () => {
   return `<div class="card"><h2>Laryngospasm</h2>${(()=>{const i=lsBody.indexOf("<ul>");return i<0?lsBody:`<div class="em-custom">${emPanel("Drug doses and prevention",lsBody.slice(0,i))}${emPanel("Airway manoeuvres",lsBody.slice(i))}</div>`;})()}${psrc()}</div>
   <div class="card"><h2>Laryngospasm & extubation</h2><h3>Deep extubation (MAC 1)</h3><div class="danger"><b>DO NOT TRY IF NOT FAMILIAR</b></div>
   <ul><li>Choose the correct patient</li><li>Rule out airway / aspiration risk / difficult mask ventilation</li><li>Consider lateral position</li></ul>
-  <h3>Laryngospasm: prevent &amp; treat</h3>${lsBody}${psrc()}</div>
+  <h3 data-anchor="lspasm">Laryngospasm: prevent &amp; treat</h3>${lsBody}${psrc()}</div>
   <div class="card" data-sectabs><h2>Double-lumen CVC</h2>
   ${step("pHt","Height","cm",30,190,1)}<p>Length = height/10 − 1 = <b>${sig(len)} cm</b> · Arrow sizes 5, 8, 13 cm</p>
   <table><tr><td>4 Fr</td><td>5, 13 cm</td><td>&lt; 1 y, &lt; 10 kg</td></tr><tr><td>5 Fr</td><td>5, 8, 13 cm</td><td>&gt; 1 y, &gt; 10 kg</td></tr></table>
@@ -8453,7 +8483,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8731,6 +8761,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.301","New Quick tiles (add them in Customise › Quick tiles; nobody's Home changes): Bromage (left and right legs with the time scored; opens on the leg not yet scored), STOP-BANG, RCRI, Aldrete, Paeds pain (FLACC), Naloxone, Paeds naloxone and Paeds laryngospasm (opens at prevent & treat). Score tiles show no score until the card's score is complete; amber or red only when the card's result is. New picker headings: Pre-op and Recovery."],
   ["2.300","Paediatric cards trimmed — same numbers and warnings. Cut: \"use + add and the LA dose calculator (Blocks › card 1)\" from the LA-max line on every block card, \"a cold neonate becomes apnoeic and acidotic\" in Keeping warm, and \"tap each row\" in the FLACC heading. The rest of Paediatric was already clipped — unchanged."],
   ["2.299","Regional cards trimmed — same numbers and warnings. Cut: app how-to (LA calculators, adult and paeds, \"Use the form above…\", Dermatomes \"Tap the body to pick a level\"), the lignocaine-then-ropivacaine example, the ASRA low/high-dose terminology note, and the Bromage 1965 study background (timing, T9/S5, IV–I labels); the MOH vs Bromage numbering note shortened. Block cards were already lean — unchanged."],
   ["2.298","Pre-op cards trimmed — same numbers and warnings. Cut: app how-to lines (Airway \"Tick what you find…\", Echo \"Ticked findings open here\", Which tests \"Choose the ASA grade…\" and calculator instructions), explanations (DASI vs stairs, \"longer diastole = more regurgitation\", \"13 avoids under-treating women\", \"Whether to delay depends…\", NICE vs CoA age note, \"The tier is advice\"), the \"As already on this card\" label. Shortened: OSA monitoring line, anticoagulant intro, Fasting 2008 note."],
@@ -10427,6 +10458,7 @@ document.addEventListener("click", e => {
     if (location.hash==="#g-"+gid) render(); else location.hash = "#g-"+gid; window.scrollTo(0,0); return; }
   if (d.ret){ const r = S.ret; S.ret = null; if (!r) return; const og = GROUPS.find(x=>x.id===r.g); if (og && og.tabs && r.tab) S[og.tabKey] = r.tab; S.srch = false; S.open = r.open; S.scrollTo = !!r.open;
     if (location.hash === "#g-"+r.g) render(); else location.hash = "#g-"+r.g; return; }
+  if (d.bmleg) S.bmLeg = d.bmleg;   // v2.301: Bromage tile opens on the leg not yet scored
   if (d.open || d.id){ let open = d.open, gid = d.g, tab = d.tab;
     { const from = b.closest("details.acc"), cg = (location.hash || "").replace("#g-", ""), cog = GROUPS.find(x=>x.id===cg);   // link inside a card → remember it, so Back returns there
       S.ret = from && cog ? {g: cg, tab: cog.tabs ? S[cog.tabKey] : null, open: from.dataset.t} : null; }
@@ -10486,6 +10518,7 @@ document.addEventListener("click", e => {
   if (d.seg && GROUPS.some(x=>x.tabKey===d.seg) && S[d.seg] !== d.val){ const og = GROUPS.find(x=>x.tabKey===d.seg), ids = og.tabs.map(t=>t.id), dir = ids.indexOf(d.val) > ids.indexOf(S[d.seg]) ? "tab-l" : "tab-r"; S.ptEditing = false; S.touched[d.seg]=true; S[d.seg] = d.val; transition(og.id==="emerg" ? "fast" : dir, () => render()); return; }
   if (d.seg === "sedWt") S.sedWtOpen = "";   // v2.211: picking a dose weight closes the weight pills
   if (d.seg==="cKind"){ S.cKind = d.val; const D = CASE_KIND[d.val]; Object.keys(D).forEach(k => { const r = (CASE_RANGE[d.val] || {})[k]; if (!S.touched[k] || (r && (+S[k] < r[0] || +S[k] > r[1]))) S[k] = D[k]; }); render(); return; }   // v2.244: untouched numbers, or ones outside the new range, reset
+  if (d.seg === "bmL" || d.seg === "bmR") S.bmT = bromNow();   // v2.301: time shown on the Bromage tile
   if (d.seg){ if (GROUPS.some(x=>x.tabKey===d.seg)) S.ptEditing = false; else if (d.seg==='sex') S.ptEditing = true; S.touched[d.seg]=true; S[d.seg] = d.val; render(); return; }
   if (d.step){ S.ptEditing = true; S.touched[d.step]=true; if (d.step==="pw") S.pwEst = false; const k=d.step, st=parseFloat(d.d); let v=parseFloat(S[k])||0; v=clamp(Math.round((v+st)*10)/10, +d.min, +d.max); if (v !== S[k]) HAPTIC(); S[k]=v; render(); return; }
   if (d.tick!==undefined){ const t=vTicks(); t[d.tick]=b.checked; store.set("ticks",t); render(); return; }
