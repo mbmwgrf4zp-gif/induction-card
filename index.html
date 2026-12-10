@@ -1391,7 +1391,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.297.0";
+const APP_VERSION = "2.298.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4000,7 +4000,7 @@ gaCards.fasting = () => `<div class="card"><h2>5. Fasting</h2>${gaDraft()}
    <li><b>Oral premedication:</b> 1–2 h before, with up to 150 mL of water</li>
    <li><b>Emergencies:</b> semi-emergency — follow the above where possible; if surgery can't wait, consider regional anaesthesia where feasible; trauma and labour delay gastric emptying — be careful even if "fasted"; gastric outlet or bowel obstruction — extreme care however long the fast</li>
    <li><b>Acid aspiration prophylaxis:</b> routine in pregnant patients and with oesophageal reflux, not otherwise; PPI when reflux risk is raised; sodium citrate 0.3 M 30 mL by mouth on arrival in theatre for caesarean section</li></ul>
-   <p class="sub">Older 2008 items not carried into this card: the ranitidine regimen (historical) and the children's times (clear 2 h, breast milk 4 h, formula and solids 6 h) — children: see Paeds fasting.</p></details>
+   <p class="sub">Not carried over: ranitidine regimen (historical). Children (2008: clear 2 h, breast milk 4 h, formula and solids 6 h): see Paeds fasting.</p></details>
   <h3>GLP-1 agonists (semaglutide, liraglutide…)</h3>${updNote("2024 multisociety GLP-1 guidance","AGA (gastro.org) + EMJ / News-Medical coverage of the guidance")}
   <ul><li><b>Most patients continue</b> the drug as prescribed; assess individual risk</li>
   <li><b>Higher risk</b> (dose-escalation phase, higher doses, GI symptoms, other causes of slow gastric emptying): <b>clear-liquid diet for 24 h</b> before; adjust the anaesthetic plan (e.g. RSI, gastric ultrasound); holding the drug may be considered, weighed against glycaemic risk; rarely, delay</li>
@@ -4043,11 +4043,11 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
   <tr><th>Stroke / TIA</th><td>Defer elective surgery <b>≥ 3 months</b></td></tr>
   <tr><th>Active cardiac condition</th><td>Unstable angina, decompensated or new heart failure, significant arrhythmia, symptomatic severe valve disease: postpone, cardiology</td></tr>
   <tr><th>Chest infection / URTI</th><td>Fever, productive cough or chest signs: postpone about <b>2–4 weeks</b>. Mild coryza only: usually proceed</td></tr></table>
-  <h3>Correct or optimise first</h3><p class="sub" style="margin-top:0">Whether to delay depends on how far off the value is, the cause, and how urgent the surgery is.</p>
+  <h3>Correct or optimise first</h3>
   <table>  <tr><th>HbA1c</th><td><b>≥ 69 mmol/mol (8.5%)</b>: refer to optimise first</td></tr>
   <tr><th>Potassium</th><td>&lt; 3.0 or &gt; 5.5 mmol/L: correct first <span class="sub">(common practice)</span></td></tr>
   <tr><th>Sodium</th><td>&lt; 130 or &gt; 150 mmol/L: investigate before major surgery <span class="sub">(common practice)</span></td></tr>
-  <tr><th>Anaemia</th><td>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery with expected blood loss &gt; 500 mL: investigate and treat <span class="sub">(WHO definition uses &lt; 12 g/dL for women; 13 avoids under-treating women)</span><div class="medadd sub"><b>MOH PBM 2024:</b> postpone non-urgent elective surgery at least 4 weeks to investigate and treat; ferritin &lt; 100 µg/L with large expected loss → iron; cancer surgery: individualise the timing</div>
+  <tr><th>Anaemia</th><td>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery with expected blood loss &gt; 500 mL: investigate and treat <span class="sub">(WHO: &lt; 12 g/dL in women)</span><div class="medadd sub"><b>MOH PBM 2024:</b> postpone non-urgent elective surgery at least 4 weeks to investigate and treat; ferritin &lt; 100 µg/L with large expected loss → iron; cancer surgery: individualise the timing</div>
   <details class="ndet medadd"><summary>IV iron dose (Ganzoni)<span data-iron-summary>${ironSummary()}</span></summary><div class="fbgrid">${numIn("gz", "now", "Hb now", "g/dL")}${numIn("gz", "tgt", "Target Hb", "g/dL")}</div><div id="gzres">${gzText()}</div></details></td></tr>
   <tr><th>Platelets · INR</th><td>Platelets &lt; 50 ×10⁹/L or INR &gt; 1.5 for major surgery: correct / discuss. Neuraxial: Regional › Anticoagulant timing</td></tr></table>
   <details class="ndet"><summary>Anaemia: Malaysia and international side by side</summary>${ANMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian anaemia column (MOH PBM 2024) not yet checked.</div>`}
@@ -4055,7 +4055,7 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
     <li>Major surgery (expected loss &gt; 500 mL): FBC, serum ferritin and group, screen &amp; hold for all</li><li>Evaluate as early as possible; schedule surgery to allow optimisation</li>
     <li>Non-urgent elective: postpone <b>≥ 4 weeks</b> to investigate and treat <small>(2–4 weeks usually needed)</small></li><li>Cancer: individualise the timing</li>
     <li>Ferritin <b>&lt; 100 µg/L</b> with substantial expected loss → pre-op iron</li><li>ESA only together with iron <small>(anaemia of chronic disease)</small></li></ul></div>
-    <div class="tcol"><h3>International · consensus 2017 / WHO</h3><p class="sub">As already on this card</p><ul><li>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery &gt; 500 mL: investigate and treat</li><li>WHO anaemia: &lt; 12 g/dL in women</li><li>IV iron needs 2–4 weeks to work</li></ul></div></div>
+    <div class="tcol"><h3>International · consensus 2017 / WHO</h3><ul><li>Hb <b>&lt; 13 g/dL</b> (men and women) before major surgery &gt; 500 mL: investigate and treat</li><li>WHO anaemia: &lt; 12 g/dL in women</li><li>IV iron needs 2–4 weeks to work</li></ul></div></div>
    <table class="txit"><tr><th></th><th>MOH PBM 2024</th><th>International</th></tr>
     <tr><td>Hb that starts the work-up</td><td>No Hb cut-off in the general surgical section (screen every major case); cardiac surgery: Hb &lt; 13 g/dL → evaluate for iron deficiency</td><td>&lt; 13 g/dL, both sexes</td></tr>
     <tr><td>Iron deficiency</td><td>Ferritin &lt; 30 µg/L confirms; &lt; 100 µg/L = low stores → iron; &gt; 100 µg/L with TSAT &lt; 20% may be iron deficiency with inflammation (O&amp;G Table 1.2). Cardiac: &lt; 30, or &lt; 100 with inflammation</td><td>—</td></tr>
@@ -4347,7 +4347,7 @@ const crcl = () => { if (isSample("crea") || !S.crea) return null; const f = S.s
 gaCards.pmAnticoag = () => { const c = crcl(), cr = c == null ? "" : ` · CrCl ≈ <b>${Math.round(c)} mL/min</b> (Cockcroft–Gault, actual weight)`;
   const dab = c == null ? "" : c >= 50 ? " — <b>CrCl ≥ 50: use the first row</b>" : c >= 30 ? " — <b>CrCl 30–49: use the second row</b>" : " — <b>CrCl &lt; 30: discuss with haematology</b>";
   return `<div class="card"><h2>2. Anticoagulants &amp; antiplatelets</h2>${pm2Draft()}${planPick(planOptions().find(item=>item.key==="timing"))}
-  <p class="sub">For the surgery itself. Neuraxial and deep blocks have their own timings (link below).</p>
+  <p class="sub">Surgery only. Neuraxial / deep blocks: link below.</p>
   ${step("crea","Creatinine","µmol/L",30,1200,5)}<p class="sub" style="margin-top:4px">${c == null ? "Enter creatinine for CrCl." : `Age ${S.age}, ${sig(S.aw)} kg${cr}`}</p>
   <h3>DOACs — days with no dose before surgery</h3>
   <table><tr><th></th><th>Low bleeding risk</th><th>High bleeding risk</th></tr>
@@ -4716,7 +4716,7 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
   const auto = [e.bmiHi ? "BMI ≥ 35 (from Patient)" : "", e.old ? "Age &gt; 55 (from Patient)" : ""].filter(Boolean);
   const row = ([k,l,m]) => tog("awc", k, `${l} ${awTags(m)}`);
   return `<div class="card"><h2>1. Airway assessment &amp; plan</h2>${awopDraft()}
-  <p class="sub">Tick what you find. Tags show what each finding predicts. Mallampati, TMD and neck movement are shared with the Pre-op note.</p>${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
+  ${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
   <h3>History</h3><div class="txck">${AW_HX.map(row).join("")}</div>
   <h3>Examination</h3>
   <div class="pnf"><span class="sub">Mallampati</span>${seg("pnMP",[["1","MP 1"],["2","MP 2"],["3","MP 3"],["4","MP 4"]])}</div>
@@ -4730,7 +4730,7 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
       : `<div class="result"${scR("")} style="margin-top:var(--s2)">Tick findings, or tap "No predictors found".</div>`}
   ${planOptions().filter(item=>item.source==="Assess" && item.key!=="iron").map(planPick).join(" ")}
   ${e.asp.length ? `<div class="warn"><b>Aspiration risk:</b> RSI suggested — tick it in Plan &amp; consent if you choose it.${awOn("glp") ? ` <b>GLP-1 agonist:</b> the stomach may not be empty despite normal fasting. Follow local policy on withholding; consider gastric ultrasound, or treat as a full stomach.` : ""} <span class="sub">GLP-1 agonist alone, no symptoms: not ticked here — see Prepare › Fasting.</span></div>` : ""}
-  <p class="sub">The tier is advice; the plan is yours. "Anticipated difficult" also suggests the Difficult airway risk in the consent note.</p>
+  <p class="sub">"Anticipated difficult" also suggests the Difficult airway risk in the consent note.</p>
   <h3>Plan before induction</h3>
   <ul><li>State plans A → D to the team (DAS)</li><li>Preoxygenate to EtO₂ &gt; 0.9; consider high-flow nasal O₂</li><li>Ramp position if obese</li><li>Awake tracheal intubation: topical lignocaine max <b>9 mg/kg LBW = ${dz(9*wts().lbw,"mg",9*wts().lbw)} mg</b>${limD()}</li></ul>
   ${src("DAS 2015 / DAS awake tracheal intubation 2020; LEMON (Reed 2005) and MOANS (Langeron 2000) predictors; Association of Anaesthetists / multi-society GLP-1 agonist guidance 2024.")}</div>`; };
@@ -4771,7 +4771,7 @@ gaCards.mets = () => { const d = dasiScore(), vo2 = 0.43*d + 9.6, m = vo2/3.5;
   <h3>DASI questionnaire (tick what the patient can do)</h3>
   <div class="txck">${DASI.map(([k,l,w])=>tog("dasi",k,`${l} <span class="sub">${w}</span>`)).join("")}</div>
   <div class="${!dasiAny()?"result":d<=34?"warn":"result ok"}"${scR(dasiAny() ? `DASI ${sig(d)} · ${sig(m)} METs` : "", !dasiAny()?"":d<=34?"warn":"ok")} style="margin-top:var(--s2)">${dasiAny()?`<div class="big">${sig(d)}</div>DASI out of 58.2 · estimated peak VO₂ ${sig(vo2)} mL/kg/min ≈ <b>${sig(m)} METs</b>${d<=34?`<br><b>DASI ≤ 34:</b> higher risk of post-op cardiac events and complications`:""}`:"Tick activities to estimate METs."}</div>${reset("dasi")}
-  <p class="sub">Self-reported "can climb stairs" is unreliable; DASI predicts outcomes better. VO₂ = 0.43 × DASI + 9.6.</p>
+  <p class="sub">VO₂ = 0.43 × DASI + 9.6.</p>
   ${src("Hlatky et al. 1989 (DASI); Wijeysundera et al. METS study, Lancet 2018 / BJA 2020; ESC 2022.")}</div>`; };
 const RCRI = [["surg","High-risk surgery (intraperitoneal, intrathoracic, suprainguinal vascular)"],["ihd","Ischaemic heart disease (MI, angina, positive stress test, nitrates, Q waves)"],["hf","Heart failure (history, pulmonary oedema, S3, CXR congestion)"],["cva","Stroke or TIA"],["ins","Diabetes on insulin"],["cr","Creatinine &gt; 177 µmol/L (2 mg/dL)"]];
 const RCRI_RISK = [["3.9%","0.4%"],["6.0%","0.9%"],["10.1%","6.6%"],["15%","11%"]];
@@ -4806,7 +4806,7 @@ gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<d
   <details class="ndet"><summary>Peri-operative plan for suspected or known OSA (MOH OSA CPG 2023 §3.4)</summary><ul>
    <li><b>Before:</b> screen everyone at risk — STOP-BANG is the preferred tool. Ask patients on PAP to bring their device; the hospital should have PAP available</li>
    <li><b>During:</b> treat as a possible difficult mask ventilation and intubation; regional preferred over GA where applicable; TIVA preferred over volatile; caution with IV benzodiazepines, opioids and propofol sedation; risk of residual neuromuscular block</li>
-   <li><b>After:</b> monitor closely; wear PAP at the usual times before and after surgery; untreated OSA with optimised comorbidities may proceed if steps to reduce post-op complications are in place. Opioid-induced respiratory depression mostly occurs in the first 24 h; the CPG cites evidence that monitoring should continue to at least the third post-op night</li></ul></details>
+   <li><b>After:</b> monitor closely; wear PAP at the usual times before and after surgery; untreated OSA with optimised comorbidities may proceed if steps to reduce post-op complications are in place. Opioid-induced respiratory depression mostly occurs in the first 24 h; monitor to at least the third post-op night (CPG)</li></ul></details>
   ${src("MOH Malaysia CPG Management of Obstructive Sleep Apnoea (2023): §3.4 General principles of perioperative management (Recommendation 11), key recommendations, Appendix 6.")}
   ${src("Chung et al. STOP-BANG (Anesthesiology 2008; BJA 2012); SASM guidance.")}</div>`; };
 /* v2.270 (draft, owner brief 9 Dec 2026): Malaysian column from the MOH OSA CPG 2023 (uploaded). The 2018 Malaysian peri-operative OSA guideline is not in hand yet. */
@@ -4858,7 +4858,7 @@ const ECHO_ROWS = () => [
   ERd("ms", "Mitral stenosis","Severe: MVA ≤ 1.5 cm²", EG("↓ (control AF)","adequate, not overloaded","=","="),
     `Avoid tachycardia (beta-blocker / esmolol). Avoid PVR rise: <b>hypoxia, hypercarbia, acidosis</b>. Pulmonary oedema with excess fluid. Neuraxial: slowly titrated only.`),
   ERd("ar", "Aortic regurgitation","Severe: vena contracta &gt; 0.6 cm · EROA ≥ 0.3 cm² · RVol ≥ 60 mL", EG("↑ 80–100","=","↓","="),
-    `Avoid bradycardia (longer diastole = more regurgitation). Avoid big afterload rises. Neuraxial usually well tolerated.`),
+    `Avoid bradycardia. Avoid big afterload rises. Neuraxial usually well tolerated.`),
   ERd("mr", "Mitral regurgitation","Severe (primary): vena contracta ≥ 0.7 cm · EROA ≥ 0.4 cm² · RVol ≥ 60 mL · RF ≥ 50%", EG("↑ normal–high","=","↓","="),
     `Avoid bradycardia and afterload rises. Avoid PVR rise (hypoxia, hypercarbia, acidosis).`),
   ERd("ph", "Pulmonary hypertension","High probability: TR velocity &gt; 3.4 m/s (≈ PASP &gt; 50 mmHg). RV strain: TAPSE &lt; 17 mm or TAPSE/sPAP &lt; 0.55", EG("=, sinus","keep RV filled","SVR ↑ · PVR ↓","support RV"),
@@ -4880,7 +4880,7 @@ gaCards.echo = () => `<div class="card"><h2>Echo report: what matters</h2>${echo
   <div class="danger"><b>Discuss before elective surgery</b> (cardiology / senior): new or unexplained <b>severe AS</b> (especially with symptoms) · <b>EF &lt; 30%</b> or decompensated heart failure without recent review · <b>severe pulmonary hypertension</b> with RV dysfunction · <b>LV thrombus</b> · <b>tamponade physiology</b>.</div>
   <p class="sub" style="margin-bottom:0">Tick what the report shows:</p>
   <div class="chips echips">${ECHO_ROWS().map(r => { const on = scv("echo", r.k) === 1; return `<button class="chip" data-score="echo:${r.k}:${on?0:1}" aria-pressed="${on}">${ECHO_SHORT[r.k]}</button>`; }).join("")}</div>
-  ${(() => { const on = ECHO_ROWS().filter(r => scv("echo", r.k) === 1); return on.length ? on.map(r => `<div class="erow"><b>${r.name}</b><div class="sub">${r.sev}</div>${r.goals||""}<div>${r.body}</div></div>`).join("") : `<p class="sub">Ticked findings open here.</p>`; })()}
+  ${(() => { const on = ECHO_ROWS().filter(r => scv("echo", r.k) === 1); return on.length ? on.map(r => `<div class="erow"><b>${r.name}</b><div class="sub">${r.sev}</div>${r.goals||""}<div>${r.body}</div></div>`).join("") : ""; })()}
   <details class="ndet"><summary>All 13 findings</summary><div style="overflow-x:auto"><table class="echo">
   ${ECHO_ROWS().map(r => ER(r.name, r.sev, r.goals, r.body)).join("\n")}
   </table></div></details>
@@ -4944,14 +4944,13 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
    <tr><td>FBC, renal, LFT</td><td>FBC &gt; 60 y or major; renal profile major; LFT major and &gt; 50 y</td><td>FBC major; renal by size × ASA; LFT not covered</td></tr>
    <tr><td>Major surgery</td><td>Cranium, thorax or abdomen opened, or blood loss &gt; 15% of blood volume</td><td>Examples: hysterectomy, colectomy, joint replacement, thyroid</td></tr>
    <tr><td>Still valid</td><td>Normal results: FBC, urea / renal profile, glucose 1 week · ECG 1 month · CXR 6 months; repeat if new symptoms or to check treatment</td><td>ECG: none in the last 12 months (ASA 3–4 minor); HbA1c in diabetes: none in 3 months</td></tr>
-   <tr><td>Who</td><td>All patients; healthy children for minor surgery usually need no tests (§8.1.3)</td><td>Over-16s; not pregnant, cardiothoracic or neurosurgery</td></tr></table>
-   <p class="sub">Both are about 10 years old. NICE's move away from age-based testing reflects later evidence; local policy decides.</p></details>
+   <tr><td>Who</td><td>All patients; healthy children for minor surgery usually need no tests (§8.1.3)</td><td>Over-16s; not pregnant, cardiothoracic or neurosurgery</td></tr></table></details>
   <details class="ndet"><summary>Malaysian guidance in full · MOH 2012 (older edition)</summary>
    <p><b>CoA/MSA 2014, Table II — tests for abnormal findings:</b> FBC: anaemia, other haematological disease, renal disease, chemotherapy · Renal profile: renal, liver, cardiovascular or metabolic disease (e.g. diabetes), abnormal nutrition, diarrhoea / vomiting, bowel preparation, drugs affecting electrolytes (digitalis, diuretics, steroids) · Blood glucose: diabetes, severe liver disease · ECG: heart disease, hypertension, chronic pulmonary disease, diabetes, renal disease · CXR: significant respiratory disease, cardiovascular disease, malignancy · ABG: debilitated or septic, moderate–severe pulmonary disease, respiratory difficulty, thoracic surgery · Coagulation: haematological disease, severe liver disease, coagulopathy, anticoagulants, intrathoracic / intracranial surgery · Lung function: thoracic surgery, moderate–severe pulmonary disease · LFT: hepatobiliary disease, alcohol, tumour with possible liver metastases · Thyroid function: thyroid surgery or disease, suspected endocrine abnormality · Cardiac function tests: significant cardiovascular disease, atypical cardiac symptoms, significant haemodynamic disturbance.</p>
    <p class="sub">Healthy patients having short, minimally invasive procedures may not need any tests (CoA/MSA 2014 Appendix; MOH 2012 p36).</p>
    <p><b>MOH Anaesthetic Clinic Protocols 2012, Appendix 4</b> (older edition of the same College recommendations) differs: one combined list; renal profile and random blood sugar also routine &gt; 60 y; FBC and renal profile for blood loss &gt; 15%; ECG also after subarachnoid / intracranial bleed, CVA or head trauma; sickle test (African origin, family history); pregnancy test if she may be pregnant. Its validity note reads, as printed: "Tests need not be repeated where there is a normal test result available, any changes to medication, new health problem within three months of the date of surgery."</p></details>
   <details class="ndet"${pl || S.tSize || S.asa ? " open" : ""}><summary>International · NICE NG45 calculator (surgery size × ASA)</summary>   <!-- v2.283 owner: one surgery selector on view; the NICE picker sits in its own fold -->
-  <p class="sub">NICE calculator — adults (NICE NG45 is for over-16s). Pick the surgery size and ASA; tick what applies.</p>
+  <p class="sub">Adults (NG45 is for over-16s).</p>
   <div class="tpick">${vpanel("tSize", "SURGERY", [["minor", "Minor", "Minor", "", "", "<small>skin lesion, breast abscess</small>"], ["inter", "Intermediate", "Intermediate", "", "", "<small>hernia, tonsils, knee arthroscopy</small>"], ["major", "Major", "Major", "", "", "<small>hysterectomy, colectomy, joint replacement, thyroid</small>"]], S.tSize)}
   <div class="tlab">ASA</div><div class="seg">${["1", "2", "3", "4"].map(v => `<button aria-pressed="${String(S.asa) === v}" data-seg="asa" data-val="${v}">${v}</button>`).join("")}</div>
   <div class="tlab">Applies to this patient</div><div class="tticks">${TK.map(([k, l]) => `<button class="tck" aria-pressed="${!!tk[k]}" data-tk="${k}">${tk[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
@@ -4968,7 +4967,7 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   <li><b>Children:</b> no routine tests for healthy children (NG45 covers adults). <b>Obstetric:</b> follow the obstetric cards and local policy.</li></ul>
   ${gLink("Echo report: what matters", "Reading an echo report")}${tk.liver ? gLink("Neuraxial & deep blocks: anticoagulant timing", "Anticoagulant timing") : ""}
   <details class="ndet"><summary>Full NG45 table</summary>
-  <p class="sub">${col?`Column for ASA ${S.asa} is highlighted.`:"Choose the ASA grade (card 1) to highlight a column."} "Consider" = only if the reason in brackets applies. "Not routinely" = not as a screening test; order it if symptoms or findings call for it.</p>
+  <p class="sub">${col?`Column for ASA ${S.asa} is highlighted.`:""} "Consider" = only if the reason in brackets applies. "Not routinely" = not as a screening test; order it if symptoms or findings call for it.</p>
   <div style="overflow-x:auto"><table><tr><th>Surgery</th><th>Test</th><th${h(1)}>ASA 1</th><th${h(2)}>ASA 2</th><th${h(3)}>ASA 3–4</th></tr>
   <tr><td rowspan="2"><b>Minor</b><div class="sub">skin lesion, breast abscess</div></td><td>ECG</td><td${h(1)}>Not routinely</td><td${h(2)}>Not routinely</td><td${h(3)}>Consider (none in 12 months)</td></tr>
   <tr><td>Renal profile</td><td${h(1)}>Not routinely</td><td${h(2)}>Not routinely</td><td${h(3)}>Consider (AKI risk)</td></tr>
@@ -8733,6 +8732,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.298","Pre-op cards trimmed — same numbers and warnings. Cut: app how-to lines (Airway \"Tick what you find…\", Echo \"Ticked findings open here\", Which tests \"Choose the ASA grade…\" and calculator instructions), explanations (DASI vs stairs, \"longer diastole = more regurgitation\", \"13 avoids under-treating women\", \"Whether to delay depends…\", NICE vs CoA age note, \"The tier is advice\"), the \"As already on this card\" label. Shortened: OSA monitoring line, anticoagulant intro, Fasting 2008 note."],
   ["2.297","Post-op cards trimmed — same numbers and warnings. Cut: \"Tap every row\" on the discharge scores, the opioid-conversion intro (oMEDD explanation), \"not a rescue effect\" on IM hydrocortisone, and the IM doses intro shortened (\"Deep IM (thigh or gluteal). Slower and unpredictable in shock — get IV / IO.\")."],
   ["2.296","Induction cards trimmed. Sedation – MAC: study narratives and their figures cut (ketamine meta-analysis, propofol-TCI study targets, ketofol study table and TCI review, compatibility details, dental PCS evidence, version and owner notes); every dose, rate, protocol criterion and source tag kept. Tube kit, Induction drugs: shorter notes."],
   ["2.295","Intra-op cards trimmed — fewer words, same numbers and safety warnings. Cut: teaching and background (e.g. Fluid \"Assess\" fold, ventilation-mode descriptions, \"start low and titrate\"), caveats said twice (Ventilation limits fold merged into its warning; TIVA pump-stopped line merged into the red box), app how-to lines (Apfel \"Select all…\") and wordy phrasing (ABG intro, DLT notes, fluid challenge, saline, antibiotics, vasopressors, blood management)."],
