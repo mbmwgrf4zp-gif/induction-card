@@ -1303,6 +1303,9 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .ackgo{display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font:600 var(--fs-base) var(--font-sans);cursor:pointer}.ackgo:disabled{opacity:.4;cursor:not-allowed}
 .ackex{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--muted);font:500 var(--fs-body) var(--font-sans);cursor:pointer}
 .ackft{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:8px}.ackft .linkish,.ackback{font-family:var(--font-sans);font-weight:500}.ackft .linkish{font-size:var(--fs-xs);color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+#ackboot{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#ackboot .bp{position:absolute;left:0;right:0;height:50.5%;background:var(--mon-bg)}#ackboot .bt{top:0}#ackboot .bb{bottom:0}
+#ackboot .bt::after,#ackboot .bb::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--etco2);box-shadow:0 0 12px var(--etco2);opacity:0;transition:opacity .12s}#ackboot .bt::after{bottom:0}#ackboot .bb::before{top:0}
+#ackboot.seam .bt::after,#ackboot.seam .bb::before{opacity:1}
 @media (max-height:720px){.ackbar{position:static;background:none;padding-top:8px}}   /* small phones: no pinned bar covering the text */
 .ackexit .ackw{padding-top:calc(env(safe-area-inset-top) + 80px)}.ackback{margin-top:12px}
 .ackpage .ackpbar{margin:8px 0}.ackterms li{margin:8px 0;line-height:1.45}
@@ -1404,8 +1407,12 @@ details.ptx .pbs{margin-top:2px}
 <div id="boot" hidden aria-hidden="true"><div class="bp bt"></div><div class="bp bb"></div><div class="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h4l1.5-9c3 0 6-.6 8.5-1.2L17.5 16H22"/></svg><b>Induction Card</b><i></i></div></div>
 <script>
 /* v2.286: opening animation — only when the app opens on Home (no card in the address), not with Reduce motion, not if switched off in Customise. Any tap or key ends it. */
+window.IC_TERMS_VERSION = 1;   // v2.313: professional-use terms version (app updates never change it; raise only for a material change of terms)
 (function(){ var b = document.getElementById("boot"); try {
   var h = location.hash, onHome = !h || h === "#" || h === "#home";
+  /* v2.314 (owner, 11 Dec 2026): when the acknowledgement screen will show, no opening animation at launch — it plays when Continue is tapped instead */
+  var ack = null; try { ack = JSON.parse(localStorage.getItem("ic.ack")); } catch (e2) {}
+  if (!(ack && +ack.v >= window.IC_TERMS_VERSION) && (!navigator.webdriver || window.__ACK_TEST__)) { b.parentNode.removeChild(b); return; }
   var off = localStorage.getItem("ic.bootAnim") === "false";
   var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!onHome || off || rm) { b.parentNode.removeChild(b); return; }
@@ -1426,7 +1433,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.313.1";
+const APP_VERSION = "2.314.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8834,6 +8841,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.314","First launch: the acknowledgement screen opens on its own (no opening animation first). Tapping Continue closes the monitor over it and the glowing yellow seam splits the screen open onto the app."],
   ["2.313.1","Terms of Use checked by the author: the DRAFT banner is removed (checked). Governing-law section still reads \"subject to legal review\"."],
   ["2.313","First launch: a one-time professional-use acknowledgement (tick the box, then Continue) before the app opens; Exit leaves without clinical content. Asked once per terms version, stored on this phone only — app and clinical updates never ask again; existing users see it once, not during a running timer, an open emergency card or a recent case. New Terms of Use (draft, awaiting owner and legal review) and Report an Issue pages. About: the regulatory wording now reads \"regulatory classification not formally determined\"; acknowledgement status shown. Public description now \"professional anaesthesia reference\"."],
   ["2.312","Back swipe to Home: the section tile you tapped (e.g. Regional, Obstetric) no longer flickers — it is back at rest before Home is left, so the phone's swipe picture matches."],
@@ -9219,7 +9227,7 @@ function installCard(){ const tab = S.instTab || (IS_ANDROID ? "and" : "ios");
 /* ===== v2.313 First-launch professional acknowledgement (owner chose mock B, 11 Dec 2026) =====
    Versioned separately from the app: only raising TERMS_VERSION asks again; app / content updates never do.
    Stored on this phone only (ic.ack = {v, t}); nothing is sent. An acknowledgement, not access control or verification. */
-const TERMS_VERSION = 1;
+const TERMS_VERSION = window.IC_TERMS_VERSION || 1;   // set once, in the opening-animation script at the top
 const TERMS_DRAFT = false;   // checked by author 11 Dec 2026 ("Check and pass"); section 13 still says "subject to legal review"
 const ackRec = () => { const a = store.get("ack", null); return a && typeof a === "object" && +a.v >= 1 ? a : null; };
 const ackOK = () => { const a = ackRec(); return !!a && +a.v >= TERMS_VERSION; };
@@ -9273,6 +9281,18 @@ screens.report = () => `<div class="wrap ackpage"><div class="ackpbar"><button c
   <div class="warn"><b>Do not include patient-identifiable information</b> (names, IC numbers, MRNs, dates of birth, photos of notes).</div>
   <p>Include the card name, the app version (v${APP_VERSION}) and what you expected to see.</p>
   <p><b>Contact:</b> [address to be confirmed by the owner]</p></div>`;
+/* v2.314 (owner, 11 Dec 2026): Continue → the monitor closes over the screen and the glowing yellow seam splits it open onto the app.
+   Same panels, line and timing as the opening animation; off with Reduce motion or Customise › Opening animation off. */
+function ackOpen(){ const go = () => { render(); window.scrollTo(0, 0); };
+  if (reduceMotion() || store.get("bootAnim", true) === false || !document.body.animate){ go(); return; }
+  const ov = document.createElement("div"); ov.id = "ackboot"; ov.setAttribute("aria-hidden", "true"); ov.innerHTML = '<div class="bp bt"></div><div class="bp bb"></div>'; document.body.appendChild(ov);
+  const t = ov.querySelector(".bt"), b = ov.querySelector(".bb"), CLOSE = 220, HOLD = 80, OPEN = 440, EI = "cubic-bezier(.5,0,.75,0)";
+  t.animate([{transform: "translateY(-101%)"}, {transform: "none"}], {duration: CLOSE, easing: "cubic-bezier(.3,0,.2,1)", fill: "both"});
+  b.animate([{transform: "translateY(101%)"}, {transform: "none"}], {duration: CLOSE, easing: "cubic-bezier(.3,0,.2,1)", fill: "both"});
+  setTimeout(() => { go(); ov.classList.add("seam");
+    t.animate([{transform: "none"}, {transform: "translateY(-101%)"}], {duration: OPEN, delay: HOLD, easing: EI, fill: "forwards"});
+    const a = b.animate([{transform: "none"}, {transform: "translateY(101%)"}], {duration: OPEN, delay: HOLD, easing: EI, fill: "forwards"});
+    a.onfinish = () => ov.remove(); setTimeout(() => ov.remove(), HOLD + OPEN + 200); }, CLOSE); }
 const ackStatus = () => { const a = ackRec(); if (!a) return "Not yet accepted on this phone."; let d = ""; try { d = new Date(a.t).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}); } catch(e){ d = String(a.t || ""); }
   return `Accepted ${esc(d)} · terms v${+a.v}${+a.v < TERMS_VERSION ? ` (current v${TERMS_VERSION})` : ""} · stored on this phone only, not verified.`; };
 
@@ -10625,7 +10645,7 @@ document.addEventListener("click", e => {
     const target = "#g-"+gid; if (location.hash===target) render(); else { location.hash = target; } if (d.calc) window.scrollTo(0,0); return; }
   if (d.lscs){ S.spOp="lscs"; S.open=null; location.hash="#g-spinal"; window.scrollTo(0,0); return; }
   if (d.acktick){ S.ackTick = b.checked; const g = document.querySelector("[data-ackgo]"); if (g){ g.disabled = !b.checked; g.setAttribute("aria-disabled", String(!b.checked)); } return; }
-  if (d.ackgo){ if (!S.ackTick) return; store.set("ack", {v: TERMS_VERSION, t: new Date().toISOString()}); ACK_GATE = false; S.ackTick = false; render(); window.scrollTo(0, 0); return; }
+  if (d.ackgo){ if (!S.ackTick) return; store.set("ack", {v: TERMS_VERSION, t: new Date().toISOString()}); ACK_GATE = false; S.ackTick = false; ackOpen(); return; }
   if (d.ackexit){ S.ackExit = d.ackexit === "1"; render(); window.scrollTo(0, 0); return; }
   if (d.ackabout){ S.adtOpen = [d.ackabout]; S.navTop = true; location.hash = "#about"; return; }
   if (d.ackback){ if (history.length > 1) history.back(); else location.hash = "#home"; return; }
