@@ -1406,7 +1406,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.306.0";
+const APP_VERSION = "2.307.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -2188,8 +2188,7 @@ obsCards.cAsp = () => `<div class="card"><h2>0. Before theatre: aspiration proph
     R("Ranitidine","as soon as LSCS is decided","50 mg","<b>(ranitidine was withdrawn in 2020 — use omeprazole 40 mg IV or your pharmacy's alternative; confirm departmental protocol)</b>","IV"),
     R("Sodium citrate 0.3 M","when called to OT","30 mL",null,"PO"),
     R("± Metoclopramide","","10 mg",null,"IV")])}
-  <p>Transfer supine with left uterine displacement (wedge under right buttock). Group &amp; screen for all elective LSCS; crossmatch if ASA III, anaemia, rare group or anticipated bleeding.</p>
-  <div class="warn">Ranitidine has been recalled in several countries — use your pharmacy's H₂-antagonist / PPI alternative if it is not stocked.</div>${protoSrc()}</div>`;
+  <p>Transfer supine with left uterine displacement (wedge under right buttock). Group &amp; screen for all elective LSCS; crossmatch if ASA III, anaemia, rare group or anticipated bleeding.</p>${protoSrc()}</div>`;
 obsCards.cSpinal = () => `<div class="card"><h2>A1. Spinal: dose by height</h2>${lscsBody()}</div>`;
 obsCards.cIt = () => `<div class="card"><h2>A2. Spinal: IT morphine &amp; fentanyl</h2>
   <h3>Fentanyl (syringe 2)</h3><ol><li class="give">Fentanyl 50 mcg/mL. 1 mL syringe: draw <b>10 mcg (0.2 mL)</b>.</li><li>Add into the intended dose of 0.5% heavy bupivacaine.</li></ol>
@@ -5507,7 +5506,6 @@ txCards.dial = () => { const gain = S.todayWt - S.aw;
   <li>Acid–base: low bicarbonate / pH raises K⁺ risk intra-op</li></ul>
   ${src(TXP+"; Edinburgh renal unit ESKD surgery guidance; Frontiers Surg 2025 (intra-op hyperkalaemia risk).")}</div>`; };
 txCards.cardiac = () => `<div class="card"><h2>Kidney: cardiac risk</h2>${tx2Draft()}
-  <p class="sub">End-stage kidney disease = high risk of silent coronary disease.</p>
   <table><tr><th>Functional capacity</th><td>≥ 4 METs (2 flights of stairs)? Diabetics may have no angina</td></tr>
   <tr><th>Echo</th><td>EF, LVH, valves (calcification), pericardial effusion, PA pressure. <b>EF &lt; 40% or pulmonary hypertension</b> → cardiac-output monitoring, slow fluids</td></tr>
   <tr><th>Ischaemia</th><td>Exercise test / CTCA / coronary angiogram result; cardiologist input (protocol)</td></tr>
@@ -5566,7 +5564,7 @@ txCards.tube = () => { const pe = sig(S.height/10);
 txCards.lines = () => `<div class="card"><h2>Kidney: lines, monitoring &amp; antibiotic</h2>${tx2Draft()}
   <table><tr><th>Arterial line</th><td>Invasive BP; <b>not on the fistula arm</b></td></tr>
   <tr><th>CVC</th><td>Triple-lumen, R-IJV preferred (scan); both IJVs thrombosed → <b>discuss with nephrologist / urologist</b> (femoral on the side opposite the graft)</td></tr>
-  <tr><th>Monitoring</th><td>Standard + temperature, urine output, ± TOF, ± BIS (uraemic patients are sensitive)</td></tr>
+  <tr><th>Monitoring</th><td>Standard + temperature, urine output, ± TOF, ± BIS</td></tr>
   <tr><th>Fistula arm</th><td>No cuff, no lines; pad and protect; check thrill at end</td></tr></table>
   <h3>Antibiotic</h3>${f4Draft()}${FT([R("Cefuroxime","(sent from ward) or equivalent","1.5 g",null,"IV")])}
   ${src(TXP+".")}</div>`;
@@ -5589,8 +5587,7 @@ txCards.syr = () => { const w = txW(), W2 = wts(), nor = (lo,hi) => `${dz(lo*w*6
   <p class="sub">Dry weight ${sig(w)} kg unless stated.</p>${src(TXP+"; atracurium product label; standard fentanyl infusion ranges.")}</div>`; };
 txCards.bp = () => `<div class="card"><h2>Kidney: BP target &amp; pressors</h2>${tx2Draft()}
   <table><tr><th>Target</th><td>Patient's own baseline (often 140–150 / 80–90); highest need at <b>reperfusion</b></td></tr>
-  <tr><th>First choice</th><td><b>Noradrenaline</b> (bolus or infusion) after depth and volume are optimised</td></tr>
-  <tr><th>Why</th><td>Cold, ischaemic, vasospastic graft needs high perfusion pressure; a hypertensive donor's kidney expects a higher MAP</td></tr></table>
+  <tr><th>First choice</th><td><b>Noradrenaline</b> (bolus or infusion) after depth and volume are optimised</td></tr></table>
   <button class="homebtn" data-open="10. Vasopressors & inotropes" data-g="ga" data-tab="maint">Pressor doses → General › Intra-op ›</button>
   ${txIntl([["MAP target", "Patient's own baseline; highest at reperfusion", "No agreed MAP target; avoid hypotension", "ASA 2021 · 2026 hypotension study"],
     ["Dopamine", "Not in protocol", "No routine low-dose dopamine", "EAU 2026 · AnestesiaR 2022"]])}
@@ -5621,7 +5618,7 @@ txCards.reperf = () => { const w = txW();
   <h3>At reperfusion</h3><ul><li>BP at or above baseline <b>before</b> clamps come off</li><li>Watch for <b>K⁺ rise</b> and hypotension from washout; ABG after reperfusion</li>
   <li>Keep the patient fully relaxed until retractors are out</li><li>Expect / allow a raised arterial pressure after graft reperfusion</li></ul>
   <button class="emlink" data-open="Hyperkalaemia" data-g="emerg" data-tab="adult">⚠ Hyperkalaemia → Emergencies</button>
-  ${txIntl([["Diuretics", "Mannitol before reperfusion, furosemide after", "Mixed: EAU finds little evidence for diuretics and none for mannitol; a review cites mannitol just before reperfusion as protective; furosemide lacks solid evidence. One non-randomised study: less delayed graft function with either", "EAU 2026 · AnestesiaR 2022 · Levine 2024"]])}
+  ${txIntl([["Diuretics", "Mannitol before reperfusion, furosemide after", "Mixed: EAU — little evidence for diuretics, none for mannitol; a review: mannitol just before reperfusion protective; furosemide weak; one non-randomised study: less delayed graft function with either", "EAU 2026 · AnestesiaR 2022 · Levine 2024"]])}
   ${src(TXP+". International: "+[TXI_SRC.EAU, TXI_SRC.ESR, TXI_SRC.Levine].join("; ")+".")}</div>`; };
 /* Post-op */
 txCards.rev = () => { const W2 = wts(), neo = Math.min(0.05*W2.ibw, 5);
@@ -8816,6 +8813,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.307","Transplant cards trimmed — same numbers and warnings. Cut: \"End-stage kidney disease = high risk of silent coronary disease\" (Cardiac risk), \"(uraemic patients are sensitive)\" after BIS, the \"Why\" row in BP target (the hypertensive-donor point stays on Deceased-donor), and the international diuretics note shortened. Obstetric › Aspiration prophylaxis: the second ranitidine warning box removed (owner, 11 Dec 2026) — the withdrawal note and omeprazole 40 mg IV stay next to the drug."],
   ["2.306","Obstetric cards trimmed — same numbers and warnings. Cut: \"Drag or tap along the bands to set height\" under the spinal height ruler (LSCS and non-obstetric spinal), and \"The labour cocktail is too dilute for surgery\" in Epidural top-up for LSCS. The rest of Obstetric is departmental protocol and already clipped — unchanged."],
   ["2.305","Score cards no longer jump: each result box keeps the height of its longest answer, and the score badge in the title shows only when the card is closed (the open card has the result box). New visuals: STBUR and paeds PONV get the dial; FLACC the heat bar; Aldrete and PADSS a reversed bar (green = ready). Same cut-offs, numbers and wording."],
   ["2.304","Score visuals on more cards: Apfel gets the dial (needle on the risk %); ARISCAT, Clinical Frailty Scale and the paeds airway score (PAAS) get the heat bar. Same cut-offs, numbers and wording; high ARISCAT / PAAS boxes glow red. Reduce motion: colours only."],
