@@ -635,7 +635,7 @@ tr.over td{background:var(--danger-bg)}
 .twake{display:flex;align-items:center;gap:8px;font-size:0.875rem;min-height:40px}.twake input{width:20px;height:20px}
 .cbub{position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%);z-index:3;white-space:nowrap;padding:6px 10px;border-radius:10px;border:1px solid rgba(250,204,21,.45);background:rgba(10,18,20,.88);color:var(--etco2);font:600 0.8125rem var(--font-sans);cursor:pointer;animation:cbubIn .5s ease both}
 .cbub::before{content:"";position:absolute;top:50%;right:-6px;width:10px;height:10px;margin-top:-5px;background:inherit;border-right:1px solid rgba(250,204,21,.45);border-top:1px solid rgba(250,204,21,.45);transform:rotate(45deg)}
-@keyframes cbubIn{from{opacity:0;transform:translate(-4px,-50%)}to{opacity:1;transform:translateY(-50%)}}@media (prefers-reduced-motion: reduce){.cbub{animation:none}}
+.cbub.seen{animation:none}@keyframes cbubIn{from{opacity:0;transform:translate(-4px,-50%)}to{opacity:1;transform:translateY(-50%)}}@media (prefers-reduced-motion: reduce){.cbub{animation:none}}
 .clock{font-family:'DSEG7',var(--font-mono);letter-spacing:.02em;font-size:var(--fs-sm);color:var(--etco2);font-weight:600}
 .herobtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:var(--mon-ink);height:36px;min-width:36px;width:36px;padding:0;display:inline-grid;place-items:center;line-height:1}.herobtn svg{display:block}
 .hello{position:relative;font-size:var(--fs-xl);font-weight:600;line-height:1.2;margin:var(--s3) 0 2px}
@@ -1409,7 +1409,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.310.0";
+const APP_VERSION = "2.311.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1870,7 +1870,8 @@ function bfMini(sel){
 /* one-time pointer to Customise: a small bubble under the button, shown on up to 3 different days, gone once Customise has been opened */
 function custBubble(){ if (store.get("hintCust", false)) return ""; const today = new Date().toDateString(), days = store.get("hintDays", []);
   const d = Array.isArray(days) ? days : []; if (!d.includes(today)){ if (d.length >= 3){ store.set("hintCust", true); return ""; } d.push(today); store.set("hintDays", d); }
-  return `<button class="cbub" data-go="settings">Customise tiles &amp; look</button>`; }
+  const again = CBUB_SEEN; CBUB_SEEN = true; return `<button class="cbub${again ? " seen" : ""}" data-go="settings">Customise tiles &amp; look</button>`; }   // v2.311: pops in once per visit, not on every redraw
+var CBUB_SEEN = false;
 /* v2.301: a tile reads the dose its card shows (same rounding and cap), so no second copy of the maximum */
 const qRowDose = (html, name) => { const i = html.indexOf(`<span class="dn">${name}</span>`), m = i < 0 ? null : html.slice(i).match(/<span class="nw">([^<]+)<\/span>/); return m ? m[1] : "—"; };
 function quickIds(){ const out = [...new Set(qSaved())]; for (const d of QDEF){ if (out.length>=3) break; if (!out.includes(d)) out.push(d); } for (const d of Object.keys(QT)){ if (out.length>=3) break; if (!out.includes(d)) out.push(d); } return out; }
@@ -8816,6 +8817,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.311","Back swipe to Home: the dials and capnograph pick up exactly where they were when you left Home (the picture the phone slides in), and the \"Customise tiles & look\" bubble pops in only once per visit."],
   ["2.310","Back swipe smoother: the moving parts on Home (capnograph trace, dial needles, flowmeter bobbins, lights) carry on from where they were when Home is redrawn, instead of jumping back to the start."],
   ["2.309","Swiping back (or the browser Back button) no longer flashes: the phone already slides the previous screen in, so the app now shows it straight away instead of fading it in a second time. Taps keep the usual fade."],
   ["2.308","Going back to Home returns to where you were on Home (e.g. the Obstetric tile), instead of snapping to the top."],
@@ -10187,7 +10189,7 @@ function renderNow(){
   const navItems = [["home","Home","search","home"],["g-emerg","Emergencies","emerg","emerg"],["g-premed","Pre-op","premed","premed"],["g-ga","General","ga","ga"],["g-regional","Regional","regional","regional"],["g-paeds","Paediatric","paeds","paeds"],["g-obs","Obstetric","obs","obs"],["g-tx","Kidney Transplant","tx","tx"],["about","About","about","values"]];
   const nav = `<nav class="sidenav" aria-label="Sections"><div class="snbrand">${svg("capno")} Induction Card</div>${navItems.map(([hh,l,ic,cls])=>`<button class="snitem sn-${cls} ${h===hh||(hh==="home"&&!h.startsWith("g-")&&h!=="values"&&h!=="about")?"on":""}" data-go="${hh}"><span class="snico">${svg(ic)}</span>${l}</button>`).join("")}
     <div class="snkeys">Keys: <b>/</b> search · <b>Esc</b> back · <b>1–6</b> tabs</div></nav>`;
-  document.documentElement.style.setProperty("--ph", -(performance.now() / 1000).toFixed(3) + "s");   // v2.310: shared clock for looping animations
+  document.documentElement.style.setProperty("--ph", -((performance.now() + PH_OFF) / 1000).toFixed(3) + "s");   // v2.310: shared clock for looping animations; v2.311: after a back swipe, resume from where Home was when you left — the frame the phone's swipe picture shows
   app.innerHTML = `<div class="shell">${nav}<div class="content">${html}</div></div>`;
   lsyAnimate(app); bromAnimate(app); scAnim(app);
   if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
@@ -10285,7 +10287,7 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 let lastHash = location.hash || "#home", restoredAt = 0;
 /* v2.309 (owner, 11 Dec 2026: "still snappy, especially when I swipe left"): the phone's own back swipe already slides the previous screen in.
    A page change that no tap or key started in the last 0.8 s is that swipe (or the browser's back button) — draw it at once, without a second fade on top. */
-let USERNAV = 0; ["click", "keydown"].forEach(e => addEventListener(e, () => { USERNAV = performance.now(); }, true));
+let USERNAV = 0; var PH_OFF = 0; ["click", "keydown"].forEach(e => addEventListener(e, () => { USERNAV = performance.now(); }, true));   // PH_OFF: animation clock offset — after a back swipe the loops carry on from the frame you left, and stay continuous after that
 const depth = h => (!h || h==="#home") ? 0 : 1;
 function navKind(from, to){
   if (to==="#g-emerg" || from==="#g-emerg") return "fast";
@@ -10299,7 +10301,7 @@ function transition(kind, update){
 }
 function onHash(){
   openShared();
-  const to = location.hash || "#home", kind = performance.now() - USERNAV > 800 ? "instant" : navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home") S.homeY = window.scrollY; lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
+  const to = location.hash || "#home", kind = performance.now() - USERNAV > 800 ? "instant" : navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home"){ S.homeY = window.scrollY; S.homeT = performance.now() + PH_OFF; } if (kind === "instant" && to === "#home" && S.homeT != null) PH_OFF = S.homeT - performance.now(); lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
   transition(kind, () => { render(); if (to === "#home" && S.homeY != null){ window.scrollTo(0, S.homeY); S.navTop = false; } else if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });   // v2.308 (owner, 11 Dec 2026): back to Home lands where you left it, no snap to the top
 }
 function summaryH(d){ return d.querySelector(":scope > summary").offsetHeight; }
