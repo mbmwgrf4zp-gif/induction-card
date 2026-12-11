@@ -1409,7 +1409,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.311.0";
+const APP_VERSION = "2.312.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8817,6 +8817,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.312","Back swipe to Home: the section tile you tapped (e.g. Regional, Obstetric) no longer flickers — it is back at rest before Home is left, so the phone's swipe picture matches."],
   ["2.311","Back swipe to Home: the dials and capnograph pick up exactly where they were when you left Home (the picture the phone slides in), and the \"Customise tiles & look\" bubble pops in only once per visit."],
   ["2.310","Back swipe smoother: the moving parts on Home (capnograph trace, dial needles, flowmeter bobbins, lights) carry on from where they were when Home is redrawn, instead of jumping back to the start."],
   ["2.309","Swiping back (or the browser Back button) no longer flashes: the phone already slides the previous screen in, so the app now shows it straight away instead of fading it in a second time. Taps keep the usual fade."],
@@ -10540,6 +10541,7 @@ document.addEventListener("click", e => {
     S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, d.id ? (ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id) : idOf(gid, tab, open));
     const target = "#g-"+gid; if (location.hash===target) render(); else { location.hash = target; } if (d.calc) window.scrollTo(0,0); return; }
   if (d.lscs){ S.spOp="lscs"; S.open=null; location.hash="#g-spinal"; window.scrollTo(0,0); return; }
+  if (d.go && b.matches(".sq, .tile, .qbtn")){ b.style.transition = "none"; b.style.transform = "none"; }   // v2.312: settle the pressed tile before leaving Home — the phone's back-swipe picture is taken now, so it must show the tile at rest
   if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; location.hash = "#"+d.go; } return; }
   if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; location.hash = "#home"; return; }
   if (d.namerot){ try { localStorage.removeItem("ic.doctor"); } catch (e) {} S.dname = undefined; render(); return; }
