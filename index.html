@@ -1403,7 +1403,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.302.0";
+const APP_VERSION = "2.303.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1818,20 +1818,20 @@ const QT = (() => {
     leg:()=>S.bmL == null || S.bmL === "" ? "L" : S.bmR == null || S.bmR === "" ? "R" : "L",
     ans:()=>{ const v = x => x == null || x === "" ? "–" : x; return S.bmL == null && S.bmR == null ? sm("Score","tap to score each leg") : sm(`<span class="bmq2"><span>${v(S.bmL)}<i>L</i></span><span>${v(S.bmR)}<i>R</i></span></span>`, S.bmT ? `at ${S.bmT}` : "Bromage"); }},   // owner chose B (two-leg split), 11 Dec 2026
   sbq:{lab:"STOP-BANG", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"OSA screen", open:["6. OSA screen (STOP-BANG)","premed","assess"],
-    lvl:()=>{ const n = sbScore(); return !(sbDone() || n >= 5) ? "" : n <= 2 ? "" : n <= 4 ? "warn" : "danger"; },
-    ans:()=>{ const n = sbScore(); if (sbDone() || n >= 5) return sm(`${n} / 8`, `${n<=2?"low":n<=4?"intermediate":"high"} OSA risk`); const a = SB_MAN.filter(([k])=>scv("sb",k)!=null).length; return a ? sm(`${a} of ${SB_MAN.length}`, "answered · no risk yet") : sm("Score","tap to screen"); }},
+    lvl:()=>{ const n = sbScore(); return !sbDone() ? "" : n <= 2 ? "" : n <= 4 ? "warn" : "danger"; },
+    ans:()=>{ const n = sbScore(); if (sbDone()) return sm(`${n} / 8`, `${n<=2?"low":n<=4?"intermediate":"high"} OSA risk`); const a = SB_MAN.filter(([k])=>scv("sb",k)!=null).length; return a ? sm(`${a} of ${SB_MAN.length}`, "answered · no risk yet") : sm("Score","tap to screen"); }},
   rcq:{lab:"RCRI", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"cardiac risk", open:["4. Cardiac risk (RCRI)","premed","assess"],
-    lvl:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); return (rcriDone() || n >= 3) && n >= 2 ? "warn" : ""; },
-    ans:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); if (rcriDone() || n >= 3) return sm(String(n), `points · ≈ ${RCRI_RISK[Math.min(n,3)][0]} 30-day risk`); const a = RCRI.filter(([k])=>scv("rcri",k)!=null).length; return a ? sm(`${a} of ${RCRI.length}`, "answered · no risk yet") : sm("Score","tap to assess"); }},
+    lvl:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); return rcriDone() && n >= 2 ? "warn" : ""; },
+    ans:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); if (rcriDone()) return sm(String(n), `points · ≈ ${RCRI_RISK[Math.min(n,3)][0]} 30-day risk`); const a = RCRI.filter(([k])=>scv("rcri",k)!=null).length; return a ? sm(`${a} of ${RCRI.length}`, "answered · no risk yet") : sm("Score","tap to assess"); }},
   ald:{lab:"Aldrete", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>"leave recovery", open:["4. Discharge from recovery","ga","post"],
-    lvl:()=>{ const st = S.sc.ald || {}; if (!ALDRETE.every(([k]) => st[k] !== undefined)) return ""; const t = ALDRETE.reduce((a,[k]) => a + st[k], 0); return t >= 9 && !ALDRETE.some(([k]) => st[k] === 0) ? "" : "danger"; },
+    lvl:()=>{ const st = S.sc.ald || {}; if (!ALDRETE.some(([k]) => st[k] !== undefined)) return ""; const t = ALDRETE.reduce((a,[k]) => a + st[k], 0); return t >= 9 && !ALDRETE.some(([k]) => st[k] === 0) ? "" : "danger"; },
     ans:()=>{ const st = S.sc.ald || {}, a = ALDRETE.filter(([k]) => st[k] !== undefined).length; if (!a) return sm("Score","tap to score");
-      if (a < ALDRETE.length) return sm(`${a} of ${ALDRETE.length}`, "answered"); const t = ALDRETE.reduce((x,[k]) => x + st[k], 0), ok = t >= 9 && !ALDRETE.some(([k]) => st[k] === 0);
+      const t = ALDRETE.reduce((x,[k]) => x + st[k], 0), ok = t >= 9 && !ALDRETE.some(([k]) => st[k] === 0);
       return sm(`${t} / 10${ok ? " ✓" : ""}`, ok ? "ready to leave recovery" : "not yet — needs ≥ 9, no zero"); }},
   flq:{lab:"Paeds pain (FLACC)", ic:"paeds", cls:"t-paeds", kind:"paeds", txt:true, keys:[], inp:()=>"1 month – 4 y · non-verbal", open:["3. Pain scores","paeds","post"],
     lvl:()=>{ if (!doneOf("flacc",FLACC)) return ""; const t = sumOf("flacc",FLACC); return t >= 7 ? "danger" : t >= 4 ? "warn" : ""; },
     ans:()=>{ const st = S.sc.flacc || {}, a = FLACC.filter(([k]) => st[k] !== undefined).length; if (!a) return sm("Score","tap to score");
-      if (a < FLACC.length) return sm(`${a} of ${FLACC.length}`, "answered"); const t = sumOf("flacc",FLACC); return sm(`${t} / 10`, t===0 ? "no pain" : t<=3 ? "mild" : t<=6 ? "moderate · > 3 needs action" : "severe · > 3 needs action"); }},
+      const t = sumOf("flacc",FLACC); return sm(`${t} / 10`, t===0 ? "no pain" : t<=3 ? "mild" : t<=6 ? "moderate · > 3 needs action" : "severe · > 3 needs action"); }},
   nalx:{lab:"Naloxone", ic:"emerg", cls:"t-emerg", kind:"adult", txt:true, keys:[], inp:()=>"adult", open:["3. Analgesia ladder & PCA","ga","post"],
     ans:()=>sm("100–200","mcg IV · for respiratory depression")},
   pnalx:{lab:"Paeds naloxone", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:Pk, inp:pAge, open:["4. Analgesia by age","paeds","post"],
@@ -3173,7 +3173,7 @@ function pick(id, rows){ // rows: [key,label,[opt0,opt1,opt2]] scored 0/1/2
   return rows.map(([k,l,o]) => `<div class="scrow"><div class="sclab">${l}</div><div class="scopts">${o.map((t,i)=>`<button class="scopt ${st[k]===i?"on":""}" data-score="${id}:${k}:${i}"><b>${i}</b> ${t}</button>`).join("")}</div></div>`).join("");
 }
 const sumOf = (id, rows) => rows.reduce((a,[k]) => a + ((S.sc[id]||{})[k] ?? 0), 0);
-const doneOf = (id, rows) => rows.every(([k]) => (S.sc[id]||{})[k] !== undefined);
+const doneOf = (id, rows) => rows.some(([k]) => (S.sc[id]||{})[k] !== undefined);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
 const reset = id => `<button class="linkbtn" data-screset="${id}">Reset</button>`;
 /* v2.280 (owner chose mock D, 9 Dec 2026): score cards open with the result; a finished score also shows as a pill in the card title.
    scR(pill, box): mark the result box. pill = short text once the score is complete ("" = no pill yet); box = the box class (result / result ok / warn / danger). */
@@ -3211,7 +3211,7 @@ pCards.paas = () => { const t = sumOf("paas",PAAS), done = doneOf("paas",PAAS);
   const v = t<=4 ? ["Low risk","Routine airway management"] : t<=7 ? ["Moderate risk","Prepare adjuncts (LMA, video laryngoscope)"] : ["High risk","Expect difficult mask and intubation; senior anaesthetist, advanced airway devices"];
   return `<div class="card"><h2>Paeds airway score (PAAS)</h2>${p3Draft()}<p class="sub">&lt; 5 y: look for facial anomaly, mouth opening, neck. 5–10 y: modified Mallampati or PAAS. &gt; 10 y: PAAS (difficult intubation if ≥ 6).</p>
   ${pick("paas",PAAS)}
-  <div class="${!done?"result":t>=8?"danger":t>=5?"warn":"result ok"}"${scR(done ? `${t}/10 · ${v[0].replace(" risk","").toLowerCase()}` : "", !done?"":t>=8?"danger":t>=5?"warn":"ok")}><div class="big">${t} / 10</div>${done?`<b>${v[0]}</b> — ${v[1]}${t>=6?" · predicts difficult intubation (≥ 6)":""}`:"Tap every row."}</div>${reset("paas")}
+  <div class="${!done?"result":t>=8?"danger":t>=5?"warn":"result ok"}"${scR(done ? `${t}/10 · ${v[0].replace(" risk","").toLowerCase()}` : "", !done?"":t>=8?"danger":t>=5?"warn":"ok")}><div class="big">${t} / 10</div>${done?`<b>${v[0]}</b> — ${v[1]}${t>=6?" · predicts difficult intubation (≥ 6)":""}`:""}</div>${reset("paas")}
   ${src(PLOC+"; Badheka et al. Indian J Anaesth 2016.")}</div>`; };
 const STB = [["s","<b>S</b>noring &gt; 3 nights a week"],["t","<b>T</b>rouble breathing in sleep (laboured / noisy)"],["b","Un-refreshed on waking (tired, sleepy in the day)"],["u","Behaviour problems (irritable, hyperactive, poor attention)"],["r","<b>R</b>estless sleep"]];
 pCards.stbur = () => { const n = cnt("stb", STB.map(x=>x[0]));
@@ -3379,7 +3379,7 @@ pCards.pscore = () => { const mo = AGEM(), y = S.pY, t = sumOf("flacc",FLACC), d
   <tr><td>Revised FLACC</td><td>Cognitively impaired, any age</td><td>0–10</td></tr></table>
   <p class="sub">Mild 1–3 · moderate 4–6 · severe 7–10. <b>Score &gt; 3 needs action.</b> Don't swap tools in the same child.</p>
   <h3>FLACC</h3>${pick("flacc",FLACC)}
-  <div class="${!done?"result":t>=7?"danger":t>=4?"warn":"result ok"}"${scR(done ? `FLACC ${t}` : "", !done?"":t>=7?"danger":t>=4?"warn":"ok")}><div class="big">${t} / 10</div>${done?(t===0?"No pain":t<=3?"Mild":t<=6?"Moderate":"Severe"):"Tap every row."}</div>${reset("flacc")}
+  <div class="${!done?"result":t>=7?"danger":t>=4?"warn":"result ok"}"${scR(done ? `FLACC ${t}` : "", !done?"":t>=7?"danger":t>=4?"warn":"ok")}><div class="big">${t} / 10</div>${done?(t===0?"No pain":t<=3?"Mild":t<=6?"Moderate":"Severe"):""}</div>${reset("flacc")}
   <h3>NIPS (neonate)</h3><p class="sub">Face 0–1 · cry 0–2 · breathing 0–1 · arms 0–1 · legs 0–1 · arousal 0–1.</p>
   ${src(PLOC+".")}</div>`; };
 pCards.pdrug = () => { const w = W(), mo = AGEM(), y = S.pY, neo = mo < 1, lt2 = w < 2;
@@ -4816,29 +4816,29 @@ gaCards.mets = () => { const d = dasiScore(), vo2 = 0.43*d + 9.6, m = vo2/3.5;
   ${src("Hlatky et al. 1989 (DASI); Wijeysundera et al. METS study, Lancet 2018 / BJA 2020; ESC 2022.")}</div>`; };
 const RCRI = [["surg","High-risk surgery (intraperitoneal, intrathoracic, suprainguinal vascular)"],["ihd","Ischaemic heart disease (MI, angina, positive stress test, nitrates, Q waves)"],["hf","Heart failure (history, pulmonary oedema, S3, CXR congestion)"],["cva","Stroke or TIA"],["ins","Diabetes on insulin"],["cr","Creatinine &gt; 177 µmol/L (2 mg/dL)"]];
 const RCRI_RISK = [["3.9%","0.4%"],["6.0%","0.9%"],["10.1%","6.6%"],["15%","11%"]];
-gaCards.rcri = () => { const n = cnt("rcri", RCRI.map(x=>x[0])), r = RCRI_RISK[Math.min(n,3)], fin = rcriDone() || n >= 3;   // v2.139: no risk shown until complete (≥ 3 is already the top band)
+gaCards.rcri = () => { const n = cnt("rcri", RCRI.map(x=>x[0])), r = RCRI_RISK[Math.min(n,3)], fin = rcriDone();   // v2.303: live — unticked = No
   return `<div class="card"><h2>Cardiac risk (RCRI)</h2>${preDraft()}
-  <div class="txck">${RCRI.map(([k,l])=>tog("rcri",k,l)).join("")}</div>${rcriDone() ? "" : `<div class="scdone"><span class="sub">${RCRI.filter(([k])=>scv("rcri",k)!=null).length} of ${RCRI.length} answered — unticked items count only once you confirm.</span><button class="linkbtn" data-restno="rcri">Rest are No ✓</button></div>`}
+  <div class="txck">${RCRI.map(([k,l])=>tog("rcri",k,l)).join("")}</div>
   ${(() => { const dial = scDial("rcri", Math.min(n, 3), [[0,0,"ok"],[1,1,"nil"],[2,3,"mid"]], fin, `RCRI ${fin ? n : "incomplete"}`, v => v === 3 ? "≥ 3" : v);   // zones = the card's box colours: 0 green, 1 plain, ≥ 2 amber
     return fin ? `<div class="${n>=2?"warn":"result"+(n===0?" ok":"")}"${scR(`${n} · ≈ ${r[0]}`, n>=2?"warn":n===0?"ok":"")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">RCRI points · risk of MI, cardiac arrest or death at 30 days ≈ <b>${r[0]}</b> <span class="sub">(pooled 2017 data; original 1999 estimate ${r[1]})</span></div></div></div>`
-    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">Score so far — answer every item, or tap "Rest are No", for the risk.</div></div></div>`; })()}${reset("rcri")}
+    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx"></div></div></div>`; })()}${reset("rcri")}
   <table><tr><th>Points</th><th>2017 pooled</th><th>1999 original</th></tr>${RCRI_RISK.map((x,i)=>`<tr class="${fin && Math.min(n,3)===i?"hl":""}"><td>${i===3?"≥ 3":i}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table>
   <ul><li><b>RCRI ≥ 1, age ≥ 65, or known cardiovascular disease</b> before intermediate / high-risk surgery: 12-lead ECG; consider NT-proBNP / troponin baseline</li>
   <li><b>Poor functional capacity, raised NT-proBNP, new murmur or symptoms:</b> echo</li><li>RCRI ≥ 2 with &lt; 4 METs: senior / cardiology discussion; no routine stress test or angiography just for surgery</li></ul>
   ${src("Lee et al. Circulation 1999; Duceppe et al. CCS guidelines 2017; ESC 2022; ACC/AHA 2024.")}</div>`; };
 const SB_MAN = [["s","<b>S</b>noring loudly (heard through a closed door)"],["t","<b>T</b>ired or sleepy in the daytime"],["o","<b>O</b>bserved to stop breathing in sleep"],["p","<b>P</b>ressure: treated for high blood pressure"],["n","<b>N</b>eck circumference &gt; 40 cm"]];
 const sbScore = () => { const x = wts(); return cnt("sb", SB_MAN.map(v=>v[0])) + (x.bmi > 35 ? 1 : 0) + (S.age > 50 ? 1 : 0) + (S.sex==="M" ? 1 : 0); };
-const sbDone = () => SB_MAN.every(([k]) => scv("sb",k) === 0 || scv("sb",k) === 1) && ["aw","height","age","sex"].every(k => S.touched[k]);
-const rcriDone = () => RCRI.every(([k]) => scv("rcri",k) === 0 || scv("rcri",k) === 1);
+const sbDone = () => SB_MAN.some(([k]) => scv("sb",k) != null);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
+const rcriDone = () => RCRI.some(([k]) => scv("rcri",k) != null);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
 const sbTouched = () => SB_MAN.some(([k]) => scv("sb",k)!=null);
 gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<div class="txci ${on?"on":""}" style="cursor:default"><span class="box">${on?"✓":""}</span><span>${t} <span class="sub">(from patient box)</span></span></div>`;
-  const fin = sbDone() || n >= 5;   // v2.139: no risk shown until complete (≥ 5 is already high)
+  const fin = sbDone();   // v2.303: live — unticked = No
   const lvl = n<=2 ? ["result ok","Low risk of OSA",""] : n<=4 ? ["warn","Intermediate risk","Treat as possible OSA if other features."] : ["danger","High risk of moderate–severe OSA","Opioid-sparing plan, extubate awake and sitting up, monitored bed if opioids needed; consider sleep study / CPAP if time allows."];
   return `<div class="card"><h2>OSA screen (STOP-BANG)</h2>${preDraft()}
-  <div class="txck">${SB_MAN.slice(0,4).map(([k,l])=>tog("sb",k,l)).join("")}${auto(x.bmi>35,`<b>B</b>MI &gt; 35 — now ${sig(x.bmi)}`)}${auto(S.age>50,`<b>A</b>ge &gt; 50 — now ${S.age}`)}${tog("sb","n",SB_MAN[4][1])}${auto(S.sex==="M","<b>G</b>ender male")}</div>${sbDone() ? "" : `<div class="scdone"><span class="sub">${SB_MAN.filter(([k])=>scv("sb",k)!=null).length} of ${SB_MAN.length} questions answered${["aw","height","age","sex"].every(k=>S.touched[k]) ? "" : "; enter sex, age, height and weight"} — the note shows \"incomplete\" until then.</span><button class="linkbtn" data-restno="sb">Rest are No ✓</button></div>`}
+  <div class="txck">${SB_MAN.slice(0,4).map(([k,l])=>tog("sb",k,l)).join("")}${auto(x.bmi>35,`<b>B</b>MI &gt; 35 — now ${sig(x.bmi)}`)}${auto(S.age>50,`<b>A</b>ge &gt; 50 — now ${S.age}`)}${tog("sb","n",SB_MAN[4][1])}${auto(S.sex==="M","<b>G</b>ender male")}</div>${["aw","height","age","sex"].every(k=>S.touched[k]) ? "" : `<p class="sub">Enter sex, age, height and weight for B, A and G.</p>`}
   ${(() => { const g = scHeat("sb", n, [[0,2,"ok","low"],[3,4,"mid","intermediate"],[5,8,"hi","high"]], fin, `STOP-BANG ${n} of 8`);   // v2.302 heat bar (was step gauge)
     return fin ? `<div class="${lvl[0]}${n >= 5 ? " scglow" : ""}"${scR(`${n}/8 · ${n<=2?"low":n<=4?"intermediate":"high"}`, lvl[0])} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}<b>${lvl[1]}.</b> ${lvl[2]}</div>`
-    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}Score so far — answer every question for the risk.</div>`; })()}${reset("sb")}
+    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}</div>`; })()}${reset("sb")}
   <p class="sub">Screening, not a diagnosis. 0–2 low · 3–4 intermediate · 5–8 high. Also high if ≥ 2 STOP items plus male, BMI &gt; 35 or neck &gt; 40 cm.</p>
   ${n>=5?`<button class="homebtn" data-open="8. Intra-op analgesia" data-g="ga" data-tab="maint">Opioid-sparing plan → Intra-op analgesia ›</button>`:""}
   ${OSAMY_CHECKED ? "" : `<div class="warn">DRAFT — Malaysian column (MOH OSA CPG 2023) not yet checked.</div>`}
@@ -4863,13 +4863,13 @@ const ARI = () => [
   ["dur","Duration of surgery",[["&lt; 2 h",0],["2–3 h",16],["&gt; 3 h",23]]],
   ["em","Emergency",[["No",0],["Yes",8]]]];
 const ariAge = () => S.age > 80 ? 16 : S.age > 50 ? 3 : 0;
-const ariDone = () => ARI().every(([k]) => scv("ari",k)!=null);
+const ariDone = () => ARI().some(([k]) => scv("ari",k)!=null);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
 gaCards.ariscat = () => { const rows = ARI(), t = chosenPts("ari", rows) + ariAge(), done = ariDone();
   const lvl = t<26 ? ["result ok","Low risk","≈ 1.6%"] : t<45 ? ["warn","Intermediate risk","≈ 13%"] : ["danger","High risk","≈ 42%"];
   return `<div class="card"><h2>Lung risk (ARISCAT)</h2>${preDraft()}
   <p class="sub">Age ${S.age} y from the patient box = <b>${ariAge()}</b> points (≤ 50: 0 · 51–80: 3 · &gt; 80: 16).</p>
   ${choose("ari", rows)}
-  <div class="${done?lvl[0]:"result"}"${scR(done ? `${t} · ${lvl[1].replace(" risk","").toLowerCase()}` : "", done?lvl[0]:"")}><div class="big">${t}</div>${done?`<b>${lvl[1]}</b> of post-op pulmonary complications ${lvl[2]}`:"Score so far — tap every row."}</div>${reset("ari")}
+  <div class="${done?lvl[0]:"result"}"${scR(done ? `${t} · ${lvl[1].replace(" risk","").toLowerCase()}` : "", done?lvl[0]:"")}><div class="big">${t}</div>${done?`<b>${lvl[1]}</b> of post-op pulmonary complications ${lvl[2]}`:""}</div>${reset("ari")}
   <p class="sub">&lt; 26 low · 26–44 intermediate · ≥ 45 high. Not validated for cardiac or thoracic surgery.</p>
   ${done&&t>=26?`<ul><li>Lung-protective ventilation, short-acting relaxant fully reversed, regional technique where possible</li><li>Treat infection first if elective; stop smoking; chest physiotherapy / incentive spirometry; early mobilisation</li></ul><button class="homebtn" data-open="4. Ventilation strategies" data-g="ga" data-tab="maint">Ventilation strategies → Intra-op ›</button>`:""}
   ${src("Canet et al. Anesthesiology 2010 (ARISCAT); PERISCOPE validation 2014.")}</div>`; };
@@ -6453,10 +6453,10 @@ gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   const labels = ["Female","Non-smoker","History of PONV / motion sickness","Post-op opioids"];
   return `<div class="card"><h2>PONV: Apfel score</h2>${gaDraft()}
   <div class="seg">${labels.map((l,i)=>`<button aria-pressed="${!!(f&(1<<i))}" data-apf="${i}">${l}</button>`).join("")}</div>
-  <button class="linkbtn" data-apf-confirm="1" aria-pressed="${!!S.apfelConfirmed}">${S.apfelConfirmed ? "Factors confirmed" : n ? "Confirm factors" : "Confirm none"}</button>
+  ${S.apfelConfirmed ? "" : `<button class="linkbtn" data-apf-confirm="1" aria-pressed="false">None of these</button>`}
   ${S.apfelConfirmed ? `<div class="result"${scR(`Apfel ${n} · ${risk}%`, n===0?"ok":n<=2?"warn":"danger")}><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
   ${stepGauge([10,21,39,61,79].map((r, i) => [`${r}%`, i === 0 ? "ok" : i <= 2 ? "mid" : "hi"]), n, `Apfel ${n} factors, risk ${risk}%`)}<div class="sgx" style="grid-template-columns:repeat(5,1fr)">${[0,1,2,3,4].map(i => `<span>${i}</span>`).join("")}</div>
-  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><b>Assessment incomplete</b></div>`}
+  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><div class="big">—</div></div>`}
   ${f1Draft()}${FT([
     R("Dexamethasone","at induction","4–8 mg",null,"IV"),
     R("Ondansetron","end of surgery","4 mg",null,"IV"),
@@ -7828,11 +7828,11 @@ const PADSS = [
   ["bleed","Surgical bleeding",["Minimal, no dressing change","Moderate, ≤ 2 changes","Severe, ≥ 3 changes"]]];
 function scorer(id, items, pass, okText){
   const st = (S.sc[id] = S.sc[id] || {});
-  const done = items.every(([k]) => st[k] !== undefined), total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0);
+  const done = items.some(([k]) => st[k] !== undefined), total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
   const zero = items.some(([k]) => st[k] === 0);
   const rows = items.map(([k,label,opts]) => `<div class="scrow"><div class="sclab">${label}</div><div class="scopts">${opts.map((t,i) => t===null ? "" :
       `<button class="scopt ${st[k]===2-i?"on":""}" data-score="${id}:${k}:${2-i}"><b>${2-i}</b> ${t}</button>`).join("")}</div></div>`).join("");
-  const verdict = !done ? `<div class="result"${scR("")}><div class="sub">Score so far</div><div class="big">${total} / 10</div></div>`
+  const verdict = !done ? `<div class="result"${scR("")}><div class="big">${total} / 10</div></div>`
     : total >= pass && !zero ? `<div class="result ok"${scR(`${total}/10 ✓`, "ok")}><div class="big">${total} / 10 ✓</div><div><b>${okText}</b> (≥ ${pass}, no zero)</div></div>`
     : `<div class="danger"${scR(`${total}/10 · not yet`, "danger")}><div class="big">${total} / 10</div>Not yet — needs ≥ ${pass} with no zero. Reassess.</div>`;
   return rows + verdict + `<button class="linkbtn" data-screset="${id}">Reset score</button>`;
@@ -7871,7 +7871,7 @@ const PON_H = [["esc","Escort + adult at home 24 h","Responsible adult to escort
 const PON_HS = [["sp","After spinal: full sensation, motor; walks","After spinal: Full sensation and motor function back; walks unaided"],
   ["nb","After nerve block: limb protected, advice, oral analgesia first","After a peripheral nerve block: May go home with a numb limb if protected: sling (arm) or crutches / no weight-bearing (leg) · Written limb-care advice; start oral analgesia before the block wears off (usually 12–24 h)"]];
 const ponNow = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
-function ponStage(id, items){ const st = S.sc[id] || {}, done = items.every(([k]) => st[k] !== undefined), total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0),
+function ponStage(id, items){ const st = S.sc[id] || {}, done = items.some(([k]) => st[k] !== undefined),   /* v2.303 live score */ total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0),
   zero = items.some(([k]) => st[k] === 0), any = items.some(([k]) => st[k] !== undefined); return {st, done, total, any, pass: done && total >= 9 && !zero}; }
 const ponTicked = (id, list) => list.filter(([k]) => (S.sc[id] || {})[k] === 1);
 function ponStamp(){ S.ponT = S.ponT || {}; const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS);
@@ -8803,6 +8803,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.303","Scores are live: no need to mark every item. Unticked items count as No (or 0), and the score, risk and colour show as soon as you mark anything — RCRI, STOP-BANG, ARISCAT, Apfel, PAAS, FLACC, Aldrete, PADSS and their Quick tiles. Removed: \"x of y answered\", \"Rest are No\", \"Score so far\" and Apfel's Confirm step (\"None of these\" records 0)."],
   ["2.302","Score cards come alive (first two): RCRI shows a dial whose needle swings to the score; STOP-BANG shows a green-to-red heat bar with a marker that springs along it. Colours follow each card's own cut-offs; no marker until the score is complete; entering the top band gives a 1-second jolt and a red result glows slowly. Reduce motion: colours only. Same numbers and wording."],
   ["2.301","New Quick tiles (add them in Customise › Quick tiles; nobody's Home changes): Bromage (left and right legs with the time scored; opens on the leg not yet scored), STOP-BANG, RCRI, Aldrete, Paeds pain (FLACC), Naloxone, Paeds naloxone and Paeds laryngospasm (opens at prevent & treat). Score tiles show no score until the card's score is complete; amber or red only when the card's result is. New picker headings: Pre-op and Recovery."],
   ["2.300","Paediatric cards trimmed — same numbers and warnings. Cut: \"use + add and the LA dose calculator (Blocks › card 1)\" from the LA-max line on every block card, \"a cold neonate becomes apnoeic and acidotic\" in Keeping warm, and \"tap each row\" in the FLACC heading. The rest of Paediatric was already clipped — unchanged."],
@@ -10534,7 +10535,7 @@ document.addEventListener("click", e => {
     S[k].push(it); b.textContent = "✓ Added"; setTimeout(render, 350); return; }
   if (d.rmla){ const [lt,i] = d.rmla.split(":"); S[laKey(lt)].splice(+i,1); render(); return; }
   if (d.clrla){ S[laKey(d.clrla)] = []; render(); return; }
-  if (d.apf!==undefined){ S.apfel = (S.apfel||0) ^ (1<<(+d.apf)); S.apfelConfirmed = false; render(); return; }
+  if (d.apf!==undefined){ S.apfel = (S.apfel||0) ^ (1<<(+d.apf)); S.apfelConfirmed = true; render(); return; }   // v2.303: live — no Confirm step
   if (d.apfConfirm){ S.apfelConfirmed = true; render(); return; }
   if (d.sedgo){ const inProc = (S.sedMode || (S.sedDrug ? "tech" : "proc")) === "proc"; if (inProc) S.sedFrom = S.sedProc; S.sedDrug = d.sedgo; S.sedMode = "tech"; render(); return; }   // v2.247: open a technique from a case; "Back" returns to it
   if (d.sedback){ S.sedMode = "proc"; render(); return; }
