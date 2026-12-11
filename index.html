@@ -1406,7 +1406,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.305.0";
+const APP_VERSION = "2.306.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -2043,7 +2043,7 @@ const lscsBody = () => {
     <div class="lrk"><span>Height</span><span>Bupi mL</span><span>Total mL</span></div>
     <div class="lrb" data-lruler="1">${LSCS.map((r, j) => `<div class="lband${j === i ? " on" : ""}"><b>${r[5]}</b><span class="bv">${rng(r[1], r[2])}</span><small>${rng(r[3], r[4])}</small></div>`).join("")}
       <div class="lmark" style="left:${((i + frac)/4*100).toFixed(1)}%"><span>${h}</span></div></div>
-    <div class="sub" style="margin-top:2px">${smp ? `<span class="stag">sample</span> Type, drag or tap to set height.` : "Drag or tap along the bands to set height."}</div></div>`;
+    <div class="sub" style="margin-top:2px">${smp ? `<span class="stag">sample</span>` : ""}</div></div>`;
   return ruler + `<div class="result">
     <div class="sub">Heavy bupivacaine 0.5%<br>(height ${row[5]} cm)</div>
     <div class="big">${rng(row[1],row[2])} mL</div>
@@ -2207,7 +2207,7 @@ const TOPUP = {
        dose:"10 mL ropi 0.75% + fentanyl 100 mcg (total 12 mL)", more:"3 mL at a time, wait 3–5 min"}};
 obsCards.cTopup = () => { const t = TOPUP[S.topup] || TOPUP.lig;
   return `<div class="card"><h2>B. Epidural top-up for LSCS</h2>
-  <p class="sub">Labouring patient with a working epidural. The labour cocktail is too dilute for surgery.</p>
+  <p class="sub">Labouring patient with a working epidural.</p>
   ${vpanel("topup", "DRUG", [["lig","Lignocaine 2%","Lignocaine 2%","syringe",LA_COL.lido],["ropi","Ropivacaine 0.75%","Ropivacaine 0.75%","syringe",LA_COL.ropi]], S.topup)}
   <h3>1. Prepare — ${t.name}</h3><ol>${t.prep.map(x=>`<li>${x}</li>`).join("")}</ol>
   <h3>2. Test dose</h3><p><b>3 mL, wait 5 min.</b></p>
@@ -8816,6 +8816,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.306","Obstetric cards trimmed — same numbers and warnings. Cut: \"Drag or tap along the bands to set height\" under the spinal height ruler (LSCS and non-obstetric spinal), and \"The labour cocktail is too dilute for surgery\" in Epidural top-up for LSCS. The rest of Obstetric is departmental protocol and already clipped — unchanged."],
   ["2.305","Score cards no longer jump: each result box keeps the height of its longest answer, and the score badge in the title shows only when the card is closed (the open card has the result box). New visuals: STBUR and paeds PONV get the dial; FLACC the heat bar; Aldrete and PADSS a reversed bar (green = ready). Same cut-offs, numbers and wording."],
   ["2.304","Score visuals on more cards: Apfel gets the dial (needle on the risk %); ARISCAT, Clinical Frailty Scale and the paeds airway score (PAAS) get the heat bar. Same cut-offs, numbers and wording; high ARISCAT / PAAS boxes glow red. Reduce motion: colours only."],
   ["2.303","Scores are live: no need to mark every item. Unticked items count as No (or 0), and the score, risk and colour show as soon as you mark anything — RCRI, STOP-BANG, ARISCAT, Apfel, PAAS, FLACC, Aldrete, PADSS and their Quick tiles. Removed: \"x of y answered\", \"Rest are No\", \"Score so far\" and Apfel's Confirm step (\"None of these\" records 0)."],
