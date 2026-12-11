@@ -1426,9 +1426,9 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.313.0";
+const APP_VERSION = "2.313.1";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
-const APP_DATE = "10 Dec 2026";
+const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -8834,6 +8834,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.313.1","Terms of Use checked by the author: the DRAFT banner is removed (checked). Governing-law section still reads \"subject to legal review\"."],
   ["2.313","First launch: a one-time professional-use acknowledgement (tick the box, then Continue) before the app opens; Exit leaves without clinical content. Asked once per terms version, stored on this phone only — app and clinical updates never ask again; existing users see it once, not during a running timer, an open emergency card or a recent case. New Terms of Use (draft, awaiting owner and legal review) and Report an Issue pages. About: the regulatory wording now reads \"regulatory classification not formally determined\"; acknowledgement status shown. Public description now \"professional anaesthesia reference\"."],
   ["2.312","Back swipe to Home: the section tile you tapped (e.g. Regional, Obstetric) no longer flickers — it is back at rest before Home is left, so the phone's swipe picture matches."],
   ["2.311","Back swipe to Home: the dials and capnograph pick up exactly where they were when you left Home (the picture the phone slides in), and the \"Customise tiles & look\" bubble pops in only once per visit."],
@@ -9219,7 +9220,7 @@ function installCard(){ const tab = S.instTab || (IS_ANDROID ? "and" : "ios");
    Versioned separately from the app: only raising TERMS_VERSION asks again; app / content updates never do.
    Stored on this phone only (ic.ack = {v, t}); nothing is sent. An acknowledgement, not access control or verification. */
 const TERMS_VERSION = 1;
-const TERMS_DRAFT = true;   // Terms of Use: awaiting owner and legal review
+const TERMS_DRAFT = false;   // checked by author 11 Dec 2026 ("Check and pass"); section 13 still says "subject to legal review"
 const ackRec = () => { const a = store.get("ack", null); return a && typeof a === "object" && +a.v >= 1 ? a : null; };
 const ackOK = () => { const a = ackRec(); return !!a && +a.v >= TERMS_VERSION; };
 /* Existing users are asked once, at the next safe launch: not while a timer runs, an emergency card was opened, or a case was made in the last 30 min */
