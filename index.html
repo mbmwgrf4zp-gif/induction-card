@@ -1433,7 +1433,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.315.0";
+const APP_VERSION = "2.316.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -2224,8 +2224,8 @@ obsCards.cIt = () => `<div class="card"><h2>A2. Spinal: IT morphine &amp; fentan
   <ol><li>Morphine <b>10 mg/mL preservative-free</b>: 1 mL syringe, draw <b>0.1 mL (1 mg)</b>.</li><li>Make up to <b>1 mL with NS</b> = 1 mg/mL.</li><li>Give <b>0.1 mL = 0.1 mg</b> into the heavy bupivacaine syringe.</li></ol>
   <p class="sub">After IT morphine: no other opioids or sedatives for 24 h; OAS follow-up.</p>${protoSrc()}</div>`;
 obsCards.cPhenyl = () => `<div class="card"><h2>A3. Spinal: phenylephrine</h2>
-  <p>Target 50 mcg/mL, for co-loading infusion with IV fluids. Vial 10 mg/mL (1 mL).</p>
-  <ol><li>Draw <b>0.1 mL (1000 mcg)</b> from the 10 mg/mL vial.</li><li>Make up to <b>20 mL</b> with NS = <b>50 mcg/mL</b>.</li></ol><p class="sub">Infusion bag: 1 mL (10 mg) in 200 mL = 50 mcg/mL.</p>${protoSrc()}</div>`;
+  <p>Target 50 mcg/mL, for co-loading infusion with IV fluids. Vial 10 mg/mL (1 mL). Infusion bag: 1 mL (10 mg) in 200 mL.</p>
+  <ol><li>Draw <b>0.1 mL (1000 mcg)</b> from the 10 mg/mL vial.</li><li>Make up to <b>20 mL</b> with NS = <b>50 mcg/mL</b>.</li></ol>${protoSrc()}</div>`;
 
 const TOPUP = {
   lig:{name:"Lignocaine 2% + adrenaline 1:200 000 + fentanyl 100 mcg", prep:["Insulin syringe: 0.1 mL adrenaline 1:1000.","Draw 20 mL lignocaine 2%.","Add the 0.1 mL adrenaline (→ 1:200 000).","Fentanyl 100 mcg in a separate 2 mL syringe."],
@@ -4058,7 +4058,7 @@ gaCards.fasting = () => `<div class="card"><h2>5. Fasting</h2>${gaDraft()}
   <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2008</h3><p class="sub">Adults</p><ul><li>Clear fluids <b>2 h</b></li><li>Milk, solids <b>6 h</b> <small>(a large meal may take &gt; 8 h to empty)</small></li><li><small>Clear: water, glucose drink, Ribena, cordial, clear fruit juice, black tea</small></li></ul></div>
    <div class="tcol"><h3>International · 2026 consensus</h3><p class="sub">Adults, elective</p><ul><li>Clear liquids: <b>encourage until 2 h</b> <small>(&lt; 2 h if your institution's protocol allows)</small></li><li>Solids <b>≥ 6 h</b>; large fatty meal <b>8 h or longer</b> may be needed</li><li>Milk, milk drinks, meal replacement, enteral feeds <b>6 h</b></li><li><small>Clear: water, tea, coffee with sugar or honey (milk up to ⅕ of the volume), clear juice, lemonade, clear carbohydrate drinks</small></li></ul></div></div>
   <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2008</th><th>2026 consensus</th></tr>
-   <tr><td>Large / fatty meal</td><td>6 h for solids kept on purpose (ASA's 8 h not adopted); warns a large meal may need &gt; 8 h</td><td>≥ 6 h; 8 h or longer may be needed</td></tr>
+   <tr><td>Large / fatty meal</td><td>6 h for solids kept on purpose (ASA's 8 h not adopted)</td><td>As left column</td></tr>
    <tr><td>Tea / coffee</td><td>Black tea</td><td>Tea or coffee with a little milk (up to ⅕ of the volume) counts as clear</td></tr>
    <tr><td>Clear fluids in practice</td><td>Until 2–3 h before the list time</td><td>Encourage until 2 h; institutions may allow less than 2 h</td></tr>
    <tr><td>Chewing gum, lollipops</td><td>Not mentioned</td><td>May be used until transfer for the procedure</td></tr>
@@ -4142,7 +4142,7 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
   <details class="ndet"><summary>Severe aortic stenosis</summary><p>Symptomatic: cardiology first. Asymptomatic: invasive monitoring, avoid tachycardia and hypotension</p></details>
   <details class="ndet"><summary>Pacemaker / ICD</summary><p>Checked within 12 months (ICD 6 months). Details: Prepare › Pacemaker / ICD</p></details>
   <details class="ndet"><summary>Asthma / COPD</summary><p>Postpone if exacerbation, new wheeze, or recent oral steroids / admission. Continue inhalers; bronchodilator before induction</p></details>
-  <details class="ndet"><summary>Anaemia</summary><p>Find the cause; treat iron deficiency first. IV iron needs 2–4 weeks to work</p></details>
+  <details class="ndet"><summary>Anaemia</summary><p>Find the cause; treat iron deficiency first.</p></details>
   <details class="ndet"><summary>Thyroid disease</summary><p>Clinically and biochemically euthyroid before elective surgery</p></details>
   <details class="ndet"><summary>Smoking / alcohol</summary><p>Stop smoking ≥ 4 weeks before if possible (any time helps); screen for alcohol dependence</p></details></div>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesions and EF → Echo report ›</button>
@@ -4206,16 +4206,11 @@ function fbBalance(){
 gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("height"), ob = x.bmi >= 30, w = ob ? x.ibw : x.tbw, lo = w*25/24, hi = w*30/24;
   const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;   // v2.185 quick-reference tiles (layout B, owner-chosen 1 Dec 2026)
   return `<div class="card"><h2>9. Fluid management</h2>
-  <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"} · starting estimate`)}
-    ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion; reassess")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
-  <details class="ndet"><summary>Maintenance — starting estimate</summary><div class="result"><b>${sm ? "Enter weight and height" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`}</b> <span class="sub">25–30 mL/kg/day on ${ob ? `ideal weight ${sig(x.ibw)} kg (BMI ≥ 30)` : `actual weight ${sig(x.tbw)} kg`}</span>
-    <div class="sub">No fasting-deficit or third-space replacement. Replace measured losses; aim for a roughly zero balance (too restrictive ↑ kidney injury, RELIEF 2018).</div></div></details>
-  <details class="ndet"><summary>Fluid challenge</summary><ul><li>Only with poor perfusion <b>and</b> a likely response; low BP under GA → vasopressor first</li>
-    <li>250 mL (3–4 mL/kg) over 5–10 min; reassess; no response → stop</li>
-    <li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
+  <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"}${sm ? "" : " · " + sig(ob ? x.ibw : x.tbw) + " kg"} · starting estimate. No fasting-deficit or third-space replacement; replace measured losses; aim for a roughly zero balance (too restrictive ↑ kidney injury, RELIEF 2018)`)}
+    ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion and a likely response · 3–4 mL/kg; reassess; no response → stop")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte; fine in kidney disease")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
+  <details class="ndet"><summary>Fluid challenge</summary><ul><li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
     <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul></details>
   <details class="ndet"><summary>Which fluid</summary><table>
-    <tr><th>Balanced crystalloid</th><td>Hartmann's, Plasma-Lyte: usual choice; fine in kidney disease</td></tr>
     <tr><th>0.9% saline</th><td>Large volumes → hyperchloraemic acidosis. Prefer in raised ICP, hyponatraemia, vomiting with alkalosis</td></tr>
     <tr><th>Albumin</th><td>Specific uses only; not routine</td></tr>
     <tr><th>Starches (HES)</th><td><b>Avoid</b>: kidney injury and bleeding</td></tr>
@@ -4873,7 +4868,7 @@ gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<d
   ${(() => { const g = scHeat("sb", n, [[0,2,"ok","low"],[3,4,"mid","intermediate"],[5,8,"hi","high"]], fin, `STOP-BANG ${n} of 8`);   // v2.302 heat bar (was step gauge)
     return fin ? `<div class="${lvl[0]}${n >= 5 ? " scglow" : ""}"${scR(`${n}/8 · ${n<=2?"low":n<=4?"intermediate":"high"}`, lvl[0])} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}${scV(`<b>${lvl[1]}.</b> ${lvl[2]}`, SB_GH)}</div>`
     : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="big">${n} / 8</div>${g}${scV("", SB_GH)}</div>`; })()}${reset("sb")}
-  <p class="sub">Screening, not a diagnosis. 0–2 low · 3–4 intermediate · 5–8 high. Also high if ≥ 2 STOP items plus male, BMI &gt; 35 or neck &gt; 40 cm.</p>
+  <p class="sub">Screening, not a diagnosis.</p>
   ${n>=5?`<button class="homebtn" data-open="8. Intra-op analgesia" data-g="ga" data-tab="maint">Opioid-sparing plan → Intra-op analgesia ›</button>`:""}
   ${OSAMY_CHECKED ? "" : `<div class="warn">DRAFT — Malaysian column (MOH OSA CPG 2023) not yet checked.</div>`}
   <div class="tcols"><div class="tcol"><h3>Malaysia · MOH OSA CPG 2023</h3><p class="sub">Same 8 questions (Appendix 6)</p><ul><li><b>≥ 3 yes = high risk</b> <small>(below 3 = low; no intermediate band)</small>${fin ? ` — this patient: <b>${n >= 3 ? "high" : "low"}</b>` : ""}</li>
@@ -5015,8 +5010,8 @@ gaCards.tests = () => { const a = +S.asa || 0, col = a>=3 ? 3 : a===2 ? 2 : a===
   ${TESTSMY_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — Malaysian column (CoA/MSA 2014) not yet checked.</div>`}
   <div class="tmaj"><span class="sub">Surgery, by the CoA definition <small>(major = cranium, thorax or abdomen opened, or expected blood loss &gt; 15% of blood volume)</small></span>${seg("tMaj", [["n", "Not major"], ["y", "Major"], ["tua", "Major · thoracic / upper abdo"]])}</div>
   <div class="tcols"><div class="tcol"><h3>Malaysia · CoA/MSA 2014</h3><p class="sub">Routine by age and major surgery; plus findings</p>${(() => { const c = coaPlan(); return c.length ? `<ul>${c.map(([n, w]) => `<li>${n} <small>(${w.join("; ")})</small></li>`).join("")}</ul>` : `<p class="sub">No routine tests${S.tMaj ? "" : " — pick the CoA surgery type"}.</p>`; })()}</div>
-   <div class="tcol"><h3>International · NICE NG45</h3><p class="sub">By surgery size × ASA; no age rule</p>${pl ? (() => { const y = pl.filter(r => r[1] === "yes"), c = pl.filter(r => r[1] === "consider"), my = coaPlan().map(x => x[0]);
-     return `<ul>${y.map(r => `<li>${r[0]}${r[2] ? ` <small>(${r[2]})</small>` : /^(Serum ferritin|Group, screen & hold)$/.test(r[0]) ? ` <small>(MOH PBM 2024)</small>` : ""}</li>`).join("")}${c.map(r => `<li>Consider ${r[0]} <small>(${r[2]})</small></li>`).join("")}${my.includes("CXR") ? `<li class="tx"><s>CXR</s> <small>not routine</small></li>` : ""}${my.includes("LFT") ? `<li class="tx"><s>LFT</s> <small>not in NG45</small></li>` : ""}</ul>`; })() : `<p class="sub">Pick the surgery size${a ? "" : " and ASA"} below.</p>`}</div></div>
+   <div class="tcol"><h3>International · NICE NG45</h3>${pl ? (() => { const y = pl.filter(r => r[1] === "yes"), c = pl.filter(r => r[1] === "consider"), my = coaPlan().map(x => x[0]);
+     return `<ul>${y.map(r => `<li>${r[0]}${r[2] ? ` <small>(${r[2]})</small>` : /^(Serum ferritin|Group, screen & hold)$/.test(r[0]) ? ` <small>(MOH PBM 2024)</small>` : ""}</li>`).join("")}${c.map(r => `<li>Consider ${r[0]} <small>(${r[2]})</small></li>`).join("")}${my.includes("CXR") ? `<li class="tx"><s>CXR</s> <small>not routine</small></li>` : ""}${my.includes("LFT") ? `<li class="tx"><s>LFT</s> <small>not in NG45</small></li>` : ""}</ul>`; })() : ""}</div></div>
   <details class="ndet"><summary>Where they differ</summary><table class="txit"><tr><th></th><th>CoA/MSA 2014</th><th>NICE NG45</th></tr>
    <tr><td>ECG</td><td>Routine: male &gt; 40 y, female &gt; 50 y</td><td>By surgery size and ASA; no age rule</td></tr>
    <tr><td>CXR</td><td>Routine &gt; 60 y and major thoracic / upper abdominal surgery</td><td>Not routinely</td></tr>
@@ -5420,7 +5415,7 @@ gaCards.vent = () => {
   const sc = VENT_SC[S.ventSc];
   const body = sc.olv
     ? `<button class="homebtn primary" data-open="5. One-lung ventilation" data-g="ga" data-tab="maint">Open 5. One-lung ventilation ›</button>`
-    : ventTiles(sc) + `<details class="ndet"><summary>${sc.n}: details</summary>` + ventSettings(sc) + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul></details>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
+    : ventTiles(sc) + `<details class="ndet"><summary>${sc.n}: details</summary>` + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul></details>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
       <table><tr><th>FiO₂</th><th>PEEP cmH₂O</th></tr>${ARDS_TBL.map(([f,p])=>`<tr class="${S.vfio===f?"hl":""}"><td><button class="linkish" data-seg="vfio" data-val="${f}">${f}</button></td><td>${p}</td></tr>`).join("")}</table>` : "");
   return `<div class="card"><h2>4. Ventilation strategies</h2>${ventDraft()}
   <p class="sub"><b>PBW ${sig(pbw())} kg</b> (from height, never actual weight)</p>
@@ -8843,6 +8838,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.316","Repeats removed (each fact once, numbers kept): Ventilation — the settings table under each scenario repeated the tiles; Fluid management — the Maintenance fold, the first two Fluid-challenge lines and the Balanced-crystalloid row (their extra words now on the tiles); STOP-BANG — bands line under the bar; Which tests — repeated \"no age rule\" and \"Pick the surgery size\" lines; Optimise — second \"IV iron needs 2–4 weeks\"; Fasting — the large-meal row no longer repeats both columns; LSCS phenylephrine — infusion-bag line merged into the recipe line."],
   ["2.315","Blood management reorganised — no repeats: the Estimated blood volume, Allowable blood loss, Measuring loss and Visual guide folds are gone (their numbers and caveats now sit on the two top tiles and in the blood-loss tally). Order: blood volume · allowable loss · Hb boxes · blood loss so far · transfuse / FFP / cryo / platelets · Red cells · Products · Adjuncts · Major haemorrhage protocol."],
   ["2.314","First launch: the acknowledgement screen opens on its own (no opening animation first). Tapping Continue closes the monitor over it and the glowing yellow seam splits the screen open onto the app."],
   ["2.313.1","Terms of Use checked by the author: the DRAFT banner is removed (checked). Governing-law section still reads \"subject to legal review\"."],
