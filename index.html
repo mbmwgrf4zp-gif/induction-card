@@ -1406,7 +1406,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.307.0";
+const APP_VERSION = "2.308.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8813,6 +8813,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.308","Going back to Home returns to where you were on Home (e.g. the Obstetric tile), instead of snapping to the top."],
   ["2.307","Transplant cards trimmed — same numbers and warnings. Cut: \"End-stage kidney disease = high risk of silent coronary disease\" (Cardiac risk), \"(uraemic patients are sensitive)\" after BIS, the \"Why\" row in BP target (the hypertensive-donor point stays on Deceased-donor), and the international diuretics note shortened. Obstetric › Aspiration prophylaxis: the second ranitidine warning box removed (owner, 11 Dec 2026) — the withdrawal note and omeprazole 40 mg IV stay next to the drug."],
   ["2.306","Obstetric cards trimmed — same numbers and warnings. Cut: \"Drag or tap along the bands to set height\" under the spinal height ruler (LSCS and non-obstetric spinal), and \"The labour cocktail is too dilute for surgery\" in Epidural top-up for LSCS. The rest of Obstetric is departmental protocol and already clipped — unchanged."],
   ["2.305","Score cards no longer jump: each result box keeps the height of its longest answer, and the score badge in the title shows only when the card is closed (the open card has the result box). New visuals: STBUR and paeds PONV get the dial; FLACC the heat bar; Aldrete and PADSS a reversed bar (green = ready). Same cut-offs, numbers and wording."],
@@ -10289,8 +10290,8 @@ function transition(kind, update){
 }
 function onHash(){
   openShared();
-  const to = location.hash || "#home", kind = navKind(lastHash, to); lastHash = to;
-  transition(kind, () => { render(); if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });
+  const to = location.hash || "#home", kind = navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home") S.homeY = window.scrollY; lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
+  transition(kind, () => { render(); if (to === "#home" && S.homeY != null){ window.scrollTo(0, S.homeY); S.navTop = false; } else if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });   // v2.308 (owner, 11 Dec 2026): back to Home lands where you left it, no snap to the top
 }
 function summaryH(d){ return d.querySelector(":scope > summary").offsetHeight; }
 function animH(d, from, to, dur, done){
