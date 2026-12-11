@@ -8,11 +8,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Enter height & weight once — every dose, tube and block volume worked out. 3D block finder with nerve map. Crisis cards. Adult, paeds, obstetric, regional & transplant. Works offline. Free.">
+<meta name="description" content="Professional anaesthesia reference for healthcare professionals in Malaysia. Works offline.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Induction Card">
-<meta property="og:title" content="Induction Card — offline anaesthesia doses">
-<meta property="og:description" content="Enter height & weight once — every dose, tube and block volume worked out. 3D block finder with nerve map. Crisis cards. Adult, paeds, obstetric, regional & transplant. Works offline. Free.">
+<meta property="og:title" content="Induction Card — professional anaesthesia reference">
+<meta property="og:description" content="Professional anaesthesia reference for healthcare professionals in Malaysia. Works offline.">
 <meta property="og:url" content="https://mbmwgrf4zp-gif.github.io/induction-card/">
 <meta property="og:image" content="https://mbmwgrf4zp-gif.github.io/induction-card/og.png">
 <meta property="og:image:width" content="1200">
@@ -1289,6 +1289,23 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .sg i{font-style:normal;display:grid;place-items:center;height:26px;border-radius:6px;font:700 0.8125rem var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink);opacity:.55;transition:height .25s,opacity .25s}
 .sg i.on{height:40px;opacity:1;font-size:1rem;box-shadow:0 0 0 2px var(--ink) inset}
 .sgw.pend .sg i.on{box-shadow:0 0 0 2px var(--muted) inset;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.35) 5px 10px)}
+/* v2.313 first-launch acknowledgement (mock B) */
+.ack{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink)}.ackw{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 18px);animation:ackIn .3s ease-out both}
+@keyframes ackIn{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion: reduce){.ackw{animation:none}}
+.acklg{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);margin:0 0 12px}.acklg svg{width:34px;height:34px}
+.ackt{font-size:1.875rem;font-weight:700;letter-spacing:-.01em;margin:0;outline:none}.acks{color:var(--muted);font-size:var(--fs-sm);margin:2px 0 0}
+.ackh2{font-size:var(--fs-md);margin:22px 0 4px}.ack p{font-size:var(--fs-body);line-height:1.45;margin:6px 0}
+.ackit{display:grid;grid-template-columns:40px 1fr;gap:12px;margin:16px 0}.ackii{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ackit h3{font-size:var(--fs-body);margin:0}.ackit p{font-size:var(--fs-sm);color:var(--muted);margin:2px 0 0}
+.ackbar{position:sticky;bottom:0;background:linear-gradient(to bottom,transparent,var(--bg) 16px);padding-top:20px;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
+.ackck{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:var(--fs-sm);line-height:1.4;cursor:pointer}
+.ackck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
+.ackgo{display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font:600 var(--fs-base) var(--font-sans);cursor:pointer}.ackgo:disabled{opacity:.4;cursor:not-allowed}
+.ackex{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--muted);font:500 var(--fs-body) var(--font-sans);cursor:pointer}
+.ackft{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:8px}.ackft .linkish,.ackback{font-family:var(--font-sans);font-weight:500}.ackft .linkish{font-size:var(--fs-xs);color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+@media (max-height:720px){.ackbar{position:static;background:none;padding-top:8px}}   /* small phones: no pinned bar covering the text */
+.ackexit .ackw{padding-top:calc(env(safe-area-inset-top) + 80px)}.ackback{margin-top:12px}
+.ackpage .ackpbar{margin:8px 0}.ackterms li{margin:8px 0;line-height:1.45}
 .scv{display:grid}.scv>*{grid-area:1/1;min-width:0}.scgh{display:grid;visibility:hidden;pointer-events:none}.scgh>i{grid-area:1/1;font-style:normal;font-weight:700}.scgh>i::before{content:attr(data-t)}
 details.acc[open]>summary .scpill{display:none}
 .content details.acc :is(.result,.warn,.danger)[data-scres]{padding:var(--s4);margin:var(--s3) 0;font-size:inherit;border:1px solid transparent;border-radius:var(--r)}.content details.acc .warn[data-scres]{border-color:var(--warn-line)}.content details.acc .danger[data-scres]{border-color:var(--danger-line)}   /* v2.305: every state of a score box has the same padding and text size, so its height never changes */   /* v2.305: the open card shows the result box; a pill appearing would re-wrap the title and shift the card */
@@ -1409,7 +1426,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.312.0";
+const APP_VERSION = "2.313.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8817,6 +8834,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.313","First launch: a one-time professional-use acknowledgement (tick the box, then Continue) before the app opens; Exit leaves without clinical content. Asked once per terms version, stored on this phone only — app and clinical updates never ask again; existing users see it once, not during a running timer, an open emergency card or a recent case. New Terms of Use (draft, awaiting owner and legal review) and Report an Issue pages. About: the regulatory wording now reads \"regulatory classification not formally determined\"; acknowledgement status shown. Public description now \"professional anaesthesia reference\"."],
   ["2.312","Back swipe to Home: the section tile you tapped (e.g. Regional, Obstetric) no longer flickers — it is back at rest before Home is left, so the phone's swipe picture matches."],
   ["2.311","Back swipe to Home: the dials and capnograph pick up exactly where they were when you left Home (the picture the phone slides in), and the \"Customise tiles & look\" bubble pops in only once per visit."],
   ["2.310","Back swipe smoother: the moving parts on Home (capnograph trace, dial needles, flowmeter bobbins, lights) carry on from where they were when Home is redrawn, instead of jumping back to the start."],
@@ -9196,6 +9214,67 @@ function installCard(){ const tab = S.instTab || (IS_ANDROID ? "and" : "ios");
     <div class="insttabs" role="group" aria-label="Phone">${t("ios", "iPhone")}${t("and", "Android")}</div>${steps}
     <p class="sub">Then open it once with signal; after that it works offline. On a computer: Chrome or Edge → install icon in the address bar.</p>
     <h3>First use</h3><ol class="isteps"><li>Enter the patient once (sex, height, weight, age) at the top of a section; every card uses it.</li><li>Use <b>search</b> (magnifier in any section, or <b>/</b> on a keyboard).</li><li>Pick your three <b>Quick tiles</b> for the home screen.</li></ol></div>`; }
+
+/* ===== v2.313 First-launch professional acknowledgement (owner chose mock B, 11 Dec 2026) =====
+   Versioned separately from the app: only raising TERMS_VERSION asks again; app / content updates never do.
+   Stored on this phone only (ic.ack = {v, t}); nothing is sent. An acknowledgement, not access control or verification. */
+const TERMS_VERSION = 1;
+const TERMS_DRAFT = true;   // Terms of Use: awaiting owner and legal review
+const ackRec = () => { const a = store.get("ack", null); return a && typeof a === "object" && +a.v >= 1 ? a : null; };
+const ackOK = () => { const a = ackRec(); return !!a && +a.v >= TERMS_VERSION; };
+/* Existing users are asked once, at the next safe launch: not while a timer runs, an emergency card was opened, or a case was made in the last 30 min */
+var ACK_GATE = (function(){ try {
+  if (ackOK()) return false;
+  if (window.navigator.webdriver && !window.__ACK_TEST__) return false;   // automated test runs open the app directly; the first-launch suite turns the screen on
+  let existing = false; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("ic.") && k !== "ic.ack") { existing = true; break; } }
+  if (!existing) return true;
+  const h = location.hash || ""; if (h === "#g-emerg") return false;
+  const t = store.get("timers", null); if (t && t.an && t.an.run) return false;
+  const cs = store.get("cases", []); if (Array.isArray(cs) && cs.some(c => c && Date.now() - (+c.created || 0) < 30 * 60000)) return false;
+  return true; } catch(e){ return true; } })();
+const ACK_OPEN = ["terms", "report", "about"];   // readable before accepting (non-clinical)
+const ACK_ROWS = [["Clinical responsibility","Independently verify all drug doses, calculations, concentrations, routes of administration and clinical recommendations before use. Clinical judgement, current local protocols and individual patient circumstances take precedence.",'<path d="M20 6 9 17l-5-5"/>'],
+  ["Professional use only","This application is not intended for self-diagnosis, self-treatment, recreational drug use or unsupervised administration of medicines.",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+  ["Clinical governance","Induction Card is independently developed and is not officially endorsed by any hospital or the Ministry of Health Malaysia. It has not undergone independent clinical validation. Its regulatory classification has not been formally determined.",'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>'],
+  ["Patient confidentiality","Do not enter identifiable patient information. Patient confidentiality remains your professional responsibility.",'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>']];
+const ackLinks = () => `<nav class="ackft" aria-label="About Induction Card"><button class="linkish" data-go="terms">Terms of Use</button><button class="linkish" data-ackabout="priv">Privacy</button><button class="linkish" data-ackabout="gov">Clinical Governance</button><button class="linkish" data-go="report">Report an Issue</button></nav>`;
+function ackScreen(){
+  if (S.ackExit) return `<main class="ack ackexit"><div class="ackw"><div class="acklg" aria-hidden="true">${svg("capno")}</div><h1 class="ackt" tabindex="-1">Induction Card</h1>
+    <p>Induction Card is for healthcare professionals and supervised trainees. You can close this page.</p><button class="ackback linkish" data-ackexit="0">Go back</button></div></main>`;
+  const ok = !!S.ackTick;
+  return `<main class="ack" aria-labelledby="ackh"><div class="ackw">
+  <div class="acklg" aria-hidden="true">${svg("capno")}</div><h1 class="ackt" id="ackh" tabindex="-1">Induction Card</h1><p class="acks">Professional Anaesthesia Reference</p>
+  <h2 class="ackh2">Before you continue</h2>
+  <p>Induction Card is an independent clinical reference and calculation aid designed for qualified healthcare professionals and healthcare trainees working under appropriate supervision.</p>
+  ${ACK_ROWS.map(([h, t, ic]) => `<section class="ackit"><span class="ackii" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><div><h3>${h}</h3><p>${t}</p></div></section>`).join("")}
+  <div class="ackbar"><label class="ackck"><input type="checkbox" data-acktick="1"${ok ? " checked" : ""}><span>I confirm that I am a healthcare professional or a healthcare trainee working under appropriate supervision, and I understand and accept the limitations of Induction Card.</span></label>
+  <button class="ackgo" data-ackgo="1"${ok ? "" : " disabled"} aria-disabled="${!ok}">Continue to Induction Card</button>
+  <button class="ackex" data-ackexit="1">Exit</button>${ackLinks()}</div></div></main>`;
+}
+screens.terms = () => `<div class="wrap ackpage"><div class="ackpbar"><button class="iconbtn" data-ackback="1" aria-label="Back">‹ Back</button></div><h1>Terms of Use</h1>
+  ${TERMS_DRAFT ? `<div class="warn"><b>DRAFT — awaiting owner and legal review. Not in force.</b></div>` : ""}<p class="sub">Terms version ${TERMS_VERSION}</p>
+  <ol class="ackterms">
+  <li><b>Intended audience.</b> Induction Card is for registered healthcare professionals and healthcare trainees working under appropriate supervision. It is not for patients or the public.</li>
+  <li><b>Scope and limits.</b> It is a reference and calculation aid that summarises named guidelines and local protocols. It is not complete, may not cover your patient, and does not replace training, local policy or senior advice.</li>
+  <li><b>Verify every calculation.</b> Check each dose, volume, concentration, rate, route and maximum independently before use. Calculations depend on the values you enter.</li>
+  <li><b>Clinical decisions.</b> Decisions and their consequences rest with the treating clinician and the responsible team. Local protocols and individual patient factors take precedence.</li>
+  <li><b>Unlawful or inappropriate use.</b> Do not use the app for self-diagnosis, self-treatment, recreational drug use, or to obtain, prepare or give medicines outside lawful clinical practice.</li>
+  <li><b>Unsupervised administration.</b> Do not give medicines based on the app unless you are authorised to do so, or are supervised by someone who is.</li>
+  <li><b>Offline content and updates.</b> The app works from a copy kept on your device. That copy can be out of date until it updates; check the version and date on the About page. Content can change without notice.</li>
+  <li><b>Validation and regulatory status.</b> The app has not undergone independent clinical validation. Its regulatory classification has not been formally determined. It is not endorsed by any hospital or the Ministry of Health Malaysia.</li>
+  <li><b>Patient confidentiality.</b> Do not enter names, IC numbers, MRNs or other identifiers. Values you enter stay on your device and are not sent anywhere; protecting patient information remains your professional responsibility.</li>
+  <li><b>Intellectual property and licences.</b> Text, design and code belong to the author unless stated. Cited guidelines belong to their publishers. Third-party fonts and assets are used under their own licences.</li>
+  <li><b>Reporting errors.</b> Report suspected errors through <button class="linkish" data-go="report">Report an Issue</button>. Do not include patient-identifiable information.</li>
+  <li><b>Availability.</b> The app is provided free and may be changed, paused or withdrawn at any time. No uptime or accuracy is guaranteed.</li>
+  <li><b>Governing law.</b> These terms are intended to be governed by the laws of Malaysia (subject to legal review).</li></ol></div>`;
+screens.report = () => `<div class="wrap ackpage"><div class="ackpbar"><button class="iconbtn" data-ackback="1" aria-label="Back">‹ Back</button></div><h1>Report an Issue</h1>
+  <p>Please report:</p><ul><li>Incorrect drug doses</li><li>Calculation errors</li><li>Outdated clinical recommendations</li><li>Incorrect references</li><li>Software bugs</li><li>Potential patient safety concerns</li></ul>
+  <div class="warn"><b>Do not include patient-identifiable information</b> (names, IC numbers, MRNs, dates of birth, photos of notes).</div>
+  <p>Include the card name, the app version (v${APP_VERSION}) and what you expected to see.</p>
+  <p><b>Contact:</b> [address to be confirmed by the owner]</p></div>`;
+const ackStatus = () => { const a = ackRec(); if (!a) return "Not yet accepted on this phone."; let d = ""; try { d = new Date(a.t).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}); } catch(e){ d = String(a.t || ""); }
+  return `Accepted ${esc(d)} · terms v${+a.v}${+a.v < TERMS_VERSION ? ` (current v${TERMS_VERSION})` : ""} · stored on this phone only, not verified.`; };
+
 screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.map(([t,u]) => `<li>${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>` : t}</li>`).join("");
   return head("About","home") + `
   <section class="ahero"><div class="ahtop"><span class="ahico">${svg("capno")}</span><div><div class="ahname">Induction Card</div><div class="ahtag">Every dose for your patient — offline</div></div><span class="ahver mono">v${APP_VERSION}</span></div>
@@ -9231,7 +9310,9 @@ screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.
     <table><tr><th>App version</th><td class="mono">v${APP_VERSION}</td></tr><tr><th>Last software update</th><td>${APP_DATE}</td></tr>
     <tr><th>Clinical sources</th><td>Reviewed Nov 2026; next review Nov 2027</td></tr>
     <tr><th>Review</th><td>Built and checked by one practising anaesthetist against the named guidelines. New content carries a yellow <b>DRAFT</b> banner until checked; the Values sheet records each check.</td></tr>
-    <tr><th>Validation</th><td><b>Not independently validated</b> and not a regulated medical device. Not endorsed by any hospital or the Ministry of Health.</td></tr></table>
+    <tr><th>Validation</th><td><b>Not independently validated.</b> Regulatory classification not formally determined. Not endorsed by any hospital or the Ministry of Health Malaysia.</td></tr>
+    <tr><th>Professional-use acknowledgement</th><td>${ackStatus()}</td></tr></table>
+    <p><button class="linkish" data-go="terms">Terms of Use</button> · <button class="linkish" data-go="report">Report an Issue</button></p>
     <p><b>Clinical use.</b> Induction Card is a reference and memory aid for trained healthcare professionals. It supports, but does not replace, clinical judgement, local protocols or independent checking of drug doses and equipment. Review calculated values for the individual patient; verify dose, concentration, route and contraindications before use.</p>
     <p class="sub">Software updates (layout, fixes) and clinical content changes are listed together in What's new; clinical changes are checked before release.</p></details>
   <h2 class="adet">Application</h2>
@@ -10177,7 +10258,8 @@ function renderNow(){
   if(h==="anaesthetic-notes"){history.replaceState(null,"","#g-premed");h="g-premed";S.pmTab="consent";S.open="3. Intra-op note";S.scrollTo=true;}
   if (h==="ett"||h==="g-airway") h="g-ga"; if (h==="spinal"||h==="g-spinal") h="g-regional";
   let html;
-  if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
+  if (ACK_GATE && !ACK_OPEN.includes(h)) html = ackScreen();   // v2.313: first-launch acknowledgement before anything clinical
+  else if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
   else html = (screens[h]||screens.home)();
   const app = $("#app"), active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
   const y = window.scrollY;
@@ -10541,6 +10623,11 @@ document.addEventListener("click", e => {
     S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, d.id ? (ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id) : idOf(gid, tab, open));
     const target = "#g-"+gid; if (location.hash===target) render(); else { location.hash = target; } if (d.calc) window.scrollTo(0,0); return; }
   if (d.lscs){ S.spOp="lscs"; S.open=null; location.hash="#g-spinal"; window.scrollTo(0,0); return; }
+  if (d.acktick){ S.ackTick = b.checked; const g = document.querySelector("[data-ackgo]"); if (g){ g.disabled = !b.checked; g.setAttribute("aria-disabled", String(!b.checked)); } return; }
+  if (d.ackgo){ if (!S.ackTick) return; store.set("ack", {v: TERMS_VERSION, t: new Date().toISOString()}); ACK_GATE = false; S.ackTick = false; render(); window.scrollTo(0, 0); return; }
+  if (d.ackexit){ S.ackExit = d.ackexit === "1"; render(); window.scrollTo(0, 0); return; }
+  if (d.ackabout){ S.adtOpen = [d.ackabout]; S.navTop = true; location.hash = "#about"; return; }
+  if (d.ackback){ if (history.length > 1) history.back(); else location.hash = "#home"; return; }
   if (d.go && b.matches(".sq, .tile, .qbtn")){ b.style.transition = "none"; b.style.transform = "none"; }   // v2.312: settle the pressed tile before leaving Home — the phone's back-swipe picture is taken now, so it must show the tile at rest
   if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; location.hash = "#"+d.go; } return; }
   if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; location.hash = "#home"; return; }
