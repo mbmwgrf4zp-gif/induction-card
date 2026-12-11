@@ -1403,7 +1403,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.303.0";
+const APP_VERSION = "2.304.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -3211,7 +3211,7 @@ pCards.paas = () => { const t = sumOf("paas",PAAS), done = doneOf("paas",PAAS);
   const v = t<=4 ? ["Low risk","Routine airway management"] : t<=7 ? ["Moderate risk","Prepare adjuncts (LMA, video laryngoscope)"] : ["High risk","Expect difficult mask and intubation; senior anaesthetist, advanced airway devices"];
   return `<div class="card"><h2>Paeds airway score (PAAS)</h2>${p3Draft()}<p class="sub">&lt; 5 y: look for facial anomaly, mouth opening, neck. 5–10 y: modified Mallampati or PAAS. &gt; 10 y: PAAS (difficult intubation if ≥ 6).</p>
   ${pick("paas",PAAS)}
-  <div class="${!done?"result":t>=8?"danger":t>=5?"warn":"result ok"}"${scR(done ? `${t}/10 · ${v[0].replace(" risk","").toLowerCase()}` : "", !done?"":t>=8?"danger":t>=5?"warn":"ok")}><div class="big">${t} / 10</div>${done?`<b>${v[0]}</b> — ${v[1]}${t>=6?" · predicts difficult intubation (≥ 6)":""}`:""}</div>${reset("paas")}
+  <div class="${!done?"result":t>=8?"danger":t>=5?"warn":"result ok"}${done && t >= 8 ? " scglow" : ""}"${scR(done ? `${t}/10 · ${v[0].replace(" risk","").toLowerCase()}` : "", !done?"":t>=8?"danger":t>=5?"warn":"ok")}><div class="big">${t} / 10</div>${scHeat("paas", t, [[0,4,"ok","low"],[5,7,"mid","moderate"],[8,10,"hi","high"]], done, `PAAS ${t} of 10`)}${done?`<b>${v[0]}</b> — ${v[1]}${t>=6?" · predicts difficult intubation (≥ 6)":""}`:""}</div>${reset("paas")}
   ${src(PLOC+"; Badheka et al. Indian J Anaesth 2016.")}</div>`; };
 const STB = [["s","<b>S</b>noring &gt; 3 nights a week"],["t","<b>T</b>rouble breathing in sleep (laboured / noisy)"],["b","Un-refreshed on waking (tired, sleepy in the day)"],["u","Behaviour problems (irritable, hyperactive, poor attention)"],["r","<b>R</b>estless sleep"]];
 pCards.stbur = () => { const n = cnt("stb", STB.map(x=>x[0]));
@@ -4869,18 +4869,19 @@ gaCards.ariscat = () => { const rows = ARI(), t = chosenPts("ari", rows) + ariAg
   return `<div class="card"><h2>Lung risk (ARISCAT)</h2>${preDraft()}
   <p class="sub">Age ${S.age} y from the patient box = <b>${ariAge()}</b> points (≤ 50: 0 · 51–80: 3 · &gt; 80: 16).</p>
   ${choose("ari", rows)}
-  <div class="${done?lvl[0]:"result"}"${scR(done ? `${t} · ${lvl[1].replace(" risk","").toLowerCase()}` : "", done?lvl[0]:"")}><div class="big">${t}</div>${done?`<b>${lvl[1]}</b> of post-op pulmonary complications ${lvl[2]}`:""}</div>${reset("ari")}
+  <div class="${done?lvl[0]:"result"}${done && t >= 45 ? " scglow" : ""}"${scR(done ? `${t} · ${lvl[1].replace(" risk","").toLowerCase()}` : "", done?lvl[0]:"")}><div class="big">${t}</div>${scHeat("ari", Math.min(t, 123), [[0,25,"ok","low"],[26,44,"mid","intermediate"],[45,123,"hi","high"]], done, `ARISCAT ${t}`)}${done?`<b>${lvl[1]}</b> of post-op pulmonary complications ${lvl[2]}`:""}</div>${reset("ari")}
   <p class="sub">&lt; 26 low · 26–44 intermediate · ≥ 45 high. Not validated for cardiac or thoracic surgery.</p>
   ${done&&t>=26?`<ul><li>Lung-protective ventilation, short-acting relaxant fully reversed, regional technique where possible</li><li>Treat infection first if elective; stop smoking; chest physiotherapy / incentive spirometry; early mobilisation</li></ul><button class="homebtn" data-open="4. Ventilation strategies" data-g="ga" data-tab="maint">Ventilation strategies → Intra-op ›</button>`:""}
   ${src("Canet et al. Anesthesiology 2010 (ARISCAT); PERISCOPE validation 2014.")}</div>`; };
 const CFS = [["1","Very fit","Robust, active, exercises regularly"],["2","Fit","No active disease; exercises occasionally"],["3","Managing well","Medical problems controlled; not regularly active beyond walking"],
   ["4","Very mild frailty","Not dependent, but symptoms limit activity; 'slowed up'"],["5","Mild frailty","Needs help with finances, transport, heavy housework, medications"],["6","Moderate frailty","Needs help with all outside activities and housekeeping; help with bathing"],
   ["7","Severe frailty","Completely dependent for personal care; stable"],["8","Very severe frailty","Completely dependent, approaching end of life"],["9","Terminally ill","Life expectancy &lt; 6 months, not otherwise frail"]];
+const CFS_BAR = v => scHeat("cfs", v, [[1,4,"ok","not frail"],[5,9,"mid","living with frailty"]], true, `CFS ${v} of 9`).replace('class="sch"', 'class="sch" style="margin-top:2px"');   // v2.304 heat bar; bands = the card's own cut-off (≥ 5 frail)
 gaCards.cfs = () => { const v = scv("cfs","v");
   return `<div class="card"><h2>Frailty (Clinical Frailty Scale)</h2>${preDraft()}
   <p class="sub">${S.age>=65?`Age ${S.age}: score frailty.`:`Mainly for age ≥ 65 (now ${S.age}).`} Score how the patient was 2 weeks ago, not today's illness.</p>
   <div class="txck">${CFS.map(([n,t,e])=>`<button class="txci ${v===+n?"on":""}" data-score="cfs:v:${n}" aria-pressed="${v===+n}"><span class="box">${n}</span><span><b>${t}</b> — ${e}</span></button>`).join("")}</div>
-  ${v>=5?`<div class="warn"${scR(`CFS ${v}`,"warn")}><b>CFS ${v}: living with frailty.</b> Senior review and shared decision-making; delirium precautions (avoid benzodiazepines, keep glasses / hearing aids, depth-of-anaesthesia monitoring); lower doses; plan post-op destination.</div>`:v?`<div class="result ok"${scR(`CFS ${v}`,"ok")}>CFS ${v}: not frail.</div>`:""}${reset("cfs")}
+  ${v>=5?`<div class="warn"${scR(`CFS ${v}`,"warn")}>${CFS_BAR(v)}<b>CFS ${v}: living with frailty.</b> Senior review and shared decision-making; delirium precautions (avoid benzodiazepines, keep glasses / hearing aids, depth-of-anaesthesia monitoring); lower doses; plan post-op destination.</div>`:v?`<div class="result ok"${scR(`CFS ${v}`,"ok")}>${CFS_BAR(v)}CFS ${v}: not frail.</div>`:""}${reset("cfs")}
   ${src("Rockwood Clinical Frailty Scale v2.0 (2020); CPOC / BGS perioperative frailty guideline 2021.")}</div>`; };
 /* ECHO REPORT — what matters intra-op. DRAFT: ASE/EACVI chamber, diastolic and valve guidance; ACC/AHA 2020 VHD; ESC/ERS 2022 PH; ESC 2022 / ACC-AHA 2024 peri-op */
 const ECHO_CHECKED = true;
@@ -6426,13 +6427,14 @@ function scHeat(id, n, bands, fin, aria){
   const v = fin && idx >= 0 ? at(idx).toFixed(1) : "";
   return `<div class="sch${fin ? "" : " pend"}" data-scg="${id}" data-v="${v}" data-top="${fin && idx >= 0 && cells[idx].z === top && top !== "ok" ? 1 : 0}" role="img" aria-label="${aria}">
   <div class="schtrk" style="background:linear-gradient(90deg,${grad})">${v === "" ? "" : `<i class="schpin" style="left:${v}%"></i>`}</div>
-  <div class="schlb" style="grid-template-columns:${bands.map(([a, b]) => `${b - a + 1}fr`).join(" ")}">${bands.map(([a, b, , lab]) => `<span>${lab}</span>`).join("")}</div></div>`;
+  <div class="schlb" style="grid-template-columns:${bands.map(([a, b]) => `${b - a + 1}fr`).join(" ")}">${bands.map(([a, b, , lab]) => `<span>${lab}</span> `).join("")}</div></div>
+`;   // spaces keep words apart in copied / shared text
 }
 function scDial(id, n, bands, fin, aria, fmt){
   const cells = scCells(bands), k = cells.length, idx = cells.findIndex(c => c.v === n), cx = 80, cy = 84, r = 62, gap = 2.5, top = bands[bands.length - 1][2];
   const pt = (deg, rr) => [cx + rr * Math.cos((deg - 180) * Math.PI / 180), cy + rr * Math.sin((deg - 180) * Math.PI / 180)].map(x => x.toFixed(1));
   const arcs = cells.map((c, i) => { const a0 = i / k * 180 + (i ? gap : 0), a1 = (i + 1) / k * 180 - (i < k - 1 ? gap : 0), [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), [lx, ly] = pt((i + .5) / k * 180, r + 17);
-    return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${SCZ[c.z]}" stroke-width="14" fill="none"${fin ? "" : ` opacity=".3"`}/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${fmt ? fmt(c.v) : c.v}</text>`; }).join("");
+    return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${SCZ[c.z]}" stroke-width="14" fill="none"${fin ? "" : ` opacity=".3"`}/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${fmt ? fmt(c.v) : c.v}</text> `; }).join("");
   const ang = fin && idx >= 0 ? ((idx + .5) / k * 180 - 90).toFixed(1) : "";
   return `<svg class="scdial" data-scg="${id}" data-v="${ang}" data-top="${fin && idx >= 0 && cells[idx].z === top && top !== "ok" ? 1 : 0}" viewBox="0 -14 160 104" role="img" aria-label="${aria}">${arcs}
   ${ang === "" ? "" : `<g class="scnd" style="transform:rotate(${ang}deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 52}" stroke-width="4.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7"/></g>`}</svg>`;
@@ -6454,9 +6456,9 @@ gaCards.ponv = () => { const f = S.apfel || 0, n = apfelCount();
   return `<div class="card"><h2>PONV: Apfel score</h2>${gaDraft()}
   <div class="seg">${labels.map((l,i)=>`<button aria-pressed="${!!(f&(1<<i))}" data-apf="${i}">${l}</button>`).join("")}</div>
   ${S.apfelConfirmed ? "" : `<button class="linkbtn" data-apf-confirm="1" aria-pressed="false">None of these</button>`}
-  ${S.apfelConfirmed ? `<div class="result"${scR(`Apfel ${n} · ${risk}%`, n===0?"ok":n<=2?"warn":"danger")}><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div>
-  ${stepGauge([10,21,39,61,79].map((r, i) => [`${r}%`, i === 0 ? "ok" : i <= 2 ? "mid" : "hi"]), n, `Apfel ${n} factors, risk ${risk}%`)}<div class="sgx" style="grid-template-columns:repeat(5,1fr)">${[0,1,2,3,4].map(i => `<span>${i}</span>`).join("")}</div>
-  <div class="sub">Prophylaxis: <b>${plan}</b></div></div>` : `<div class="result"${scR("")}><div class="big">—</div></div>`}
+  ${(() => { const dial = scDial("apf", n, [[0,0,"ok"],[1,2,"mid"],[3,4,"hi"]], S.apfelConfirmed, `Apfel ${n} factors, risk ${[10,21,39,61,79][n]}%`);   // labels = number of factors (the % is the big number)   // v2.304 dial (was step gauge); zones = the card's pill colours
+    return S.apfelConfirmed ? `<div class="result"${scR(`Apfel ${n} · ${risk}%`, n===0?"ok":n<=2?"warn":"danger")}><div class="scdl"><div><div class="sub">${n} risk factor${n===1?"":"s"}</div><div class="big">${risk}%</div></div>${dial}
+  <div class="sctx sub">Prophylaxis: <b>${plan}</b></div></div></div>` : `<div class="result"${scR("")}><div class="scdl"><div class="big">—</div>${dial}</div></div>`; })()}
   ${f1Draft()}${FT([
     R("Dexamethasone","at induction","4–8 mg",null,"IV"),
     R("Ondansetron","end of surgery","4 mg",null,"IV"),
@@ -8803,6 +8805,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.304","Score visuals on more cards: Apfel gets the dial (needle on the risk %); ARISCAT, Clinical Frailty Scale and the paeds airway score (PAAS) get the heat bar. Same cut-offs, numbers and wording; high ARISCAT / PAAS boxes glow red. Reduce motion: colours only."],
   ["2.303","Scores are live: no need to mark every item. Unticked items count as No (or 0), and the score, risk and colour show as soon as you mark anything — RCRI, STOP-BANG, ARISCAT, Apfel, PAAS, FLACC, Aldrete, PADSS and their Quick tiles. Removed: \"x of y answered\", \"Rest are No\", \"Score so far\" and Apfel's Confirm step (\"None of these\" records 0)."],
   ["2.302","Score cards come alive (first two): RCRI shows a dial whose needle swings to the score; STOP-BANG shows a green-to-red heat bar with a marker that springs along it. Colours follow each card's own cut-offs; no marker until the score is complete; entering the top band gives a 1-second jolt and a red result glows slowly. Reduce motion: colours only. Same numbers and wording."],
   ["2.301","New Quick tiles (add them in Customise › Quick tiles; nobody's Home changes): Bromage (left and right legs with the time scored; opens on the leg not yet scored), STOP-BANG, RCRI, Aldrete, Paeds pain (FLACC), Naloxone, Paeds naloxone and Paeds laryngospasm (opens at prevent & treat). Score tiles show no score until the card's score is complete; amber or red only when the card's result is. New picker headings: Pre-op and Recovery."],
