@@ -1301,6 +1301,9 @@ details.acc[open]>summary .scpill{display:none}
 .jolt .schpin,.jolt .scnd{animation:scshake .22s linear 4}
 @keyframes scshake{25%{translate:-3px 0}75%{translate:3px 0}}
 .scglow{animation:scglow 2.4s ease-in-out infinite}
+/* v2.310 (owner, 11 Dec 2026: back swipe "snappy but lesser"): looping Home animations keep their phase when the screen is redrawn
+   (capnograph trace, dial needles, bobbins, LEDs) — they no longer restart from the beginning, so the redrawn Home matches the phone's snapshot */
+.capno .trace,.mwv,.vdial .ndg,.vdial .rv,.bbsv .bg,.pbt em,.scglow{animation-delay:var(--ph,0s)}.fbob{animation-delay:var(--ph,0s),var(--ph,0s)}
 @keyframes scglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 18px 2px color-mix(in srgb,#dc2626 50%,transparent)}}
 @media (prefers-reduced-motion: reduce){.schpin,.scdial .scnd{transition:none}.scglow,.jolt .schpin,.jolt .scnd{animation:none}}
 .z-ok{background:color-mix(in srgb,#16a34a 35%,var(--card))}.z-mid{background:color-mix(in srgb,#f59e0b 45%,var(--card))}.z-hi{background:color-mix(in srgb,#dc2626 45%,var(--card))}
@@ -1406,7 +1409,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.309.0";
+const APP_VERSION = "2.310.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8813,6 +8816,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.310","Back swipe smoother: the moving parts on Home (capnograph trace, dial needles, flowmeter bobbins, lights) carry on from where they were when Home is redrawn, instead of jumping back to the start."],
   ["2.309","Swiping back (or the browser Back button) no longer flashes: the phone already slides the previous screen in, so the app now shows it straight away instead of fading it in a second time. Taps keep the usual fade."],
   ["2.308","Going back to Home returns to where you were on Home (e.g. the Obstetric tile), instead of snapping to the top."],
   ["2.307","Transplant cards trimmed — same numbers and warnings. Cut: \"End-stage kidney disease = high risk of silent coronary disease\" (Cardiac risk), \"(uraemic patients are sensitive)\" after BIS, the \"Why\" row in BP target (the hypertensive-donor point stays on Deceased-donor), and the international diuretics note shortened. Obstetric › Aspiration prophylaxis: the second ranitidine warning box removed (owner, 11 Dec 2026) — the withdrawal note and omeprazole 40 mg IV stay next to the drug."],
@@ -10183,6 +10187,7 @@ function renderNow(){
   const navItems = [["home","Home","search","home"],["g-emerg","Emergencies","emerg","emerg"],["g-premed","Pre-op","premed","premed"],["g-ga","General","ga","ga"],["g-regional","Regional","regional","regional"],["g-paeds","Paediatric","paeds","paeds"],["g-obs","Obstetric","obs","obs"],["g-tx","Kidney Transplant","tx","tx"],["about","About","about","values"]];
   const nav = `<nav class="sidenav" aria-label="Sections"><div class="snbrand">${svg("capno")} Induction Card</div>${navItems.map(([hh,l,ic,cls])=>`<button class="snitem sn-${cls} ${h===hh||(hh==="home"&&!h.startsWith("g-")&&h!=="values"&&h!=="about")?"on":""}" data-go="${hh}"><span class="snico">${svg(ic)}</span>${l}</button>`).join("")}
     <div class="snkeys">Keys: <b>/</b> search · <b>Esc</b> back · <b>1–6</b> tabs</div></nav>`;
+  document.documentElement.style.setProperty("--ph", -(performance.now() / 1000).toFixed(3) + "s");   // v2.310: shared clock for looping animations
   app.innerHTML = `<div class="shell">${nav}<div class="content">${html}</div></div>`;
   lsyAnimate(app); bromAnimate(app); scAnim(app);
   if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
