@@ -1406,7 +1406,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.308.0";
+const APP_VERSION = "2.309.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "10 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8813,6 +8813,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.309","Swiping back (or the browser Back button) no longer flashes: the phone already slides the previous screen in, so the app now shows it straight away instead of fading it in a second time. Taps keep the usual fade."],
   ["2.308","Going back to Home returns to where you were on Home (e.g. the Obstetric tile), instead of snapping to the top."],
   ["2.307","Transplant cards trimmed — same numbers and warnings. Cut: \"End-stage kidney disease = high risk of silent coronary disease\" (Cardiac risk), \"(uraemic patients are sensitive)\" after BIS, the \"Why\" row in BP target (the hypertensive-donor point stays on Deceased-donor), and the international diuretics note shortened. Obstetric › Aspiration prophylaxis: the second ranitidine warning box removed (owner, 11 Dec 2026) — the withdrawal note and omeprazole 40 mg IV stay next to the drug."],
   ["2.306","Obstetric cards trimmed — same numbers and warnings. Cut: \"Drag or tap along the bands to set height\" under the spinal height ruler (LSCS and non-obstetric spinal), and \"The labour cocktail is too dilute for surgery\" in Epidural top-up for LSCS. The rest of Obstetric is departmental protocol and already clipped — unchanged."],
@@ -10277,20 +10278,23 @@ addEventListener("resize", seeMore);
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastHash = location.hash || "#home", restoredAt = 0;
+/* v2.309 (owner, 11 Dec 2026: "still snappy, especially when I swipe left"): the phone's own back swipe already slides the previous screen in.
+   A page change that no tap or key started in the last 0.8 s is that swipe (or the browser's back button) — draw it at once, without a second fade on top. */
+let USERNAV = 0; ["click", "keydown"].forEach(e => addEventListener(e, () => { USERNAV = performance.now(); }, true));
 const depth = h => (!h || h==="#home") ? 0 : 1;
 function navKind(from, to){
   if (to==="#g-emerg" || from==="#g-emerg") return "fast";
   return depth(to) < depth(from) ? "back" : depth(to) > depth(from) ? "fwd" : "fade";
 }
 function transition(kind, update){
-  if (!document.startViewTransition || reduceMotion()){ update(); return; }
+  if (kind === "instant" || !document.startViewTransition || reduceMotion()){ update(); return; }
   const root = document.documentElement; root.dataset.nav = kind;
   try { const t = document.startViewTransition(update); const noop = () => {}; t.ready.catch(noop); t.updateCallbackDone.catch(noop); t.finished.catch(noop).finally(() => { if (root.dataset.nav===kind) delete root.dataset.nav; }); }
   catch(e){ delete root.dataset.nav; update(); }
 }
 function onHash(){
   openShared();
-  const to = location.hash || "#home", kind = navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home") S.homeY = window.scrollY; lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
+  const to = location.hash || "#home", kind = performance.now() - USERNAV > 800 ? "instant" : navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home") S.homeY = window.scrollY; lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
   transition(kind, () => { render(); if (to === "#home" && S.homeY != null){ window.scrollTo(0, S.homeY); S.navTop = false; } else if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });   // v2.308 (owner, 11 Dec 2026): back to Home lands where you left it, no snap to the top
 }
 function summaryH(d){ return d.querySelector(":scope > summary").offsetHeight; }
