@@ -406,6 +406,10 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .ponc .ponh{margin:var(--s3) 0 var(--s1)}.ponc .ponans{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;min-height:30px}.ponc .ponans .ba{font-size:1.25rem;font-weight:700}
 .ponc .ponok{color:var(--ok-ink,#1b7a3a);font-weight:600;font-size:.875rem}.ponc .ponno{color:var(--danger-ink);font-weight:600;font-size:.875rem}
 .ponc .txck{margin:var(--s1) 0}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.qgrid .txci{min-height:44px;padding:6px 8px;gap:8px;font-size:var(--fs-xs);line-height:1.25}.qgrid .txci .box{flex:0 0 22px;width:22px}
+.qchip.qred{border-left:3px solid var(--danger-line,#dc2626)}.qchip[hidden],.qgrp[hidden]{display:none}
+.qgrp summary small{color:var(--muted);font-weight:500;margin-left:4px}.qmv{display:flex;align-items:center;gap:8px;margin:8px 0 2px}.qmv .sub{flex:1}.qmv .iconbtn{min-width:44px;min-height:40px}.qmv .iconbtn:disabled{opacity:.35}
+.qfind{width:100%;min-height:44px;margin:12px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit}.qall{margin-top:16px}
 .ponc .pondoc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:var(--s3) 0 var(--s2)}
 .ponc .poncopy{min-height:44px;min-width:110px;padding:0 16px;border-radius:10px;border:1.5px solid var(--gc);background:var(--card);color:var(--gc);font-weight:700;font-size:.9375rem;cursor:pointer}.ponc .poncopy:disabled{opacity:.45;cursor:default}
 .ponc .ponpre{white-space:pre-wrap;font-family:inherit;font-size:.8125rem;line-height:1.45;margin:0;padding:10px;border:1px dashed var(--line);border-radius:10px}
@@ -1433,7 +1437,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.316.0";
+const APP_VERSION = "2.317.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1629,6 +1633,15 @@ function seg1(root){ (root||document).querySelectorAll('.qans,.clock').forEach(e
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n => { if (!/1/.test(n.data) || (n.parentElement && n.parentElement.closest('.bu,small,.seg1'))) return;
     const t = document.createElement('span'); t.innerHTML = esc(n.data).replace(/1/g, '<span class="seg1">1</span>'); n.replaceWith(...t.childNodes); }); }); }
+
+/* v2.317 (owner, 12 Dec 2026): a Home tile value too wide for its tile (e.g. Tidal volume "400–530") shrinks to fit instead of being cut off. */
+function qFit(root){ (root || document).querySelectorAll(".quick .lcd:not(.qtxt) .qans").forEach(el => { el.style.fontSize = "";
+  const b = el.parentElement, cs = getComputedStyle(b), av = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (av <= 0) return;
+  if (el.querySelector(".qbf")) return;   // body-map picture, not a number
+  const sm = [...el.querySelectorAll("small")]; sm.forEach(x => x.style.display = "none"); const w = el.scrollWidth; sm.forEach(x => x.style.display = "");   // the number line only
+  if (w > av + .5){ const f = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(12, Math.floor(f * av / w * 10) / 10) + "px"; } }); }
+addEventListener("resize", () => qFit(document));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => qFit(document));
 
 /* ---------- TIMER (v2.108): anaesthesia time ----------
    Stored as start timestamps on this phone (correct after locking the phone or closing the app); cleared after 24 h. No patient data. */
@@ -1914,18 +1927,38 @@ const QCOLS = [["section","By section",""],["pink","Pink","#f472b6"],["amber","A
 const qColKey = id => { const t = QT[id]; if (!t || t.cls === "t-emerg") return "section"; const k = (store.get("qcol", {}) || {})[id]; return QCOLS.some(c => c[0] === k) ? k : "section"; };
 const qColOf = t => { const id = Object.keys(QT).find(k => QT[k] === t); const c = QCOLS.find(x => x[0] === qColKey(id)); return c ? c[2] : ""; };
 const qSaved = () => { const q = store.get("quick", null); return (Array.isArray(q) ? q : QDEF).filter(id => QT[id]).slice(0,9); };
+/* v2.317 (owner, 12 Dec 2026): picker grouped like the app — Emergency, then each section (General split Induction · Intra-op · Post-op),
+   then Notes & print — placed by the card each tile opens, A–Z inside a group. Two-column chips; ‹ › reorder; red mark = emergency tile outside Emergency. */
+const Q_NOTES = ["cons", "psum", "prp", "prt"];
+function qGroups(){ const where = t => t.open ? [t.open[1], t.open[2]] : t.goTab ? t.goTab.split(":") : [null, null];
+  const out = [], add = (key, title, sub, ids) => { if (ids.length) out.push({key, title, sub, ids: ids.sort((a, b) => QT[a].lab.replace(/­/g, "").localeCompare(QT[b].lab.replace(/­/g, ""), "en"))}); };
+  const all = Object.keys(QT), used = new Set();
+  const take = f => all.filter(id => !used.has(id) && f(id, QT[id])).map(id => (used.add(id), id));
+  add("emerg", "Emergency", "", take((id, t) => where(t)[0] === "emerg"));
+  const notes = take(id => Q_NOTES.includes(id) || !!QT[id].go);
+  for (const g of GROUPS.filter(g => g.id !== "emerg")) {
+    if (g.id === "ga") (g.tabs || []).forEach(tb => add("ga-" + tb.id, g.name, tb.label || tb.name, take((id, t) => where(t)[0] === "ga" && where(t)[1] === tb.id)));
+    else add(g.id, g.name === "Kidney Transplant" ? "Transplant" : g.name, "", take((id, t) => where(t)[0] === g.id)); }
+  add("notes", "Notes & print", "", notes); add("other", "Other", "", take(() => true));
+  return out; }
+document.addEventListener("input", e => { const f = e.target.closest && e.target.closest("[data-qfind]"); if (!f) return; S.qFind = f.value; const q = f.value.trim().toLowerCase();
+  document.querySelectorAll(".qgrp").forEach(g => { let any = 0; g.querySelectorAll("[data-qname]").forEach(c => { const m = !q || c.dataset.qname.includes(q); c.hidden = !m; any += m; }); g.hidden = !any; if (q) g.open = true; }); });
 function quickPicker(){ const sel = qSaved();
-  return `<p>Choose up to <b>9</b> tiles for the home screen. Tap to add or remove; they appear in the order you pick. On a phone 3 show at once — swipe the row for the rest. Saved on this phone only.</p>
-    <p class="sub">Chosen: <b>${sel.map(id=>QT[id].lab).join(" · ") || "none"}</b>${sel.length<3?` — pick at least ${3-sel.length} more (empty slots show a default)`:` (${sel.length} of 9)`}</p>
-    ${sel.length ? (() => { const cur = sel.includes(S.qColSel) ? S.qColSel : sel[0], t = QT[cur], emg = t.cls === "t-emerg", now = qColKey(cur);
-      return `<h3>Your tiles · tap one to colour it</h3><div class="qprev">${sel.map(id => { const q = QT[id], c = qColOf(q);
+  const chip = id => { const t = QT[id], n = sel.indexOf(id), red = t.cls === "t-emerg"; return `<button class="txci qchip${n >= 0 ? " on" : ""}${red ? " qred" : ""}" data-qpick="${id}"${hit(id) ? "" : " hidden"} aria-pressed="${n >= 0}" data-qname="${esc(t.lab.replace(/­/g, "").toLowerCase())}"><span class="box">${n >= 0 ? n + 1 : ""}</span><span>${t.lab}</span></button>`; };
+  const gs = qGroups();
+  const qf = (S.qFind || "").trim().toLowerCase(), hit = id => !qf || QT[id].lab.replace(/­/g, "").toLowerCase().includes(qf);
+  const groups = gs.map(g => { const chosen = g.ids.some(id => sel.includes(id)), head = g.sub ? `${g.title} · ${g.sub}` : g.title;
+    const body = `<div class="qgrid">${g.ids.map(chip).join("")}</div>`;
+    return `<details class="ndet qgrp"${chosen || qf || S.qGOpen === g.key ? " open" : ""}${g.ids.some(hit) ? "" : " hidden"} data-qgrp="${g.key}"><summary>${head} <small>${g.ids.length}${chosen ? ` · ${g.ids.filter(id => sel.includes(id)).length} chosen` : ""}</small></summary>${body}</details>`; }).join("");
+  return `<p class="sub">Up to <b>9</b> · shown in this order · saved on this phone.</p>
+    ${sel.length ? (() => { const cur = sel.includes(S.qColSel) ? S.qColSel : sel[0], t = QT[cur], emg = t.cls === "t-emerg", now = qColKey(cur), k = sel.indexOf(cur);
+      return `<h3>Your tiles · tap one to colour or move it</h3><div class="qprev">${sel.map(id => { const q = QT[id], c = qColOf(q);
           return `<button class="qpv lcd ${q.cls}${id === cur ? " sel" : ""}" data-qcolsel="${id}" aria-pressed="${id === cur}"${c ? ` style="--lcd:${c}"` : ""}><span>${q.lab}</span></button>`; }).join("")}</div>
-        <p class="sub" style="margin:var(--s2) 0 0">${esc(t.lab)} colour</p>
-        ${emg ? `<p class="sub">Emergency tiles stay red, so they always read as emergencies.</p>` : `<div class="qcols" role="group" aria-label="${esc(t.lab)} colour">${QCOLS.map(([k, l, c]) => `<button class="qcol${k === now ? " on" : ""}" data-qcol="${k}" aria-pressed="${k === now}" aria-label="${l}" title="${l}"><span style="background:${c || "conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#60a5fa,#f472b6)"}"></span></button>`).join("")}</div>`}`; })() : ""}
-    ${(() => { const SHORT = ["cons","psum","prp","prt","abg","fast","opc"], grp = (id, t) => t.cls === "t-emerg" ? "Emergency" : SHORT.includes(id) ? "Shortcuts" : ["ald","flq"].includes(id) ? "Recovery" : ({"t-ga":"Adult","t-premed":"Pre-op","t-obs":"Obstetric","t-regional":"Regional","t-paeds":"Paeds","t-tx":"Transplant"})[t.cls] || "Other";
-      return ["Emergency","Adult","Pre-op","Recovery","Obstetric","Regional","Paeds","Transplant","Shortcuts","Other"].map(g => { const items = Object.entries(QT).filter(([id, t]) => grp(id, t) === g); if (!items.length) return "";
-        return `<h3>${g}</h3><div class="txck">${items.map(([id,t]) => { const n = sel.indexOf(id); return `<button class="txci ${n>=0?"on":""}" data-qpick="${id}" aria-pressed="${n>=0}"><span class="box">${n>=0?n+1:""}</span><span>${t.lab}</span></button>`; }).join("")}</div>`; }).join(""); })()}
-    ${S.qmsg?`<div class="warn">${S.qmsg}</div>`:""}
+        <div class="qmv"><span class="sub">${esc(t.lab.replace(/­/g, ""))}</span><button class="iconbtn" data-qmove="-1"${k <= 0 ? " disabled" : ""} aria-label="Move left">‹</button><button class="iconbtn" data-qmove="1"${k >= sel.length - 1 ? " disabled" : ""} aria-label="Move right">›</button></div>
+        ${emg ? `<p class="sub">Emergency tiles stay red, so they always read as emergencies.</p>` : `<div class="qcols" role="group" aria-label="${esc(t.lab)} colour">${QCOLS.map(([k, l, c]) => `<button class="qcol${k === now ? " on" : ""}" data-qcol="${k}" aria-pressed="${k === now}" aria-label="${l}" title="${l}"><span style="background:${c || "conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#60a5fa,#f472b6)"}"></span></button>`).join("")}</div>`}`; })() : `<p class="sub">None chosen — empty slots show a default.</p>`}
+    <input class="qfind" type="search" placeholder="Find a tile" aria-label="Find a tile" data-qfind="1" value="${esc(S.qFind || "")}">
+    <h3 class="qall">All tiles</h3>${groups}
+    ${S.qmsg ? `<div class="warn">${S.qmsg}</div>` : ""}
     <button class="linkbtn" data-qreset="1">Reset tiles to default</button>`; }
 screens.quick = () => head("Quick tiles","settings") + `<div class="card">${quickPicker()}</div>` + disc;
 /* Home section tiles: monitor channels. Each wave segment is exactly 40 units wide so the sweep loops seamlessly. */
@@ -8838,6 +8871,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.317","Quick tiles: the picker is now grouped like the app — Emergency first, then Pre-op, General (Induction · Intra-op · Post-op), Regional, Paediatric, Obstetric, Transplant, and Notes & print last — A–Z inside each group, two per row. Only groups holding your tiles open; a Find box filters by name; emergency tiles outside Emergency keep a red edge; ‹ › move the tile you selected. On Home, a value too wide for its tile (Tidal volume) now shrinks to fit instead of being cut off."],
   ["2.316","Repeats removed (each fact once, numbers kept): Ventilation — the settings table under each scenario repeated the tiles; Fluid management — the Maintenance fold, the first two Fluid-challenge lines and the Balanced-crystalloid row (their extra words now on the tiles); STOP-BANG — bands line under the bar; Which tests — repeated \"no age rule\" and \"Pick the surgery size\" lines; Optimise — second \"IV iron needs 2–4 weeks\"; Fasting — the large-meal row no longer repeats both columns; LSCS phenylephrine — infusion-bag line merged into the recipe line."],
   ["2.315","Blood management reorganised — no repeats: the Estimated blood volume, Allowable blood loss, Measuring loss and Visual guide folds are gone (their numbers and caveats now sit on the two top tiles and in the blood-loss tally). Order: blood volume · allowable loss · Hb boxes · blood loss so far · transfuse / FFP / cryo / platelets · Red cells · Products · Adjuncts · Major haemorrhage protocol."],
   ["2.314","First launch: the acknowledgement screen opens on its own (no opening animation first). Tapping Continue closes the monitor over it and the glowing yellow seam splits the screen open onto the app."],
@@ -10298,7 +10332,7 @@ function renderNow(){
   if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
     if (gs && sn && gs.innerHTML.trim()){ gs.classList.add("innav"); sn.classList.add("haspt"); const last = [...sn.querySelectorAll(".snitem")].pop(); last.after(gs); gs.parentElement && app.querySelector(".gwrap:not(.fw)").classList.add("noside"); } }
   app.querySelectorAll('.big').forEach(el => { el.innerHTML = el.innerHTML.replace(/(\d)\s+(mg|mcg|mL\/h|mL|g|kg|mmHg|wk|cm|mmol|units?|J)(?=\s|<|$)/g, '$1<span class="bu"> $2</span>').replace(/(\d)\s*[–-]\s*(?=\d)/g, '$1<span class="rgd">–</span>'); });
-  seg1(app);
+  seg1(app); qFit(app);
   tickerInit();
   restoredAt = performance.now();
   if (isWide() && S.openSet) S.openSet.forEach(t => { const d = app.querySelector(`details[data-t="${CSS.escape(t)}"]`); if (d) d.open = true; });
@@ -10684,6 +10718,7 @@ document.addEventListener("click", e => {
   }
   if (d.setw){ S.pw = parseFloat(d.setw); S.touched.pw = true; S.pwEst = true; render(); return; }
   if (d.print){ try { window.print(); } catch (err) {} return; }
+  if (d.qmove){ let c = qSaved(); const cur = c.includes(S.qColSel) ? S.qColSel : c[0], k = c.indexOf(cur), n = k + (+d.qmove); if (k >= 0 && n >= 0 && n < c.length){ [c[k], c[n]] = [c[n], c[k]]; S.qColSel = cur; store.set("quick", c); } render(); return; }
   if (d.qpick){ S.qOpen = true; let c = qSaved(); S.qmsg = ""; if (c.includes(d.qpick)) c = c.filter(x=>x!==d.qpick); else if (c.length >= 9) S.qmsg = "Nine are already chosen — remove one first."; else c = [...c, d.qpick]; store.set("quick", c); render(); return; }
   if (d.qreset){ store.set("quick", null); store.set("qcol", {}); S.qmsg = ""; render(); return; }
   if (d.qcolsel){ S.qColSel = d.qcolsel; render(); return; }
