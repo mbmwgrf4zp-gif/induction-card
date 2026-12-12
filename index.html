@@ -1437,7 +1437,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.317.0";
+const APP_VERSION = "2.318.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -7502,7 +7502,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
       <div class="lcdpick">${LCDS.map(([k,l,c]) => `<button class="lcdsw ${lcdNow()===k?"on":""}" data-lcdpick="${k}" aria-pressed="${lcdNow()===k}"><span class="sw" style="${c?`background:${c}`:"background:conic-gradient(#f472b6,#fbbf24,#4ade80,#22d3ee,#f472b6)"}"></span>${l}</button>`).join("")}</div>
       <div class="lcddemo"><span class="clock">12:34</span><span class="qans">6.5–7.0</span></div>`)}
     ${row("glass", "Glass look", glass ? "on" : "off", `<p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>`, sw(glass, "glassset"))}
-    ${row("boot", "Opening animation", boot ? "on" : "off", `<p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Never plays with Reduce motion, or when the app opens straight to a card.</p>`, sw(boot, "bootset"))}
+    ${row("boot", "Opening animation", boot ? "on" : "off", `<p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Also the short split when you swipe back to Home. Never plays with Reduce motion, or when the app opens straight to a card.</p>`, sw(boot, "bootset"))}
     ${row("3d", "3D figures", !can3 ? "not available on this device" : bf3d() ? "on" : "off", `<p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>`, can3 ? sw(bf3d(), "bf3d") : "")}
     </div><h3 class="chead">Cards &amp; feel</h3><div class="clist">
     ${row("src", "Sources", src ? "always shown" : "one tap away", `<p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>`, sw(src, "srcset", ["Always show", "One tap away"]))}
@@ -8871,6 +8871,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.318","Back swipe (or browser Back) to Home now opens with the same split as the first launch, shortened to about 0.4 s, so Home no longer flickers or snaps as it redraws. Any tap ends it; it follows Customise › Opening animation and never plays with Reduce motion."],
   ["2.317","Quick tiles: the picker is now grouped like the app — Emergency first, then Pre-op, General (Induction · Intra-op · Post-op), Regional, Paediatric, Obstetric, Transplant, and Notes & print last — A–Z inside each group, two per row. Only groups holding your tiles open; a Find box filters by name; emergency tiles outside Emergency keep a red edge; ‹ › move the tile you selected. On Home, a value too wide for its tile (Tidal volume) now shrinks to fit instead of being cut off."],
   ["2.316","Repeats removed (each fact once, numbers kept): Ventilation — the settings table under each scenario repeated the tiles; Fluid management — the Maintenance fold, the first two Fluid-challenge lines and the Balanced-crystalloid row (their extra words now on the tiles); STOP-BANG — bands line under the bar; Which tests — repeated \"no age rule\" and \"Pick the surgery size\" lines; Optimise — second \"IV iron needs 2–4 weeks\"; Fasting — the large-meal row no longer repeats both columns; LSCS phenylephrine — infusion-bag line merged into the recipe line."],
   ["2.315","Blood management reorganised — no repeats: the Estimated blood volume, Allowable blood loss, Measuring loss and Visual guide folds are gone (their numbers and caveats now sit on the two top tiles and in the blood-loss tally). Order: blood volume · allowable loss · Hb boxes · blood loss so far · transfuse / FFP / cryo / platelets · Red cells · Products · Adjuncts · Major haemorrhage protocol."],
@@ -10436,9 +10437,20 @@ function transition(kind, update){
   try { const t = document.startViewTransition(update); const noop = () => {}; t.ready.catch(noop); t.updateCallbackDone.catch(noop); t.finished.catch(noop).finally(() => { if (root.dataset.nav===kind) delete root.dataset.nav; }); }
   catch(e){ delete root.dataset.nav; update(); }
 }
+/* v2.318 (owner, 12 Dec 2026): a back swipe or browser Back to Home opens with the first-launch split — panels already shut (the old page never snaps),
+   a brief yellow seam, then a 0.32 s split. Taps pass through; any touch ends it. Follows Customise › Opening animation; none with Reduce motion. */
+function homeSplit(){ if (reduceMotion() || store.get("bootAnim", true) === false || !document.body.animate) return;
+  const old = document.getElementById("ackboot"); if (old) old.remove();
+  const ov = document.createElement("div"); ov.id = "ackboot"; ov.className = "seam hsplit"; ov.setAttribute("aria-hidden", "true"); ov.innerHTML = '<div class="bp bt"></div><div class="bp bb"></div>'; document.body.appendChild(ov);
+  const HOLD = 60, OPEN = 320, EI = "cubic-bezier(.5,0,.75,0)", end = () => { ov.remove(); removeEventListener("pointerdown", end, true); };
+  addEventListener("pointerdown", end, true);
+  ov.querySelector(".bt").animate([{transform: "none"}, {transform: "translateY(-101%)"}], {duration: OPEN, delay: HOLD, easing: EI, fill: "forwards"});
+  const a = ov.querySelector(".bb").animate([{transform: "none"}, {transform: "translateY(101%)"}], {duration: OPEN, delay: HOLD, easing: EI, fill: "forwards"});
+  a.onfinish = end; setTimeout(end, HOLD + OPEN + 200); }
 function onHash(){
   openShared();
-  const to = location.hash || "#home", kind = performance.now() - USERNAV > 800 ? "instant" : navKind(lastHash, to); if ((lastHash || "#home") === "#home" && to !== "#home"){ S.homeY = window.scrollY; S.homeT = performance.now() + PH_OFF; } if (kind === "instant" && to === "#home" && S.homeT != null) PH_OFF = S.homeT - performance.now(); lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
+  const to = location.hash || "#home", kind = performance.now() - USERNAV > 800 ? "instant" : navKind(lastHash, to);
+  if (kind === "instant" && to === "#home" && lastHash && lastHash !== "#home") homeSplit(); if ((lastHash || "#home") === "#home" && to !== "#home"){ S.homeY = window.scrollY; S.homeT = performance.now() + PH_OFF; } if (kind === "instant" && to === "#home" && S.homeT != null) PH_OFF = S.homeT - performance.now(); lastHash = to;   // v2.308: remember where Home was (any way of leaving it)
   transition(kind, () => { render(); if (to === "#home" && S.homeY != null){ window.scrollTo(0, S.homeY); S.navTop = false; } else if (S.navTop){ window.scrollTo(0,0); S.navTop = false; } });   // v2.308 (owner, 11 Dec 2026): back to Home lands where you left it, no snap to the top
 }
 function summaryH(d){ return d.querySelector(":scope > summary").offsetHeight; }
