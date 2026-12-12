@@ -597,8 +597,8 @@ details.acc[data-g="emerg"].anim>:not(summary){animation-duration:.1s;animation-
 /* v2.194: more than 3 Quick tiles — phone swipes sideways (3 tiles + a sliver of the next, fade + ›), iPad wraps up to 6 per row, desktop up to 5 */
 @media (min-width:1100px){.quick{grid-template-columns:repeat(var(--qc5,3),minmax(0,1fr))}}
 .quick.qn .lcd .qmini{display:none}.quick.qn .lcd .qlab{letter-spacing:.04em;min-height:2.4em}
-@media (max-width:699px){/* v2.320: -webkit-overflow-scrolling dropped — on iPhone it blanked the Quick strip for a frame when Home redrew after a back swipe */
-.quick.qs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.quick.qs::-webkit-scrollbar{display:none}.quick.qs>.qbtn{flex:none;width:calc((100% - 2 * var(--s2)) / 3.25);scroll-snap-align:start;padding:10px}.qwrap.more::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:30px;display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:1.375rem;color:var(--muted);background:linear-gradient(to right,transparent,var(--bg) 55%);pointer-events:none}}
+@media (max-width:699px){/* v2.321 (owner, 12 Dec 2026): the Quick strip is no longer a native scroller — on iPhone a new native scroller drew blank for 2–3 frames after a back swipe. The app moves it (qsDrag). */
+.quick.qs{display:flex;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y}.quick.qs::-webkit-scrollbar{display:none}.quick.qs>.qbtn{flex:none;width:calc((100% - 2 * var(--s2)) / 3.25);scroll-snap-align:start;padding:10px}.qwrap.more::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:30px;display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:1.375rem;color:var(--muted);background:linear-gradient(to right,transparent,var(--bg) 55%);pointer-events:none}}
 .qbtn,.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);background:var(--card);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;color:var(--ink);text-align:center}
 .qbtn{padding:var(--s3) var(--s1);font-size:var(--fs-sm);font-weight:700;min-height:88px}
 .qi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--t-soft);color:var(--t)}
@@ -1438,7 +1438,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.320.0";
+const APP_VERSION = "2.321.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8872,6 +8872,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.321","Home: the Quick tiles row (more than 3 tiles) is now moved by the app instead of the phone's own scrolling, so it no longer goes blank for a moment after a back swipe. It still follows your finger and snaps tile by tile; a flick moves on to the next tiles."],
   ["2.320","Home: the Quick tiles strip no longer blinks blank for a moment after a back swipe."],
   ["2.319","Back swipe to Home no longer plays the split: on iPhone the swipe already shows Home, so the split only flashed black over it. The split stays for the first launch."],
   ["2.318","Back swipe (or browser Back) to Home now opens with the same split as the first launch, shortened to about 0.4 s, so Home no longer flickers or snaps as it redraws. Any tap ends it; it follows Customise › Opening animation and never plays with Reduce motion."],
@@ -10422,6 +10423,21 @@ function seeMore(){ document.querySelectorAll(".seerow.swipe").forEach(r => { co
   document.querySelectorAll(".qwrap").forEach(r => { const sc = r.querySelector(".quick"); r.classList.toggle("more", !!sc && sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); }); }
 document.addEventListener("scroll", e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains("quick")) S.qScroll = e.target.scrollLeft; if (c.contains("seesc") || c.contains("quick")) seeMore(); }, true);
 addEventListener("resize", seeMore);
+/* v2.321: phone Quick strip swipe driven by the app — follows the finger sideways, snaps tile by tile (a flick moves on one), vertical drags scroll the page as usual. */
+let QSD = null, QSD_T = 0;
+function qsStep(q){ const t = q.children; return t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : q.clientWidth; }
+document.addEventListener("touchstart", e => { const q = e.target.closest && e.target.closest(".quick.qs"); if (!q || e.touches.length !== 1) { QSD = null; return; }
+  const t = e.touches[0]; QSD = {q, x: t.clientX, y: t.clientY, sl: q.scrollLeft, t: performance.now(), dir: null, dx: 0}; }, {passive: true});
+document.addEventListener("touchmove", e => { if (!QSD) return; const t = e.touches[0], dx = t.clientX - QSD.x, dy = t.clientY - QSD.y;
+  if (!QSD.dir){ if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; QSD.dir = Math.abs(dx) > Math.abs(dy) ? "h" : "v"; }
+  if (QSD.dir !== "h") return; e.preventDefault(); QSD.dx = dx; QSD.q.scrollLeft = QSD.sl - dx; }, {passive: false});
+function qsEnd(){ if (!QSD) return; const d = QSD; QSD = null; if (d.dir !== "h") return; QSD_T = performance.now();
+  const q = d.q, st = qsStep(q), max = q.scrollWidth - q.clientWidth, v = d.dx / Math.max(1, performance.now() - d.t), pos = (d.sl - d.dx) / st;
+  let i = Math.abs(v) > .3 ? (d.dx < 0 ? Math.ceil(pos) : Math.floor(pos)) : Math.round(pos);
+  const left = Math.max(0, Math.min(max, i * st)); q.scrollTo({left, behavior: reduceMotion() ? "auto" : "smooth"}); }
+document.addEventListener("touchend", qsEnd, {passive: true}); document.addEventListener("touchcancel", qsEnd, {passive: true});
+document.addEventListener("click", e => { if (performance.now() - QSD_T < 350 && e.target.closest && e.target.closest(".quick.qs")) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("wheel", e => { const q = e.target.closest && e.target.closest(".quick.qs"); if (!q || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); q.scrollLeft += e.deltaX; }, {passive: false});
 /* ---------- MOTION ---------- */
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
