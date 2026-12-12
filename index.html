@@ -1438,7 +1438,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.321.0";
+const APP_VERSION = "2.322.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -7486,7 +7486,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
        simple On/Off settings switch on the row, their explanation one tap away. Every setting, option and explanation kept word for word. */
     const sw = (on, a, lab = ["On", "Off"]) => `<span class="cswitch"><button data-${a}="on" aria-pressed="${on}">${lab[0]}</button><button data-${a}="off" aria-pressed="${!on}">${lab[1]}</button></span>`;
     const row = (k, name, val, body, swh) => `<details class="crow${swh ? " crsw" : ""}" data-crow="${k}"${S.cOpen === k ? " open" : ""}><summary><span class="cn">${name}</span>${swh || `<span class="cval">${val}</span>`}</summary><div class="cbody">${body}</div></details>`;
-    const glass = !!store.get("glass", false), boot = !!store.get("bootAnim", true), hap = !!store.get("haptic", true), src = !!store.get("srcShow", false);
+    const glass = !!store.get("glass", false), boot = !!store.get("bootAnim", true), osw = ownSw(), hap = !!store.get("haptic", true), src = !!store.get("srcShow", false);
     return `<h3 class="chead">Home</h3><div class="clist">
     ${row("quick", "Quick tiles", qSaved().map(id=>QT[id].lab).join(" · "), quickPicker())}
     ${row("tile", "Home tile style", (TILE_STYLES.find(x=>x[0]===tileStyle())||[0,tileStyle()])[1], `<p class="sub">Style of the five section tiles on the home screen. Saved on this phone only.</p>
@@ -7504,6 +7504,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
       <div class="lcddemo"><span class="clock">12:34</span><span class="qans">6.5–7.0</span></div>`)}
     ${row("glass", "Glass look", glass ? "on" : "off", `<p class="sub">Frosted section tabs that stay at the top while you scroll. Cards and doses stay solid.</p>`, sw(glass, "glassset"))}
     ${row("boot", "Opening animation", boot ? "on" : "off", `<p class="sub">A 0.5 s monitor power-on when the app opens on Home. Any tap ends it. Never plays with Reduce motion, or when the app opens straight to a card.</p>`, sw(boot, "bootset"))}
+    ${row("osw", "Swipe back from the left edge", osw ? "on" : "off", `<p class="sub">The app draws the swipe itself, so the old card never flashes. On by default when opened from the Home Screen icon. Off: the phone's own back swipe.</p>`, sw(osw, "oswset"))}
     ${row("3d", "3D figures", !can3 ? "not available on this device" : bf3d() ? "on" : "off", `<p class="sub">The 3D body in the Block finder and the Dermatomes card. Off shows the region list and the 2D chart.</p>`, can3 ? sw(bf3d(), "bf3d") : "")}
     </div><h3 class="chead">Cards &amp; feel</h3><div class="clist">
     ${row("src", "Sources", src ? "always shown" : "one tap away", `<p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>`, sw(src, "srcset", ["Always show", "One tap away"]))}
@@ -8872,6 +8873,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.322","Home Screen app: swipe in from the left edge to go back — the app draws the swipe itself, so the old card no longer flashes before Home. On by default when opened from the Home Screen icon; Customise › Swipe back from the left edge turns it off."],
   ["2.321","Home: the Quick tiles row (more than 3 tiles) is now moved by the app instead of the phone's own scrolling, so it no longer goes blank for a moment after a back swipe. It still follows your finger and snaps tile by tile; a flick moves on to the next tiles."],
   ["2.320","Home: the Quick tiles strip no longer blinks blank for a moment after a back swipe."],
   ["2.319","Back swipe to Home no longer plays the split: on iPhone the swipe already shows Home, so the split only flashed black over it. The split stays for the first launch."],
@@ -10456,6 +10458,23 @@ function transition(kind, update){
   try { const t = document.startViewTransition(update); const noop = () => {}; t.ready.catch(noop); t.updateCallbackDone.catch(noop); t.finished.catch(noop).finally(() => { if (root.dataset.nav===kind) delete root.dataset.nav; }); }
   catch(e){ delete root.dataset.nav; update(); }
 }
+/* v2.322 (owner, 12 Dec 2026): own swipe-back. On the Home Screen app the iPhone's back swipe showed the old card for ~3 frames before Home.
+   With this on, moving between screens replaces the history step instead of adding one (the iPhone has nothing to swipe back to),
+   and a swipe in from the left edge slides the screen off and does what ‹ Back does, all drawn by the app. */
+function ownSw(){ const v = store.get("ownSwipe", null); if (v !== null) return !!v; return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }
+function navTo(h){ if (!ownSw()) { location.hash = h; return; } if ((location.hash || "#home") === h) return; history.replaceState(null, "", h); onHash(); }
+let OSW = null;
+document.addEventListener("touchstart", e => { OSW = null; if (!ownSw() || e.touches.length !== 1 || (location.hash || "#home") === "#home") return; const t = e.touches[0]; if (t.clientX > 24) return;
+  const back = document.querySelector("header [data-ret], header [data-go], .ackpbar [data-ackback]"); if (!back) return; OSW = {x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, dir: null, back}; }, {passive: true});
+document.addEventListener("touchmove", e => { if (!OSW) return; const t = e.touches[0], dx = t.clientX - OSW.x, dy = t.clientY - OSW.y;
+  if (!OSW.dir){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; OSW.dir = dx > Math.abs(dy) ? "h" : "v"; if (OSW.dir === "v") { OSW = null; return; } }
+  e.preventDefault(); OSW.dx = Math.max(0, dx); const a = $("#app"); a.style.transition = "none"; a.style.transform = `translateX(${OSW.dx}px)`; }, {passive: false});
+function oswEnd(){ if (!OSW) return; const d = OSW; OSW = null; if (d.dir !== "h") return; const a = $("#app"), W = innerWidth, v = d.dx / Math.max(1, performance.now() - d.t), go = d.dx > W * .33 || v > .5;
+  const done = () => { a.style.transition = ""; a.style.transform = ""; };
+  if (reduceMotion()) { done(); if (go) d.back.click(); return; }
+  a.style.transition = "transform .16s cubic-bezier(.2,.8,.2,1)"; a.style.transform = go ? `translateX(${W}px)` : "none";
+  setTimeout(() => { if (go) { a.style.transition = "none"; a.style.transform = ""; d.back.click(); requestAnimationFrame(() => { a.style.transition = ""; }); } else done(); }, 170); }
+document.addEventListener("touchend", oswEnd, {passive: true}); document.addEventListener("touchcancel", oswEnd, {passive: true});
 /* v2.319 (owner, 12 Dec 2026): the v2.318 back-swipe split removed — on iPhone the swipe already shows Home, so the split only flashed over it. */
 function onHash(){
   openShared();
@@ -10542,7 +10561,7 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-tvb]"); if (!t) return; const [k, v] = t.getAttribute("data-tvb").split(":"); tvS()[k] = v; render(); });
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-dl]"); if (!t) return; S.dermAnim = {prev: dermState().top}; S.derm = t.getAttribute("data-dl"); render(); });
 let vtaps = 0, vtimer = null;
-document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".vtap")) return; vtaps++; clearTimeout(vtimer); vtimer = setTimeout(()=>vtaps=0, 1500); if (vtaps >= 5){ vtaps = 0; location.hash = "#values"; window.scrollTo(0,0); } });
+document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".vtap")) return; vtaps++; clearTimeout(vtimer); vtimer = setTimeout(()=>vtaps=0, 1500); if (vtaps >= 5){ vtaps = 0; navTo("#values"); window.scrollTo(0,0); } });
 document.addEventListener("change", e => { if (e.target.id==="csNote"){ S.csNote = e.target.value.slice(0,300); render(); } if (e.target.id==="leNote"){ S.leNote = e.target.value.slice(0,300); render(); } if (e.target.id==="pnNote"){ S.pnNote = e.target.value.slice(0,300); render(); } if (e.target.dataset && e.target.dataset.pnf){ const f = e.target.dataset.pnf, v = e.target.value.slice(0,300); (S.pnF = S.pnF || {})[f] = v; if (f === "cr"){ const n = parseFloat(v); if (n >= 30 && n <= 1200){ S.crea = n; S.touched.crea = true; } } render(); } });
 document.addEventListener("input", e => { if (e.target.id==="csNote") S.csNote = e.target.value.slice(0,300); if (e.target.id==="leNote"){ S.leNote = e.target.value.slice(0,300); store.set("consLast","le"); } if (e.target.id==="pnNote") S.pnNote = e.target.value.slice(0,300); if (e.target.dataset && e.target.dataset.pnf) (S.pnF = S.pnF || {})[e.target.dataset.pnf] = e.target.value.slice(0,300); if (e.target.dataset.pnf==="airPlan") e.target.closest("details").querySelector("summary").textContent=pnRaw("airPlan")?"Airway plan · "+pnRaw("airPlan"):"Add airway plan"; if (e.target.id==="q") runSearch(e.target.value); if (e.target.id==="nagq" || e.target.id==="nagpq"){ const pd = e.target.id === "nagpq"; S[(pd ? "nagp" : "nag") + "Q"] = e.target.value; S[(pd ? "nagp" : "nag") + "Open"] = null; const l = document.getElementById(pd ? "nagplist" : "naglist"); if (l) l.innerHTML = nagList(pd); document.querySelectorAll(`[data-nagtab^="${pd ? "p" : "a"}|"]`).forEach(b => b.setAttribute("aria-selected", "false"));
     const vt = l && l.closest("details.acc") && l.closest("details.acc").querySelector(".nagpanel .vpt"); if (vt && e.target.value.trim()){ vt.dataset.t = "SEARCH"; vt.dataset.c = e.target.value.trim(); } } const fbg = e.target.dataset && (e.target.dataset.abg ? ["abg", "abg", "abgres", abgResult] : e.target.dataset.fb ? ["fbal", "fb", "fbres", fbBalance] : e.target.dataset.bl ? ["blIn", "bl", "blres", ablMsg] : e.target.dataset.gz ? ["gz", "gz", "gzres", gzText] : e.target.dataset.preg ? ["preg", "preg", "pregres", pregRes] : e.target.dataset.oc && e.target.tagName === "INPUT" ? ["oc", "oc", "ocres", ocResult] : e.target.dataset.stc && e.target.tagName === "INPUT" ? ["stc", "stc", "stcres", stcRes] : null); if (e.target.dataset && e.target.dataset.kf){ kfSt()[e.target.dataset.kf] = e.target.value.slice(0, 12); const r1 = document.getElementById("kfres"), r2 = document.getElementById("kfdel"); if (r1) r1.innerHTML = kfMixHtml(); if (r2){ const w = parseFloat(r2.dataset.w); r2.innerHTML = kfDelHtml(w > 0, w); } const r3 = document.getElementById("kfrl"), r4 = document.getElementById("kfsum"); if (r3) r3.innerHTML = kfRatioLine(); if (r4) r4.innerHTML = kfSumLine(); } if (e.target.dataset && e.target.dataset.tv){ tvS()[e.target.dataset.tv] = e.target.value.slice(0, 12); ["p","r"].forEach(d => { const r = document.getElementById("tvres-" + d); if (r){ r.innerHTML = tvResult(d); seg1(r); } }); } if (fbg){ (S[fbg[0]] = S[fbg[0]] || {})[e.target.dataset[fbg[1]]] = e.target.value.slice(0, 12); const r = document.getElementById(fbg[2]); if (r) r.innerHTML = fbg[3]();
@@ -10584,7 +10603,7 @@ document.addEventListener("click", e => {
   if (d.unfav){ favToggle(d.unfav); render(); return; }
   if (d.favp){ const [w, ij] = d.favp.split("|"), [i, j] = ij.split(":").map(Number), k = w === "p" ? "nagp" : "nag", e2 = findEntry(w === "p" ? "paeds-intra-antibiotic-prophylaxis" : "ga-intra-antibiotic-prophylaxis");
     S[k + "Sp"] = i; S[k + "Q"] = ""; S[k + "Open"] = `${i}:${j}`; if (!e2) return; S.open = e2.label; const og = GROUPS.find(x => x.id === e2.g); if (og && og.tabs) S[og.tabKey] = e2.tab; S.scrollTo = true; S.srch = false;
-    if (location.hash === "#g-" + e2.g) render(); else location.hash = "#g-" + e2.g; return; }
+    if (location.hash === "#g-" + e2.g) render(); else navTo("#g-" + e2.g); return; }
   if (d.seg==="leLen") store.set("consLast","le");
   if (d.seg==="csMode"){ store.set("consLast", d.val==="le" ? "le" : "cs"); }
   if (d.csmode){ S.csMode = d.csmode; store.set("consLast", d.csmode==="le" ? "le" : "cs"); }
@@ -10646,7 +10665,7 @@ document.addEventListener("click", e => {
   if (d.laprep || d.addpair || d.lanext){ const lt = d.lt || d.lanext, q = d.lanext ? S.laNext.items : d.laprep ? [JSON.parse(d.laprep)] : JSON.parse(d.addpair), it = q[0];   // v2.143: fill in the calculator form; pairs queue the second block
     S.laD = it.d; S.laC = String(it.c); S.laMl = +it.ml; S.laBi = String(it.bi); S.laLbl = {lt, l: it.l}; S.laNext = {lt, items: q.slice(1)};
     const e = findEntry(CARD_IDS[lt === "p" ? "Paeds LA dose calculator" : "LA dose calculator"]); if (d.lanext || !e){ render(); return; }
-    S.open = e.label; const og = GROUPS.find(x => x.id === e.g); if (og && og.tabs) S[og.tabKey] = e.tab; S.scrollTo = true; if (location.hash === "#g-" + e.g) render(); else location.hash = "#g-" + e.g; return; }
+    S.open = e.label; const og = GROUPS.find(x => x.id === e.g); if (og && og.tabs) S[og.tabKey] = e.tab; S.scrollTo = true; if (location.hash === "#g-" + e.g) render(); else navTo("#g-" + e.g); return; }
   if (d.tk){ S.tk = {...(S.tk || {}), [d.tk]: !(S.tk || {})[d.tk]}; render(); return; }
   if (d.tnote){ S.pnF = {...(S.pnF || {})}; const cur = (S.pnF.blood || "").trim(); if (!cur.includes(d.tnote)) S.pnF.blood = cur ? cur + "; " + d.tnote : d.tnote; S.tNoted = true; render(); setTimeout(() => { S.tNoted = false; }, 1500); return; }
   if (d.nagtab){ const [w, i] = d.nagtab.split("|"), k = w === "p" ? "nagp" : "nag"; S[k + "Sp"] = /^\d+$/.test(i) ? +i : i; S[k + "Q"] = ""; S[k + "Open"] = null; render(); return; }
@@ -10664,7 +10683,7 @@ document.addEventListener("click", e => {
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
     ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
-  if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else location.hash = "#about"; return; }
+  if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else navTo("#about"); return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
   if (d.bf3d){ store.set("bf3d", d.bf3d); render(); return; }
@@ -10672,7 +10691,8 @@ document.addEventListener("click", e => {
   if (d.srcset){ store.set("srcShow", d.srcset === "on"); render(); return; }
   if (d.blt || d.blfx){ const key = d.blt ? "blT" : "blF", k = d.blt || d.blfx, o = Object.assign({}, S[key] || {}); o[k] = Math.max(0, (+o[k] || 0) + (d.blminus ? -1 : 1)); if (!o[k]) delete o[k]; S[key] = o; if (d.blfx) S.blFOpen = true; render(); return; }
   if (d.blclear){ S.blT = {}; S.blF = {}; if (S.sc) delete S.sc.blFx; render(); return; }
-  if (d.setjump){ S.cOpen = d.setjump; S.cJump = d.setjump; if (location.hash === "#settings") render(); else location.hash = "#settings"; return; }
+  if (d.setjump){ S.cOpen = d.setjump; S.cJump = d.setjump; if (location.hash === "#settings") render(); else navTo("#settings"); return; }
+  if (d.oswset){ store.set("ownSwipe", d.oswset === "on"); render(); return; }
   if (d.bootset){ store.set("bootAnim", d.bootset === "on"); render(); return; }
   if (d.glassset){ store.set("glass", d.glassset === "on"); applyGlass(); render(); return; }
   if (d.dermback){ S.dermBack = !S.dermBack; render(); return; }
@@ -10683,9 +10703,9 @@ document.addEventListener("click", e => {
     window.scrollTo({top: window.scrollY + a.getBoundingClientRect().top - off, behavior: reduceMotion() ? "auto" : "smooth"}); } return; }
   if (d.srch){ S.srch = !S.srch; S.srchFocus = S.srch; render(); if (S.srch) window.scrollTo(0,0); return; }
   if (d.catOpen){ const [gid, tid] = d.catOpen.split(":"), og = GROUPS.find(x=>x.id===gid); S.catOpen = S.catOpen || new Set(); S.catOpen.add(d.catOpen); if (og) S[og.tabKey] = tid; S.open = null; S.srch = false;
-    if (location.hash==="#g-"+gid) render(); else location.hash = "#g-"+gid; window.scrollTo(0,0); return; }
+    if (location.hash==="#g-"+gid) render(); else navTo("#g-"+gid); window.scrollTo(0,0); return; }
   if (d.ret){ const r = S.ret; S.ret = null; if (!r) return; const og = GROUPS.find(x=>x.id===r.g); if (og && og.tabs && r.tab) S[og.tabKey] = r.tab; S.srch = false; S.open = r.open; S.scrollTo = !!r.open;
-    if (location.hash === "#g-"+r.g) render(); else location.hash = "#g-"+r.g; return; }
+    if (location.hash === "#g-"+r.g) render(); else navTo("#g-"+r.g); return; }
   if (d.bmleg) S.bmLeg = d.bmleg;   // v2.301: Bromage tile opens on the leg not yet scored
   if (d.open || d.id){ let open = d.open, gid = d.g, tab = d.tab;
     { const from = b.closest("details.acc"), cg = (location.hash || "").replace("#g-", ""), cog = GROUPS.find(x=>x.id===cg);   // link inside a card → remember it, so Back returns there
@@ -10696,16 +10716,16 @@ document.addEventListener("click", e => {
     const og = GROUPS.find(x=>x.id===gid); if (og && og.tabs){ tab = tab || (og.tabs.find(t=>t.cards.some(c=>(Array.isArray(c)?c[1]:c)===open))||og.tabs[0]).id; S[og.tabKey] = tab; }
     if (d.anchor) S.anchor = d.anchor;   // v2.294: a Quick tile can open its card at a section
     S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, d.id ? (ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id) : idOf(gid, tab, open));
-    const target = "#g-"+gid; if (location.hash===target) render(); else { location.hash = target; } if (d.calc) window.scrollTo(0,0); return; }
-  if (d.lscs){ S.spOp="lscs"; S.open=null; location.hash="#g-spinal"; window.scrollTo(0,0); return; }
+    const target = "#g-"+gid; if (location.hash===target) render(); else { navTo(target); } if (d.calc) window.scrollTo(0,0); return; }
+  if (d.lscs){ S.spOp="lscs"; S.open=null; navTo("#g-spinal"); window.scrollTo(0,0); return; }
   if (d.acktick){ S.ackTick = b.checked; const g = document.querySelector("[data-ackgo]"); if (g){ g.disabled = !b.checked; g.setAttribute("aria-disabled", String(!b.checked)); } return; }
   if (d.ackgo){ if (!S.ackTick) return; store.set("ack", {v: TERMS_VERSION, t: new Date().toISOString()}); ACK_GATE = false; S.ackTick = false; ackOpen(); return; }
   if (d.ackexit){ S.ackExit = d.ackexit === "1"; render(); window.scrollTo(0, 0); return; }
-  if (d.ackabout){ S.adtOpen = [d.ackabout]; S.navTop = true; location.hash = "#about"; return; }
-  if (d.ackback){ if (history.length > 1) history.back(); else location.hash = "#home"; return; }
+  if (d.ackabout){ S.adtOpen = [d.ackabout]; S.navTop = true; navTo("#about"); return; }
+  if (d.ackback){ if (history.length > 1) history.back(); else navTo("#home"); return; }
   if (d.go && b.matches(".sq, .tile, .qbtn")){ b.style.transition = "none"; b.style.transform = "none"; }   // v2.312: settle the pressed tile before leaving Home — the phone's back-swipe picture is taken now, so it must show the tile at rest
-  if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; location.hash = "#"+d.go; } return; }
-  if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; location.hash = "#home"; return; }
+  if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; navTo("#"+d.go); } return; }
+  if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; navTo("#home"); return; }
   if (d.namerot){ try { localStorage.removeItem("ic.doctor"); } catch (e) {} S.dname = undefined; render(); return; }
   if (d.case){ const c = getCases().find(x=>x.id===d.case); if (c){ switchClin(store.get("active",null), c.id); store.set("active", c.id); applyCase(c); } if ((location.hash||"#home")==="#cases") render(); else render(); return; }
   if (d.delcase){ const cs = getCases().filter(x=>x.id!==d.delcase); store.set("cases", cs); if (store.get("active",null)===d.delcase){ CASE_CLIN[d.delcase] = null; switchClin(d.delcase, null); store.set("active", null); } delete CASE_CLIN[d.delcase]; render(); return; }
@@ -10729,7 +10749,7 @@ document.addEventListener("click", e => {
   if (d.apfConfirm){ S.apfelConfirmed = true; render(); return; }
   if (d.sedgo){ const inProc = (S.sedMode || (S.sedDrug ? "tech" : "proc")) === "proc"; if (inProc) S.sedFrom = S.sedProc; S.sedDrug = d.sedgo; S.sedMode = "tech"; render(); return; }   // v2.247: open a technique from a case; "Back" returns to it
   if (d.sedback){ S.sedMode = "proc"; render(); return; }
-  if (d.goTab){ const [gid,tid] = d.goTab.split(":"); const og = GROUPS.find(x=>x.id===gid); if (og) S[og.tabKey]=tid; S.open=null; const tg="#g-"+gid; if (location.hash===tg) render(); else location.hash=tg; window.scrollTo(0,0); return; }
+  if (d.goTab){ const [gid,tid] = d.goTab.split(":"); const og = GROUPS.find(x=>x.id===gid); if (og) S[og.tabKey]=tid; S.open=null; const tg="#g-"+gid; if (location.hash===tg) render(); else navTo(tg); window.scrollTo(0,0); return; }
   if (d.paMode || d.paConfirm){
     const patient = [store.get("active", ""), W(), AGEM(), S.pD, S.gaB, S.pHt].join("|");
     if (S.paDose?.patient !== patient) S.paDose = {patient};
@@ -10773,10 +10793,10 @@ window.addEventListener("hashchange", onHash);
 let wideNow = isWide(); window.addEventListener("resize", () => { if (isWide() !== wideNow){ wideNow = isWide(); render(); } });
 document.addEventListener("keydown", e => {
   const tag = (e.target.tagName||"").toLowerCase(), typing = tag==="input" || tag==="textarea";
-  if (e.key === "/" && !typing){ e.preventDefault(); if ((location.hash||"").startsWith("#g-")){ S.srch = true; S.srchFocus = true; render(); return; } if ((location.hash||"#home") !== "#home" && location.hash !== ""){ location.hash = "#home"; setTimeout(()=>{ const q=$("#q"); if(q) q.focus(); }, 50); } else { const q=$("#q"); if(q) q.focus(); } return; }
+  if (e.key === "/" && !typing){ e.preventDefault(); if ((location.hash||"").startsWith("#g-")){ S.srch = true; S.srchFocus = true; render(); return; } if ((location.hash||"#home") !== "#home" && location.hash !== ""){ navTo("#home"); setTimeout(()=>{ const q=$("#q"); if(q) q.focus(); }, 50); } else { const q=$("#q"); if(q) q.focus(); } return; }
   if (e.key === "Escape"){ if (typing){ e.target.blur(); return; }
     const open = document.querySelectorAll("details.acc[open]"); if (open.length){ open[open.length-1].open = false; return; }
-    if ((location.hash||"#home") !== "#home") location.hash = "#home"; return; }
+    if ((location.hash||"#home") !== "#home") navTo("#home"); return; }
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
 applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render(); shareIcon();
