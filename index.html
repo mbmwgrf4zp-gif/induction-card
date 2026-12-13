@@ -1444,7 +1444,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.324.0";
+const APP_VERSION = "2.325.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "11 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -7336,10 +7336,13 @@ const BF = (() => {
     if (k === "mo" || k === "neck"){ awDemo(k); return; }
     st.awAnim = {k, t0: performance.now() + 250}; if (st.awV !== AWGO[k]) awView(AWGO[k]);
     cancelAnimationFrame(st.awRaf); const step = () => { draw(); if (performance.now() - st.awAnim.t0 < 900) st.awRaf = requestAnimationFrame(step); else st.awAnim = null; }; step(); }
-  function awTap(H){ const near = (p, r) => len(sub(H, p)) < r, mid = AWL.men.map((x, i) => (x + AWL.notch[i])/2);
+  function awTap(H){ const mid = AWL.men.map((x, i) => (x + AWL.notch[i])/2);   // v2.325: a tap shows, it never records — turn to the view and play / draw (tick boxes record)
     const opts = [["mo", AWL.mo, .028], ["jaw", AWL.chin, .022], ["tmd", mid, .03], ["ctm", AWL.ctm, .02]].map(([k, p, r]) => [k, len(sub(H, p)), r]).filter(x => x[1] < x[2]).sort((a, b) => a[1] - b[1]);
-    if (opts.length){ const k = opts[0][0]; S.sc.awc = S.sc.awc || {}; S.sc.awc[k] = S.sc.awc[k] === 1 ? 0 : 1; render(); return; }
-    if (H[1] > 1.64 && H[2] < .04){ S.pnNeck = S.pnNeck === "limited" ? "full" : "limited"; render(); } }
+    const k = opts.length ? opts[0][0] : H[1] > 1.64 && H[2] < .04 ? "neck" : null; if (!k) return;
+    if (k === "mo" || k === "neck"){ awDemo(k); return; }
+    if (reduceMotion()){ awView(AWGO[k]); return; }
+    st.awAnim = {k, t0: performance.now() + 250}; if (st.awV !== AWGO[k]) awView(AWGO[k]); cancelAnimationFrame(st.awRaf);
+    const step = () => { draw(); if (performance.now() - st.awAnim.t0 < 900) st.awRaf = requestAnimationFrame(step); else st.awAnim = null; }; step(); }
   /* v2.324 (owner, 13 Dec 2026): the model shows mouth opening and neck extension — normal, or limited when the card says so.
      Schematic bends of this mesh (no clinical angles implied): the jaw turns about the jaw joint, the head about the upper neck. */
   const AWJ = {piv: [1.600, .012], normal: .32, limited: .12}, AWN = {piv: [1.47, -.02], normal: .55, limited: .18};
@@ -7372,22 +7375,33 @@ const BF = (() => {
     const P = p0 => { const p = awPt(p0), q = sub(p, c.ro), z = dot(q, c.fw); return [1.62*dot(q, c.rt)/z*h + .5*w, .5*h - 1.62*dot(q, c.up)/z*h]; };
     const T = awTicks(), red = cssv("--danger-ink") || "#b91c1c", grey = cssv("--muted") || "#667", A = st.awAnim, now = performance.now();
     const pr = k => !A || A.k !== k ? 1 : Math.max(0, Math.min(1, (now - A.t0)/700)), ez = t => 1 - Math.pow(1 - t, 3), C = on => on ? red : grey, W = on => on ? 2.4 : 1.6;
-    const labs = [], out = [];
-    { const a = P(AWL.ul), b = P(AWL.ll), x = Math.max(a[0], b[0]) + 9, k = ez(pr("mo")), m = (a[1] + b[1])/2, hh = Math.max(6, Math.abs(b[1] - a[1])/2)*k, on = T.mo;
-      out.push(`<path d="M${x - 4} ${m - hh}h8M${x} ${m - hh}v${2*hh}M${x - 4} ${m + hh}h8" stroke="${C(on)}" stroke-width="${W(on)}" fill="none"/>`); labs.push([x + 8, m, "mouth &lt; 3 cm", on]); }
-    { const a = P(AWL.chin), k = pr("jaw"), dx = 6 + 10*Math.sin(Math.min(1, k)*Math.PI/2), on = T.jaw;
-      out.push(`<path d="M${a[0] + 4} ${a[1]}h${dx + 8}m-5 -4l5 4l-5 4" stroke="${C(on)}" stroke-width="${W(on)}" fill="none" stroke-linecap="round"/>`); labs.push([a[0] + dx + 18, a[1], "jaw forward", on]); }
+    /* v2.325 (owner's recording, 13 Dec 2026): labels sit on the side the face points to, never over the face; face marks hide when the head faces away */
+    const f0 = awPt([0, 1.57, .10]), f1 = awPt([0, 1.57, .20]), fwd = nz(sub(f1, f0)), sx = P([0, 1.57, .20])[0] - P([0, 1.57, .10])[0], s = sx < -3 ? -1 : 1, face = dot(fwd, c.fw) < .3;
+    const labs = [], out = [], X = [];
+    if (face){
+    { const a = P(AWL.ul), b = P(AWL.ll), x = (s > 0 ? Math.max(a[0], b[0]) : Math.min(a[0], b[0])) + s*9, k = ez(pr("mo")), m = (a[1] + b[1])/2, hh = Math.max(6, Math.abs(b[1] - a[1])/2)*k, on = T.mo;
+      out.push(`<path d="M${x - 4} ${m - hh}h8M${x} ${m - hh}v${2*hh}M${x - 4} ${m + hh}h8" stroke="${C(on)}" stroke-width="${W(on)}" fill="none"/>`); X.push(x + s*4); labs.push([m, "mouth &lt; 3 cm", on, x + s*5, m]); }
+    { const a = P(AWL.chin), k = pr("jaw"), dx = 6 + 10*Math.sin(Math.min(1, k)*Math.PI/2), on = T.jaw, x0 = a[0] + s*4, x1 = x0 + s*(dx + 8);
+      out.push(`<path d="M${x0} ${a[1]}L${x1} ${a[1]}m${-s*5} -4l${s*5} 4l${-s*5} 4" stroke="${C(on)}" stroke-width="${W(on)}" fill="none" stroke-linecap="round"/>`); X.push(x1); labs.push([a[1], "jaw forward", on, x1 + s*2, a[1]]); }
     { const a = P(AWL.men), b = P(AWL.notch), k = ez(pr("tmd")), e = [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k], on = T.tmd;
       out.push(`<path d="M${a[0]} ${a[1]}L${e[0]} ${e[1]}" stroke="${C(on)}" stroke-width="${W(on)}" stroke-dasharray="4 3" fill="none"/><circle cx="${a[0]}" cy="${a[1]}" r="3" fill="${C(on)}"/>${k > .97 ? `<circle cx="${b[0]}" cy="${b[1]}" r="3" fill="${C(on)}"/>` : ""}`);
-      labs.push([Math.max(a[0], b[0]) + 14, (a[1] + b[1])/2 + 6, "thyromental &lt; 6 cm", on, (a[0] + b[0])/2, (a[1] + b[1])/2]); }
+      X.push(s > 0 ? Math.max(a[0], b[0]) : Math.min(a[0], b[0])); labs.push([(a[1] + b[1])/2 + 6, "thyromental &lt; 6 cm", on, (a[0] + b[0])/2, (a[1] + b[1])/2]); }
     { const a = P(AWL.ctm), k = pr("ctm"), on = T.ctm, r = 4.5*(1 + (k < 1 ? .7*Math.abs(Math.sin(k*2*Math.PI)) : 0));
-      out.push(`<rect x="${a[0] - r}" y="${a[1] - r*.65}" width="${2*r}" height="${1.3*r}" rx="2" fill="${C(on)}" fill-opacity="${on ? .85 : .55}"/>`); labs.push([a[0] + 16, a[1] + 14, "cricothyroid membrane", on, a[0], a[1]]); }
-    if (Math.abs(Math.sin(st.yaw)) > .9){ const cc = P([0, 1.665, -.01]), b = P(AWL.vtx), lim = T.neck === "limited", k = ez(pr("neck")), f = lim ? .55*k : 1, r0 = Math.hypot(b[0] - cc[0], b[1] - cc[1]) + 9;   // over the head, front → back (head tilting back); limited stops short
-      const t0 = 320*Math.PI/180, t1 = 195*Math.PI/180, te = t0 + (t1 - t0)*f, pt = t => [cc[0] + r0*Math.cos(t), cc[1] + r0*Math.sin(t)], s0 = pt(t0), e1 = pt(te), tg = [Math.sin(te), -Math.cos(te)];
-      out.push(`<path d="M${s0[0]} ${s0[1]}A${r0} ${r0} 0 0 0 ${e1[0]} ${e1[1]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/><path d="M${e1[0] + 6*tg[0] - 4*tg[1]} ${e1[1] + 6*tg[1] + 4*tg[0]}L${e1[0]} ${e1[1]}L${e1[0] + 6*tg[0] + 4*tg[1]} ${e1[1] + 6*tg[1] - 4*tg[0]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/>${lim ? `<path d="M${e1[0] - 6*Math.cos(te)} ${e1[1] - 6*Math.sin(te)}l${12*Math.cos(te)} ${12*Math.sin(te)}" stroke="${red}" stroke-width="2.4"/>` : ""}`);
-      labs.push([s0[0] + 8, s0[1] - 2, lim ? "extension limited" : "neck extension", lim]); }
-    labs.sort((p, q) => p[1] - q[1]); for (let i = 1; i < labs.length; i++) if (labs[i][1] - labs[i - 1][1] < 17) labs[i][1] = labs[i - 1][1] + 17;
-    const txt = labs.map(([x, y, t, on, lx, ly, anc]) => `${lx != null ? `<path d="M${lx} ${ly}L${x - 3} ${y - 4}" stroke="${C(on)}" stroke-width=".7" opacity=".6"/>` : ""}<text x="${Math.min(x, w - 4)}" y="${y + 4}" text-anchor="${anc || "start"}" class="awol${on ? " on" : ""}" fill="${C(on)}">${t}</text>`).join("");
+      out.push(`<rect x="${a[0] - r}" y="${a[1] - r*.65}" width="${2*r}" height="${1.3*r}" rx="2" fill="${C(on)}" fill-opacity="${on ? .85 : .55}"/>`); X.push(a[0] + s*r); labs.push([a[1] + 14, "cricothyroid membrane", on, a[0], a[1]]); }
+    [[.085, 1.57, .03], [-.085, 1.57, .03], [0, 1.6, .16], [.07, 1.5, .02], [-.07, 1.5, .02]].forEach(p => X.push(P(p)[0]));   // head and neck edge on the label side
+    }
+    if (Math.abs(Math.sin(st.yaw)) > .9){ const cc = P([0, 1.665, -.01]), b = P(AWL.vtx), lim = T.neck === "limited", k = ez(pr("neck")), f = lim ? .55*k : 1, r0 = Math.hypot(b[0] - cc[0], b[1] - cc[1]) + 9, so = s;   // over the head, front → back (head tilting back); limited stops short
+      const d2 = a => so > 0 ? a : Math.PI - a, t0 = d2(320*Math.PI/180), t1 = d2(195*Math.PI/180), te = t0 + (t1 - t0)*f, pt = t => [cc[0] + r0*Math.cos(t), cc[1] + r0*Math.sin(t)], s0 = pt(t0), e1 = pt(te), dir = Math.sign(t1 - t0), tg = [Math.sin(te)*dir, -Math.cos(te)*dir];
+      out.push(`<path d="M${s0[0]} ${s0[1]}A${r0} ${r0} 0 0 ${so > 0 ? 0 : 1} ${e1[0]} ${e1[1]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/><path d="M${e1[0] + 6*tg[0] - 4*tg[1]} ${e1[1] + 6*tg[1] + 4*tg[0]}L${e1[0]} ${e1[1]}L${e1[0] + 6*tg[0] + 4*tg[1]} ${e1[1] + 6*tg[1] - 4*tg[0]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/>${lim ? `<path d="M${e1[0] - 6*Math.cos(te)} ${e1[1] - 6*Math.sin(te)}l${12*Math.cos(te)} ${12*Math.sin(te)}" stroke="${red}" stroke-width="2.4"/>` : ""}`);
+      const t = lim ? "extension limited" : "neck extension", lx = s0[0] + so*8, anc = so > 0 ? (lx + 110 > w ? "end" : "start") : (lx - 110 < 0 ? "start" : "end");
+      out.push(`<text x="${Math.max(4, Math.min(w - 4, lx))}" y="${Math.max(14, s0[1] - 2)}" text-anchor="${anc}" class="awol${lim ? " on" : ""}" fill="${C(lim)}">${t}</text>`); }
+    const col = s > 0 ? Math.max(...X) + 12 : Math.min(...X) - 12, anc = s > 0 ? "start" : "end";
+    labs.sort((p, q) => p[0] - q[0]); for (let i = 1; i < labs.length; i++) if (labs[i][0] - labs[i - 1][0] < 17) labs[i][0] = labs[i - 1][0] + 17;
+    const cx = Math.max(4, Math.min(w - 4, col)), room = s > 0 ? w - cx - 4 : cx - 4;
+    const lines = t => t.replace(/&lt;/g, "<").length*6.6 > room && t.includes(" ") ? [t.slice(0, t.indexOf(" ")), t.slice(t.indexOf(" ") + 1)] : [t];   // too long for the space → two lines
+    for (let i = 1; i < labs.length; i++) if (labs[i][0] - labs[i - 1][0] < 17*lines(labs[i - 1][1]).length) labs[i][0] = labs[i - 1][0] + 17*lines(labs[i - 1][1]).length;
+    if (labs.length){ const L = labs[labs.length - 1], bot = L[0] + 17*(lines(L[1]).length - 1), lim = s > 0 ? h - 60 : h - 34; if (bot > lim){ const d = Math.min(bot - lim, labs[0][0] - 14); labs.forEach(x => x[0] -= d); } }   // clear of the turn button
+    const txt = labs.map(([y, t, on, lx, ly]) => `${lx != null ? `<path d="M${lx} ${ly}L${cx - s*3} ${y - 4}" stroke="${C(on)}" stroke-width=".7" opacity=".6"/>` : ""}<text x="${cx}" y="${y + 4}" text-anchor="${anc}" class="awol${on ? " on" : ""}" fill="${C(on)}">${lines(t).map((l, i) => `<tspan x="${cx}" dy="${i ? 15 : 0}">${l}</tspan>`).join("")}</text>`).join("");
     const dm = st.awDemo ? `<text x="10" y="${h - 14}" class="awol on" fill="${st.awDemo.lim ? red : grey}">${st.awDemo.k === "mo" ? "Mouth opening" : "Neck extension"}: ${st.awDemo.lim ? "limited" : "normal"}</text>` : "";
     ov.setAttribute("viewBox", `0 0 ${w} ${h}`); ov.innerHTML = out.join("") + txt + dm; }
   function mount(){ const stage = document.getElementById("bfstage"); if (!stage) return;
@@ -8996,6 +9010,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.325","Airway 3D head: labels now sit on the side the face points to (never over the face) and hide when the head faces away; the neck-extension label no longer runs off the edge. Tapping the model only shows — it turns to that view and plays the movement or draws the mark; findings are recorded with the tick boxes only."],
   ["2.324","Airway assessment 3D head: shows mouth opening and neck extension. Tap ▶ Mouth or ▶ Neck (top left of the model) to play it — normal, or limited when Mouth opening < 3 cm is ticked / Neck extension is Limited. Ticking either plays it once. Schematic movement of the model, no angles implied."],
   ["2.323","Airway assessment: pictures. Mallampati buttons show what you see in the mouth (MP 1–4). The result now opens with three tiles — mask, laryngoscopy, front of neck — counting the flags (amber 1, red 2 or more). With 3D figures on, the Block finder's 3D head and neck sits under Examination: drag to turn, tap the mouth, chin, front of neck or membrane on the model to tick it; each ticked check turns red and the view turns to show it. With 3D off, a colour head drawing shows the same marks. Plan wording and cut-offs unchanged."],
   ["2.322","Home Screen app: swipe in from the left edge to go back — the app draws the swipe itself, so the old card no longer flashes before Home. On by default when opened from the Home Screen icon; Customise › Swipe back from the left edge turns it off."],
