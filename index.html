@@ -1444,9 +1444,9 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.325.0";
+const APP_VERSION = "2.326.1";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
-const APP_DATE = "11 Dec 2026";
+const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -4780,40 +4780,46 @@ gaCards.steroid = () => `<div class="card"><h2>4. Steroid cover</h2>${gaDraft()}
     R("Minor surgery: usual dose ±","at induction","100 mg",null,"IV")])}
   ${src("Association of Anaesthetists 2020 steroid guideline · latest available, checked Nov 2026")}</div>`;
 const AWOP_CHECKED = true;
+const AW2_CHECKED = true   // checked by author 14 Dec 2026;
+const aw2Draft = () => AW2_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — airway rules updated from the audit: DAS 2025 cited; mask BMI ≥ 30 (Kheterpal 2006, SOBA 2025); Mallampati 3–4 and TMD &lt; 6 cm also count for mask (Kheterpal 2006); neck circumference &gt; 40 cm also counts for laryngoscopy (Brodsky 2002); "Consider awake" follows ASA 2022 (difficult laryngoscopy plus difficult mask, aspiration risk, poor apnoea tolerance or difficult front of neck); videolaryngoscope first-line at BMI ≥ 40 (SOBA 2025). Not yet ticked by you.</div>`;
 const awopDraft = () => AWOP_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — airway checklist rebuilt (history, examination, rescue, aspiration risk, plan tier) and Proceed / Common conditions merged into one card with conflicts resolved. Not yet ticked by you.</div>`;
 // [key, label, predicts: M mask ventilation · L laryngoscopy · F front-of-neck]
 const AW_HX = [["prev","Previous difficult airway, or alert in the notes","ML"],["osa","Snoring / OSA","M"],["strid","Stridor, voice change or difficulty swallowing","MLP"],
   ["rt","Head and neck radiotherapy or surgery","MLF"],["cspine","Cervical spine problem (RA, fusion, collar)","L"]];
-const AW_EX = [["mo","Mouth opening &lt; 3 cm","L"],["tmd","Thyromental distance &lt; 6 cm","L"],["jaw","Poor jaw protrusion (cannot bring lower teeth in front of upper)","ML"],
-  ["beard","Beard","M"],["edent","No teeth","M"],["teeth","Prominent, loose or crowned upper teeth","L"],["nc","Neck circumference &gt; 40 cm","MF"]];
+const AW_EX = [["mo","Mouth opening &lt; 3 cm","L"],["tmd","Thyromental distance &lt; 6 cm","ML"],["jaw","Poor jaw protrusion (cannot bring lower teeth in front of upper)","ML"],
+  ["beard","Beard","M"],["edent","No teeth","M"],["teeth","Prominent, loose or crowned upper teeth","L"],["nc","Neck circumference &gt; 40 cm","MLF"]];
 const AW_RX = [["ctm","Cricothyroid membrane hard to feel (laryngeal handshake)","F"]];
+const AW_PHY = [["apn","Poor tolerance of brief apnoea"]];   // v2.326 draft: ASA 2022 awake-intubation trigger; not a predictor count
 const AW_ASP = [["full","Full stomach / emergency"],["gord","Uncontrolled reflux or hiatus hernia"],["gp","Diabetic gastroparesis"],["glp","GLP-1 agonist with GI symptoms, dose escalation or another cause of slow gastric emptying"],["preg","Pregnancy &gt; 18 weeks"]];
-const awOn = k => scv("awc", k) === 1;
+const awMeas = k => { const n = parseFloat(pnRaw(k === "mo" ? "mouth" : "tmd").replace(",", ".")); return k === "mo" || k === "tmd" ? (isFinite(n) && n > 0 ? n : null) : null; };   // v2.326: a measured value (cm) sets the tick
+const awOn = k => { const m = awMeas(k); if (m != null) return m < (k === "mo" ? 3 : 6); return scv("awc", k) === 1; };
 const AW_TAG = {M:"mask", L:"laryngoscopy", F:"front of neck"};
 const awTags = t => t.replace("P","").split("").map(c => `<span class="awtag">${AW_TAG[c]}</span>`).join("");
 function awEval(){
   const items = [...AW_HX, ...AW_EX, ...AW_RX].filter(([k]) => awOn(k));
-  const x = wts(), bmiHi = S.touched.aw && S.touched.height && x.bmi >= 35, old = S.touched.age && S.age > 55;
+  const x = wts(), bmiOk = S.touched.aw && S.touched.height, bmiHi = bmiOk && x.bmi >= 35, bmiM = bmiOk && x.bmi >= 30, old = S.touched.age && S.age > 55;   // v2.326 draft: mask BMI ≥ 30 (front of neck stays ≥ 35)
   const mp = +S.pnMP >= 3, neck = S.pnNeck === "limited";
-  let M = items.filter(t => t[2].includes("M")).length + (bmiHi ? 1 : 0) + (old ? 1 : 0);
+  let M = items.filter(t => t[2].includes("M")).length + (bmiM ? 1 : 0) + (old ? 1 : 0) + (mp ? 1 : 0);   // v2.326 draft: MP 3–4 (here) and TMD < 6 cm (its tag) also count for mask (Kheterpal 2006)
   let L = items.filter(t => t[2].includes("L")).length + (mp ? 1 : 0) + (neck ? 1 : 0);
   const F = items.some(t => t[2].includes("F")) || bmiHi;
   const path = awOn("strid");
-  const any = items.length || mp || neck || bmiHi || old;
+  const any = items.length || mp || neck || bmiM || old;
   const asp = AW_ASP.filter(([k]) => awOn(k));
   const answered = any || S.pnMP || S.pnNeck || scv("awc","none") === 1;
-  const tier = !answered ? "" : path || (M >= 2 && L >= 2) ? "ati" : awOn("prev") || L >= 2 || M >= 2 ? "diff" : any ? "one" : scv("awc","none") === 1 ? "routine" : "partial";   // v2.139: a few normal findings are not a full assessment
-  return {M, L, F, path, asp, tier, bmiHi, old, mp, neck}; }
+  const apn = awOn("apn"), hardL = L >= 2 || awOn("prev");
+  // v2.326 draft: ASA 2022 — suspected difficult intubation plus difficult ventilation, aspiration risk, poor apnoea tolerance or difficult invasive airway
+  const tier = !answered ? "" : path || (hardL && (M >= 2 || asp.length || F || apn)) ? "ati" : awOn("prev") || L >= 2 || M >= 2 ? "diff" : any ? "one" : scv("awc","none") === 1 ? "routine" : "partial";   // v2.139: a few normal findings are not a full assessment
+  return {M, L, F, path, asp, tier, bmiHi, bmiM, old, mp, neck, apn}; }
 const AW_TIER = {partial:["result","Partial assessment","No predictor recorded so far. Finish the checks, then tap \"No predictors found\"."],
   routine:["result ok","Routine","No predictors found. Standard plan; difficult-airway trolley available as always."],
   one:["result","Single predictor","Routine plan with the difficult-airway trolley and videolaryngoscope ready."],
   diff:["warn","Anticipated difficult airway","Senior anaesthetist present; videolaryngoscope first; state plans A–D to the team; preoxygenate well (consider high-flow nasal oxygen)."],
-  ati:["danger","Consider awake tracheal intubation","Predicted difficult mask ventilation <b>and</b> laryngoscopy, or airway pathology. Senior decision; DAS awake intubation guideline."]};
+  ati:["danger","Consider awake tracheal intubation","Predicted difficult laryngoscopy <b>plus</b> difficult mask ventilation, aspiration risk, poor apnoea tolerance or difficult front of neck (ASA 2022); or airway pathology. Senior decision; DAS awake intubation guideline."]};
 const awAsp = () => AW_ASP.some(([k]) => awOn(k));
 function awSummary(){ const e = awEval(), p = [];
-  if (S.pnMP) p.push(`MP ${S.pnMP}`); if (pnRaw("tmd")) p.push(`TMD ${pnRaw("tmd")}`); else if (awOn("tmd")) p.push("TMD < 6 cm");
+  if (S.pnMP) p.push(`MP ${S.pnMP}`); if (awMeas("mo") != null) p.push(`mouth opening ${sig(awMeas("mo"))} cm`); if (pnRaw("tmd")) p.push(`TMD ${pnRaw("tmd")}${awMeas("tmd") != null && !/cm/.test(pnRaw("tmd")) ? " cm" : ""}`); else if (awOn("tmd")) p.push("TMD < 6 cm");
   if (S.pnNeck) p.push(`Neck ROM ${S.pnNeck}`);
-  [...AW_HX, ...AW_EX, ...AW_RX].filter(([k]) => awOn(k) && k !== "tmd").forEach(([, l]) => p.push(l.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/ \(.*\)$/,"").replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())));
+  [...AW_HX, ...AW_EX, ...AW_RX, ...AW_PHY].filter(([k]) => awOn(k) && k !== "tmd" && !(k === "mo" && awMeas("mo") != null)).forEach(([, l]) => p.push(l.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/ \(.*\)$/,"").replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())));
   if (e.tier === "diff") p.push("predicted difficult airway: videolaryngoscope first, senior present");
   if (e.tier === "ati") p.push("consider awake tracheal intubation");
   if (e.tier === "routine") p.push("no predictors of difficulty");
@@ -4860,18 +4866,20 @@ const awZone = (lab, n, f) => { const lv = f !== undefined ? (f ? 2 : 0) : n >= 
   return `<div class="awz awz${lv}"><span>${lab}</span><span class="awzn">${f !== undefined ? (f ? "hard?" : "–") : n}</span></div>`; };
 const awZones = e => `<div class="awzs">${awZone("Mask", e.M)}${awZone("Laryngoscopy", e.L)}${awZone("Front of neck", 0, e.F)}</div>`;
 gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
-  const auto = [e.bmiHi ? "BMI ≥ 35 (from Patient)" : "", e.old ? "Age &gt; 55 (from Patient)" : ""].filter(Boolean);
-  const row = ([k,l,m]) => tog("awc", k, `${l} ${awTags(m)}`);
-  return `<div class="card"><h2>1. Airway assessment &amp; plan</h2>${awopDraft()}
-  ${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
+  const auto = [e.bmiM ? `BMI ≥ 30 (from Patient)${e.bmiHi ? "; ≥ 35 also front of neck" : ""}` : "", e.old ? "Age &gt; 55 (from Patient)" : ""].filter(Boolean);
+  const row = ([k,l,m]) => { const ms = awMeas(k); return ms != null ? `<div class="txci${awOn(k) ? " on" : ""}" aria-disabled="true"><span class="box">${awOn(k) ? "✓" : ""}</span><span>${l} ${awTags(m)} <span class="sub">measured ${sig(ms)} cm</span></span></div>` : tog("awc", k, `${l} ${awTags(m)}`); };
+  return `<div class="card"><h2>1. Airway assessment &amp; plan</h2>${awopDraft()}${aw2Draft()}
+  ${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Videolaryngoscope first-line${AW2_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
   <h3>History</h3><div class="txck">${AW_HX.map(row).join("")}</div>
   <h3>Examination</h3>
   ${awFig(e)}
   <div class="pnf"><span class="sub">Mallampati</span><div class="awmps">${seg("pnMP",[1,2,3,4].map(n => [String(n), `${awMP(n)}<span>MP ${n}</span>`]))}</div></div>
   <div class="pnf"><span class="sub">Neck extension</span>${seg("pnNeck",[["full","Full"],["limited","Limited"]])}</div>
+  <div class="pnrow awmeas">${pnSmall("mouth","Mouth opening, cm","optional")}${pnSmall("tmd","TMD, cm","optional")}</div>
   <div class="txck">${AW_EX.map(row).join("")}</div>
   ${auto.length ? `<p class="sub">Also counted: ${auto.join(" · ")}</p>` : ""}
   <h3>Rescue route</h3><div class="txck">${AW_RX.map(row).join("")}</div>
+  <h3>Physiology</h3><div class="txck">${AW_PHY.map(([k,l]) => tog("awc",k,l)).join("")}</div>
   <h3>Aspiration risk</h3><div class="txck">${AW_ASP.map(([k,l]) => tog("awc",k,l)).join("")}</div>
   <div class="psbtns">${scv("awc","none") === 1 || (e.tier && e.tier !== "routine") ? "" : `<button class="linkbtn" data-score="awc:none:1">No predictors found ✓</button>`}${reset("awc")}</div>
   ${t ? `<div class="${t[0]}"${scR(e.tier === "partial" ? "" : t[1].replace("Anticipated difficult airway","Difficult").replace("Consider awake tracheal intubation","Consider awake"), t[0])} style="margin-top:var(--s2)">${awZones(e)}<b>${t[1]}</b> · mask ventilation flags <b>${e.M}</b> · laryngoscopy flags <b>${e.L}</b><br>${t[2]}${e.F ? `<br><b>Front-of-neck rescue may be hard:</b> mark the cricothyroid membrane (ultrasound if needed) before induction.` : ""}</div>`
@@ -4881,7 +4889,7 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
   <p class="sub">"Anticipated difficult" also suggests the Difficult airway risk in the consent note.</p>
   <h3>Plan before induction</h3>
   <ul><li>State plans A → D to the team (DAS)</li><li>Preoxygenate to EtO₂ &gt; 0.9; consider high-flow nasal O₂</li><li>Ramp position if obese</li><li>Awake tracheal intubation: topical lignocaine max <b>9 mg/kg LBW = ${dz(9*wts().lbw,"mg",9*wts().lbw)} mg</b>${limD()}</li></ul>
-  ${src("DAS 2015 / DAS awake tracheal intubation 2020; LEMON (Reed 2005) and MOANS (Langeron 2000) predictors; Association of Anaesthetists / multi-society GLP-1 agonist guidance 2024.")}</div>`; };
+  ${src("DAS 2025 (Br J Anaesth 2026) / DAS awake tracheal intubation 2020; ASA difficult airway 2022; SOBA obesity airway 2025; LEMON (Reed 2005) and MOANS (Langeron 2000) predictors; Kheterpal 2006 (mask ventilation); Brodsky 2002 (neck circumference); Association of Anaesthetists / multi-society GLP-1 agonist guidance 2024.")}</div>`; };
 
 /* ---------- GENERAL PRE-OP: risk scores, tests, conditions — DRAFT ---------- */
 const PRE_CHECKED = true;
@@ -8215,7 +8223,8 @@ pCards.disch = () => { const w = W();
 const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine 50–100 mcg, ephedrine 6–9 mg, adrenaline 10–100 mcg, atropine 0.5 mg (max 3), glyco 200–400 mcg; RSI if failing","LAST (adult + paeds): intralipid 20% 1.5 mL/kg bolus, 15 mL/kg/h, repeat ×2 + 30 mL/kg/h, max 12 mL/kg; midazolam 1–2 mg adult / 0.05–0.1 mg/kg paeds","Anaphylaxis adult: IV adrenaline 50 mcg, IM 0.5 mg; fluid 20 mL/kg; infusion 0.05–0.1 mcg/kg/min; chlorphenamine 10 mg, hydrocortisone 200 mg","Anaphylaxis paeds: IV adrenaline 1 mcg/kg (0.01 mL/kg 1:10 000); IM 10 mcg/kg (0.01 mL/kg 1:1000, max 0.5 mL); fluid 10 mL/kg; hydrocortisone 4 mg/kg","Spinal hypotension: phenylephrine 50–100 mcg bolus or 25–50 mcg/min (30–60 mL/h of 50 mcg/mL); ephedrine 6–9 mg / glyco 200 mcg if HR <60","Adult ALS: atropine 500 mcg to 3 mg; adrenaline 1 mg q3–5 min; amiodarone 300 then 150 mg; 150–200 J","Bronchospasm adult: salbutamol 6–10 puffs / neb 5 mg / IV 250 mcg; Mg 2 g; ketamine 0.5–1 mg/kg; hydrocortisone 200 mg","Bronchospasm paeds: IV salbutamol 15 mcg/kg (max 250); Mg 40 mg/kg (max 2 g); ketamine 1–2 mg/kg; adrenaline 1 mcg/kg","MH (adult + paeds): dantrolene 2.5 mg/kg, repeat 1 mg/kg to max 10 mg/kg; 20 mg vials in 60 mL; stop cooling 38.5 °C; paeds CaCl 0.2 mL/kg, insulin 0.1 U/kg + D10 5 mL/kg","CICO: DAS plans A–D; sugammadex 16 mg/kg; scalpel–bougie–6.0 tube","PPH: oxytocin 5 IU then 40 IU/500 mL at 125 mL/h; ergometrine 500 mcg IM; carboprost 250 mcg IM q15 min max 8; misoprostol 800 mcg; TXA 1 g, repeat once","Eclampsia: MgSO4 4 g over 10–15 min then 1 g/h × 24 h; recurrent 2 g; toxicity Ca gluconate 10% 10 mL; labetalol 20/40/80 mg, hydralazine 5 mg","Paeds arrest: adrenaline 0.1 mL/kg 1:10 000; 4 J/kg; amiodarone 5 mg/kg (max 300); fluid 10 mL/kg; D10 2 mL/kg; CaCl 0.2 mL/kg"]],
  ["Hyperkalaemia","15 Nov 2026",["Hyperkalaemia (UKKA): ≥ 6.5 or ECG → CaCl 10% 10 mL / Ca gluconate 10% 30 mL; insulin 10 u + glucose 25 g (10% glucose 50 mL/h × 5 h if glucose < 7); salbutamol 10–20 mg neb; bicarbonate only if acidotic; dialysis"]],
  ["Guideline updates Nov 2026","14 Nov 2026",["CICO: VL first-line; routine NMB; peroxygenation; 3 + 1 attempts; 2nd-gen SGA max 3, no blind intubation; prepare FONA if SGA difficult","MH: dantrolene 2–2.5 mg/kg actual weight, max 300 mg per dose, repeat every 10 min; max 10 mg/kg may be exceeded; charcoal filters; chilled crystalloid 2–3 L; stop cooling < 38.5 °C","Adult ALS (RCUK 2025): first shock ≥ 150 J; lignocaine 100 mg alternative; isoprenaline 5 mcg/min for bradycardia"]]]],
- ["General",[["Adult ETT","",["Depth (oral, at mouth corner ≈ upper canine) = 4 + height(cm)/10, rounded to 0.5 cm — Chula formula","Female size 6.5–7.0 mm (shown with 6.0 / 7.5)","Male size 7.0–7.5 mm (shown with 6.5 / 8.0)","21/23 cm shown for comparison only"]],
+ ["General",[["Airway assessment rules (audit, Dec 2026)","14 Dec 2026",["Sources: DAS 2025; DAS ATI 2020; ASA 2022; SOBA 2025; Langeron 2000; Kheterpal 2006; Brodsky 2002","Mask flags: BMI ≥ 30, age > 55, beard, no teeth, snoring/OSA, poor jaw protrusion, Mallampati 3–4, TMD < 6 cm, neck circumference > 40 cm, stridor, H&N radiotherapy, previous difficult","Laryngoscopy flags add neck circumference > 40 cm; front of neck keeps BMI ≥ 35","Anticipated difficult: previous difficult, or mask ≥ 2, or laryngoscopy ≥ 2 (app's count, not a validated score)","Consider awake: airway pathology, or (laryngoscopy ≥ 2 or previous difficult) plus any of mask ≥ 2, aspiration risk, poor apnoea tolerance, front-of-neck flag (ASA 2022)","BMI > 40: videolaryngoscope first-line (SOBA 2025)"]],
+  ["Adult ETT","",["Depth (oral, at mouth corner ≈ upper canine) = 4 + height(cm)/10, rounded to 0.5 cm — Chula formula","Female size 6.5–7.0 mm (shown with 6.0 / 7.5)","Male size 7.0–7.5 mm (shown with 6.5 / 8.0)","21/23 cm shown for comparison only"]],
  ["Standard references","",["Weights: IBW Devine; LBW Janmahasatian; AdjBW = IBW + 0.4 × (TBW − IBW); actual used if below ideal","Fasting 2 h clear / 6 h light / 8 h fatty; GLP-1 weekly hold 1 week, daily hold on day","Drugs: continue β-blocker/statin etc; omit ACEi/ARB, diuretics, SU on morning; SGLT2i stop 3 days (ertugliflozin 4); basal insulin 80%","Steroid cover: hydrocortisone 100 mg at induction then 200 mg/24 h (major)","Induction (LBW): propofol 1.5–2.5, thiopentone 3–5, ketamine 1–2, etomidate 0.2–0.3 mg/kg; fentanyl 1–3 mcg/kg","Relaxants: sux 1–1.5 mg/kg TBW (RSI 1.5); roc 0.6 / RSI 1.2 mg/kg IBW; atracurium 0.5, cis 0.15, vec 0.1 mg/kg IBW","Sugammadex TBW 2 / 4 / 16 mg/kg; neostigmine 0.05 mg/kg IBW max 5 mg + glyco 0.2 mg per mg","SAD: LMA 3 = 30–50, 4 = 50–70, 5 = 70–100 kg; i-gel 3 = 30–60, 4 = 50–90, 5 = >90 kg","TIVA: Marsh Cp 4–6 / 3–6 (AdjBW if obese); Schnider Ce 3–5 / 2.5–5; Minto 4–6 / 2–8 ng/mL; remi 0.05–0.25 mcg/kg/min LBW at 50 mcg/mL","MAC 40 y: sevo 2.1, iso 1.17, des 6.6% with Mapleson age correction","Pressors: ephedrine 6 mg/mL; phenylephrine 100 mcg/mL; NA/adrenaline 4 mg/50 mL; dobutamine 250 mg/50 mL","Antibiotics: cefazolin 2 g (3 g ≥120 kg), redose 4 h; vancomycin 15 mg/kg (max 2 g); TXA 1 g","PONV: Apfel 10/21/39/61/79%; dex 4–8 mg, ondansetron 4 mg, granisetron 1 mg, droperidol 0.625–1.25 mg","Analgesia: paracetamol 1 g (15 mg/kg <50 kg); parecoxib 40 mg; tramadol 50–100 mg; PCA morphine 1 mg/5 min; fentanyl 10–20 mcg/5 min","Anticoagulant timing (ASRA 2018) table as shown in Regional › Anticoagulants; platelets ≥80 (obstetric ≥70)"]],
  ["Sedation (MAC)","3 Dec 2026",["Propofol (NPRA Propofol-Lipuro 2%): onset 0.5–1 mg/kg over 1–5 min; 1.5–4.5 mg/kg/h (25–75 mcg/kg/min); lower if > 55 y / ASA III–IV","Dexmedetomidine (NPRA Precedex / FUKKM): load 1 mcg/kg over 10 min (0.5 if > 65 or less invasive); 0.2–0.7 mcg/kg/h (insert 0.2–1, typical 0.6); 4 mcg/mL; ≤ 24 h","Remifentanil (US label; off-label MAC in Malaysia): 0.1 mcg/kg/min 5 min pre-block, 0.05 after; 0.025–0.2 by 0.025 every 5 min; half if > 65; IBW if > 30% above IBW; 50 mcg/mL","Midazolam (US label): < 60 y start ≤ 2.5 mg over ≥ 2 min, total > 5 mg usually unnecessary; ≥ 60 / debilitated ≤ 1.5 mg then ≤ 1 mg, total > 3.5 mg usually unnecessary","TCI (Marsh / Schnider / Eleveld) and ketofol ratios: reference only, no calculation"]],
  ["Ketofol for MAC","3 Dec 2026",["Ratios ketamine : propofol by mass; bedside mix by the anaesthetist (v2.213 calculator) — no dose, rate or target; or separate syringes","Adult MAC trials: 1:10 (Mortero 2001: ketamine 0.98 + propofol 9.8 mg/mL, mean ketamine 0.2 ± 0.1, propofol 2.0 ± 0.8 mg/kg/h) and 1:10–1:5 (Badrinath 2000: propofol 9.4 + ketamine 0.94–1.88 mg/mL, midazolam 2 mg)","Ketamine share: 1:10 = 9%, 1:5 = 17%, 1:4 = 20%, 1:2 = 33%, 1:1 = 50%","Stability: 1:5 and 1:6.7 for 6 h (Izgi 2018); 1:1 and 30:70 for 3 h (Donnelly 2008); none found for 1:10"]],
@@ -9010,6 +9019,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.326","Airway assessment (from the clinical audit): cites DAS 2025; mask flags now count BMI ≥ 30 (was 35), Mallampati 3–4 and TMD < 6 cm; neck circumference > 40 cm also counts for laryngoscopy; \"Consider awake intubation\" follows ASA 2022 — difficult laryngoscopy plus difficult mask ventilation, aspiration risk, poor tolerance of brief apnoea (new tick) or difficult front of neck; videolaryngoscope first-line added to the BMI > 40 list; optional measured mouth opening and TMD (cm) set the < 3 cm / < 6 cm ticks and go into the summary; Reset now also clears Mallampati, neck and measured values (checked)"],
   ["2.325","Airway 3D head: labels now sit on the side the face points to (never over the face) and hide when the head faces away; the neck-extension label no longer runs off the edge. Tapping the model only shows — it turns to that view and plays the movement or draws the mark; findings are recorded with the tick boxes only."],
   ["2.324","Airway assessment 3D head: shows mouth opening and neck extension. Tap ▶ Mouth or ▶ Neck (top left of the model) to play it — normal, or limited when Mouth opening < 3 cm is ticked / Neck extension is Limited. Ticking either plays it once. Schematic movement of the model, no angles implied."],
   ["2.323","Airway assessment: pictures. Mallampati buttons show what you see in the mouth (MP 1–4). The result now opens with three tiles — mask, laryngoscopy, front of neck — counting the flags (amber 1, red 2 or more). With 3D figures on, the Block finder's 3D head and neck sits under Examination: drag to turn, tap the mouth, chin, front of neck or membrane on the model to tick it; each ticked check turns red and the view turns to show it. With 3D off, a colour head drawing shows the same marks. Plan wording and cut-offs unchanged."],
@@ -10785,7 +10795,7 @@ document.addEventListener("click", e => {
   if (d.pnclear){ delete S.sc.pn; S.pnNote = ""; S.pnF = {}; S.pnMP = S.pnNeck = S.pnPonv = S.pnUrg = S.pnUrti = S.pnPrevGA = S.pnFhx = S.pnSmoke = S.pnPreg = S.pnGrp = S.pnTxc = ""; render(); return; }
   if (d.leclear){ delete S.sc.le; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.leNote = ""; S.leLen = "brief"; render(); return; }
   if (d.csclear){ delete S.sc.cs; delete S.sc.csc; delete S.sc.pl; delete S.sc.dx; S.csDec = ""; S.csNote = ""; S.csWho = "patient"; S.csLang = "English"; S.csOut = "full"; S.csLen = "brief"; render(); return; }
-  if (d.screset){ S.sc[d.screset] = {}; render(); return; }
+  if (d.screset){ S.sc[d.screset] = {}; if (d.screset === "awc"){ S.pnMP = ""; S.pnNeck = ""; if (S.pnF){ S.pnF.tmd = ""; S.pnF.mouth = ""; } } render(); return; }   // v2.326: airway Reset clears Mallampati, neck and measured values too
   if (d.bfwhole && BF.st.mode === "myo"){ S.myo = null; BF.nerveZoom(null); render(); return; }
   if (d.joint){ const k = d.joint; S.joint = S.joint === k ? null : k; if (S.joint && BF.st.ok){ const z = BF.st.nzone; if (!z || z.limb !== JNT[k].limb) BF.nerveZoom(JNT[k].limb, 1); } render(); return; }
   if (d.bfwhole){ if (S.bfView === "joints"){ S.joint = null; BF.nerveZoom(null); render(); return; } if (S.bfView === "nerve"){ S.nerve = 0; S.nerveLvl = -1; BF.nerveZoom(null); render(); return; } S.bf = null; BF.focus(null); render(); return; }
