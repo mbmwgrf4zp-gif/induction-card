@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.340.0";
+const APP_VERSION = "2.341.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4710,8 +4710,8 @@ function docGo(id){ const go = () => { const t = document.getElementById(id); if
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
     ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off"${f === "op" ? ' list="pk-ops"' : f === "dx" ? ' list="pk-dx"' : ""} data-pnf="${f}" value="${v}">`}${pkBtn("pn|" + f)}</div>`; };
-const pnHseg = (l, k, opts, f, ph) => { const show = k === "pnPreg" || pnRaw(f) || (S[k] && !["N","ok","never","neg"].includes(S[k]));   // v2.273: details box only when the answer needs it
-  return `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}${show ? `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}">${pkBtn("pn|" + f)}` : ""}</div>`; };
+const pnHseg = (l, k, opts, f, ph) => { const show = k === "pnPreg" || pnRaw(f) || (k === "pnPrevGA" && S[k] === "ok") || (S[k] && !["N","ok","never","neg"].includes(S[k]));   /* v2.341: Uneventful still opens the box (year, type, operation) */   // v2.273: details box only when the answer needs it
+  return `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}${show ? `<input id="pnf-${f}" class="search pnin" maxlength="${f === "prevGA" ? 300 : 160}" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}">${pkBtn("pn|" + f)}` : ""}</div>`; };
 const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 /* v2.273 (Documentation 2.0 part 2, owner-approved mocks): the same fields grouped into sections A–G, one open at a time, each with a short summary.
@@ -4746,7 +4746,7 @@ gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF] = pnSums();
   ${pnSec("b", "B. Medical &amp; anaesthetic history", sumB, `${pnField("under")}${pnField("curr")}${pnField("meds")}
    <div class="pnf"><span class="sub">History</span>
     ${pnHseg("Recent URTI","pnUrti",[["N","No"],["Y","Yes"]],"urti","details")}
-    ${pnHseg("Previous anaesthesia","pnPrevGA",[["ok","Uneventful"],["prob","Problems"],["never","Never"]],"prevGA","what happened")}
+    ${pnHseg("Previous anaesthesia","pnPrevGA",[["ok","Uneventful"],["prob","Problems"],["never","Never"]],"prevGA","when, type, operation, outcome")}
     ${pnHseg("Family history of anaesthetic problems (MH, sux apnoea)","pnFhx",[["N","No"],["Y","Yes"]],"fhx","who / what")}
     ${pnHseg("Smoking / alcohol / substances","pnSmoke",[["N","No"],["Y","Yes"]],"smoke","what, how much")}
     ${pnPregShow() ? pnHseg("Pregnancy","pnPreg",[["neg","Not pregnant"],["pos","Pregnant"],["unk","Unsure"]],"lmp","LMP") : ""}
@@ -9019,7 +9019,9 @@ const PK_OPTS={
  "pn|back":{g:[["Back",["Spinous processes palpable","Spinous processes not palpable","Obese back","Scoliosis","Previous spinal surgery","Tattoo over site","Local infection"],1]]},
  "pn|blood":{g:[["Results",["INR __","HbA1c __%","LFT __","ABG __"],1]]},
  "pn|other":{g:[["ECG",["Sinus rhythm","AF","LVH","Q waves","ST changes"],1],["CXR",["CXR clear","Cardiomegaly","Effusion","Consolidation"],1],["Echo",["Echo EF __%"],1]],fmt:sel=>[(sel[0]||[]).length?"ECG: "+sel[0].join(", "):"",[...(sel[1]||[]),...(sel[2]||[])].join(", ")].filter(Boolean).join(". ")},
- "pn|prevGA":{g:[["Problem",["PONV","Difficult airway","Awareness","Delayed emergence","Sux apnoea","Uneventful"],1]]},
+ "pn|prevGA":{g:[["When",["In __","__ years ago","In childhood","Year unknown"]],["Type",["GA","Spinal","Epidural","CSE","Nerve block","Sedation","LA only"],1],["For",["for __ (operation)"]],
+   ["Outcome",["Uneventful","PONV","Sore throat","Difficult mask ventilation","Difficult intubation","Failed spinal","High block","Post-dural puncture headache","Awareness","Delayed emergence","Sux apnoea","Anaphylaxis","Malignant hyperthermia","Dental damage","Unplanned ICU admission"],1]],
+   fmt:sel=>{const w=(sel[0]||[])[0],t=(sel[1]||[]).join(" + "),f=(sel[2]||[]).length?"for __":"",o=(sel[3]||[]).join(", ");const a=[t,f].filter(Boolean).join(" ");return (w?w+": ":"")+[a,o].filter(Boolean).join(" — ");}},   /* v2.341 (owner, 15 Dec 2026): when, type, operation, outcome */
  "pn|smoke":{g:[["Use",["Smoker, __ pack-years","Ex-smoker, quit __","Vape","Alcohol __ units/week"],1]]},
  "pn|urti":{g:[["Symptoms",["Cough","Runny nose","Fever","Resolved"],1]]},
  "S|csNote":PK_CONC,"S|leNote":PK_CONC,
@@ -9130,6 +9132,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.341","Pre-op previous anaesthesia: the + Pick sheet records when (year, years ago, childhood), type (GA, spinal, epidural, CSE, nerve block, sedation, LA), the operation and the outcome (uneventful or the complication: PONV, difficult mask / intubation, failed spinal, high block, PDPH, awareness, delayed emergence, sux apnoea, anaphylaxis, MH, dental damage, unplanned ICU). One line per anaesthetic. The box now also shows when you answer Uneventful."],
   ["2.340","Diagnosis: one standard list (O&G, General, Ortho, Urology, ENT, Eye, Neuro / spine, Renal) with side, in Pre-op Diagnosis and Intra-op Diagnosis; typing suggests from the same list. Your own diagnoses can still be added."],
   ["2.339","Operation: one standard list (O&G incl. LSCS, General, Ortho, Urology, ENT, Eye, Neuro / spine, Vascular) with side and approach, in Pre-op Op/procedure and Intra-op Operation; typing suggests from the same list. Underlying problem has No known medical illness and Medications has Not on any medication — each clears the other picks. Frequency moved to the top of the Medications sheet. Pre-op note: G. Plan & consent removed (it repeated card 2; the plan line still goes into the note)."],
   ["2.338","+ Pick now on the other notes. Pre-op: diagnosis and operation (your own options), allergy and reaction, dentition, underlying problems, current assessment, medications (dose left blank, frequency), anticoagulants / antiplatelets (last dose blank), examination, back, investigations, previous anaesthesia, smoking / alcohol, URTI. Plan & consent and labour epidural: patient's concerns, each with \"explained: __\". Post-op: ward instructions and the HDU / ICU handover (airway, ventilation, lines, infusions, analgesia, concerns). Every dose, rate, date or result is a __ blank, and Review & copy refuses to copy until all are filled."],
