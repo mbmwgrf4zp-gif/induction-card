@@ -383,10 +383,14 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .dstep .pnsec:not(:last-child)>summary::before{content:"";position:absolute;left:25px;top:40px;bottom:-14px;width:2px;background:var(--line)}
 .dstep .pnsec:not(:last-child)>summary::after{z-index:1}.dstep .pnfill:not(:last-child)>summary::before{background:var(--dc);transform-origin:top}
 .dstep .pnfill .pnl{background:var(--dc);border-color:var(--dc);color:#fff}
+.an-note .anstep .an-section-head .pnl{grid-column:auto;grid-row:auto;align-self:center;flex:0 0 28px;width:28px;height:28px}.an-note .anstep .an-section-head .pss{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;flex:1;min-width:0;align-self:center}.an-note .anstep .an-section-head small{grid-column:auto;grid-row:auto}.an-note .anstep .an-section-head>span[aria-hidden]{grid-column:auto;grid-row:auto}.anstep .an-section{border-top:0;padding:0;position:relative}.anstep .an-section+.an-section{border-top:0}.an-note .anstep .an-section-head{display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;position:relative}.an-note .anstep .an-section-head>span[aria-hidden]{margin-left:auto;color:var(--muted)}.anstep .an-body{padding:0 12px 12px}
+.dstep .an-section:not(:last-child)>.an-section-head::before{content:"";position:absolute;left:25px;top:40px;bottom:-14px;width:2px;background:var(--line)}.dstep .an-section.pnfill:not(:last-child)>.an-section-head::before{background:var(--dc);transform-origin:top}
+.dstep .an-section.pnnew>.an-section-head::before{animation:pnline .4s .15s cubic-bezier(.2,.8,.2,1) both}.dstep.pndraw .an-section.pnfill>.an-section-head::before{animation:pnline .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 60ms)}
+.dsbar button:disabled{opacity:.5}
 .dstep .pnnew .pnl{animation:pnpop .45s cubic-bezier(.2,1.4,.4,1)}.dstep .pnnew>summary::before{animation:pnline .4s .15s cubic-bezier(.2,.8,.2,1) both}
 .dstep.pndraw .pnfill .pnl{animation:pnpop .4s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*90ms)}.dstep.pndraw .pnfill>summary::before{animation:pnline .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 60ms)}
 @keyframes pnpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}@keyframes pnline{from{transform:scaleY(0)}to{transform:none}}
-@media (prefers-reduced-motion: reduce){.dstep .pnl,.dstep .pnsec>summary::before{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.dstep .pnl,.dstep .pnsec>summary::before,.dstep .an-section-head::before{animation:none!important}}
 details.acc[data-id^="premed-plan-"][open]{margin-bottom:84px}   /* room for the Review & copy bar, so nothing hides under it */
 .pss{display:flex;flex-direction:column;flex:1;min-width:0}.pss b{font-size:1rem}.pss small{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psb{padding:0 12px 12px}
@@ -1458,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.332.0";
+const APP_VERSION = "2.333.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4656,11 +4660,15 @@ const DOC = {
     st: () => pnAny() ? "prog" : "none"},
   "premed-plan-anaesthetic-plan-and-consent": {k: "cs", t: "Plan & consent", gen: () => csMode() === "le" ? lepText() : consentText(),
     sub: () => csMode() === "le" ? "Labour epidural" : (planLine() || "Technique, risks, discussion and decision"),
-    st: () => { const any = Object.keys(S.sc.cs || {}).length || Object.keys(S.sc.le || {}).length; return any && S.csDec ? "rev" : any ? "prog" : "none"; }},
-  "premed-plan-anaesthetic-notes": {k: "an", t: "Intra-op note", gen: null,
+    st: () => { const any = Object.keys(S.sc.cs || {}).length || Object.keys(S.sc.le || {}).length; return any && S.csDec ? "rev" : any ? "prog" : "none"; },
+    prog: () => { if (csMode() === "le") return null; const f = csFills(); return [f.filter(Boolean).length, f.length]; }},
+  "premed-plan-anaesthetic-notes": {k: "an", t: "Intra-op note", gen: () => anText(), prog: () => { const f = anFills(); return [f.filter(Boolean).length, f.length]; },
     sub: () => { const s = anState(); return s.tech.length ? s.tech.join(" + ") + " performed" : "Technique performed, times, drugs, events"; },
     st: () => { const s = anState(), any = Object.keys(s.fields || {}).some(k => Object.values(s.fields[k] || {}).some(v => String(v || "").trim())); return s.tech.length && any && !anIssues().length ? "rev" : s.tech.length || any ? "prog" : "none"; }},
   "premed-plan-post-op-note": {get k(){ return "pon-" + ponOut(); }, t: "Post-op note & plan", gen: () => ponDocText(),
+    prog: () => { const d = S.ponDest; if (!d) return null; const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), tm = ponTimes(), wl = wpLines(), ph = wl.filter(l => /____/.test(l)).length;
+      const f = [r.any || ponTicked("ponr", PON_R).length > 0]; if (ponRegional()) f.push(!!(S.bmL || S.bmR)); if (d === "home") f.push(h.any || ponTicked("ponh", PON_H).length > 0); if (d === "ward") f.push(wl.length > 0 && !ph); if (d === "hdu" || d === "icu") f.push(!!String(S.ponHand || "").trim());
+      f.push(!!(tm.as || tm.met || tm.auth || tm.act)); return [f.filter(Boolean).length, f.length]; },
     sub: () => { const r = ponStage("ald", ALDRETE), d = S.ponDest; return [d ? "→ " + PON_DLBL[d] : "", r.any ? `Aldrete ${r.total}${r.done ? "" : " so far"}` : ""].filter(Boolean).join(" · ") || "Recovery, then ward, daycare or HDU / ICU"; },
     st: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest; return d && (d === "hdu" || d === "icu" ? String(S.ponHand || "").trim() : r.done && (d !== "home" || h.done)) ? "rev" : d || r.any || h.any || Object.keys(S.sc.ponr || {}).length ? "prog" : "none"; }}};
 const docStatus = id => { const d = DOC[id]; return d ? DOC_ST[docCopied(d.k) ? "cop" : d.st()] : null; };
@@ -4669,14 +4677,25 @@ const docPill = id => { const s = docStatus(id), pr = DOC[id].prog && DOC[id].pr
 const docOpenId = () => { const g = GROUPS.find(x => x.id === "premed"), t = g.tabs.find(x => x.id === "consent");
   for (const it of t.cards){ if (isHead(it)) continue; const [o, l] = Array.isArray(it) ? it : [it, it]; if (S.open === l || S.open === o) return CARD_IDS[o]; } return null; };
 function docBottomBar(){ const id = docOpenId(); if (!id || !DOC[id]) return "";
-  return `<div class="docbar2"><button class="dbpri" ${DOC[id].k === "an" ? 'data-anquick="1"' : `data-docsheet="${id}"`}>Review &amp; copy</button></div>`; }
+  return `<div class="docbar2"><button class="dbpri" data-docsheet="${id}">Review &amp; copy</button></div>`; }
 function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) return "";
+  if (d.k === "an"){ const s = anState(), ok = s.tech.length && anText().trim() && s.review && !anIssues().length;   // v2.333: the intra-op note's own review (tick, issues, edits) now lives here too
+    return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="Intra-op note preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button></div>
+     <h2 class="dstitle">Intra-op note</h2><p class="sub">${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
+     <textarea id="an-preview" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note">${esc(anText())}</textarea>
+     <button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"${s.editStale ? "" : " hidden"}>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p>
+     <p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>
+     <div class="an-actions"><p id="an-issues" class="warn" aria-live="polite">${esc(anIssues().join(" · "))}</p></div>
+     <div class="warn">No names, IC or MRN in any box. A copied note is not an official signed anaesthesia record.</div>
+     <label class="an-review"><input type="checkbox" data-anreview="1"${s.review ? " checked" : ""}> I reviewed the actual findings and doses, and checked the note for identifiers.</label>
+     <div class="docbar2 dsbar"><button class="dbsec" data-docclose="1">Edit fields</button><button class="dbpri" data-ancopy="1"${ok ? "" : " disabled"}>Copy note</button></div></div>`; }
   const gen = d.gen(), ed = (S.docEd || {})[d.k], changed = ed && ed.base !== gen, txt = ed ? ed.text : gen, ac = activeCase();
   return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="${esc(d.t)} preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button>${ed ? `<span class="dst prog">Edited by you</span>` : `<span class="dst ${docStatus(id)[1]}">${docStatus(id)[0]}</span>`}</div>
    <h2 class="dstitle">${esc(d.t)}</h2><p class="sub">${ac ? esc(caseName(ac)) + " · " : ""}${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
    ${changed ? `<div class="warn"><b>Fields changed after you edited this text.</b> Your edits are kept. <button class="flink" data-docrestore="${id}">Use the new generated text</button></div>`
      : ed ? `<div class="warn">You edited this text. Changing a field later will not replace it without asking. <button class="flink" data-docrestore="${id}">Restore generated version</button></div>` : ""}
    ${id === "premed-plan-post-op-note" && S.ponDest === "ward" ? seg("ponOut", [["rec","Recovery note"],["wp","Ward plan"],["all","Combined"]]) : ""}
+   ${id === "premed-plan-anaesthetic-plan-and-consent" && csMode() !== "le" ? `<div class="pnf"><span class="sub">Output</span>${seg("csOut",[["full","Notes block"],["ind","Individual risks only (form box)"]])}${S.csOut === "ind" ? "" : seg("csLen",[["brief","Brief (2–3 examples)"],["detailed","Detailed (full lists)"]])}</div><div class="warn"><b>Edit for this patient before filing.</b> Add anything that matters to them in particular (occupation, loose teeth, previous problems). An identical note for every patient is weak evidence of a real discussion.</div>` : ""}
    ${id === "premed-plan-premed-note" ? `<div class="pnf"><span class="sub">Layout</span>${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}</div><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Empty headings stay in so you can finish on the hospital system. Nothing is saved.</p>` : ""}
    <textarea id="docsheet-text" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note" data-docedit="${id}">${esc(txt)}</textarea>
    <div class="warn">No names, IC or MRN in any box. A copied note is not an official signed anaesthesia record.</div>
@@ -4695,8 +4714,12 @@ const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class
 /* v2.273 (Documentation 2.0 part 2, owner-approved mocks): the same fields grouped into sections A–G, one open at a time, each with a short summary.
    Output settings (template / MOH order) and the note itself moved into folds; nothing removed. Unanswered questions still print nothing (audited). */
 const pnFilled = sum => !!String(sum || "").trim() && !/^(No plan yet|None selected|None ticked|Optional)$/.test(sum);
-const pnSec = (k, title, sum, body) => { const m = title.match(/^([A-Z])\.\s+(.*)$/), f = pnFilled(sum), pk = "pnF_" + k, nw = f && S.pnWas && S.pnWas[pk] === false; S.pnWasNext = S.pnWasNext || {}; S.pnWasNext[pk] = f;
-  return `<details class="pnsec${f ? " pnfill" : ""}${nw ? " pnnew" : ""}" style="--i:${m ? m[1].charCodeAt(0) - 65 : 0}" name="pnsec" data-pnsec="${k}"${S.pnSec === k ? " open" : ""}><summary>${m ? `<span class="pnl">${f ? "✓" : m[1]}</span>` : ""}<span class="pss"><b>${m ? m[2] : title}</b> <small>${f ? esc(sum) : "—"}</small></span></summary> <div class="psb"> ${body} </div></details>`; };
+/* v2.332–2.333 stepper rows for all four notes (owner, 14 Dec 2026, mock C + animated): letter badge → ✓ when filled; a newly filled row pops once */
+const stepBegin = grp => { S.stWas = S.stWas || {}; S.stWasNext = S.stWasNext || {}; if (S.stWasNext[grp]) S.stWas[grp] = S.stWasNext[grp]; S.stWasNext[grp] = {}; };
+const stepSec = (grp, open, k, title, sum, body, idx, f0) => { const m = title.match(/^([A-Z])\.\s+(.*)$/), f = f0 === undefined ? pnFilled(sum) : !!f0, L = m ? m[1] : "ABCDEFGH"[idx || 0], nw = f && S.stWas && S.stWas[grp] && S.stWas[grp][k] === false;
+  (S.stWasNext[grp] = S.stWasNext[grp] || {})[k] = f;
+  return `<details class="pnsec${f ? " pnfill" : ""}${nw ? " pnnew" : ""}" style="--i:${L.charCodeAt(0) - 65}" name="${grp}" data-${grp}="${k}"${open === k ? " open" : ""}><summary><span class="pnl">${f ? "✓" : L}</span><span class="pss"><b>${m ? m[2] : title}</b> <small>${f ? esc(sum) : "—"}</small></span></summary> <div class="psb"> ${body} </div></details>`; };
+const pnSec = (k, title, sum, body) => stepSec("pnsec", S.pnSec, k, title, sum, body);
 
 const pnJoin = a => a.filter(x => String(x || "").trim()).join(" · ");
 const pnHasA = v => v && !/^(No|Never|Not pregnant|Uneventful)/.test(v);
@@ -4710,7 +4733,7 @@ const pnSums = () => { const hist = pnHist().filter(x => x[1]);
   const sumG = planLine() || "No plan yet";
   return [sumA, sumB, sumC, sumD, sumE, sumF, sumG]; };
 gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF, sumG] = pnSums();
-  S.pnWas = S.pnWasNext || S.pnWas; S.pnWasNext = {};
+  stepBegin("pnsec");
   const out = `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
   <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p>
   <div class="pnsecs dstep">
@@ -5301,7 +5324,9 @@ function consentText(){
 }
 /* v2.274 (Documentation 2.0 part 3, owner-approved): Plan & consent in five sections (A–E), one open at a time; output settings in a fold.
    Suggested patient-specific risks are shown but no longer counted until the clinician ticks them. Consent wording, bands and references unchanged. */
-const csSec = (k, title, sum, body) => `<details class="pnsec" name="cssec" data-cssec="${k}"${S.csSec === k ? " open" : ""}><summary><span class="pss"><b>${title}</b> <small>${esc(sum) || "Not started"}</small></span></summary> <div class="psb"> ${body} </div></details>`;
+const csSec = (k, title, sum, body, f) => stepSec("cssec", S.csSec, k, title, sum, body, 0, f);
+const csFills = () => { const tech = CS_TECH.filter(([k]) => csOn(k, {})), conf = CS_ADD.filter(([k]) => csOn(k, {})).length, ind = S.csOut === "ind";
+  return ind ? [conf > 0, !!S.csNote] : [tech.length > 0, !!planLine(), conf > 0, !!S.csDec, !!S.csNote]; };
 gaCards.consent = () => { const auto = csAuto(), txt = consentText(), tech = CS_TECH.filter(([k]) => csOn(k, {}));
   const tg = (k, l, why) => { const on = csOn(k, {}), sug = why && scv("cs",k)==null; return `<button class="txci ${on?"on":""}${sug?" sugg":""}" data-score="cs:${k}:${on?0:1}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span>${l}${sug ? ` <span class="sub">(suggested: ${why} — tick if discussed)</span>` : ""}</span></button>`; };
   const ch = ([k]) => { const on = csChosen(k); return `<button class="txci ${on?"on":""}" data-score="csc:${k}:${on?0:1}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span>${CS_META[k][1]}</span></button>`; };
@@ -5315,21 +5340,17 @@ gaCards.consent = () => { const auto = csAuto(), txt = consentText(), tech = CS_
   const DEC = {agree: "agreed", decline: "declined", defer: "wants more time"};
   return `<div class="card"><h2>Anaesthetic plan &amp; consent</h2>${consDraft()}${cs2Draft()}${cs3Draft()}${napDraft()}${docBar(txt ? (planLine() || "Consent note ready") : "Tick a technique first", "doc-cs", !!txt)}
   <p class="sub">Decide the plan, explain it, then copy. Not a consent form. Nothing here is saved. The Pre-op note (card 1) picks this up.</p>
-  <div class="pnsecs">
+  <div class="pnsecs dstep">${(stepBegin("cssec"), "")}
   ${ind ? "" : csSec("a", "A. Anaesthetic technique", [tech.map(x => x[1]).join(", "), tech.length > 1 ? "planned: " + (tech.filter(([k]) => csChosen(k)).map(x => x[1]).join(", ") || "—") : ""].filter(Boolean).join(" · "),
     `${seg("csMode",[["ga","Anaesthetic"],["le","Labour epidural"]])} <h3>Techniques explained</h3> <div class="txck">${CS_TECH.map(([k,l]) => tg(k,l)).join("")}${csOn("pnb", {}) ? tog("cs","pnbchest","Nerve block near chest / neck (adds pneumothorax)") : ""}</div>
-    ${tech.length > 1 ? `<h3>Planned technique</h3><p class="sub">Untick any that were only discussed as an alternative.</p><div class="txck">${tech.map(ch).join("")}</div>` : ""}`)}
-  ${ind ? "" : csSec("b", "B. Additional anaesthetic plan", planLine() || "None selected", `<div class="txck">${plUI()}</div><div class="planout"><span class="sub">Anaesthetic plan</span><b>${esc(planLine()) || "— tick a technique"}</b>${planLine() ? `<button class="iconbtn" data-copy="${esc(planLine())}">Copy plan</button>` : ""}</div>`)}
-  ${csSec("c", "C. Individual risks for this patient", [conf ? conf + " ticked" : "", sugN ? sugN + " suggested — tick to include" : ""].filter(Boolean).join(" · ") || "None ticked", `<div class="txck">${CS_ADD.map(([k,l]) => tg(k,l,auto[k])).join("")}</div>`)}
+    ${tech.length > 1 ? `<h3>Planned technique</h3><p class="sub">Untick any that were only discussed as an alternative.</p><div class="txck">${tech.map(ch).join("")}</div>` : ""}`, tech.length > 0)}
+  ${ind ? "" : csSec("b", "B. Additional anaesthetic plan", planLine() || "", `<div class="txck">${plUI()}</div><div class="planout"><span class="sub">Anaesthetic plan</span><b>${esc(planLine()) || "— tick a technique"}</b>${planLine() ? `<button class="iconbtn" data-copy="${esc(planLine())}">Copy plan</button>` : ""}</div>`)}
+  ${csSec("c", "C. Individual risks for this patient", [conf ? conf + " ticked" : "", sugN ? sugN + " suggested — tick to include" : ""].filter(Boolean).join(" · "), `<div class="txck">${CS_ADD.map(([k,l]) => tg(k,l,auto[k])).join("")}</div>`, conf > 0)}
   ${ind ? "" : csSec("d", "D. Who, how, discussion and decision", [S.csWho === "parent" ? "parent / guardian" : "patient", S.csLang || "English", scv("cs","interp") === 1 ? "interpreter" : "", S.csDec ? DEC[S.csDec] : "decision not recorded"].filter(Boolean).join(" · "),
-    seg("csWho",[["patient","Patient"],["parent","Parent / guardian"]]) + seg("csLang", CS_LANG) + `<div class="txck">${tog("cs","interp","Interpreter used")}</div>` + `<h3>Discussion and decision</h3>` + dxUI())}
-  ${csSec("e", "E. This patient's concerns or questions", S.csNote ? S.csNote : "Optional", `<textarea id="csNote" class="csnote" rows="2" maxlength="300" placeholder="e.g. concerned about awareness — risk factors and depth monitoring discussed. No names or IC.">${esc(S.csNote || "")}</textarea>`)}
+    seg("csWho",[["patient","Patient"],["parent","Parent / guardian"]]) + seg("csLang", CS_LANG) + `<div class="txck">${tog("cs","interp","Interpreter used")}</div>` + `<h3>Discussion and decision</h3>` + dxUI(), !!S.csDec)}
+  ${csSec("e", "E. This patient's concerns or questions", S.csNote || "", `<textarea id="csNote" class="csnote" rows="2" maxlength="300" placeholder="e.g. concerned about awareness — risk factors and depth monitoring discussed. No names or IC.">${esc(S.csNote || "")}</textarea>`)}
   </div>
-  <details class="ndet"><summary>Output settings</summary> ${seg("csOut",[["full","Notes block"],["ind","Individual risks only (form box)"]])} ${ind ? "" : seg("csLen",[["brief","Brief (2–3 examples)"],["detailed","Detailed (full lists)"]])} </details>
-  ${txt ? `<details class="ndet"><summary>Note as it stands</summary><div class="cstext" id="doc-cs">${esc(txt).replace(/\n/g,"<br>")}</div>
-  <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy consent"}</button></div></details>
-  <div class="warn"><b>Edit for this patient before filing.</b> Add anything that matters to them in particular (occupation, loose teeth, previous problems). An identical note for every patient is weak evidence of a real discussion.</div>`
-  : `<div class="result">${ind ? "Tick the individual risks, or type the patient's concerns, to fill the form's individual-risks box." : "Tick at least one technique to build the block."}</div>`}
+  ${txt ? "" : `<div class="result">${ind ? "Tick the individual risks, or type the patient's concerns, to fill the form's individual-risks box." : "Tick at least one technique to build the block."}</div>`}
   <div class="psbtns"><button class="iconbtn" data-csclear="1">Clear</button></div>
   <p class="sub">Bands match the official form: common · possible but uncommon · very rare. Consent for the operation itself is the surgeon's.</p>
   ${src("Ministry of Health Malaysia anaesthesia information and consent form; Royal College of Anaesthetists patient information; Association of Anaesthetists consent guidance 2017; MMC consent guideline; NAP3 (RCoA 2009; Cook et al., BJA 2009) for the detailed spinal / epidural figures.")}</div>`; };
@@ -8086,24 +8107,24 @@ const ponTimeIn = (k, l) => `<label class="pned"><span>${l}</span><span class="a
 gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest || "";
   const ans = (s, name, okt) => `<div class="ponans"><b class="ba">${name} ${s.any ? s.total : "–"} / 10</b> <span class="${s.pass ? "ponok" : s.done ? "ponno" : "sub"}">${s.pass ? `✓ ${okt}` : s.done ? "Not yet — needs ≥ 9, no zero" : s.any ? "Tap every row" : "Not scored"}</span></div>`;
   const chips = (id, list) => `<div class="txck">${list.map(([k, l]) => tog(id, k, l)).join("")}</div>`;
-  const sec = (k, title, sum, body) => `<details class="pnsec" name="ponsec" data-ponsec="${k}"${S.ponSec === k ? " open" : ""}><summary><span class="pss"><b>${title}</b> <small>${esc(sum) || "Not started"}</small></span></summary> <div class="psb"> ${body} </div></details>`;
+  let si = 0; const sec = (k, title, sum, body, f) => stepSec("ponsec", S.ponSec, k, title, sum, body, si++, f);
   const rT = ponTicked("ponr", PON_R).length, tm = ponTimes(), wl = wpLines(), ph = wl.filter(l => /____/.test(l)).length;
   const wpSel2 = (k, l) => `<label class="wprow"><b>${l}</b><select data-wpsel="${k}" aria-label="${l}">${WP_SEL[k].map(([v, t]) => `<option value="${v}"${wpSel(k) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
   const wchip = (k, l) => { const on = wpOn(k); return `<button class="txci ${on ? "on" : ""}" data-score="wpt:${k}:${on ? 0 : 1}" aria-pressed="${on}"><span class="box">${on ? "✓" : ""}</span><span>${l}</span></button>`; };
   return `<div class="card"><h2>4. Post-op note &amp; plan</h2><div class="ponc wpc">
   <div class="tlab">Going to</div>${seg("ponDest", PON_DEST)}
   ${d ? "" : `<p class="sub">Pick the destination: only that pathway is shown and copied.</p>`}
-  <div class="pnsecs">
+  <div class="pnsecs dstep" style="--dc:var(--ok-ink,#1b7a3a)">${(stepBegin("ponsec"), "")}
   ${sec("rec", "Recovery assessment", [r.any ? `Aldrete ${r.total}${r.done ? "" : " so far"}` : "", rT ? `checks ${rT} of ${PON_R.length}` : ""].filter(Boolean).join(" · ") || (d === "hdu" || d === "icu" ? "Optional for direct transfer" : ""),
    `${ans(r, "Aldrete", "Discharge criteria met")}
    ${r.any && !r.done ? `<div class="warn">Incomplete: ${ALDRETE.filter(([k]) => r.st[k] === undefined).map(x => x[1].replace(/ \(.*\)$/, "")).join(", ")} not scored.</div>` : ""}
    <p class="sub">A passing score alone does not mean fit for transfer.</p>
    ${ponNeuraxial() ? `<p class="sub">After a spinal or epidural the legs can't score 2 for activity until the block wears off; 9 / 10 with activity 1 still meets the criteria.</p>` : ""}
    <details class="ndet"${r.any && !r.done ? " open" : ""}><summary>Score rows (5) · modified Aldrete</summary>${scorer("ald", ALDRETE, 9, "Ready to leave recovery")}</details>
-   ${chips("ponr", PON_R)}`)}
+   ${chips("ponr", PON_R)}`, r.any || rT > 0)}
   ${ponRegional() ? sec("reg", "Regional recovery", [(anState().tech || []).filter(x => ["SAB","CSE","EA"].includes(x)).join(" + "), S.bmL || S.bmR ? `Bromage L ${S.bmL || "–"}, R ${S.bmR || "–"}` : "Bromage not scored"].filter(Boolean).join(" · "),
    `${chips("ponr", PON_RS)}<p class="sub">Bromage scores come from the Bromage score card. ${gLinkId("regional-neuraxial-bromage-score", "Bromage score")}</p>
-   ${d === "home" ? chips("ponh", PON_HS) : ""}`) : ""}
+   ${d === "home" ? chips("ponh", PON_HS) : ""}`, !!(S.bmL || S.bmR)) : ""}
   ${d === "home" ? sec("home", "PADSS &amp; discharge checks", [h.any ? `PADSS ${h.total}${h.done ? "" : " so far"}` : "", ponTicked("ponh", PON_H).length ? `checks ${ponTicked("ponh", PON_H).length} of ${PON_H.length}` : ""].filter(Boolean).join(" · "),
    `${ans(h, "PADSS", "Fit to go")}
    <details class="ndet"${h.any && !h.done ? " open" : ""}><summary>Score rows (5) · PADSS</summary>${scorer("pad", PADSS, 9, "Fit to go home")}</details>
@@ -8121,15 +8142,15 @@ gaCards.ponote = () => { ponStamp(); const r = ponStage("ald", ALDRETE), h = pon
    <details class="ndet"><summary>Call the anaesthetist if… (MOH)</summary>
    <p><b>MOH Pain Management Handbook — when to call the APS doctor / anaesthetist on call:</b></p><ul><li>Sedation score = 2, respiratory rate &lt; 8</li><li>Sedation score = 3, irrespective of RR</li><li>The pain score is ≥ 4</li><li>Vomiting is persistent despite anti-emetics</li><li>Hypotension (systolic &lt; 90 mmHg)</li><li>Bromage score ≥ 2</li></ul>
    <table class="txit"><tr><th>MOH handbook, same book</th><th>RR</th></tr><tr><td>"When to call the APS doctor"</td><td>sedation 2 with RR &lt; 8</td></tr><tr><td>Definition of respiratory depression (APS patient)</td><td>sedation 2 with RR &lt; 10, or sedation 3 at any RR</td></tr></table>
-   <p class="sub">Also (author): airway obstruction, apnoea or respiratory distress · SpO₂ below target or rising O₂ need · significant hypotension, tachycardia or suspected bleeding · new chest pain or neurological deficit · unexpectedly persistent or progressive neuraxial motor block · any local early warning score trigger. Activate the hospital emergency response when indicated; do not delay ABC while waiting for review.</p></details>`) : ""}
-  ${d === "hdu" || d === "icu" ? sec("hand", `Handover to ${d.toUpperCase()}`, String(S.ponHand || "").trim() || "Free text",
+   <p class="sub">Also (author): airway obstruction, apnoea or respiratory distress · SpO₂ below target or rising O₂ need · significant hypotension, tachycardia or suspected bleeding · new chest pain or neurological deficit · unexpectedly persistent or progressive neuraxial motor block · any local early warning score trigger. Activate the hospital emergency response when indicated; do not delay ABC while waiting for review.</p></details>`, wl.length > 0 && !ph) : ""}
+  ${d === "hdu" || d === "icu" ? sec("hand", `Handover to ${d.toUpperCase()}`, String(S.ponHand || "").trim(),
    `<div class="danger" style="margin-top:0"><b>No HDU / ICU pathway in the app yet.</b> No routine ward plan or discharge criteria are generated. Write the handover yourself.</div>
    <textarea id="ponHand" class="csnote" rows="5" maxlength="1000" placeholder="Reason for ${d.toUpperCase()}, airway, ventilation, lines, infusions, analgesia, concerns… No names, IC or MRN.">${esc(S.ponHand || "")}</textarea>`) : ""}
   ${sec("times", "Transfer &amp; times", [tm.as ? "assessed " + tm.as : "", tm.met ? "criteria met " + tm.met : "", tm.auth ? "authorised " + tm.auth : "", tm.act ? (d === "home" ? "discharged " : "left ") + tm.act : ""].filter(Boolean).join(" · "),
    `${ponTimeIn("as", "Assessed")}${ponTimeIn("met", "Discharge criteria met")}${ponTimeIn("auth", "Transfer authorised")}${ponTimeIn("act", d === "home" ? "Discharged" : "Left recovery")}
    <p class="sub">"Criteria met" fills in when the Aldrete score first passes; change it if needed. It is never used as the discharge time.</p>`)}
   </div>
-  <details class="ndet" id="doc-pon"${S.ponPrev ? " open" : ""}><summary>Note as it stands</summary><pre class="ponpre">${esc(ponDocText())}</pre></details></div>
+  </div>
   ${src("Built from General › Post-op: Discharge from recovery (Aldrete 1995; ASA PACU 2013) and Discharge home (Chung PADSS 1995; Association of Anaesthetists / BADS day case 2019)")}
   ${src("Ward plan: author's template. NICE CG50 (2007): observations to record. BTS oxygen guideline 2017: SpO₂ 94–98% / 88–92%; PCA oximetry 2-hourly. MOH Pain Management Handbook 3rd ed. (2024): APS monitoring, PCA rules, intrathecal opioid ≥ 24 h, when to call APS.")}</div>`; };
 pCards.disch = () => { const w = W();
@@ -8885,9 +8906,11 @@ function anInput(scope,f){
 }
 /* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
 function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview');const c=t&&t.closest('.an-section');if(!c)return;const bar=document.querySelector('.topbar,header');const off=(bar&&getComputedStyle(bar).position.match(/sticky|fixed/)?bar.getBoundingClientRect().height:0)+8;window.scrollTo(0,window.scrollY+c.getBoundingClientRect().top-off);};go();requestAnimationFrame(go);setTimeout(go,120);}
-function anSection(key,title,summary,body){
- const o=!!anState().open[key];return '<div class="card an-section"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><b>'+esc(title)+'</b><small>'+esc(summary)+'</small><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
+function anSection(key,title,summary,body,idx,filled){   // v2.333: stepper row (amber) like the other notes
+ const o=!!anState().open[key],L="ABCDEFGH"[idx||0],f=filled===undefined?pnFilled(summary)&&summary!=="Not started":!!filled,nw=f&&S.stWas&&S.stWas.an&&S.stWas.an[key]===false;(S.stWasNext.an=S.stWasNext.an||{})[key]=f;
+ return '<div class="pnsec an-section'+(f?' pnfill':'')+(nw?' pnnew':'')+'" style="--i:'+(idx||0)+'"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><span class="pnl">'+(f?"✓":L)+'</span><span class="pss"><b>'+esc(title)+'</b><small>'+(f?esc(summary):"—")+'</small></span><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
 }
+const anFills=()=>{const s=anState();return [anCount("case")+anCount("times")+anCount("staff")>0,anCount("common")>0,s.tech.length>0,anCount("meds")>0,anCount("end")>0];};
 function anBrief(...scopes){const v=[];scopes.forEach(sc=>anFields(sc).forEach(f=>{if(!anVisible(sc,f))return;const x=String(anVal(sc,f.key)).trim();if(x)v.push(x.length>28?x.slice(0,27)+"…":x);}));return v.length?v.slice(0,4).join(" · ")+(v.length>4?" · +"+(v.length-4):""):"Not started";}   // v2.278: a short summary instead of "n fields entered"
 function anCount(scope){return anFields(scope).filter(f=>anVisible(scope,f)&&String(anVal(scope,f.key)).trim()).length;}
 function anDepthUI(scope){
@@ -8910,13 +8933,13 @@ gaCards.anotes=()=>{
 
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
  '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p>'+anPlanVsDone()+anFromPreop()+'</div>'+
- anSection("case","Case, times & team",anBrief("case","times","staff"),'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""))+
- anSection("prep","Monitoring & preparation",anBrief("common"),AN_COMMON.map(f=>anInput("common",f)).join(""))+
- anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"Select technique",technique)+
- anSection("meds","Drugs & fluids",anBrief("meds"),AN_MEDS.map(f=>anInput("meds",f)).join(""))+
- anSection("end","Events & outcome",anBrief("end"),AN_END.map(f=>anInput("end",f)).join(""))+
- anSection("preview","Note preview","Review and edit before copying",'<textarea id="an-preview" class="csnote" rows="8" maxlength="12000" autocomplete="off" aria-label="Editable note preview">'+esc(anText())+'</textarea><button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"'+(anState().editStale?'':' hidden')+'>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p><p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>')+
- '<div class="card an-actions"><p id="an-issues" class="warn" aria-live="polite">'+esc(anIssues().join(" · "))+'</p><label class="an-review"><input type="checkbox" data-anreview="1"'+(s.review?' checked':'')+'> I reviewed the actual findings and doses, and checked the note for identifiers.</label><button class="homebtn primary" data-ancopy="1"'+(!s.tech.length||!anText().trim()||!s.review||anIssues().length?' disabled':'')+'>Copy note</button><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+
+ (stepBegin("an"),'<div class="pnsecs dstep anstep" style="--dc:var(--g-airway)">')+
+ anSection("case","Case, times & team",anBrief("case","times","staff"),'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""),0,anFills()[0])+
+ anSection("prep","Monitoring & preparation",anBrief("common"),AN_COMMON.map(f=>anInput("common",f)).join(""),1,anFills()[1])+
+ anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"",technique,2,s.tech.length>0)+
+ anSection("meds","Drugs & fluids",anBrief("meds"),AN_MEDS.map(f=>anInput("meds",f)).join(""),3,anFills()[3])+
+ anSection("end","Events & outcome",anBrief("end"),AN_END.map(f=>anInput("end",f)).join(""),4,anFills()[4])+'</div>'+
+ '<div class="psbtns"><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+   // v2.333: preview, review tick and Copy moved into Review & copy
  '<details class="ndet"><summary>Reference and scope</summary><p>MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div>'+src("MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A.")+'</div>';
 };
 document.addEventListener("input",e=>{
@@ -8947,6 +8970,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.333","Plan & consent, Intra-op note and Post-op note now match the Pre-op note: stepper rows (✓ when done, — when empty) joined by a line in the note's colour — blue for Plan & consent, amber for Intra-op, green for Post-op — with the same open / new-section animation and a progress count in the header. Each note is previewed, edited and copied only in Review & copy; Plan & consent's output choices and the intra-op review tick moved there too."],
   ["2.332","Pre-op note: sections now read as a path — letter badges joined by a line that fills blue as each section is done (a done section shows ✓ and what it holds; an empty one shows —). The line draws itself when you open the note, and a newly finished section pops in. The header shows progress (4 / 7). Preview, layout choice and copy now live only in Review & copy; the duplicate identifier box moved there too; Clear no longer hides under the bottom bar."],
   ["2.331","Opening and closing feel the same everywhere: cards and the folds inside them (More, How to…, All …) glide open and closed with their content fading, closing a little quicker than opening; section tabs inside long cards glide to the new height and fade in. Emergency cards stay instant; Reduce motion makes everything instant."],
   ["2.330","Airway assessment: the 3D head and the head drawing are removed (not realistic enough) — Examination is tick boxes again, with the Mallampati drawings, result tiles and measured mouth / TMD kept. The Block finder 3D model is back exactly as before. Frailty: the result box is smaller — moving figure, \"CFS n · name\" and the bar on top; the advice now sits under the list."],
