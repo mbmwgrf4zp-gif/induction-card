@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.338.0";
+const APP_VERSION = "2.339.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4709,7 +4709,7 @@ function docGo(id){ const go = () => { const t = document.getElementById(id); if
   window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - off); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
-    ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${v}">`}${pkBtn("pn|" + f)}</div>`; };
+    ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off"${f === "op" ? ' list="pk-ops"' : ""} data-pnf="${f}" value="${v}">`}${pkBtn("pn|" + f)}</div>`; };
 const pnHseg = (l, k, opts, f, ph) => { const show = k === "pnPreg" || pnRaw(f) || (S[k] && !["N","ok","never","neg"].includes(S[k]));   // v2.273: details box only when the answer needs it
   return `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}${show ? `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}">${pkBtn("pn|" + f)}` : ""}</div>`; };
 const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
@@ -4733,9 +4733,8 @@ const pnSums = () => { const hist = pnHist().filter(x => x[1]);
   const sumD = pnJoin([S.pnMP ? "MP " + S.pnMP : "", pnRaw("tmd") ? "TMD " + pnRaw("tmd") : "", S.pnNeck ? "neck " + S.pnNeck : "", pnVal("dent"), pnVal("back") ? "spine: " + pnVal("back") : ""]);
   const sumE = pnJoin([pnEd(PN_LABS), pnVal("blood"), pnVal("other")]);
   const sumF = pnJoin([...pnFast().map(([h, v]) => h.toLowerCase() + " " + v), pnBloodReq(), S.pnTxc ? "transfusion consent " + (S.pnTxc === "Y" ? "yes" : "no") : ""]);
-  const sumG = planLine() || "No plan yet";
-  return [sumA, sumB, sumC, sumD, sumE, sumF, sumG]; };
-gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF, sumG] = pnSums();
+  return [sumA, sumB, sumC, sumD, sumE, sumF]; };   // v2.339: G. Plan & consent removed (owner, 15 Dec 2026: duplicated card 2)
+gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF] = pnSums();
   stepBegin("pnsec");
   const out = `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
   <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p>
@@ -4770,7 +4769,6 @@ gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF, sumG] = pnSum
    <div class="pnf"><span class="sub">Blood</span>${seg("pnGrp",[["gsh","GSH"],["gxm","GXM"],["none","Not needed"]])}
     ${S.pnGrp === "gxm" ? `<div class="pnrow">${pnSmall("gxmU","Units","e.g. 2")}</div>` : ""}
     <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>`)}
-  ${pnSec("g", "G. Plan &amp; consent", sumG, `<p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent).</p><button class="linkish" data-open="2. Plan & consent" data-g="premed" data-tab="consent">Edit plan &amp; consent ›</button>`)}
   </div>
   <div class="psbtns"><button class="iconbtn" data-pnclear="1">Clear</button></div>
   ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`;   // v2.332: the yellow identifier box, Output settings and "Note as it stands" moved into Review & copy
@@ -8979,6 +8977,21 @@ const anMine=()=>{try{return JSON.parse(localStorage.getItem("ic.anMine")||"{}")
 
 /* v2.338 (owner, 15 Dec 2026): the same + Pick sheet on the Pre-op, Plan & consent (incl. labour epidural) and Post-op notes.
    Names and wording only; every dose, rate, date or result is a __ blank you type, and Copy is refused while any __ is left. */
+
+/* v2.339 (owner, 15 Dec 2026): one standard operation list for Pre-op "Op/procedure" and Intra-op "Operation" (sheet + suggestions while typing) to stop misspellings. */
+const PK_OPS=[["O&G",["Lower segment caesarean section (LSCS)","Examination under anaesthesia (EUA)","Dilatation and curettage (D&C)","Evacuation of retained products of conception (ERPC)","Hysteroscopy","Total abdominal hysterectomy and bilateral salpingo-oophorectomy (TAH-BSO)","Laparoscopic ovarian cystectomy","Myomectomy","Cervical cerclage","Salpingectomy for ectopic pregnancy"]],
+ ["General",["Laparoscopic cholecystectomy","Open appendicectomy","Laparoscopic appendicectomy","Inguinal hernia repair","Laparotomy","Mastectomy","Wide local excision","Thyroidectomy","Oesophagogastroduodenoscopy (OGDS)","Colonoscopy","Wound debridement","Incision and drainage (I&D)","Haemorrhoidectomy","Below-knee amputation (BKA)","Above-knee amputation (AKA)"]],
+ ["Ortho",["Open reduction and internal fixation (ORIF)","K-wiring","Total knee replacement (TKR)","Total hip replacement (THR)","Hemiarthroplasty","Dynamic hip screw (DHS)","Interlocking nail","ACL reconstruction","Arthroscopy","Removal of implant"]],
+ ["Urology",["Transurethral resection of prostate (TURP)","Transurethral resection of bladder tumour (TURBT)","Cystoscopy","Ureteroscopy (URS)","Percutaneous nephrolithotomy (PCNL)","Circumcision","Orchidopexy"]],
+ ["ENT",["Tonsillectomy","Adenotonsillectomy","Functional endoscopic sinus surgery (FESS)","Tracheostomy","Myringotomy and grommets","Microlaryngobronchoscopy (MLB)"]],
+ ["Eye",["Phacoemulsification + IOL","Vitrectomy","Squint surgery"]],
+ ["Neuro / spine",["Craniotomy","Ventriculoperitoneal shunt (VP shunt)","Laminectomy","Spinal fusion"]],
+ ["Vascular",["Arteriovenous fistula creation (AVF)"]]];
+const PK_OP_SET={g:[["Side",["Left","Right","Bilateral"]],["Approach",["Open","Laparoscopic"]],...PK_OPS.map(([n,l])=>[n,l,1])],num:1,
+ fmt:sel=>{const op=PK_OPS.flatMap((x,i)=>sel[i+2]||[]);if(!op.length)return "";const ap=(sel[1]||[])[0],sd=(sel[0]||[])[0];
+  return op.map(o=>(ap&&!/^(open|laparoscopic)\b/i.test(o)?ap+" "+(/^[A-Z][a-z]/.test(o)?o[0].toLowerCase()+o.slice(1):o):o)+(sd?" ("+sd.toLowerCase()+")":"")).join(" + ");}};
+AN_OPTS.op=PK_OP_SET;   // intra-op Operation shares the list
+const pkOpList=()=>`<datalist id="pk-ops">${[...new Set(PK_OPS.flatMap(x=>x[1]).concat(anMine()["pn|op"]||[],anMine()["op"]||[]))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
 const PK_MEDS=["Amlodipine","Nifedipine","Perindopril","Enalapril","Losartan","Telmisartan","Bisoprolol","Metoprolol","Atenolol","Hydrochlorothiazide","Indapamide","Frusemide","Spironolactone","Metformin","Gliclazide","Sitagliptin","Dapagliflozin","Empagliflozin","Insulin","Aspirin","Clopidogrel","Atorvastatin","Simvastatin","Isosorbide mononitrate","Warfarin","Levothyroxine","Carbimazole","Salbutamol inhaler","Steroid inhaler","Prednisolone","Omeprazole","Allopurinol","Sodium valproate","Levetiracetam"];
 const PK_FREQ=["OD","BD","TDS","QID","ON","PRN"];
 const pkExpl=sel=>(sel[0]||[]).map(x=>x+" — explained: __").join("\n");
@@ -8986,10 +8999,10 @@ const PK_CONC={g:[["Concern",["Awareness","Pain","PONV","Not waking up","Sore th
 const PK_OPTS={
  "pn|allergy":{g:[["Allergen",["Penicillin","Cephalosporin","Sulfa","NSAIDs","Morphine","Codeine","Latex","Chlorhexidine","Povidone-iodine","Adhesive","Egg","Soy","Seafood"],1],["Reaction",["rash","urticaria","angioedema","anaphylaxis","bronchospasm","GI upset","reaction unknown"]]],fmt:sel=>(sel[0]||[]).join(", ")+((sel[1]||[])[0]?" ("+sel[1][0]+")":"")},
  "pn|dent":{g:[["Teeth",["Crowns","Missing teeth","Upper dentures","Lower dentures","Chipped teeth"],1]]},
- "pn|dx":{g:[]},"pn|op":{g:[]},
- "pn|under":{g:[["Condition",["HPT","DM on diet","DM on OHA","DM on insulin","IHD","Heart failure","AF","Valve disease","Asthma","COPD","OSA","CKD","Stroke","Epilepsy","Thyroid disease","Obesity","Anaemia","Hepatitis B"],1],["Control",["well controlled","poorly controlled"]]],fmt:sel=>(sel[0]||[]).join(", ")+((sel[1]||[])[0]?", "+sel[1][0]:"")},
+ "pn|dx":{g:[]},"pn|op":PK_OP_SET,
+ "pn|under":{excl:["No known medical illness"],g:[["Condition",["No known medical illness","HPT","DM on diet","DM on OHA","DM on insulin","IHD","Heart failure","AF","Valve disease","Asthma","COPD","OSA","CKD","Stroke","Epilepsy","Thyroid disease","Obesity","Anaemia","Hepatitis B"],1],["Control",["well controlled","poorly controlled"]]],fmt:sel=>(sel[0]||[]).join(", ")+((sel[1]||[])[0]?", "+sel[1][0]:"")},
  "pn|curr":{g:[["Assessment",["Effort tolerance ≥ 4 METs","Effort tolerance < 4 METs","No chest pain","No SOB","Orthopnoea","PND","Ankle oedema","Recent admission"],1]]},
- "pn|meds":{g:[["Medication",PK_MEDS,1],["Frequency",PK_FREQ]],fmt:sel=>(sel[0]||[]).map(x=>x+" __ "+(x==="Insulin"||/inhaler/.test(x)?"":"mg ")+((sel[1]||[])[0]||"")).map(x=>x.replace(/ +/g," ").trim()).join(", ")},
+ "pn|meds":{excl:["Not on any medication"],g:[["Frequency",PK_FREQ],["Medication",["Not on any medication",...PK_MEDS],1]],fmt:sel=>(sel[1]||[]).map(x=>x==="Not on any medication"?x:(x+" __ "+(x==="Insulin"||/inhaler/.test(x)?"":"mg ")+((sel[0]||[])[0]||"")).replace(/ +/g," ").trim()).join(", ")},   // v2.339: frequency on top
  "pn|ac":{g:[["Drug",["Aspirin","Clopidogrel","Ticagrelor","Warfarin","Apixaban","Rivaroxaban","Dabigatran","Enoxaparin","Heparin"],1]],fmt:sel=>(sel[0]||[]).map(x=>x+", last dose __").join("; ")},
  "pn|pe":{g:[["CVS",["S1S2, no murmur","Murmur"]],["Lungs",["Clear","Crepitations","Wheeze"]],["Other",["Abdomen soft, non-tender","Pedal oedema","Good veins","Poor veins"],1]]},
  "pn|back":{g:[["Back",["Spinous processes palpable","Spinous processes not palpable","Obese back","Scoliosis","Previous spinal surgery","Tattoo over site","Local infection"],1]]},
@@ -9004,7 +9017,7 @@ const PK_OPTS={
    fmt:sel=>[["Airway",0],["Ventilation",1],["Lines",2],["Infusions",3],["Analgesia",4],["Concerns",5]].filter(([,i])=>(sel[i]||[]).length).map(([n,i])=>n+": "+sel[i].join(", ")).join("\n")}};
 const PK_LBL={dent:"Dentition",ac:"Anticoagulants / antiplatelets",prevGA:"Previous anaesthesia",smoke:"Smoking / alcohol / substances",urti:"Recent URTI",csNote:"Patient's concerns",leNote:"Patient's concerns",wpNote:"Additional instructions",ponHand:"Handover"};
 function pkT(t){const [a,b]=t.split("|");
- if(a==="pn")return {O:PK_OPTS[t],label:PK_LBL[b]||(PN_F[b]&&PN_F[b][0])||b,area:!!(PN_F[b]&&PN_F[b][2]),max:300,get:()=>pnRaw(b),set:v=>{(S.pnF=S.pnF||{})[b]=v;},id:"pnf-"+b,c:"var(--g-premed)",mk:t};
+ if(a==="pn")return {O:PK_OPTS[t],num:!!(PK_OPTS[t]||{}).num,label:PK_LBL[b]||(PN_F[b]&&PN_F[b][0])||b,area:!!(PN_F[b]&&PN_F[b][2]),max:300,get:()=>pnRaw(b),set:v=>{(S.pnF=S.pnF||{})[b]=v;},id:"pnf-"+b,c:"var(--g-premed)",mk:t};
  if(a==="S")return {O:PK_OPTS[t],label:PK_LBL[b]||b,area:true,max:b==="ponHand"?1000:300,get:()=>String(S[b]||"").trim(),set:v=>{S[b]=v;},id:b,c:b==="wpNote"||b==="ponHand"?"var(--ok-ink)":b==="leNote"?"var(--g-obs)":"var(--g-premed)",mk:t};
  const f=anFields(a).find(x=>x.key===b);if(!f)return null;return {O:AN_OPTS[b],label:f.label.replace(/ \(.*$/,""),area:f.kind==="area",num:!!(AN_OPTS[b]||{}).num,max:f.kind==="area"?600:120,get:()=>String(anVal(a,b)||"").trim(),set:v=>anPut(a,b,v),id:"an-"+a+"-"+b,c:"var(--g-airway)",mk:b};}
 const pkBtn=t=>PK_OPTS[t]?`<button type="button" class="chip anpkb" data-anpk="${t}">＋ Pick</button> `:"";
@@ -9029,7 +9042,7 @@ function anInput(scope,f){
  if(f.choices)ui='<div class="an-chips">'+f.choices.map(o=>anButton(o,'data-anpick="'+scope+'|'+f.key+'|'+esc(o)+'"',Array.isArray(v)?v.includes(o):v===o)).join("")+'</div>';
  else if(f.kind==="area")ui='<textarea class="csnote" id="'+id+'" rows="2" maxlength="600" autocomplete="off"'+at+'>'+esc(v)+'</textarea>';
  else if(f.kind==="time")ui='<div class="an-time"><input class="search pnin" type="time" id="'+id+'" autocomplete="off"'+at+' value="'+esc(v)+'"><button type="button" class="chip" data-annow="'+scope+'|'+f.key+'">Now</button></div>';
- else ui='<input class="search pnin" id="'+id+'" maxlength="120" autocomplete="off"'+(f.kind==="text"?'':' inputmode="decimal"')+at+' value="'+esc(v)+'">';
+ else ui='<input class="search pnin" id="'+id+'" maxlength="120" autocomplete="off"'+(f.kind==="text"?'':' inputmode="decimal"')+(f.key==="op"?' list="pk-ops"':'')+at+' value="'+esc(v)+'">';
  return '<div class="an-field"><label class="sub"'+(!f.choices?' for="'+id+'"':'')+'>'+esc(f.label)+(f.hint?' <small>('+esc(f.hint)+')</small>':'')+'</label>'+ui+(f.choices?'':anPickBtn(scope,f))+'</div>';
 }
 /* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
@@ -9105,6 +9118,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.339","Operation: one standard list (O&G incl. LSCS, General, Ortho, Urology, ENT, Eye, Neuro / spine, Vascular) with side and approach, in Pre-op Op/procedure and Intra-op Operation; typing suggests from the same list. Underlying problem has No known medical illness and Medications has Not on any medication — each clears the other picks. Frequency moved to the top of the Medications sheet. Pre-op note: G. Plan & consent removed (it repeated card 2; the plan line still goes into the note)."],
   ["2.338","+ Pick now on the other notes. Pre-op: diagnosis and operation (your own options), allergy and reaction, dentition, underlying problems, current assessment, medications (dose left blank, frequency), anticoagulants / antiplatelets (last dose blank), examination, back, investigations, previous anaesthesia, smoking / alcohol, URTI. Plan & consent and labour epidural: patient's concerns, each with \"explained: __\". Post-op: ward instructions and the HDU / ICU handover (airway, ventilation, lines, infusions, analgesia, concerns). Every dose, rate, date or result is a __ blank, and Review & copy refuses to copy until all are filled."],
   ["2.337","Intra-op note: typed boxes have a + Pick button. It opens a sheet of options (access, laryngoscope, tube and SGA size, preoxygenation, ventilation mode, maintenance, airway aids, interspace, needles, sensory and motor levels, drugs by class with unit, route and time, fluids, local anaesthetics, block needle and findings, care, condition on transfer, events, reasons for conversion). Tap options, then Add line; tap again to remove. Doses, volumes and rates are never filled in: drug and fluid lines leave __ for you to type, the cursor lands there, and Copy stays blocked until every __ is filled. + Add my own saves your own options on this phone."],
   ["2.336","Intra-op note: a section shows a half-filled badge once started and ✓ only when its key items are in — Case: operation, anaesthesia start, anaesthetist · Monitoring: monitoring and access · Technique: GA induction, airway, placement, maintenance, airway at end; MAC oxygen, sedation, drugs; spinal level, intrathecal drugs, adequacy (CSE / epidural add the catheter, epidural drugs); nerve block blocks, side, Stop Before You Block, drugs; Combined / Converted when two are ticked · Drugs & fluids: both · Events & outcome: events, destination, condition. The header counts done sections. Review & copy can write the same note as paragraphs (one per line stays the default)."],
@@ -10562,7 +10576,7 @@ let LASTEL = null, LASTHASH = location.hash;
 const resBottom = d => { const r = d.querySelector(":scope > [data-scres]:not([data-scmove='0'])"); if (!r) return null; const b = r.nextElementSibling && r.nextElementSibling.matches(".scbar") ? r.nextElementSibling : r; return b.getBoundingClientRect(); };
 addEventListener("pointerdown", e => { LASTEL = e.target; }, true); addEventListener("focusin", e => { LASTEL = e.target; }, true);
 function renderNow(){
-  { let ph = document.getElementById("pkhost"); if (!ph){ ph = document.createElement("div"); ph.id = "pkhost"; document.body.appendChild(ph); } ph.innerHTML = anPickSheet(); }   // v2.338: pick sheet for every note
+  { let ph = document.getElementById("pkhost"); if (!ph){ ph = document.createElement("div"); ph.id = "pkhost"; document.body.appendChild(ph); } try { ph.innerHTML = anPickSheet() + pkOpList(); } catch(e){ ph.innerHTML = ""; } }   // before the note code loads (first paint) there is nothing to show   // v2.338: pick sheet for every note
   let h = (location.hash||"#home").slice(1);
   // Preserve old standalone links while using the registered card and standard navigation.
   if(h==="anaesthetic-notes"){history.replaceState(null,"","#g-premed");h="g-premed";S.pmTab="consent";S.open="3. Intra-op note";S.scrollTo=true;}
@@ -10895,8 +10909,11 @@ document.addEventListener("click", e => {
   if (d.docclose){ S.docSheet = null; render(); return; }
   if (d.anpk){ S.anPk = {f: d.anpk, sel: {}, mi: ""}; render(); return; }   // v2.337 pick sheet
   if (d.anpkx){ S.anPk = null; render(); return; }
-  if (d.anpkc && S.anPk){ const [i, ...r] = d.anpkc.split("|"), o = r.join("|"), O = pkT(S.anPk.f).O, multi = i === "m" || (O.g[i] && O.g[i][2]), cur = S.anPk.sel[i] || [];
-    S.anPk.sel[i] = cur.includes(o) ? cur.filter(x => x !== o) : multi ? cur.concat(o) : [o]; render(); return; }
+  if (d.anpkc && S.anPk){ const [i, ...r] = d.anpkc.split("|"), o = r.join("|"), O = pkT(S.anPk.f).O, multi = i === "m" || (O.g[i] && O.g[i][2]), cur = S.anPk.sel[i] || [], ex = O.excl || [];
+    if (ex.includes(o) && !cur.includes(o)){ S.anPk.sel = {[i]: [o]}; render(); return; }   // v2.339: "No known medical illness" / "Not on any medication" stand alone
+    if (!ex.includes(o)) for (const k in S.anPk.sel) S.anPk.sel[k] = S.anPk.sel[k].filter(x => !ex.includes(x));
+    const cur2 = S.anPk.sel[i] || [];
+    S.anPk.sel[i] = cur2.includes(o) ? cur2.filter(x => x !== o) : multi ? cur2.concat(o) : [o]; render(); return; }
   if (d.anpka && S.anPk){ anPkApply(); return; }
   if (d.anpkms && S.anPk){ const t = String(S.anPk.mi || "").trim().slice(0, 60), key = pkT(S.anPk.f).mk; if (t){ const m = anMine(); m[key] = [...new Set((m[key] || []).concat(t))]; try { localStorage.setItem("ic.anMine", JSON.stringify(m)); } catch(e){} S.anPk.mi = ""; (S.anPk.sel.m = S.anPk.sel.m || []).push(t); } render(); return; }
   if (d.docrestore){ const dd = DOC[d.docrestore]; if (dd && S.docEd) delete S.docEd[dd.k]; renderNow(); return; }
