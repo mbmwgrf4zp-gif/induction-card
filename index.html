@@ -377,6 +377,17 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .pnsecs{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px;overflow:hidden;margin:var(--s2) 0}
 .pnsec+.pnsec{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.pnsec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;cursor:pointer}
 .pnsec>summary::-webkit-details-marker{display:none}.pnsec>summary::after{content:"›";color:var(--muted);font-size:1.25rem;transition:transform .2s}.pnsec[open]>summary::after{transform:rotate(90deg)}
+/* v2.332 (owner, 14 Dec 2026, mock C + "animated too"): note sections as a stepper — badges joined by a line that fills in the note's stage colour */
+.pnl{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--font,inherit);border:1.5px solid var(--line);color:var(--muted);position:relative;z-index:1;background:var(--card)}
+.pnfill .pss small{color:var(--ink)}.dstep{--dc:var(--g-premed);position:relative}.dstep .pnsec>summary{position:relative}.dstep .pnsec+.pnsec{border-top:0}
+.dstep .pnsec:not(:last-child)>summary::before{content:"";position:absolute;left:25px;top:40px;bottom:-14px;width:2px;background:var(--line)}
+.dstep .pnsec:not(:last-child)>summary::after{z-index:1}.dstep .pnfill:not(:last-child)>summary::before{background:var(--dc);transform-origin:top}
+.dstep .pnfill .pnl{background:var(--dc);border-color:var(--dc);color:#fff}
+.dstep .pnnew .pnl{animation:pnpop .45s cubic-bezier(.2,1.4,.4,1)}.dstep .pnnew>summary::before{animation:pnline .4s .15s cubic-bezier(.2,.8,.2,1) both}
+.dstep.pndraw .pnfill .pnl{animation:pnpop .4s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*90ms)}.dstep.pndraw .pnfill>summary::before{animation:pnline .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 60ms)}
+@keyframes pnpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}@keyframes pnline{from{transform:scaleY(0)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){.dstep .pnl,.dstep .pnsec>summary::before{animation:none!important}}
+details.acc[data-id^="premed-plan-"][open]{margin-bottom:84px}   /* room for the Review & copy bar, so nothing hides under it */
 .pss{display:flex;flex-direction:column;flex:1;min-width:0}.pss b{font-size:1rem}.pss small{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psb{padding:0 12px 12px}
 /* v2.272: Documentation 2.0 shell */
@@ -1447,7 +1458,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.331.0";
+const APP_VERSION = "2.332.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4640,7 +4651,7 @@ const DOC_ST = {none: ["Not started", ""], prog: ["In progress", "prog"], rev: [
 const docCopied = k => !!(S.docCopied || {})[k];
 const pnAny = () => Object.values(S.pnF || {}).some(v => String(v || "").trim()) || Object.keys(S.sc.pn || {}).length > 0 || ["pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc"].some(k => S[k]);
 const DOC = {
-  "premed-plan-premed-note": {k: "pn", t: "Pre-op note", gen: () => premedText(),
+  "premed-plan-premed-note": {k: "pn", t: "Pre-op note", gen: () => premedText(), prog: () => { const a = pnSums(); return [a.filter(pnFilled).length, a.length]; },
     sub: () => [(S.pnF || {}).dx, (S.pnF || {}).op, S.pnUrg === "E" ? "emergency" : S.pnUrg ? "elective" : ""].filter(x => String(x || "").trim()).join(" · ") || "Diagnosis, history, airway, investigations",
     st: () => pnAny() ? "prog" : "none"},
   "premed-plan-anaesthetic-plan-and-consent": {k: "cs", t: "Plan & consent", gen: () => csMode() === "le" ? lepText() : consentText(),
@@ -4654,7 +4665,7 @@ const DOC = {
     st: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest; return d && (d === "hdu" || d === "icu" ? String(S.ponHand || "").trim() : r.done && (d !== "home" || h.done)) ? "rev" : d || r.any || h.any || Object.keys(S.sc.ponr || {}).length ? "prog" : "none"; }}};
 const docStatus = id => { const d = DOC[id]; return d ? DOC_ST[docCopied(d.k) ? "cop" : d.st()] : null; };
 const docMetaHTML = id => { const d = DOC[id], s = docStatus(id); return `<small class="docsub">${esc(d.sub())}</small>`; };
-const docPill = id => { const s = docStatus(id); return `<span class="dst ${s[1]}">${s[0]}</span>`; };
+const docPill = id => { const s = docStatus(id), pr = DOC[id].prog && DOC[id].prog(); return pr && s[1] === "prog" ? `<span class="dst prog">${pr[0]} / ${pr[1]}</span>` : `<span class="dst ${s[1]}">${s[0]}</span>`; };   // v2.332: "4 / 7" while in progress
 const docOpenId = () => { const g = GROUPS.find(x => x.id === "premed"), t = g.tabs.find(x => x.id === "consent");
   for (const it of t.cards){ if (isHead(it)) continue; const [o, l] = Array.isArray(it) ? it : [it, it]; if (S.open === l || S.open === o) return CARD_IDS[o]; } return null; };
 function docBottomBar(){ const id = docOpenId(); if (!id || !DOC[id]) return "";
@@ -4666,8 +4677,9 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
    ${changed ? `<div class="warn"><b>Fields changed after you edited this text.</b> Your edits are kept. <button class="flink" data-docrestore="${id}">Use the new generated text</button></div>`
      : ed ? `<div class="warn">You edited this text. Changing a field later will not replace it without asking. <button class="flink" data-docrestore="${id}">Restore generated version</button></div>` : ""}
    ${id === "premed-plan-post-op-note" && S.ponDest === "ward" ? seg("ponOut", [["rec","Recovery note"],["wp","Ward plan"],["all","Combined"]]) : ""}
+   ${id === "premed-plan-premed-note" ? `<div class="pnf"><span class="sub">Layout</span>${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}</div><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Empty headings stay in so you can finish on the hospital system. Nothing is saved.</p>` : ""}
    <textarea id="docsheet-text" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note" data-docedit="${id}">${esc(txt)}</textarea>
-   <p class="sub">No names, IC or MRN. A copied note is not an official signed anaesthesia record.</p>
+   <div class="warn">No names, IC or MRN in any box. A copied note is not an official signed anaesthesia record.</div>
    <div class="docbar2 dsbar"><button class="dbsec" data-docclose="1">Edit fields</button><button class="dbpri" data-doccopy="${id}">${S.docJustCopied === id ? "Copied ✓" : id === "premed-plan-post-op-note" ? ({rec: "Copy recovery note", wp: "Copy ward plan", all: "Copy combined"})[ponOut()] : "Copy note"}</button></div></div>`; }
 const docBar = (status, target, ok = true) => "" && `
   <div class="docbar"><span class="sub">${esc(status)}</span><button class="iconbtn" data-docgo="${target}"${ok ? "" : " disabled"}>Review &amp; copy ›</button></div>`;
@@ -4682,10 +4694,13 @@ const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-t
 const pnSmall = (k, l, ph) => `<label class="pned"><span>${l}</span><input class="search pnin" maxlength="24" autocomplete="off" inputmode="text" data-pnf="${k}" value="${esc((S.pnF||{})[k] || (k === "cr" && S.touched.crea ? String(S.crea) : ""))}" placeholder="${ph||""}"></label>`;
 /* v2.273 (Documentation 2.0 part 2, owner-approved mocks): the same fields grouped into sections A–G, one open at a time, each with a short summary.
    Output settings (template / MOH order) and the note itself moved into folds; nothing removed. Unanswered questions still print nothing (audited). */
-const pnSec = (k, title, sum, body) => `<details class="pnsec" name="pnsec" data-pnsec="${k}"${S.pnSec === k ? " open" : ""}><summary><span class="pss"><b>${title}</b> <small>${esc(sum) || "Not started"}</small></span></summary> <div class="psb"> ${body} </div></details>`;
+const pnFilled = sum => !!String(sum || "").trim() && !/^(No plan yet|None selected|None ticked|Optional)$/.test(sum);
+const pnSec = (k, title, sum, body) => { const m = title.match(/^([A-Z])\.\s+(.*)$/), f = pnFilled(sum), pk = "pnF_" + k, nw = f && S.pnWas && S.pnWas[pk] === false; S.pnWasNext = S.pnWasNext || {}; S.pnWasNext[pk] = f;
+  return `<details class="pnsec${f ? " pnfill" : ""}${nw ? " pnnew" : ""}" style="--i:${m ? m[1].charCodeAt(0) - 65 : 0}" name="pnsec" data-pnsec="${k}"${S.pnSec === k ? " open" : ""}><summary>${m ? `<span class="pnl">${f ? "✓" : m[1]}</span>` : ""}<span class="pss"><b>${m ? m[2] : title}</b> <small>${f ? esc(sum) : "—"}</small></span></summary> <div class="psb"> ${body} </div></details>`; };
+
 const pnJoin = a => a.filter(x => String(x || "").trim()).join(" · ");
 const pnHasA = v => v && !/^(No|Never|Not pregnant|Uneventful)/.test(v);
-gaCards.pnote = () => { const txt = premedText(), hist = pnHist().filter(x => x[1]);
+const pnSums = () => { const hist = pnHist().filter(x => x[1]);
   const sumA = pnJoin([pnVal("dx"), pnVal("op"), S.pnUrg ? (S.pnUrg === "em" ? "emergency" : "elective") : "", pnVal("allergy") ? "allergy: " + pnVal("allergy") : "", pnRaw("pain") ? "pain " + pnRaw("pain") + "/10" : ""]);
   const sumB = pnJoin([pnVal("under"), pnVal("curr"), pnVal("meds"), ...hist.map(([h, v]) => h === "Anticoagulants / antiplatelets" || h === "Implanted devices" ? v : pnHasA(v) ? h.toLowerCase() + ": " + v : ""), S.pnPonv === "Y" ? "PONV history" : ""]);
   const sumC = pnJoin([pnEd(PN_VITALS), pnVal("pe"), S.asa ? "ASA " + S.asa + " (from Assess)" : ""]);
@@ -4693,9 +4708,12 @@ gaCards.pnote = () => { const txt = premedText(), hist = pnHist().filter(x => x[
   const sumE = pnJoin([pnEd(PN_LABS), pnVal("blood"), pnVal("other")]);
   const sumF = pnJoin([...pnFast().map(([h, v]) => h.toLowerCase() + " " + v), pnBloodReq(), S.pnTxc ? "transfusion consent " + (S.pnTxc === "Y" ? "yes" : "no") : ""]);
   const sumG = planLine() || "No plan yet";
-  return `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
+  return [sumA, sumB, sumC, sumD, sumE, sumF, sumG]; };
+gaCards.pnote = () => { const [sumA, sumB, sumC, sumD, sumE, sumF, sumG] = pnSums();
+  S.pnWas = S.pnWasNext || S.pnWas; S.pnWasNext = {};
+  const out = `<div class="card"><h2>1. Pre-op note</h2>${pm2Draft()}${docBar("Fill below", "doc-pn")}
   <p class="sub">Name, IC and R/N copy out as blank labels — <b>never type them here</b>.</p>
-  <div class="pnsecs">
+  <div class="pnsecs dstep">
   ${pnSec("a", "A. Case details", sumA, `${pnField("dx")}${pnField("op")}
    <div class="pnf"><span class="sub">Emergency / Elective</span>${seg("pnUrg",[["el","Elective"],["em","Emergency"]])}</div>
    ${pnField("allergy")}
@@ -4728,13 +4746,9 @@ gaCards.pnote = () => { const txt = premedText(), hist = pnHist().filter(x => x[
     <div class="pnrow"><span class="pned"><span>Consent for transfusion</span>${seg("pnTxc",[["Y","Yes"],["N","No"]])}</span></div></div>`)}
   ${pnSec("g", "G. Plan &amp; consent", sumG, `<p class="sub">Anaesthetic plan and consent come from card 2 (Plan &amp; consent).</p><button class="linkish" data-open="2. Plan & consent" data-g="premed" data-tab="consent">Edit plan &amp; consent ›</button>`)}
   </div>
-  <div class="warn">No names, IC or MRN in any box.</div>
-  <details class="ndet"><summary>Output settings</summary> ${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])} <p class="sub"><b>What fills in by itself:</b> Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Nothing is saved.</p></details>
-  <details class="ndet"><summary>Note as it stands</summary><div class="cstext" id="doc-pn">${esc(txt).replace(/\n/g,"<br>")}</div>
-  <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy full note"}</button></div>
-  <p class="sub">Empty headings stay in so you can finish on the hospital system.</p></details>
   <div class="psbtns"><button class="iconbtn" data-pnclear="1">Clear</button></div>
-  ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`; };
+  ${src("Author's preoperative assessment template; Ministry of Health Malaysia Anaesthesia Record PRP-BOR-38/A (2024).")}</div>`;   // v2.332: the yellow identifier box, Output settings and "Note as it stands" moved into Review & copy
+  return out; };
 
 const IM_CHECKED = true, IMM_CHECKED = true;
 const IMMID = IMM_CHECKED ? "onset 10–15 min · uncooperative patient" : "DRAFT · onset 10–15 min · uncooperative patient";
@@ -8933,6 +8947,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.332","Pre-op note: sections now read as a path — letter badges joined by a line that fills blue as each section is done (a done section shows ✓ and what it holds; an empty one shows —). The line draws itself when you open the note, and a newly finished section pops in. The header shows progress (4 / 7). Preview, layout choice and copy now live only in Review & copy; the duplicate identifier box moved there too; Clear no longer hides under the bottom bar."],
   ["2.331","Opening and closing feel the same everywhere: cards and the folds inside them (More, How to…, All …) glide open and closed with their content fading, closing a little quicker than opening; section tabs inside long cards glide to the new height and fade in. Emergency cards stay instant; Reduce motion makes everything instant."],
   ["2.330","Airway assessment: the 3D head and the head drawing are removed (not realistic enough) — Examination is tick boxes again, with the Mallampati drawings, result tiles and measured mouth / TMD kept. The Block finder 3D model is back exactly as before. Frailty: the result box is smaller — moving figure, \"CFS n · name\" and the bar on top; the advice now sits under the list."],
   ["2.329","Frailty (CFS): the figure now sits in the result box beside \"CFS n · name\", with the bar and advice below — one box instead of two. CFS 9 reads \"Terminally ill (life expectancy < 6 months)\" instead of \"living with frailty\"; advice unchanged (checked)"],
@@ -10606,7 +10621,7 @@ document.addEventListener("toggle", e => {
   const d = e.target; if (!d.matches || !d.matches("details.acc")) return;
   S.openSet = S.openSet || new Set();
   if (d.open){ const user = d._userOpen || performance.now() - restoredAt > 80; d._userOpen = false;
-    if (user && !reduceMotion()){ d.classList.add("anim"); setTimeout(()=>d.classList.remove("anim"), 260); }
+    if (user && !reduceMotion()){ d.classList.add("anim"); setTimeout(()=>d.classList.remove("anim"), 260); const st = d.querySelector(".dstep"); if (st){ st.classList.add("pndraw"); setTimeout(() => st.classList.remove("pndraw"), 1100); } }
     S.open = d.dataset.t; S.openSet.add(d.dataset.t); remember(d.dataset.g, d.dataset.tab, d.dataset.id); if (d.querySelector("#bfstage")) BF.mount();
     if (!isWide()) document.querySelectorAll("details.acc[open]").forEach(o => { if (o!==d){ if (user && !reduceMotion() && o.dataset.g !== "emerg") collapseAcc(o); else o.open = false; } }); }
   else { S.openSet.delete(d.dataset.t); if (S.open === d.dataset.t) S.open = null; if (d.dataset.id === "regional-finder-block-finder") S.autoShut = true; }
