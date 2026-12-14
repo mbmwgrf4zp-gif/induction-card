@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.343.0";
+const APP_VERSION = "2.343.1";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4720,7 +4720,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
   if (d.k === "an"){ const s = anState(), ok = s.tech.length && anText().trim() && s.review && !anIssues().length;   // v2.333: the intra-op note's own review (tick, issues, edits) now lives here too
     return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="Intra-op note preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button></div>
      <h2 class="dstitle">Intra-op note</h2><p class="sub">${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
-     ${anWarns().length ? `<div class="warn"><b>Not recorded:</b> ${anWarns().map(esc).join(" · ")}. You can still copy.</div>` : ""}
+     ${anWarns().length ? `<div class="warn"><b>Check:</b> ${anWarns().map(esc).join(" · ")}. You can still copy.</div>` : ""}
      <textarea id="an-preview" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note">${esc(anText())}</textarea>
      <button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"${s.editStale ? "" : " hidden"}>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p>
      <p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>
@@ -9265,6 +9265,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.343.1","Intra-op Review & copy: the reminder box reads \"Check:\" instead of repeating \"not recorded\"."],
   ["2.343","Clinical documentation engine 4.0 (owner-approved writing audit). Intra-op note written in the order things happened (monitoring, techniques as performed, timed events, drugs and fluids, reversal, transfer) in clipped clinical sentences; one note instead of the Lines / Paragraphs switch. Never written unless entered: intubated / inserted (needs Placed), questions answered and understanding confirmed (now their own ticks), the labour-epidural CS / backache paragraph (own tick), fitness for discharge (scores print as scores), legs still blocked. Missing values now warn but no longer block Copy. One record per nerve block (+ Add block). TOF measured as ratio, % or count. One drug list. Converted techniques carry their outcome to the post-op note and ward plan. Ward plan is instructions only. Pre-op My template uses Underlying / Currently / O/E / Airway / Ix / Assessment / Plan. Risk lists, frequencies and every monitoring instruction unchanged."],
   ["2.342","Pre-op note: scroll wheels for vital signs (T, BP, HR, SpO₂) and bloods (FBC & RBS; renal profile) — one sheet per group. A wheel starts at a usual value (SpO₂ 100%, BP 120/80, HR 80) but stays grey and records nothing until you touch it. Typing in the boxes still works. Fasting has an NBM instruction line, pre-filled \"6 h solids, 2 h clear fluids before induction\" (edit or delete); last solids / clear fluid times stay empty until entered."],
   ["2.341","Pre-op previous anaesthesia: the + Pick sheet records when (year, years ago, childhood), type (GA, spinal, epidural, CSE, nerve block, sedation, LA), the operation and the outcome (uneventful or the complication: PONV, difficult mask / intubation, failed spinal, high block, PDPH, awareness, delayed emergence, sux apnoea, anaphylaxis, MH, dental damage, unplanned ICU). One line per anaesthetic. The box now also shows when you answer Uneventful."],
