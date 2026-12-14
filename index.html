@@ -1121,7 +1121,7 @@ details.faqg>summary{cursor:pointer;font-weight:700;color:var(--accent);min-heig
 .bfkid{font-weight:400;font-size:0.875rem;color:var(--muted);min-height:40px}
 .bfchips button{flex:1 1 0;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 0.875rem var(--font-sans);cursor:pointer;padding:0 6px}
 .bfchips button{flex:1 1 40%}.bfchips button[aria-pressed="true"]{background:var(--gc);border-color:var(--gc);color:var(--on)}
-.bfdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;flex:0 0 auto}.jn{white-space:nowrap}.ndet{margin:var(--s2) 0}.ndet summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--gc);list-style:none}.ndet summary::-webkit-details-marker{display:none}.ndet summary::after{content:"Show ▾";margin-left:auto;font-size:0.8125rem;font-weight:600;color:var(--muted);white-space:nowrap}.ndet[open] summary::after{content:"Hide ▴"}.ndet[open] summary{margin-bottom:var(--s2)}.bfdot.jnone{box-shadow:inset 0 0 0 1.5px var(--muted)}
+.bfdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;flex:0 0 auto}.jn{white-space:nowrap}.ndet{margin:var(--s2) 0}.ndet summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--gc);list-style:none}.ndet summary::-webkit-details-marker{display:none}.ndet summary::after{content:"Show ▾";margin-left:auto;font-size:0.8125rem;font-weight:600;color:var(--muted);white-space:nowrap}.ndet[open] summary::after{content:"Hide ▴"}.ndet[open] summary{margin-bottom:var(--s2)}.foldghost{pointer-events:none}.bfdot.jnone{box-shadow:inset 0 0 0 1.5px var(--muted)}
 .bfmore summary{cursor:pointer;font-weight:600;color:var(--gc);min-height:44px;display:flex;align-items:center}.bfmore[open]{display:grid;gap:8px}
 .nhd{margin:var(--s2) 0 0;font-size:0.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .nlv{display:inline-block;background:var(--gc-soft);color:var(--gc);border-radius:6px;padding:0 6px;font-size:.9em}.ncov{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 4px}.ncov .rellink{margin:0}
@@ -1447,7 +1447,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.330.0";
+const APP_VERSION = "2.331.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8933,6 +8933,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.331","Opening and closing feel the same everywhere: cards and the folds inside them (More, How to…, All …) glide open and closed with their content fading, closing a little quicker than opening; section tabs inside long cards glide to the new height and fade in. Emergency cards stay instant; Reduce motion makes everything instant."],
   ["2.330","Airway assessment: the 3D head and the head drawing are removed (not realistic enough) — Examination is tick boxes again, with the Mallampati drawings, result tiles and measured mouth / TMD kept. The Block finder 3D model is back exactly as before. Frailty: the result box is smaller — moving figure, \"CFS n · name\" and the bar on top; the advice now sits under the list."],
   ["2.329","Frailty (CFS): the figure now sits in the result box beside \"CFS n · name\", with the bar and advice below — one box instead of two. CFS 9 reads \"Terminally ill (life expectancy < 6 months)\" instead of \"living with frailty\"; advice unchanged (checked)"],
   ["2.328","Frailty (CFS): the chosen level now shows a large moving figure with its name — running, walking, stooped, stick, walking frame, wheelchair, bed, heart (our own drawings). Reduce motion keeps it still."],
@@ -10559,15 +10560,31 @@ function animH(d, from, to, dur, done){
 function expandAcc(d){
   const start = d.offsetHeight; d._userOpen = true; d.open = true;
   const end = d.scrollHeight;
-  animH(d, start, end, 230, () => {
+  animH(d, start, end, 280, () => {
     const r = d.getBoundingClientRect(), slim = document.querySelector(".gside.slim"), off = (slim && !isWide() ? slim.offsetHeight : 0) + 8;
     if (r.top < off || r.top > window.innerHeight * 0.62) window.scrollTo({top: window.scrollY + r.top - off, behavior: "smooth"});
   });
 }
 function collapseAcc(d){
   if (d._anim) d._anim.cancel();
-  animH(d, d.offsetHeight, summaryH(d), 200, () => { d.open = false; });
+  animH(d, d.offsetHeight, summaryH(d), 220, () => { d.open = false; });
+  const body = [...d.children].filter(x => x.tagName !== "SUMMARY"); body.forEach(x => x.animate([{opacity: 1}, {opacity: 0}], {duration: 180, easing: "ease-in", fill: "forwards"}));   // v2.331: content fades as it closes
+  setTimeout(() => body.forEach(x => x.getAnimations().forEach(a => a.cancel())), 240);
 }
+/* v2.331 (owner, 14 Dec 2026): folds inside cards (More, How to…, All N…) open and close the same way as cards — height glides, content fades; quicker (220 / 180 ms). Reduce motion: instant. */
+function foldOpen(d){ const start = d.offsetHeight; d.open = true; const end = d.scrollHeight; animH(d, start, end, 220);
+  [...d.children].filter(x => x.tagName !== "SUMMARY").forEach(x => x.animate([{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}], {duration: 200, delay: 30, easing: EASE, fill: "backwards"})); }
+function foldClose(d){   // closes at once (so the saved state is right even if the screen redraws), then a snapshot of the contents shrinks away below the summary
+  const h = d.offsetHeight - summaryH(d), g = document.createElement("div"); g.className = "foldghost"; g.setAttribute("aria-hidden", "true");
+  [...d.children].filter(x => x.tagName !== "SUMMARY").forEach(x => { const c = x.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(y => y.removeAttribute("id")); g.appendChild(c); });
+  d.open = false; d.after(g); g.style.overflow = "hidden";
+  const a = g.animate([{height: h + "px", opacity: 1}, {height: "0px", opacity: 0}], {duration: 180, easing: EASE, fill: "forwards"}); a.onfinish = a.oncancel = () => g.remove(); }
+document.addEventListener("click", e => {
+  const sm = e.target.closest && e.target.closest("details:not(.acc) > summary"); if (!sm || reduceMotion()) return;
+  if (e.target !== sm && e.target.closest("button, a, input, select, label", sm) && sm.contains(e.target.closest("button, a, input, select, label"))) return;   // a control inside the summary keeps its own job
+  const d = sm.parentElement; if (d.closest('details.acc[data-g="emerg"]')) return;   // emergencies: instant
+  e.preventDefault(); if (d._anim) return; if (d.open) foldClose(d); else { const gh = d.nextElementSibling; if (gh && gh.classList.contains("foldghost")) gh.remove(); foldOpen(d); }
+}, true);
 document.addEventListener("click", e => {
   const sm = e.target.closest && e.target.closest("details.acc > summary"); if (!sm) return;
   if (e.target.closest(".favbtn")){ e.preventDefault(); return; }   // the star in the header must not open or close the card
@@ -10842,6 +10859,8 @@ document.addEventListener("click", e => {
   if (d.seg === "sedWt") S.sedWtOpen = "";   // v2.211: picking a dose weight closes the weight pills
   if (d.seg==="cKind"){ S.cKind = d.val; const D = CASE_KIND[d.val]; Object.keys(D).forEach(k => { const r = (CASE_RANGE[d.val] || {})[k]; if (!S.touched[k] || (r && (+S[k] < r[0] || +S[k] > r[1]))) S[k] = D[k]; }); render(); return; }   // v2.244: untouched numbers, or ones outside the new range, reset
   if (d.seg === "bmL" || d.seg === "bmR") S.bmT = bromNow();   // v2.301: time shown on the Bromage tile
+  if (d.seg && d.seg.startsWith("sec_")){ const c0 = b.closest("details.acc"), id = c0 && c0.dataset.id, h0 = c0 ? c0.offsetHeight : 0; S[d.seg] = d.val; render();   // v2.331 (owner, 14 Dec 2026): section tabs glide to the new height and fade in
+    const c1 = id && document.querySelector(`details.acc[data-id="${id}"]`); if (c1 && !reduceMotion()){ const h1 = c1.offsetHeight; if (Math.abs(h1 - h0) > 2) animH(c1, h0, h1, 220); const pn = c1.querySelector(".secpane:not([hidden])"); if (pn) pn.animate([{opacity: 0}, {opacity: 1}], {duration: 150, easing: "ease-out"}); } return; }
   if (d.seg){ if (GROUPS.some(x=>x.tabKey===d.seg)) S.ptEditing = false; else if (d.seg==='sex') S.ptEditing = true; S.touched[d.seg]=true; S[d.seg] = d.val; render(); return; }
   if (d.step){ S.ptEditing = true; S.touched[d.step]=true; if (d.step==="pw") S.pwEst = false; const k=d.step, st=parseFloat(d.d); let v=parseFloat(S[k])||0; v=clamp(Math.round((v+st)*10)/10, +d.min, +d.max); if (v !== S[k]) HAPTIC(); S[k]=v; render(); return; }
   if (d.tick!==undefined){ const t=vTicks(); t[d.tick]=b.checked; store.set("ticks",t); render(); return; }
