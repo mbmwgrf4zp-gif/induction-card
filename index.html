@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.333.0";
+const APP_VERSION = "2.334.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4682,6 +4682,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
   if (d.k === "an"){ const s = anState(), ok = s.tech.length && anText().trim() && s.review && !anIssues().length;   // v2.333: the intra-op note's own review (tick, issues, edits) now lives here too
     return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="Intra-op note preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button></div>
      <h2 class="dstitle">Intra-op note</h2><p class="sub">${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
+     ${anVal("GA","packIn") && !anVal("GA","packOut") && s.tech.includes("GA") ? `<div class="warn"><b>Throat pack in at ${esc(anVal("GA","packIn"))}</b> — no removal time entered.</div>` : ""}
      <textarea id="an-preview" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note">${esc(anText())}</textarea>
      <button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"${s.editStale ? "" : " hidden"}>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p>
      <p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>
@@ -8699,7 +8700,7 @@ function clinSnap(){ const o = {__t:{}}; CLIN.forEach(k => o[k] = clone(S[k])); 
 function clinLoad(o){ CLIN.forEach(k => { let v = (k in o) ? clone(o[k]) : clone(CLIN0[k]); if (v === undefined || v === null) v = k in CLIN_OBJ ? clone(CLIN_OBJ[k]) : v; S[k] = v; });
   CLIN_T.forEach(k => { if (o.__t && o.__t[k]) S.touched[k] = true; else delete S.touched[k]; }); }
 const CASE_CLIN = {};
-function switchClin(fromId, toId){ if (!CLIN0) return; if ((fromId||"none") === (toId||"none")) return; CASE_CLIN[fromId||"none"] = clinSnap(); clinLoad(CASE_CLIN[toId||"none"] || CLIN0); S.an=null; if(CASE_CLIN[fromId||"none"]) delete CASE_CLIN[fromId||"none"].an; }
+function switchClin(fromId, toId){ if (!CLIN0) return; if ((fromId||"none") === (toId||"none")) return; CASE_CLIN[fromId||"none"] = clinSnap(); clinLoad(CASE_CLIN[toId||"none"] || CLIN0); }   // v2.334: intra-op entries stay with their case in memory (never saved to the phone)
 function caseAgeTxt(c){ if (!c) return ""; if (c.y < 1 && c.m === 0 && Number.isFinite(c.d)) return `day ${c.d} of life${c.ga < 37 ? `, born at ${c.ga} weeks` : ""}`; if (c.y < 1) return `${c.m} month${c.m===1?"":"s"}`; if (c.y < 2 && c.m) return `1 year ${c.m} month${c.m===1?"":"s"}`; return `${c.y} years`; }
 function activeBar(){ const c = activeCase(); return c ? `<button class="activebar" data-go="cases"><span>Active: <b>${caseName(c)}</b> · ${caseLine(c)}</span><span class="sub">change ›</span></button>` : ""; }
 ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>';
@@ -8755,9 +8756,9 @@ const AN_EPI=[anF("tuohy","Epidural needle / catheter type and gauge"),anF("lor"
 const AN_BLOCK=[anF("sensoryLeft","Measured sensory level, left"),anF("sensoryRight","Measured sensory level, right"),anF("modality","Sensory assessment method",["Cold","Pinprick","Light touch","Other"],"multi"),anF("motor","Motor findings / score"),anF("assessmentTime","Assessment time"),anF("adequacy","Block adequacy before incision",["Adequate","Inadequate","Not assessed"]),anF("blockEvents","Block difficulties / complications",["None observed","Present","Not assessed"]),anF("blockDetails","Block findings, difficulties or interventions",null,"area")];
 const AN_SPEC={
  GA:[anF("induction","Induction",["IV","Inhalational","RSI","Awake airway","Other"]),anF("preox","Preoxygenation (actual)"),anF("airway","Airway device",["ETT","SGA","Face mask","Tracheostomy","Other"]),
- anF("route","Airway route",["Oral","Nasal","Other"]),anF("tubeType","Tube type",["Standard","RAE","Armoured","Other"]),anF("cuff","Cuff type",["Cuffed","Uncuffed"]),anF("tubeSize","Tube ID (mm)",null,"positive"),anF("tubeDepth","Tube marking at reference point (cm)",null,"positive"),anF("cuffPressure","Measured initial cuff pressure (cmH₂O)",null,"nonnegative"),anF("sgatype","LMA / SGA type and size"),
- anF("laryngoscopy","Airway technique",["Direct laryngoscopy","Video laryngoscopy","Flexible scope awake","Flexible scope asleep","Other"]),anF("lscope","Laryngoscope / blade (e.g. C-MAC, McGrath, Mac 3)"),anF("cl","Observed CL grade",["1","2A","2B","3A","3B","4","Not assessed"]),anF("pogo","POGO (%)",null,"percent"),anF("attempts","Airway attempts",null,"integer"),anF("difficult","Intubation",["Easy","Difficult","Not assessed"]),anF("airwayComments","Airway findings / interventions",null,"area"),anF("capno","Waveform capnography",["Confirmed","Not confirmed","Not assessed"]),
- anF("packIn","Throat pack in (time)"),anF("packOut","Throat pack out (time)"),anF("vent","Ventilation",["Spontaneous","Controlled","Assisted","Manual"]),anF("ventSettings","Ventilator mode, VT / IP / PS, RR, PEEP, I:E / Ti",null,"area"),anF("circuit","Breathing system",["Circle","Ayre T-piece / Jackson Rees","Co-axial / Bain","Other"]),anF("maintenance","Maintenance",["Volatile","TIVA","Combined","Other"]),anF("maintDetails","Agent and actual maintenance details",null,"area"),anF("drugs","Actual GA agents, doses, routes and times",null,"area"),anF("reversal","Reversal / TOF and response",null,"area"),anF("emergence","Airway outcome",["Extubated","Remained intubated","SGA removed","Other"])],
+ anF("route","Airway route",["Oral","Nasal","Other"]),anF("tubeType","Tube type",["Standard","RAE","Armoured","Other"]),anF("cuff","Cuff type",["Cuffed","Uncuffed"]),anF("tubeSize","Tube ID (mm)",null,"positive"),anF("tubeDepth","Tube marking at reference point (cm)",null,"positive"),anF("tubeRef","Reference point",["Teeth","Lips","Gums","Nostril"]),anF("cuffPressure","Measured initial cuff pressure (cmH₂O)",null,"nonnegative"),anF("sgatype","LMA / SGA type and size"),
+ anF("laryngoscopy","Airway technique",["Direct laryngoscopy","Video laryngoscopy","Flexible scope awake","Flexible scope asleep","Other"]),anF("lscope","Laryngoscope / blade (e.g. C-MAC, McGrath, Mac 3)"),anF("cl","Observed CL grade",["1","2A","2B","3A","3B","4","Not assessed"]),anF("pogo","POGO (%)",null,"percent"),anF("attempts","Airway attempts",null,"integer"),anF("placed","Airway placement",["Placed","Failed","Abandoned"]),anF("difficult","Intubation",["Easy","Difficult","Not assessed"]),anF("airwayComments","Airway findings / interventions",null,"area"),anF("capno","Waveform capnography",["Confirmed","Not confirmed","Not assessed"]),
+ anF("packIn","Throat pack in (time)"),anF("packOut","Throat pack out (time)"),anF("vent","Ventilation",["Spontaneous","Controlled","Assisted","Manual"]),anF("ventSettings","Ventilator mode, VT / IP / PS, RR, PEEP, I:E / Ti",null,"area"),anF("circuit","Breathing system",["Circle","Ayre T-piece / Jackson Rees","Co-axial / Bain","Other"]),anF("maintenance","Maintenance",["Volatile","TIVA","Combined","Other"]),anF("maintDetails","Agent and actual maintenance details",null,"area"),anF("drugs","Actual GA agents, doses, routes and times",null,"area"),anF("revAgent","Reversal",["Neostigmine + glycopyrrolate","Neostigmine + atropine","Sugammadex","Not given","Other"]),anF("revDose","Reversal dose as given (e.g. 2.5 mg + 0.4 mg)"),anF("revTime","Reversal time",null,"time"),anF("tofr","Measured TOF ratio (%)",null,"nonnegative"),anF("reversal","Response / other reversal notes",null,"area"),anF("emergence","Airway outcome",["Extubated","Remained intubated","SGA removed","Other"])],
  MAC:[anF("oxygen","Oxygen delivery",["Room air","Nasal cannula","Face mask","HFNO","Other"]),anF("oxygenFlow","Oxygen flow (L/min)",null,"nonnegative"),anF("sedation","Observed sedation depth",["Minimal","Moderate","Deep","No sedation","Not assessed"]),anF("ventilation","Ventilation",["Spontaneous","Assisted","Other"]),anF("airwayIntervention","Airway interventions",null,"area"),anF("drugs","Actual sedatives / analgesics, doses, rates, routes and times",null,"area"),anF("tolerance","Tolerance / conversion details",null,"area")],
  SAB:[...AN_NEUR,...AN_SP,...AN_BLOCK],
  CSE:[...AN_NEUR,anF("method","CSE technique",["Needle-through-needle","Separate spaces","Other"]),anF("spLevel","Spinal level (if separate)"),anF("epiLevel","Epidural level (if separate)"),...AN_SP,...AN_EPI,...AN_BLOCK],
@@ -8790,6 +8791,9 @@ function anVisible(scope,f){
   if(f.key==="cuffPressure")return (a==="ETT"||a==="Tracheostomy")&&anVal(scope,"cuff")==="Cuffed";
   if(f.key==="sgatype")return a==="SGA";
   if(f.key==="lscope")return a==="ETT";
+  if(f.key==="tubeRef")return a==="ETT";   // v2.334: say where the tube marking was read
+  if(f.key==="placed")return !!a;
+  if(["revDose","revTime"].includes(f.key))return !!anVal(scope,"revAgent")&&anVal(scope,"revAgent")!=="Not given";
   if(["cl","pogo"].includes(f.key))return a==="ETT"&&["Direct laryngoscopy","Video laryngoscopy"].includes(l);
   if(f.key==="ventSettings")return ["Controlled","Assisted","Manual"].includes(anVal(scope,"vent"));
  }
@@ -8831,21 +8835,21 @@ const AN_SHORT={monitor:"Monitoring",ecg:"ECG",access:"Access",position:"Positio
 function anAlign(rows){rows=rows.filter(r=>r&&r[1]!==""&&r[1]!=null);if(!rows.length)return "";const w=Math.max(...rows.map(r=>r[0].length));
  return rows.map(([l,v])=>l.padEnd(w)+" : "+String(v).trim().split(/\s*;\s*|\n/).filter(Boolean).join("\n"+" ".repeat(w+3))).join("\n");}   // "a; b" typed in a box → one per line
 function anRows(scope,skip=[]){return anFields(scope).filter(f=>!skip.includes(f.key)&&anVisible(scope,f)).map(f=>{const v=anVal(scope,f.key);if(!v||Array.isArray(v)&&!v.length||!anValid(f,v))return null;return [AN_SHORT[f.key]||f.label,Array.isArray(v)?v.join(", "):String(v)];});}
-function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===k);const x=anVal(scope,k);return f&&anVisible(scope,f)&&x!==""&&anValid(f,x)?(Array.isArray(x)?x:String(x).trim()):"";},L=[],low=x=>String(x).toLowerCase(),att=n=>n?(Number(n)===1?"Successful on first attempt.":"Successful after "+n+" attempts."):"";
+function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===k);const x=anVal(scope,k);return f&&anVisible(scope,f)&&x!==""&&anValid(f,x)?(Array.isArray(x)?x:String(x).trim()):"";},L=[],low=x=>String(x).toLowerCase(),att=(n,o)=>{const k=n?(Number(n)===1?"first attempt":n+" attempts"):"";return o==="Placed"?(k?"Placed "+(Number(n)===1?"on ":"after ")+k+".":"Placed."):o==="Failed"?"Airway placement FAILED"+(k?" after "+(Number(n)===1?"1 attempt":k):"")+".":o==="Abandoned"?"Airway placement abandoned"+(k?" after "+(Number(n)===1?"1 attempt":k):"")+".":n?"Airway attempts: "+n+".":"";};   // v2.334: success only when "Placed" is chosen
  if(scope==="GA"){
   if(v("induction"))L.push(v("induction")==="Awake airway"?"Awake airway technique.":v("induction")==="Other"?"Induction: other.":v("induction")+" induction.");
   if(v("preox"))L.push("Preoxygenation: "+v("preox")+".");
   const a=v("airway");
   if(a==="ETT"){const lar={"Direct laryngoscopy":"direct laryngoscopy","Video laryngoscopy":"video laryngoscopy","Flexible scope awake":"an awake flexible scope","Flexible scope asleep":"a flexible scope (asleep)"}[v("laryngoscopy")]||"",use=v("lscope")||lar;
    const tube=[v("tubeSize")?"a size "+v("tubeSize"):"",v("cuff")?low(v("cuff")):"",["RAE","Armoured"].includes(v("tubeType"))?v("tubeType"):""].filter(Boolean).join(" ");
-   L.push((v("route")==="Nasal"?"Nasally intubated":"Intubated")+(use?" using "+use:"")+(tube?" with "+(tube.startsWith("a ")?tube:"a "+tube)+" ETT":"")+(v("tubeDepth")?", secured at "+v("tubeDepth")+" cm":"")+".");
+   const miss=["Failed","Abandoned"].includes(v("placed"));L.push((miss?(v("route")==="Nasal"?"Nasal intubation attempted":"Intubation attempted"):v("route")==="Nasal"?"Nasally intubated":"Intubated")+(use?" using "+use:"")+(tube?" with "+(tube.startsWith("a ")?tube:"a "+tube)+" ETT":"")+(v("tubeDepth")&&!miss?", secured at "+v("tubeDepth")+" cm"+(v("tubeRef")?" at the "+low(v("tubeRef")):""):"")+".");
    const g=[v("cl")&&v("cl")!=="Not assessed"?"CL grade "+v("cl")+".":"",v("pogo")?"POGO "+v("pogo")+"%.":""].filter(Boolean).join(" ");if(g)L.push(g);
    if(v("cuffPressure"))L.push("Cuff pressure "+v("cuffPressure")+" cmH₂O.");}
-  else if(a==="SGA"){const t=v("sgatype");L.push(!t?"LMA inserted.":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(t)?t+" inserted.":"LMA "+(/^\s*(size|no\.?|#)/i.test(t)?t:"size "+t)+" inserted.");}
+  else if(a==="SGA"){const t=v("sgatype");const sm=["Failed","Abandoned"].includes(v("placed"));if(sm)L.push((t||"LMA")+" insertion attempted.");else L.push(!t?"LMA inserted.":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(t)?t+" inserted.":"LMA "+(/^\s*(size|no\.?|#)/i.test(t)?t:"size "+t)+" inserted.");}
   else if(a==="Face mask")L.push("Airway: face mask.");
   else if(a==="Tracheostomy")L.push("Via tracheostomy"+(v("tubeSize")?", size "+v("tubeSize"):"")+(v("cuff")?", "+low(v("cuff")):"")+".");
   else if(a)L.push("Airway: other.");
-  if(a)L.push(att(v("attempts")));
+  if(a)L.push(att(v("attempts"),v("placed")));
   if(v("difficult")==="Difficult")L.push("DIFFICULT INTUBATION.");
   if(v("airwayComments"))L.push(v("airwayComments"));
   if(v("capno"))L.push(v("capno")==="Confirmed"?"ETCO₂ waveform confirmed.":"Capnography "+low(v("capno"))+".");
@@ -8855,7 +8859,9 @@ function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===
   if(v("maintenance"))L.push("Maintenance: "+(v("maintenance")==="Other"?"other":v("maintenance"))+".");
   if(v("maintDetails"))L.push(v("maintDetails"));
   if(v("drugs"))L.push("GA drugs: "+v("drugs"));
-  if(v("reversal"))L.push("Reversal: "+v("reversal"));
+  const ra=v("revAgent");if(ra)L.push(ra==="Not given"?"No reversal given.":"Reversal: "+(ra==="Other"?"other":ra)+(v("revDose")?" "+v("revDose"):"")+(v("revTime")?" at "+v("revTime"):"")+".");
+  if(v("tofr"))L.push("TOF ratio "+v("tofr")+"%.");
+  if(v("reversal"))L.push((ra?"":"Reversal: ")+v("reversal"));
   if(v("emergence"))L.push(v("emergence")==="Other"?"Airway outcome: other.":v("emergence")+".");}
  else if(scope==="MAC"){
   if(v("oxygen"))L.push(v("oxygen")==="Room air"?"Room air.":"Oxygen via "+low(v("oxygen"))+(v("oxygenFlow")?" at "+v("oxygenFlow")+" L/min":"")+".");
@@ -8926,7 +8932,6 @@ function anPreviewUpdate(){
  const dep=document.querySelector(".an-depth b");if(dep&&["EA","CSE"].includes(s.tab)){const d=anDepth(s.tab);dep.textContent=d===null?"Enter valid depths":d+" cm";}
 }
 gaCards.anotes=()=>{
- { const s0=anState(),a0=activeCase(); if(a0&&a0.label&&!s0.opPre){s0.opPre=1;const o=s0.fields.case||(s0.fields.case={});if(!o.op)o.op=a0.label;} }   // operation starts as the case name
  const s=anState(),ac=activeCase(),tab=s.tech.includes(s.tab)?s.tab:s.tech[0],f=tab?AN_SPEC[tab]:[];
  const technique=s.tech.length?(s.tech.length>1?'<div class="an-chips">'+s.tech.map(t=>anButton(t,'data-antab="'+t+'"',tab===t)).join("")+'</div>':'')+f.map(x=>anInput(tab,x)).join("")+(["EA","CSE"].includes(tab)?anDepthUI(tab):""):'<p class="sub">Select actual technique(s) above.</p>';
  return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note">'+   // v2.272: Review & copy moved to the bottom bar
@@ -8970,6 +8975,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.334","Intra-op note fixes: an airway attempt count no longer writes \"Successful\" — choose Placed / Failed / Abandoned (a failed or abandoned airway reads \"attempted\", with no tube depth). Operation is no longer filled from the case name. Each case keeps its intra-op entries while the app is open when you switch cases (still never saved). Tube depth has a reference point (teeth, lips, gums, nostril). Reversal is split into agent, dose, time and measured TOF ratio. Review & copy warns when a throat pack is in with no removal time."],
   ["2.333","Plan & consent, Intra-op note and Post-op note now match the Pre-op note: stepper rows (✓ when done, — when empty) joined by a line in the note's colour — blue for Plan & consent, amber for Intra-op, green for Post-op — with the same open / new-section animation and a progress count in the header. Each note is previewed, edited and copied only in Review & copy; Plan & consent's output choices and the intra-op review tick moved there too."],
   ["2.332","Pre-op note: sections now read as a path — letter badges joined by a line that fills blue as each section is done (a done section shows ✓ and what it holds; an empty one shows —). The line draws itself when you open the note, and a newly finished section pops in. The header shows progress (4 / 7). Preview, layout choice and copy now live only in Review & copy; the duplicate identifier box moved there too; Clear no longer hides under the bottom bar."],
   ["2.331","Opening and closing feel the same everywhere: cards and the folds inside them (More, How to…, All …) glide open and closed with their content fading, closing a little quicker than opening; section tabs inside long cards glide to the new height and fade in. Emergency cards stay instant; Reduce motion makes everything instant."],
