@@ -49,7 +49,6 @@
   --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e3f3f1; --on:#ffffff;
   --warn-bg:#fff6dc; --warn-ink:#7a4b00; --warn-line:#efc35a; --rt-bg:#eef2f4; --rt-ink:#334155; --rt-line:#cbd5e1;
   --danger-bg:#fde9e9; --danger-ink:#9b1c1c; --danger-line:#f0a3a3;
-  --aw-skin:#f2c9a8; --aw-skin2:#d99d7a; --aw-hair:#3a2a22; --aw-lip:#c4646a;   /* v2.323 airway drawing */
   --unv-bg:#edf0f2; --unv-ink:#4b5563;
   --emerg-solid:#b42318;
   /* section hues */
@@ -413,8 +412,6 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .cfon .cfbl{animation:cfbreath 3.5s ease-in-out infinite}@keyframes cfbreath{50%{transform:scaleY(1.25)}}.cfh.cfon{animation:cfpulse 2.4s ease-in-out infinite}@keyframes cfpulse{50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){.cfon *,.cfon{animation:none!important}}
 .awmps .seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px}.awmp{width:48px;height:44px}
-.awstage{aspect-ratio:auto!important;height:320px;max-height:none}.awdemo{position:absolute;left:8px;top:8px;display:flex;gap:6px;z-index:2}.awdemo .bfov{min-height:36px;padding:0 10px;font-size:13px}.awov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.awol{font:500 12px "IBM Plex Sans",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}.awol.on{font-weight:700}
-.awfig{color:var(--muted);margin:var(--s2) 0}.awfig svg{width:100%;height:auto;max-width:360px;display:block}.awlab{font:500 10px "IBM Plex Sans",sans-serif}
 .awzs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.awz{border-radius:8px;padding:6px 8px;font-size:13px;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card)}
 .awzn{font-size:16px;font-weight:700}.awz1{border-color:var(--warn-line,#d97706);background:var(--warn-bg)}.awz2{border-color:var(--danger-line,#dc2626);background:var(--danger-bg);color:var(--danger-ink)}
 
@@ -1450,7 +1447,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.329.1";
+const APP_VERSION = "2.330.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4833,7 +4830,6 @@ function awSummary(){ const e = awEval(), p = [];
   if (e.asp.length) p.push("aspiration risk (" + e.asp.map(([, l]) => l.replace(/&gt;/g,">").replace(/ \(.*\)$/,"").replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join(", ") + "): RSI suggested");
   return p; }
 /* v2.323 airway visuals (owner, 13 Dec 2026 — "Yes to all"): line drawings only; numbers and cut-offs stay as text (3 cm, 6 cm from the card). */
-const awHi = on => on ? "var(--danger-ink,#b91c1c)" : "currentColor";
 function awMP(n){ const ty = [0, 35, 28, 20, 12][n];
   return `<svg class="awmp" viewBox="0 0 44 40" aria-hidden="true"><defs><clipPath id="awmc${n}"><ellipse cx="22" cy="21" rx="19" ry="17"/></clipPath></defs>
   <ellipse cx="22" cy="21" rx="19" ry="17" fill="currentColor" fill-opacity=".1"/>
@@ -4842,32 +4838,6 @@ function awMP(n){ const ty = [0, 35, 28, 20, 12][n];
   <path d="M20 12.5 Q19 20 22 24 Q25 20 24 12.5" fill="currentColor" fill-opacity=".45" stroke="currentColor" stroke-width=".9"/>
   <path d="M0 ${ty + 9} Q22 ${ty - 5} 44 ${ty + 9} L44 44 L0 44 Z" fill="var(--card,#fff)"/><path d="M0 ${ty + 9} Q22 ${ty - 5} 44 ${ty + 9} L44 44 L0 44 Z" fill="var(--sy-bupi,#db2777)" fill-opacity=".55" stroke="var(--sy-bupi,#db2777)" stroke-width="1"/></g>
   <ellipse cx="22" cy="21" rx="19" ry="17" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`; }
-function awProfile(o){ const {mo, tmd, jaw, neck, ctm} = o, L = (on, x, y, t) => `<text x="${x}" y="${y}" class="awlab" fill="${on ? "var(--danger-ink,#b91c1c)" : "currentColor"}"${on ? ' font-weight="700"' : ""}>${t}</text>`;
-  const C = on => on ? "var(--danger-ink,#b91c1c)" : "currentColor";
-  return `<svg class="awprof" viewBox="0 0 250 162" role="img" aria-label="Head and neck: mouth opening, jaw protrusion, thyromental distance, neck extension, cricothyroid membrane">
-  <defs><linearGradient id="awsk" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--aw-skin2)"/><stop offset=".55" stop-color="var(--aw-skin)"/><stop offset="1" stop-color="var(--aw-skin)"/></linearGradient>
-  <radialGradient id="awch" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--aw-lip)" stop-opacity=".35"/><stop offset="1" stop-color="var(--aw-lip)" stop-opacity="0"/></radialGradient>
-  </defs>
-  <path d="M72 9 C98 9 110 22 112 38 L111 43 C109 45 109 47 111 50 L123 63 C124 66 121 68 117 68 L113 69 C115 71 115 73 113 74 L110 76 L113 78 C115 80 114 83 112 85 C113 90 111 96 106 100 C101 104 94 105 88 105 C85 106 84 109 85 112 C87 114 89 116 88 120 C87 123 86 125 86 130 L86 162 L44 162 L46 132 C40 124 34 116 28 104 C16 82 18 38 44 16 C52 11 62 9 72 9 Z" fill="url(#awsk)" stroke="var(--aw-skin2)" stroke-width=".8"/>
-  <path d="M72 9 C56 8 34 14 24 34 C18 46 18 60 22 72 C26 62 30 52 40 44 C52 38 70 36 84 30 C94 26 102 26 108 30 C104 18 92 9 72 9 Z" fill="var(--aw-hair)"/>
-  <ellipse cx="60" cy="66" rx="7" ry="11" fill="var(--aw-skin2)"/><path d="M58 59 C63 60 64 70 60 74" fill="none" stroke="var(--aw-skin)" stroke-width="1.4"/>
-  <path d="M92 47 C95 45 100 45 102 47 C99 49 95 49 92 47 Z" fill="#fff" stroke="var(--aw-hair)" stroke-width=".8"/><circle cx="98.5" cy="47" r="1.6" fill="var(--aw-hair)"/><path d="M90 41 C95 38 101 38 105 40" fill="none" stroke="var(--aw-hair)" stroke-width="1.6" stroke-linecap="round"/>
-  <ellipse cx="96" cy="66" rx="9" ry="6" fill="url(#awch)"/>
-  <path d="M113 69 C115 71 115 73 113 74 L110 75 Z M110 76 L113 78 C115 80 114 82 112 83 L109 79 Z" fill="var(--aw-lip)"/>
-  <path d="M108 77 C98 78 88 80 80 86 C75 92 75 104 77 114 L79 162" fill="none" stroke="var(--aw-lip)" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
-  
-  <g stroke="${C(mo)}" stroke-width="1.6" fill="none"><path d="M121 72 h6 M124 72 v12 M121 84 h6"/></g>${L(mo, 134, 81, "mouth &lt; 3 cm")}
-  <g stroke="${C(jaw)}" stroke-width="1.6" fill="none"><path d="M112 95 h14 m-5 -4 l5 4 l-5 4"/></g>${L(jaw, 134, 99, "jaw forward")}
-  <g stroke="${C(tmd)}" color="${C(tmd)}"><path d="M104 101 L88 116" fill="none" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="104" cy="101" r="2.4" fill="currentColor"/><circle cx="88" cy="116" r="2.4" fill="currentColor"/><path d="M96 112 L131 117" stroke-width=".6" opacity=".6"/></g>${L(tmd, 134, 120, "thyromental &lt; 6 cm")}
-  ${ctm !== undefined ? `<g stroke="${C(ctm)}" color="${C(ctm)}"><rect x="83" y="125" width="6" height="5" rx="1.5" fill="currentColor" fill-opacity=".75"/><path d="M91 128 L131 137" stroke-width=".6" opacity=".6"/></g>${L(ctm, 134, 140, "cricothyroid membrane")}` : ""}
-  ${neck !== undefined ? `<g stroke="${C(neck)}" stroke-width="1.6" fill="none"><path d="M14 46 A52 52 0 0 1 46 4"/><path d="M40 2 l6 2 l-3 5"/></g>${L(neck, 2, 34, "ext")}` : ""}
-  </svg>`; }
-/* v2.323: the Block finder's 3D model, close on head and neck (Customise › 3D figures on); the colour drawing otherwise */
-const awFig = e => { const on3 = glAvail() && !BF.st.nogl && bf3d();
-  return on3 ? `<div class="bfstage awstage" id="bfstage" data-mode="airway"><svg class="awov" id="awov" aria-hidden="true"></svg>
-    <div class="awdemo"><button class="bfov" data-awdemo="mo">▶ Mouth · ${awOn("mo") ? "limited" : "normal"}</button><button class="bfov" data-awdemo="neck">▶ Neck · ${S.pnNeck === "limited" ? "limited" : "normal"}</button></div>
-    <button class="bfturn" data-bfturn="1" aria-label="Turn the head: side, front, angled" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>`
-    : `<div class="awfig">${awProfile({mo: awOn("mo"), tmd: awOn("tmd"), jaw: awOn("jaw"), neck: e.neck, ctm: awOn("ctm")})}</div>`; };
 const awZone = (lab, n, f) => { const lv = f !== undefined ? (f ? 2 : 0) : n >= 2 ? 2 : n === 1 ? 1 : 0;
   return `<div class="awz awz${lv}"><span>${lab}</span><span class="awzn">${f !== undefined ? (f ? "hard?" : "–") : n}</span></div>`; };
 const awZones = e => `<div class="awzs">${awZone("Mask", e.M)}${awZone("Laryngoscopy", e.L)}${awZone("Front of neck", 0, e.F)}</div>`;
@@ -4878,7 +4848,6 @@ gaCards.airway = () => { const e = awEval(), t = AW_TIER[e.tier];
   ${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity (SOBA 2025)</p><ul class="obl"><li>Bring home CPAP / NIV machine on the day</li><li>Flag BMI &gt; 40 on the list; allow extra time</li><li>Videolaryngoscope first-line${AW2_CHECKED ? "" : ' <span class="tagdraft">draft</span>'}</li><li>Consent for obesity-related airway risks</li></ul>` : ""}
   <h3>History</h3><div class="txck">${AW_HX.map(row).join("")}</div>
   <h3>Examination</h3>
-  ${awFig(e)}
   <div class="pnf"><span class="sub">Mallampati</span><div class="awmps">${seg("pnMP",[1,2,3,4].map(n => [String(n), `${awMP(n)}<span>MP ${n}</span>`]))}</div></div>
   <div class="pnf"><span class="sub">Neck extension</span>${seg("pnNeck",[["full","Full"],["limited","Limited"]])}</div>
   <div class="pnrow awmeas">${pnSmall("mouth","Mouth opening, cm","optional")}${pnSmall("tmd","TMD, cm","optional")}</div>
@@ -5022,13 +4991,13 @@ gaCards.cfs = () => { const v = scv("cfs","v");
   return `<div class="card"><h2>Frailty (Clinical Frailty Scale)</h2>${preDraft()}${CFS9_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — CFS 9 now reads "Terminally ill (life expectancy &lt; 6 months)" instead of "living with frailty", matching the scale's own definition; advice unchanged.</div>`}
   <p class="sub">${S.age>=65?`Age ${S.age}: score frailty.`:`Mainly for age ≥ 65 (now ${S.age}).`} Score how the patient was 2 weeks ago, not today's illness.</p>
   <div class="txck">${CFS.map(([n,t,e])=>`<button class="txci ${v===+n?"on":""}" data-score="cfs:v:${n}" aria-pressed="${v===+n}"><span class="box">${n}</span><span><b>${t}</b> — ${e}</span></button>`).join("")}</div>
+  ${v ? (() => { const adv = "Senior review and shared decision-making; delirium precautions (avoid benzodiazepines, keep glasses / hearing aids, depth-of-anaesthesia monitoring); lower doses; plan post-op destination.", lead = v === 9 ? "Terminally ill (life expectancy &lt; 6 months)." : v >= 5 ? "Living with frailty." : "Not frail.";
+    return v >= 5 ? `<div class="warn cfdesc"><b>CFS ${v}: ${lead}</b> ${adv}</div>` : `<p class="cfdesc"><b>CFS ${v}: ${lead}</b></p>`; })() : ""}
   ${(() => { const adv = "Senior review and shared decision-making; delirium precautions (avoid benzodiazepines, keep glasses / hearing aids, depth-of-anaesthesia monitoring); lower doses; plan post-op destination.";
     const lead = v === 9 ? "Terminally ill (life expectancy &lt; 6 months)." : v >= 5 ? "Living with frailty." : "Not frail.";   // v2.329 (owner-approved 14 Dec 2026): CFS 9 is terminally ill, not "living with frailty"
-    const gh = [`CFS 9 · Very severe frailty Terminally ill (life expectancy < 6 months). ${adv}`];
-    if (!v) return `<div class="result cfres"${scR("")}><div class="cfr cfrb"><span class="cfsfig" aria-hidden="true"></span><b class="cft">CFS · not scored</b></div>${scHeat("cfs", 1, [[1,4,"ok","not frail"],[5,9,"mid","living with frailty"]], false, "CFS not scored").replace('class="sch pend"', 'class="sch pend" style="margin-top:2px"')}${scV("", gh)}</div>`;
-    const box = v >= 5 ? "warn" : "result ok", title = `<b class="cft">CFS ${v} · ${CFS[v - 1][1]}</b>`, txt = scV(`<b>${lead}</b>${v >= 5 ? " " + adv : ""}`, gh), bar = CFS_BAR(v), fig = cfsFig(v, true);
-    const body = `<div class="cfr cfrb">${fig}${title}</div>${bar}${txt}`;   // v2.329 (owner, mock B): figure beside the title, bar and advice full width
-    return `<div class="${box} cfres"${scR(`CFS ${v}`, box === "warn" ? "warn" : "ok")}>${body}</div>`; })()}${reset("cfs")}
+    if (!v) return `<div class="result cfres"${scR("")}><div class="cfr cfrb"><span class="cfsfig" aria-hidden="true"></span><b class="cft">CFS · not scored</b></div>${scHeat("cfs", 1, [[1,4,"ok","not frail"],[5,9,"mid","living with frailty"]], false, "CFS not scored").replace('class="sch pend"', 'class="sch pend" style="margin-top:2px"')}</div>`;
+    const box = v >= 5 ? "warn" : "result ok", title = `<b class="cft">CFS ${v} · ${CFS[v - 1][1]}</b>`, bar = CFS_BAR(v), fig = cfsFig(v, true);
+    return `<div class="${box} cfres"${scR(`CFS ${v}`, box === "warn" ? "warn" : "ok")}><div class="cfr cfrb">${fig}${title}</div>${bar}</div>`; })()}${reset("cfs")}
   ${src("Rockwood Clinical Frailty Scale v2.0 (2020); CPOC / BGS perioperative frailty guideline 2021.")}</div>`; };
 /* ECHO REPORT — what matters intra-op. DRAFT: ASE/EACVI chamber, diastolic and valve guidance; ACC/AHA 2020 VHD; ESC/ERS 2022 PH; ESC 2022 / ACC-AHA 2024 peri-op */
 const ECHO_CHECKED = true;
@@ -7091,7 +7060,7 @@ const BF = (() => {
     void main(){ vec3 q = p - ro; float z = dot(q, fw); vn = nv; vp = p; vs = sv; vc = dc;
       gl_Position = vec4(3.24*dot(q, rt)/asp, 3.24*dot(q, up), (z*10.1/9.9 - 2.0/9.9), z); }`;
   const FS = `#extension GL_OES_standard_derivatives : enable
-    precision highp float; varying vec3 vn; varying vec3 vp; varying vec3 vs; varying vec3 vc; uniform vec3 ro; uniform vec3 Ld; uniform vec3 skin; uniform vec3 hi; uniform float pulse; uniform float dark; uniform vec3 band; uniform float awm;
+    precision highp float; varying vec3 vn; varying vec3 vp; varying vec3 vs; varying vec3 vc; uniform vec3 ro; uniform vec3 Ld; uniform vec3 skin; uniform vec3 hi; uniform float pulse; uniform float dark; uniform vec3 band;
     uniform float dm; uniform vec3 dr; uniform float ytop; uniform vec3 red; uniform float yb[11]; uniform float nsel; uniform float nlev; uniform vec4 nset;
     float tlev(float y){ if (y > 1.40) return 2.0; for (int k = 0; k < 11; k++){ if (y >= yb[k]) return 8.0 + float(k); } return 19.0; }
     float trunkT(vec3 P){ float L = tlev(P.y), th = abs(atan(P.x, P.z - 0.01));   // trunk: level by height, branch by angle round the body (0 = front midline)
@@ -7157,7 +7126,6 @@ const BF = (() => {
       float spec = pow(max(dot(reflect(-Ld, n), v), 0.0), 24.0);
       vec3 col = base*(amb + 0.62*dif) + (0.10 + 0.2*dark)*rim + 0.07*spec + on*0.12*rim;
       if (dm > 0.5 && ytop > 0.0 && vs.z > 0.5 && abs(vp.y - ytop) < 0.0035) col = red;   // block top line on the trunk
-      if (awm > 1.5 && vs.x > 0.99 && vs.y > 0.04 && vs.y < 0.96) col = mix(vec3(0.42, 0.10, 0.12), vec3(0.16, 0.03, 0.05), 1.0 - abs(vs.y - 0.5)*2.0);   // airway demo: the open mouth (the stretch between the lips drawn as the dark mouth)
       gl_FragColor = vec4(col, ga); }`;
   const GS = `precision highp float; varying vec2 g; void main(){ float d = length(g); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.2*smoothstep(1.0, 0.0, d)); }`;
   const GV = `attribute vec2 v; uniform vec3 ro; uniform vec3 fw; uniform vec3 rt; uniform vec3 up; uniform float asp; varying vec2 g;
@@ -7225,7 +7193,7 @@ const BF = (() => {
     // pixel budget and automatic quality drop on slow GPUs, so a laptop's graphics never stall
     const dpr = Math.min(devicePixelRatio || 1, 2)*(st.q || 1), w = Math.max(1, Math.round(cw*dpr)), h = Math.max(1, Math.round(ch*dpr));
     if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const c = cam(), sel = st.mode !== "airway" && S.bf && R[S.bf.reg] ? S.bf : null, L = nz([-.45*Math.cos(st.yaw) + .7*Math.sin(st.yaw), .65, .45*Math.sin(st.yaw) + .7*Math.cos(st.yaw)]), asp = w/h;
+    const c = cam(), sel = S.bf && R[S.bf.reg] ? S.bf : null, L = nz([-.45*Math.cos(st.yaw) + .7*Math.sin(st.yaw), .65, .45*Math.sin(st.yaw) + .7*Math.cos(st.yaw)]), asp = w/h;
     const att = (pr, name, b, n) => { const l = gl.getAttribLocation(pr, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return l; };
     const camU = pr => { const U = n => gl.getUniformLocation(pr, n); gl.uniform3fv(U("ro"), c.ro); gl.uniform3fv(U("fw"), c.fw); gl.uniform3fv(U("rt"), c.rt); gl.uniform3fv(U("up"), c.up); gl.uniform1f(U("asp"), asp); return U; };
     const timing = (st.frames = (st.frames || 0) + 1) >= 4 && st.frames <= 6, t0 = timing ? performance.now() : 0; if (st.frames === 1) setTimeout(() => store.set("bfBoot", false), 2500);
@@ -7234,13 +7202,13 @@ const BF = (() => {
     if (joint){ const sk = skelBuild(); skelColour(); if (!st.kprog){ const sh = (type, srcT) => { const o2 = gl.createShader(type); gl.shaderSource(o2, srcT); gl.compileShader(o2); return o2; }; const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, KV)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, KF)); gl.linkProgram(pr); st.kprog = pr; }
       gl.useProgram(st.kprog); const KU = camU(st.kprog); gl.uniform3fv(KU("Ld"), L); const kl = [att(st.kprog, "p", sk.bP, 3), att(st.kprog, "nv", sk.bN, 3), att(st.kprog, "cc", sk.bC, 3)];
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sk.bI); gl.drawElements(gl.TRIANGLES, sk.n, gl.UNSIGNED_SHORT, 0); kl.forEach(l => gl.disableVertexAttribArray(l)); gl.depthMask(false); }   // skeleton first; the ghost skin then blends over it
-    const derm = st.mode === "derm", nerve = st.mode === "nerve", myo = st.mode === "myo", skinC = hex(cssv("--bf-skin")), dr = derm ? dermRange() : null; if (derm) dermBuf(dr, skinC); else if (nerve || myo || joint) nerveBuf(); else if (st.mode === "airway"){ plainBuf(skinC); awDeform(); } else selBuf(sel, skinC); gl.useProgram(st.prog); const U = camU(st.prog);
+    const derm = st.mode === "derm", nerve = st.mode === "nerve", myo = st.mode === "myo", skinC = hex(cssv("--bf-skin")), dr = derm ? dermRange() : null; if (derm) dermBuf(dr, skinC); else if (nerve || myo || joint) nerveBuf(); else selBuf(sel, skinC); gl.useProgram(st.prog); const U = camU(st.prog);
     gl.uniform1f(U("dm"), myo ? 4 : joint ? 3 : nerve ? 2 : derm ? 1 : 0); { const js = joint ? jointNerves(S.joint) : []; gl.uniform4f(U("nset"), js[0] || 0, js[1] || 0, js[2] || 0, js[3] || 0); } gl.uniform1f(U("msel"), myo && S.myo != null ? S.myo : -1); gl.uniform1f(U("nsel"), nerve ? (S.nerve || 0) : 0); gl.uniform1f(U("nlev"), nerve && S.nerveLvl >= 0 ? S.nerveLvl : -1); gl.uniform1fv(U("yb"), DYB); gl.uniform3fv(U("red"), hex(cssv("--danger-ink")));
     if (derm){ gl.uniform3f(U("dr"), dr.lo, dr.hi, dr.any ? 1 : 0); const ti = dr.top ? dermIdx(dr.top) : -1; gl.uniform1f(U("ytop"), ti === 2 ? 1.40 : ti >= 8 && ti <= 18 ? (ti === 8 ? 1.40 : DYB[ti - 9]) : ti === 19 ? .93 : 0); }
-    gl.uniform3fv(U("Ld"), L); gl.uniform1f(U("awm"), st.mode === "airway" ? ((st.awJ || 0) > .005 ? 2 : 1) : 0); gl.uniform1f(U("pulse"), st.pulse); gl.uniform1f(U("dark"), isDark() ? 1 : 0); gl.uniform3fv(U("skin"), skinC); gl.uniform3fv(U("hi"), hex(cssv("--bf-pick")));
+    gl.uniform3fv(U("Ld"), L); gl.uniform1f(U("pulse"), st.pulse); gl.uniform1f(U("dark"), isDark() ? 1 : 0); gl.uniform3fv(U("skin"), skinC); gl.uniform3fv(U("hi"), hex(cssv("--bf-pick")));
     gl.uniform3f(U("band"), sel ? (BAND[sel.reg] ? R[sel.reg] : 9) : 0, 0, sel ? 1 : 0);   // x: chosen trunk region (1–3; 9 = a limb region), z: something chosen
     const ls = [att(st.prog, "p", st.bP, 3), att(st.prog, "nv", st.bN, 3), att(st.prog, "sv", st.bS, 3), att(st.prog, "dc", st.bC, 3)];
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.bI); gl.drawElements(gl.TRIANGLES, decode().tri.length, gl.UNSIGNED_SHORT, 0); ls.forEach(l => gl.disableVertexAttribArray(l)); gl.depthMask(true); pin(c, derm || nerve || myo || joint ? null : sel); if (st.mode === "airway") awOv(c);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.bI); gl.drawElements(gl.TRIANGLES, decode().tri.length, gl.UNSIGNED_SHORT, 0); ls.forEach(l => gl.disableVertexAttribArray(l)); gl.depthMask(true); pin(c, derm || nerve || myo || joint ? null : sel);
     if (timing){ gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); const dt = performance.now() - t0; if (dt > 1000){ giveUp(); return; }
       st.mt = (st.mt || 0) + dt; if (st.frames === 6){ st.ms = st.mt/3; if (st.ms > 250) st.q = .5; else if (st.ms > 100) st.q = .75; } }
     if (st.frames < 6 || (st.frames === 6 && st.q)) redraw(); }
@@ -7304,8 +7272,7 @@ const BF = (() => {
   function nerveZoom(limb, s){ s = s || 1; st.nzone = limb ? {limb, s} : null; st.vi = 0; const base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI;
     const g = limb === "arm" ? {T: [.34*s, 1.15, .1], D: 1.45} : limb === "leg" ? {T: [.13*s, .52, .05], D: 2.35} : limb === "trunk" ? {T: [0, 1.13, .02], D: 1.75} : {T: [0, .9, 0], D: 3.35};
     const asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; if (limb) g.D *= Math.max(1, .75/asp); g.yaw = base; g.pitch = 0; st.goal = g; ease(); }
-  function turn(){ if (st.mode === "airway"){ st.vi = ((st.vi || 0) + 1) % 3; awView(["side", "front", "angle"][st.vi]); return; }
-    if (st.mode === "nerve" || st.mode === "myo" || st.mode === "joint"){ const z = st.nzone && st.nzone.limb, VV = z === "leg" ? [[0, 0], [Math.PI, 0], [Math.PI/2, 0], [-.2, -1.1]] : z === "arm" ? [[0, 0], [Math.PI, 0], [-.6, -1.05], [.5, 1.0]] : [[0, 0], [Math.PI, 0], [Math.PI/2, 0]];
+  function turn(){ if (st.mode === "nerve" || st.mode === "myo" || st.mode === "joint"){ const z = st.nzone && st.nzone.limb, VV = z === "leg" ? [[0, 0], [Math.PI, 0], [Math.PI/2, 0], [-.2, -1.1]] : z === "arm" ? [[0, 0], [Math.PI, 0], [-.6, -1.05], [.5, 1.0]] : [[0, 0], [Math.PI, 0], [Math.PI/2, 0]];
     st.vi = ((st.vi || 0) + 1) % VV.length; const V = VV[st.vi], base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI; st.goal = {yaw: base + V[0], pitch: V[1]}; ease(); return; }   // nerve map: front, back, palm (from below), back of the hand (from above)
     st.vi = ((st.vi || 0) + 1) % 3; view([0, Math.PI/2, Math.PI][st.vi]); }
   function view(yaw){ const base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI; st.goal = {yaw: base + yaw, pitch: 0}; ease(); }
@@ -7320,7 +7287,6 @@ const BF = (() => {
       const qx = ty*e1z - tz*e1y, qy = tz*e1x - tx*e1z, qz = tx*e1y - ty*e1x, v = (d[0]*qx + d[1]*qy + d[2]*qz)*inv; if (v < 0 || u + v > 1) continue;
       const t = (e2x*qx + e2y*qy + e2z*qz)*inv; if (t > .01 && t < best){ best = t; hit = (u + v < .5 ? T[i] : u > v ? T[i+1] : T[i+2]); bt = i; bu = u; bv = v; } }
     if (hit < 0) return null;
-    if (st.mode === "airway") return {H: [o[0] + d[0]*best, o[1] + d[1]*best, o[2] + d[2]*best]};
     if (st.mode === "myo"){ const g = nDec(m), A = g(T[bt]), B = g(T[bt+1]), C = g(T[bt+2]), w = [1 - bu - bv, bu, bv], x = k => A[k]*w[0] + B[k]*w[1] + C[k]*w[2], fl = x(4), H = [o[0] + d[0]*best, o[1] + d[1]*best, o[2] + d[2]*best];
       if (fl > .5){ const u = x(0)/fl; if (u < 0 || (u >= 3.4 && u < 3.9)){ const th = Math.abs(Math.atan2(H[0], H[2] - .01)), y = H[1]; return {myo: S.myo === 2 ? (y > 1.06 && y < 1.22 && th < 2 ? 2 : -1) : y >= 1.22 && y < 1.40 ? 10 : y > Math.max(.92, .875 + Math.max(0, Math.abs(H[0]) - .03)*.9) && y < 1.22 && th < 2.1 ? 16 : -1, limb: "trunk", s: 1}; }
         return {myo: myoAt(u, x(1)/fl, x(2)/fl), limb: u < 3.4 ? "arm" : u >= 3.9 ? "leg" : null, s: H[0] < 0 ? -1 : 1}; }
@@ -7345,7 +7311,6 @@ const BF = (() => {
         if (jr.joint){ S.joint = S.joint === jr.joint ? null : jr.joint; render(); return; }
         if (!jr.skin){ S.joint = null; nerveZoom(null); render(); } return; }
       const q = pick(e.clientX - r.left, e.clientY - r.top);
-      if (st.mode === "airway"){ if (q) awTap(q.H); return; }
       if (st.mode === "myo"){ if (!q){ if (S.myo != null || st.nzone){ S.myo = null; nerveZoom(null); render(); } return; }
         if (!st.nzone){ if (q.limb){ nerveZoom(q.limb, q.s); render(); } return; }   // first tap zooms; second picks the muscle group
         if (q.myo >= 0){ S.myo = S.myo === q.myo ? null : q.myo; render(); } return; }
@@ -7360,97 +7325,10 @@ const BF = (() => {
       if (!S.bf && !st.zone && ZONE[key]){ zoneTo(ZONE[key], q.s < 0 ? -1 : 1); render(); return; }   // first tap on the whole body → zoom to that area; second tap chooses
       S.bf = {reg: key, side: q.s < 0 ? "Right" : q.s > 0 ? "Left" : ""}; focus(S.bf); render(); };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", () => { down = null; redraw(); }); }
-  /* v2.323 (owner, 13 Dec 2026): Airway assessment on the same model — close on head and neck, plain skin, landmarks drawn over it.
-     Landmark points are on this mesh's midline (schematic); ticking an item turns to its best view and draws its mark. */
-  const AWL = {ul: [0, 1.586, .147], ll: [0, 1.561, .143], mo: [0, 1.573, .146], chin: [0, 1.535, .136], men: [0, 1.518, .116], notch: [0, 1.466, .064], ctm: [0, 1.443, .061], occ: [0, 1.665, -.074], vtx: [0, 1.758, .002]};
-  const AWV = {side: -Math.PI/2, front: 0, angle: -.75};
-  function awView(name, now){ const y = AWV[name], rt = [Math.cos(y), 0, -Math.sin(y)], base = [0, name === "angle" ? 1.55 : 1.59, .02], g = {yaw: Math.round(st.yaw/(2*Math.PI))*2*Math.PI + y, pitch: 0, D: .74, T: base.map((x, i) => x + rt[i]*.085)};
-    st.awV = name; if (now){ Object.assign(st, {yaw: g.yaw, pitch: 0, D: g.D, T: g.T}); redraw(); return; } st.goal = g; ease(); }
-  function plainBuf(skinC){ const key = "plain" + skinC.join(); if (st.selKey === key) return; st.selKey = key; const m = decode();
-    const W = awWeights(), P = m.pos;   // v2.324: sel.x = mouth-slit flag, sel.y = jaw weight — the shader opens the lips there
-    for (let i = 0; i < m.n; i++){ const x = P[i*3], y = P[i*3+1], z = P[i*3+2]; st.sel[i*3] = z > .112 && Math.pow(x/.03, 2) + Math.pow((y - 1.572)/.024, 2) < 1 ? 1 : 0; st.sel[i*3+1] = W.wj[i]; st.sel[i*3+2] = 0; st.col.set(skinC, i*3); }
-    const gl = st.gl; gl.bindBuffer(gl.ARRAY_BUFFER, st.bS); gl.bufferData(gl.ARRAY_BUFFER, st.sel, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, st.bC); gl.bufferData(gl.ARRAY_BUFFER, st.col, gl.DYNAMIC_DRAW); }
-  const awTicks = () => ({mo: awOn("mo"), jaw: awOn("jaw"), tmd: awOn("tmd"), ctm: awOn("ctm"), neck: S.pnNeck || ""});
-  const AWGO = {mo: "side", jaw: "side", tmd: "side", ctm: "angle", neck: "side"};
-  function awChanged(){ const now = awTicks(), was = st.awPrev || now; st.awPrev = now;
-    const k = Object.keys(now).find(x => now[x] && now[x] !== was[x]); if (!k){ redraw(); return; }
-    if (reduceMotion()){ redraw(); return; }
-    if (k === "mo" || k === "neck"){ awDemo(k); return; }
-    st.awAnim = {k, t0: performance.now() + 250}; if (st.awV !== AWGO[k]) awView(AWGO[k]);
-    cancelAnimationFrame(st.awRaf); const step = () => { draw(); if (performance.now() - st.awAnim.t0 < 900) st.awRaf = requestAnimationFrame(step); else st.awAnim = null; }; step(); }
-  function awTap(H){ const mid = AWL.men.map((x, i) => (x + AWL.notch[i])/2);   // v2.325: a tap shows, it never records — turn to the view and play / draw (tick boxes record)
-    const opts = [["mo", AWL.mo, .028], ["jaw", AWL.chin, .022], ["tmd", mid, .03], ["ctm", AWL.ctm, .02]].map(([k, p, r]) => [k, len(sub(H, p)), r]).filter(x => x[1] < x[2]).sort((a, b) => a[1] - b[1]);
-    const k = opts.length ? opts[0][0] : H[1] > 1.64 && H[2] < .04 ? "neck" : null; if (!k) return;
-    if (k === "mo" || k === "neck"){ awDemo(k); return; }
-    if (reduceMotion()){ awView(AWGO[k]); return; }
-    st.awAnim = {k, t0: performance.now() + 250}; if (st.awV !== AWGO[k]) awView(AWGO[k]); cancelAnimationFrame(st.awRaf);
-    const step = () => { draw(); if (performance.now() - st.awAnim.t0 < 900) st.awRaf = requestAnimationFrame(step); else st.awAnim = null; }; step(); }
-  /* v2.324 (owner, 13 Dec 2026): the model shows mouth opening and neck extension — normal, or limited when the card says so.
-     Schematic bends of this mesh (no clinical angles implied): the jaw turns about the jaw joint, the head about the upper neck. */
-  const AWJ = {piv: [1.600, .012], normal: .32, limited: .12}, AWN = {piv: [1.47, -.02], normal: .55, limited: .18};
-  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
-  function awWeights(){ if (st.awW) return st.awW; const m = decode(), n = m.n, P = m.pos, wj = new Float32Array(n), wn = new Float32Array(n);
-    for (let i = 0; i < n; i++){ const x = P[i*3], y = P[i*3+1], z = P[i*3+2]; if (y < 1.38) continue; wn[i] = sstep(1.41, 1.52, y);
-      if (Math.abs(x) > .085 || y > 1.62) continue; const b = Math.max(0, Math.min(1, (.14 - z)/.1)), yU = 1.5735 + b*.012, sw = .0012 + b*.008, yL = 1.50 + (.11 - Math.min(z, .11))/.11*.03;
-      wj[i] = sstep(-sw*.3, sw, yU - y)*sstep(-.014, .004, y - yL)*sstep(-.015, .012, z); }
-    return (st.awW = {wj, wn}); }
-  function rotYZ(y, z, piv, a){ const dy = y - piv[0], dz = z - piv[1], c = Math.cos(a), s = Math.sin(a); return [piv[0] + dz*s + dy*c, piv[1] + dz*c - dy*s]; }
-  function awPt(p){ let [x, y, z] = p, wjv = 0; const jaw = p[1] < 1.575 && p[1] > 1.49 && p[2] > .05 && p !== AWL.ul;   // landmark points follow the same bends
-    if (jaw && st.awJ) [y, z] = rotYZ(y, z, AWJ.piv, -st.awJ); if (st.awN) { const w = sstep(1.41, 1.52, y); [y, z] = rotYZ(y, z, AWN.piv, st.awN*w); } return [x, y, z]; }
-  function awDeform(reset){ const m = decode(), gl = st.gl, J = st.awJ || 0, N = st.awN || 0, key = reset ? "0:0" : J.toFixed(4) + ":" + N.toFixed(4); if (st.awKey === key) return; st.awKey = key;
-    if (reset || (!J && !N)){ gl.bindBuffer(gl.ARRAY_BUFFER, st.bP); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, st.bN); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW); return; }
-    const W = awWeights(), P = m.pos, Nn = m.nrm, n = m.n, pos = st.awPos || (st.awPos = new Float32Array(n*3)), nrm = st.awNrm || (st.awNrm = new Float32Array(n*3)); pos.set(P); nrm.set(Nn);
-    for (let i = 0; i < n; i++){ const wj = W.wj[i], wn = W.wn[i]; if (!wj && !wn) continue; let y = P[i*3+1], z = P[i*3+2], ny = Nn[i*3+1], nz2 = Nn[i*3+2];
-      if (wj && J){ const a = -J*wj; [y, z] = rotYZ(y, z, AWJ.piv, a); const c = Math.cos(a), s = Math.sin(a); [ny, nz2] = [nz2*s + ny*c, nz2*c - ny*s]; }
-      if (wn && N){ const a = N*wn; [y, z] = rotYZ(y, z, AWN.piv, a); const c = Math.cos(a), s = Math.sin(a); [ny, nz2] = [nz2*s + ny*c, nz2*c - ny*s]; }
-      pos[i*3+1] = y; pos[i*3+2] = z; nrm[i*3+1] = ny; nrm[i*3+2] = nz2; }
-    gl.bindBuffer(gl.ARRAY_BUFFER, st.bP); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, st.bN); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW); }
-  // demo: open → hold → close, to the normal or the limited extent (limited when ticked on the card)
-  function awDemo(k){ const lim = k === "mo" ? awOn("mo") : S.pnNeck === "limited", D = k === "mo" ? AWJ : AWN, peak = lim ? D.limited : D.normal, f = k === "mo" ? "awJ" : "awN";
-    st.awDemo = {k, lim}; if (st.awV !== "side") awView("side");
-    if (reduceMotion()){ st[f] = 0; st.awDemo = null; redraw(); return; }
-    cancelAnimationFrame(st.awRaf); const t0 = performance.now() + 300, up = 700, hold = 900, dn = 600;
-    const step = () => { const t = performance.now() - t0, e = x => x*x*(3 - 2*x);
-      st[f] = t < 0 ? 0 : t < up ? peak*e(t/up) : t < up + hold ? peak : t < up + hold + dn ? peak*(1 - e((t - up - hold)/dn)) : 0;
-      draw(); if (t < up + hold + dn) st.awRaf = requestAnimationFrame(step); else { st[f] = 0; st.awDemo = null; draw(); } }; step(); }
-  function awOv(c){ const ov = document.getElementById("awov"); if (!ov) return; const w = st.cv.clientWidth, h = st.cv.clientHeight; if (!w || !h) return;
-    const P = p0 => { const p = awPt(p0), q = sub(p, c.ro), z = dot(q, c.fw); return [1.62*dot(q, c.rt)/z*h + .5*w, .5*h - 1.62*dot(q, c.up)/z*h]; };
-    const T = awTicks(), red = cssv("--danger-ink") || "#b91c1c", grey = cssv("--muted") || "#667", A = st.awAnim, now = performance.now();
-    const pr = k => !A || A.k !== k ? 1 : Math.max(0, Math.min(1, (now - A.t0)/700)), ez = t => 1 - Math.pow(1 - t, 3), C = on => on ? red : grey, W = on => on ? 2.4 : 1.6;
-    /* v2.325 (owner's recording, 13 Dec 2026): labels sit on the side the face points to, never over the face; face marks hide when the head faces away */
-    const f0 = awPt([0, 1.57, .10]), f1 = awPt([0, 1.57, .20]), fwd = nz(sub(f1, f0)), sx = P([0, 1.57, .20])[0] - P([0, 1.57, .10])[0], s = sx < -3 ? -1 : 1, face = dot(fwd, c.fw) < .3;
-    const labs = [], out = [], X = [];
-    if (face){
-    { const a = P(AWL.ul), b = P(AWL.ll), x = (s > 0 ? Math.max(a[0], b[0]) : Math.min(a[0], b[0])) + s*9, k = ez(pr("mo")), m = (a[1] + b[1])/2, hh = Math.max(6, Math.abs(b[1] - a[1])/2)*k, on = T.mo;
-      out.push(`<path d="M${x - 4} ${m - hh}h8M${x} ${m - hh}v${2*hh}M${x - 4} ${m + hh}h8" stroke="${C(on)}" stroke-width="${W(on)}" fill="none"/>`); X.push(x + s*4); labs.push([m, "mouth &lt; 3 cm", on, x + s*5, m]); }
-    { const a = P(AWL.chin), k = pr("jaw"), dx = 6 + 10*Math.sin(Math.min(1, k)*Math.PI/2), on = T.jaw, x0 = a[0] + s*4, x1 = x0 + s*(dx + 8);
-      out.push(`<path d="M${x0} ${a[1]}L${x1} ${a[1]}m${-s*5} -4l${s*5} 4l${-s*5} 4" stroke="${C(on)}" stroke-width="${W(on)}" fill="none" stroke-linecap="round"/>`); X.push(x1); labs.push([a[1], "jaw forward", on, x1 + s*2, a[1]]); }
-    { const a = P(AWL.men), b = P(AWL.notch), k = ez(pr("tmd")), e = [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k], on = T.tmd;
-      out.push(`<path d="M${a[0]} ${a[1]}L${e[0]} ${e[1]}" stroke="${C(on)}" stroke-width="${W(on)}" stroke-dasharray="4 3" fill="none"/><circle cx="${a[0]}" cy="${a[1]}" r="3" fill="${C(on)}"/>${k > .97 ? `<circle cx="${b[0]}" cy="${b[1]}" r="3" fill="${C(on)}"/>` : ""}`);
-      X.push(s > 0 ? Math.max(a[0], b[0]) : Math.min(a[0], b[0])); labs.push([(a[1] + b[1])/2 + 6, "thyromental &lt; 6 cm", on, (a[0] + b[0])/2, (a[1] + b[1])/2]); }
-    { const a = P(AWL.ctm), k = pr("ctm"), on = T.ctm, r = 4.5*(1 + (k < 1 ? .7*Math.abs(Math.sin(k*2*Math.PI)) : 0));
-      out.push(`<rect x="${a[0] - r}" y="${a[1] - r*.65}" width="${2*r}" height="${1.3*r}" rx="2" fill="${C(on)}" fill-opacity="${on ? .85 : .55}"/>`); X.push(a[0] + s*r); labs.push([a[1] + 14, "cricothyroid membrane", on, a[0], a[1]]); }
-    [[.085, 1.57, .03], [-.085, 1.57, .03], [0, 1.6, .16], [.07, 1.5, .02], [-.07, 1.5, .02]].forEach(p => X.push(P(p)[0]));   // head and neck edge on the label side
-    }
-    if (Math.abs(Math.sin(st.yaw)) > .9){ const cc = P([0, 1.665, -.01]), b = P(AWL.vtx), lim = T.neck === "limited", k = ez(pr("neck")), f = lim ? .55*k : 1, r0 = Math.hypot(b[0] - cc[0], b[1] - cc[1]) + 9, so = s;   // over the head, front → back (head tilting back); limited stops short
-      const d2 = a => so > 0 ? a : Math.PI - a, t0 = d2(320*Math.PI/180), t1 = d2(195*Math.PI/180), te = t0 + (t1 - t0)*f, pt = t => [cc[0] + r0*Math.cos(t), cc[1] + r0*Math.sin(t)], s0 = pt(t0), e1 = pt(te), dir = Math.sign(t1 - t0), tg = [Math.sin(te)*dir, -Math.cos(te)*dir];
-      out.push(`<path d="M${s0[0]} ${s0[1]}A${r0} ${r0} 0 0 ${so > 0 ? 0 : 1} ${e1[0]} ${e1[1]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/><path d="M${e1[0] + 6*tg[0] - 4*tg[1]} ${e1[1] + 6*tg[1] + 4*tg[0]}L${e1[0]} ${e1[1]}L${e1[0] + 6*tg[0] + 4*tg[1]} ${e1[1] + 6*tg[1] - 4*tg[0]}" stroke="${C(lim)}" stroke-width="${W(lim)}" fill="none" stroke-linecap="round"/>${lim ? `<path d="M${e1[0] - 6*Math.cos(te)} ${e1[1] - 6*Math.sin(te)}l${12*Math.cos(te)} ${12*Math.sin(te)}" stroke="${red}" stroke-width="2.4"/>` : ""}`);
-      const t = lim ? "extension limited" : "neck extension", lx = s0[0] + so*8, anc = so > 0 ? (lx + 110 > w ? "end" : "start") : (lx - 110 < 0 ? "start" : "end");
-      out.push(`<text x="${Math.max(4, Math.min(w - 4, lx))}" y="${Math.max(14, s0[1] - 2)}" text-anchor="${anc}" class="awol${lim ? " on" : ""}" fill="${C(lim)}">${t}</text>`); }
-    const col = s > 0 ? Math.max(...X) + 12 : Math.min(...X) - 12, anc = s > 0 ? "start" : "end";
-    labs.sort((p, q) => p[0] - q[0]); for (let i = 1; i < labs.length; i++) if (labs[i][0] - labs[i - 1][0] < 17) labs[i][0] = labs[i - 1][0] + 17;
-    const cx = Math.max(4, Math.min(w - 4, col)), room = s > 0 ? w - cx - 4 : cx - 4;
-    const lines = t => t.replace(/&lt;/g, "<").length*6.6 > room && t.includes(" ") ? [t.slice(0, t.indexOf(" ")), t.slice(t.indexOf(" ") + 1)] : [t];   // too long for the space → two lines
-    for (let i = 1; i < labs.length; i++) if (labs[i][0] - labs[i - 1][0] < 17*lines(labs[i - 1][1]).length) labs[i][0] = labs[i - 1][0] + 17*lines(labs[i - 1][1]).length;
-    if (labs.length){ const L = labs[labs.length - 1], bot = L[0] + 17*(lines(L[1]).length - 1), lim = s > 0 ? h - 60 : h - 34; if (bot > lim){ const d = Math.min(bot - lim, labs[0][0] - 14); labs.forEach(x => x[0] -= d); } }   // clear of the turn button
-    const txt = labs.map(([y, t, on, lx, ly]) => `${lx != null ? `<path d="M${lx} ${ly}L${cx - s*3} ${y - 4}" stroke="${C(on)}" stroke-width=".7" opacity=".6"/>` : ""}<text x="${cx}" y="${y + 4}" text-anchor="${anc}" class="awol${on ? " on" : ""}" fill="${C(on)}">${lines(t).map((l, i) => `<tspan x="${cx}" dy="${i ? 15 : 0}">${l}</tspan>`).join("")}</text>`).join("");
-    const dm = st.awDemo ? `<text x="10" y="${h - 14}" class="awol on" fill="${st.awDemo.lim ? red : grey}">${st.awDemo.k === "mo" ? "Mouth opening" : "Neck extension"}: ${st.awDemo.lim ? "limited" : "normal"}</text>` : "";
-    ov.setAttribute("viewBox", `0 0 ${w} ${h}`); ov.innerHTML = out.join("") + txt + dm; }
   function mount(){ const stage = document.getElementById("bfstage"); if (!stage) return;
     if (st.ok === null) store.set("bfBoot", true);   // crash guard on: cleared once the figure has drawn
     if (!init()){ store.set("bfBoot", false); st.nogl = true; render(); return; }
-    const mode = stage.dataset.mode || "finder"; if (mode !== st.mode){ if (st.mode === "airway"){ st.awJ = st.awN = 0; awDeform(true); } st.mode = mode; st.nzone = null; st.vi = 0; st.selKey = null; cancelAnimationFrame(st.raf); st.goal = null; st.T = [0, .9, 0]; st.D = 3.35; st.pitch = 0; st.zone = null; if (mode === "nerve" || mode === "joint") st.yaw = 0; if (mode === "airway"){ st.awPrev = awTicks(); awView("side", true); if (!reduceMotion()){ st.yaw += .9; awView("side"); } } }
-    if (mode === "airway") awChanged();
+    const mode = stage.dataset.mode || "finder"; if (mode !== st.mode){ st.mode = mode; st.nzone = null; st.vi = 0; st.selKey = null; cancelAnimationFrame(st.raf); st.goal = null; st.T = [0, .9, 0]; st.D = 3.35; st.pitch = 0; st.zone = null; if (mode === "nerve" || mode === "joint") st.yaw = 0; }
     if (mode === "nerve" && S.nerveZoomReq){ const r = S.nerveZoomReq; S.nerveZoomReq = null; setTimeout(() => { nerveZoom(r.limb, r.s); render(); }, 0); }   // opened from "See the nerves of this arm / leg"
     if (st.cv.parentNode !== stage) stage.prepend(st.cv); if (!document.getElementById("bfpin")){ const p = document.createElement("div"); p.id = "bfpin"; p.className = "bfpin"; p.hidden = true; stage.appendChild(p); }
     redraw(); if (false){ st.pulsed = true; const t0 = performance.now(); const pl = () => { const k = (performance.now() - t0)/1400; st.pulse = k < 1 ? Math.sin(k*Math.PI) : 0; draw(); if (k < 1) requestAnimationFrame(pl); }; setTimeout(() => requestAnimationFrame(pl), 300); } }
@@ -7460,7 +7338,7 @@ const BF = (() => {
     const t0 = performance.now(), dur = to < from ? 1000 : 600; cancelAnimationFrame(st.draf);
     const step = () => { const k = Math.min(1, (performance.now() - t0)/dur); st.dlo = from + (to - from)*k; draw(); if (k < 1) st.draf = requestAnimationFrame(step); else { st.dlo = undefined; redraw(); } }; step(); }
   const regColor = k => { const c = RPAL[k]; return c ? "rgb(" + c.map(x => Math.round(x*255)).join(",") + ")" : ""; };
-  return {mount, focus, zoneTo, nerveZoom, jpick, view, turn, redraw, pick, cam, st, R, dermRise, regColor, decode, awDemo};
+  return {mount, focus, zoneTo, nerveZoom, jpick, view, turn, redraw, pick, cam, st, R, dermRise, regColor};
 })();
 
 /* PAEDS calculator card */
@@ -9055,6 +8933,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.330","Airway assessment: the 3D head and the head drawing are removed (not realistic enough) — Examination is tick boxes again, with the Mallampati drawings, result tiles and measured mouth / TMD kept. The Block finder 3D model is back exactly as before. Frailty: the result box is smaller — moving figure, \"CFS n · name\" and the bar on top; the advice now sits under the list."],
   ["2.329","Frailty (CFS): the figure now sits in the result box beside \"CFS n · name\", with the bar and advice below — one box instead of two. CFS 9 reads \"Terminally ill (life expectancy < 6 months)\" instead of \"living with frailty\"; advice unchanged (checked)"],
   ["2.328","Frailty (CFS): the chosen level now shows a large moving figure with its name — running, walking, stooped, stick, walking frame, wheelchair, bed, heart (our own drawings). Reduce motion keeps it still."],
   ["2.327","Stop Before You Block card: added the Malaysian Recommendations for Peripheral Nerve Blocks 2019 — lipid emulsion 20%; awake or light sedation; chlorhexidine in alcohol, sterile probe cover and gel; catheter mask, gown and drape; injection-pressure monitor when available; under GA or neuraxial use ultrasound + nerve stimulator + pressure monitor (fascial plane blocks safe under anaesthesia); pad elbow (ulnar) and leg (common peroneal), no full weight bearing until power is back; catheter out by 48 h; follow-up ideally by a dedicated team (checked — owner waived draft, 14 Dec 2026)"],
@@ -10861,7 +10740,6 @@ document.addEventListener("click", e => {
   if (d.nagrow){ const [w, id] = d.nagrow.split("|"), k = (w === "p" ? "nagp" : "nag") + "Open"; S[k] = S[k] === id ? null : id; render(); return; }
   if (d.nerve){ const k = +d.nerve; S.nerve = S.nerve === k ? 0 : k; S.nerveLvl = -1; if (S.nerve && BF.st.ok && S.bfView === "nerve"){ const lb = k >= 20 ? "trunk" : k >= 10 ? "leg" : "arm", z = BF.st.nzone; if (!z || z.limb !== lb) BF.nerveZoom(lb, z ? z.s : 1); } render(); return; }   // a nerve button also zooms onto its limb
   if (d.bfreg){ S.bf = S.bf && S.bf.reg === d.bfreg && !S.bf.side ? null : {reg: d.bfreg, side: ""}; BF.focus(S.bf); render(); return; }
-  if (d.awdemo){ BF.awDemo(d.awdemo); return; }
   if (d.bfturn){ BF.turn(); return; }
   if (d.bflist){ S.bfList = !S.bfList; render(); return; }
   if (d.tmr){ const [act, k] = d.tmr.split(":"), t = tmrState(), x = k && t[k], now = Date.now();
