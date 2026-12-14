@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.339.0";
+const APP_VERSION = "2.340.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -4709,7 +4709,7 @@ function docGo(id){ const go = () => { const t = document.getElementById(id); if
   window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - off); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
-    ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off"${f === "op" ? ' list="pk-ops"' : ""} data-pnf="${f}" value="${v}">`}${pkBtn("pn|" + f)}</div>`; };
+    ${multi ? `<textarea id="pnf-${f}" class="csnote" rows="2" maxlength="300" data-pnf="${f}">${v}</textarea>` : `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off"${f === "op" ? ' list="pk-ops"' : f === "dx" ? ' list="pk-dx"' : ""} data-pnf="${f}" value="${v}">`}${pkBtn("pn|" + f)}</div>`; };
 const pnHseg = (l, k, opts, f, ph) => { const show = k === "pnPreg" || pnRaw(f) || (S[k] && !["N","ok","never","neg"].includes(S[k]));   // v2.273: details box only when the answer needs it
   return `<div class="pnh"><span class="sub">${l}</span>${seg(k, opts)}${show ? `<input id="pnf-${f}" class="search pnin" maxlength="160" autocomplete="off" data-pnf="${f}" value="${esc(pnRaw(f))}" placeholder="${ph}" aria-label="${esc(l)} ${ph}">${pkBtn("pn|" + f)}` : ""}</div>`; };
 const pnTime = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pnf="${k}" value="${esc(pnRaw(k))}"><button type="button" class="chip" data-pnnow="${k}">Now</button></span></label>`;
@@ -8990,8 +8990,19 @@ const PK_OPS=[["O&G",["Lower segment caesarean section (LSCS)","Examination unde
 const PK_OP_SET={g:[["Side",["Left","Right","Bilateral"]],["Approach",["Open","Laparoscopic"]],...PK_OPS.map(([n,l])=>[n,l,1])],num:1,
  fmt:sel=>{const op=PK_OPS.flatMap((x,i)=>sel[i+2]||[]);if(!op.length)return "";const ap=(sel[1]||[])[0],sd=(sel[0]||[])[0];
   return op.map(o=>(ap&&!/^(open|laparoscopic)\b/i.test(o)?ap+" "+(/^[A-Z][a-z]/.test(o)?o[0].toLowerCase()+o.slice(1):o):o)+(sd?" ("+sd.toLowerCase()+")":"")).join(" + ");}};
+/* v2.340 (owner, 15 Dec 2026): standard diagnosis list, same pattern as operations */
+const PK_DX=[["O&G",["Previous caesarean section","Fetal distress","Failure to progress","Cephalopelvic disproportion (CPD)","Breech presentation","Placenta praevia","Pre-eclampsia","Twin pregnancy","Miscarriage","Ectopic pregnancy","Uterine fibroid","Ovarian cyst","Cervical incompetence"]],
+ ["General",["Cholelithiasis","Acute appendicitis","Inguinal hernia","Perforated viscus","Intestinal obstruction","Breast carcinoma","Thyroid goitre","Upper GI bleed","Colorectal carcinoma","Abscess","Diabetic foot","Haemorrhoids","Necrotising fasciitis"]],
+ ["Ortho",["Fracture neck of femur","Fracture distal radius","Fracture tibia","Fracture femur","Open fracture","Osteoarthritis of knee","Osteoarthritis of hip","ACL tear","Implant in situ"]],
+ ["Urology",["Benign prostatic hyperplasia (BPH)","Bladder tumour","Renal calculus","Ureteric calculus","Phimosis","Undescended testis"]],
+ ["ENT",["Recurrent tonsillitis","Adenotonsillar hypertrophy","Chronic rhinosinusitis","Upper airway obstruction","Otitis media with effusion","Laryngeal lesion"]],
+ ["Eye",["Cataract","Retinal detachment","Squint"]],
+ ["Neuro / spine",["Intracranial haemorrhage","Brain tumour","Hydrocephalus","Spinal stenosis","Prolapsed intervertebral disc (PID)"]],
+ ["Renal",["End-stage renal disease (ESRD)"]]];
+const PK_DX_SET={g:[["Side",["Left","Right","Bilateral"]],...PK_DX.map(([n,l])=>[n,l,1])],num:1,fmt:sel=>{const d=PK_DX.flatMap((x,i)=>sel[i+1]||[]),sd=(sel[0]||[])[0];return d.map(x=>x+(sd?" ("+sd.toLowerCase()+")":"")).join(", ");}};
+AN_OPTS.dx=PK_DX_SET;
 AN_OPTS.op=PK_OP_SET;   // intra-op Operation shares the list
-const pkOpList=()=>`<datalist id="pk-ops">${[...new Set(PK_OPS.flatMap(x=>x[1]).concat(anMine()["pn|op"]||[],anMine()["op"]||[]))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
+const pkOpList=()=>`<datalist id="pk-ops">${[...new Set(PK_OPS.flatMap(x=>x[1]).concat(anMine()["pn|op"]||[],anMine()["op"]||[]))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist><datalist id="pk-dx">${[...new Set(PK_DX.flatMap(x=>x[1]).concat(anMine()["pn|dx"]||[],anMine()["dx"]||[]))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
 const PK_MEDS=["Amlodipine","Nifedipine","Perindopril","Enalapril","Losartan","Telmisartan","Bisoprolol","Metoprolol","Atenolol","Hydrochlorothiazide","Indapamide","Frusemide","Spironolactone","Metformin","Gliclazide","Sitagliptin","Dapagliflozin","Empagliflozin","Insulin","Aspirin","Clopidogrel","Atorvastatin","Simvastatin","Isosorbide mononitrate","Warfarin","Levothyroxine","Carbimazole","Salbutamol inhaler","Steroid inhaler","Prednisolone","Omeprazole","Allopurinol","Sodium valproate","Levetiracetam"];
 const PK_FREQ=["OD","BD","TDS","QID","ON","PRN"];
 const pkExpl=sel=>(sel[0]||[]).map(x=>x+" — explained: __").join("\n");
@@ -9016,6 +9027,7 @@ const PK_OPTS={
  "S|ponHand":{g:[["Airway",["ETT __ at __ cm","Extubated","Tracheostomy"]],["Ventilation",["Spontaneous","SIMV-PC","PSV","VCV"]],["Lines",["Arterial line","CVC","IDC","Drain"],1],["Infusions",["Noradrenaline __ mcg/kg/min","Adrenaline __ mcg/kg/min","Propofol __ mg/h","Midazolam __ mg/h","Fentanyl __ mcg/h","Insulin __ units/h"],1],["Analgesia",["PCA","Epidural","Regular paracetamol","Block in place"],1],["Concerns",["Bleeding","Haemodynamic instability","Difficult airway","Electrolytes"],1]],
    fmt:sel=>[["Airway",0],["Ventilation",1],["Lines",2],["Infusions",3],["Analgesia",4],["Concerns",5]].filter(([,i])=>(sel[i]||[]).length).map(([n,i])=>n+": "+sel[i].join(", ")).join("\n")}};
 const PK_LBL={dent:"Dentition",ac:"Anticoagulants / antiplatelets",prevGA:"Previous anaesthesia",smoke:"Smoking / alcohol / substances",urti:"Recent URTI",csNote:"Patient's concerns",leNote:"Patient's concerns",wpNote:"Additional instructions",ponHand:"Handover"};
+PK_OPTS["pn|dx"]=PK_DX_SET;   // v2.340
 function pkT(t){const [a,b]=t.split("|");
  if(a==="pn")return {O:PK_OPTS[t],num:!!(PK_OPTS[t]||{}).num,label:PK_LBL[b]||(PN_F[b]&&PN_F[b][0])||b,area:!!(PN_F[b]&&PN_F[b][2]),max:300,get:()=>pnRaw(b),set:v=>{(S.pnF=S.pnF||{})[b]=v;},id:"pnf-"+b,c:"var(--g-premed)",mk:t};
  if(a==="S")return {O:PK_OPTS[t],label:PK_LBL[b]||b,area:true,max:b==="ponHand"?1000:300,get:()=>String(S[b]||"").trim(),set:v=>{S[b]=v;},id:b,c:b==="wpNote"||b==="ponHand"?"var(--ok-ink)":b==="leNote"?"var(--g-obs)":"var(--g-premed)",mk:t};
@@ -9042,7 +9054,7 @@ function anInput(scope,f){
  if(f.choices)ui='<div class="an-chips">'+f.choices.map(o=>anButton(o,'data-anpick="'+scope+'|'+f.key+'|'+esc(o)+'"',Array.isArray(v)?v.includes(o):v===o)).join("")+'</div>';
  else if(f.kind==="area")ui='<textarea class="csnote" id="'+id+'" rows="2" maxlength="600" autocomplete="off"'+at+'>'+esc(v)+'</textarea>';
  else if(f.kind==="time")ui='<div class="an-time"><input class="search pnin" type="time" id="'+id+'" autocomplete="off"'+at+' value="'+esc(v)+'"><button type="button" class="chip" data-annow="'+scope+'|'+f.key+'">Now</button></div>';
- else ui='<input class="search pnin" id="'+id+'" maxlength="120" autocomplete="off"'+(f.kind==="text"?'':' inputmode="decimal"')+(f.key==="op"?' list="pk-ops"':'')+at+' value="'+esc(v)+'">';
+ else ui='<input class="search pnin" id="'+id+'" maxlength="120" autocomplete="off"'+(f.kind==="text"?'':' inputmode="decimal"')+(f.key==="op"?' list="pk-ops"':f.key==="dx"?' list="pk-dx"':'')+at+' value="'+esc(v)+'">';
  return '<div class="an-field"><label class="sub"'+(!f.choices?' for="'+id+'"':'')+'>'+esc(f.label)+(f.hint?' <small>('+esc(f.hint)+')</small>':'')+'</label>'+ui+(f.choices?'':anPickBtn(scope,f))+'</div>';
 }
 /* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
@@ -9118,6 +9130,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.340","Diagnosis: one standard list (O&G, General, Ortho, Urology, ENT, Eye, Neuro / spine, Renal) with side, in Pre-op Diagnosis and Intra-op Diagnosis; typing suggests from the same list. Your own diagnoses can still be added."],
   ["2.339","Operation: one standard list (O&G incl. LSCS, General, Ortho, Urology, ENT, Eye, Neuro / spine, Vascular) with side and approach, in Pre-op Op/procedure and Intra-op Operation; typing suggests from the same list. Underlying problem has No known medical illness and Medications has Not on any medication — each clears the other picks. Frequency moved to the top of the Medications sheet. Pre-op note: G. Plan & consent removed (it repeated card 2; the plan line still goes into the note)."],
   ["2.338","+ Pick now on the other notes. Pre-op: diagnosis and operation (your own options), allergy and reaction, dentition, underlying problems, current assessment, medications (dose left blank, frequency), anticoagulants / antiplatelets (last dose blank), examination, back, investigations, previous anaesthesia, smoking / alcohol, URTI. Plan & consent and labour epidural: patient's concerns, each with \"explained: __\". Post-op: ward instructions and the HDU / ICU handover (airway, ventilation, lines, infusions, analgesia, concerns). Every dose, rate, date or result is a __ blank, and Review & copy refuses to copy until all are filled."],
   ["2.337","Intra-op note: typed boxes have a + Pick button. It opens a sheet of options (access, laryngoscope, tube and SGA size, preoxygenation, ventilation mode, maintenance, airway aids, interspace, needles, sensory and motor levels, drugs by class with unit, route and time, fluids, local anaesthetics, block needle and findings, care, condition on transfer, events, reasons for conversion). Tap options, then Add line; tap again to remove. Doses, volumes and rates are never filled in: drug and fluid lines leave __ for you to type, the cursor lands there, and Copy stays blocked until every __ is filled. + Add my own saves your own options on this phone."],
