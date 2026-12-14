@@ -382,7 +382,7 @@ button.pbc{background:none;border:0;padding:0;margin:0;font-family:inherit;curso
 .pnfill .pss small{color:var(--ink)}.dstep{--dc:var(--g-premed);position:relative}.dstep .pnsec>summary{position:relative}.dstep .pnsec+.pnsec{border-top:0}
 .dstep .pnsec:not(:last-child)>summary::before{content:"";position:absolute;left:25px;top:40px;bottom:-14px;width:2px;background:var(--line)}
 .dstep .pnsec:not(:last-child)>summary::after{z-index:1}.dstep .pnfill:not(:last-child)>summary::before{background:var(--dc);transform-origin:top}
-.dstep .pnfill .pnl{background:var(--dc);border-color:var(--dc);color:#fff}
+.dstep .pnfill .pnl{background:var(--dc);border-color:var(--dc);color:#fff}.dstep .pnpart .pnl{background:linear-gradient(to top,color-mix(in srgb,var(--dc) 55%,transparent) 50%,transparent 50%);border-color:var(--dc)}
 .an-note .anstep .an-section-head .pnl{grid-column:auto;grid-row:auto;align-self:center;flex:0 0 28px;width:28px;height:28px}.an-note .anstep .an-section-head .pss{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;flex:1;min-width:0;align-self:center}.an-note .anstep .an-section-head small{grid-column:auto;grid-row:auto}.an-note .anstep .an-section-head>span[aria-hidden]{grid-column:auto;grid-row:auto}.anstep .an-section{border-top:0;padding:0;position:relative}.anstep .an-section+.an-section{border-top:0}.an-note .anstep .an-section-head{display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;position:relative}.an-note .anstep .an-section-head>span[aria-hidden]{margin-left:auto;color:var(--muted)}.anstep .an-body{padding:0 12px 12px}
 .dstep .an-section:not(:last-child)>.an-section-head::before{content:"";position:absolute;left:25px;top:40px;bottom:-14px;width:2px;background:var(--line)}.dstep .an-section.pnfill:not(:last-child)>.an-section-head::before{background:var(--dc);transform-origin:top}
 .dstep .an-section.pnnew>.an-section-head::before{animation:pnline .4s .15s cubic-bezier(.2,.8,.2,1) both}.dstep.pndraw .an-section.pnfill>.an-section-head::before{animation:pnline .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 60ms)}
@@ -1409,7 +1409,7 @@ details.ptx .pbs{margin-top:2px}
 .nfcard .nfsum{display:grid;gap:var(--s2);grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--s2) 0}.nfcard .nfsum>div{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--field);padding:var(--s2);min-width:0}.nfcard .nfsum>div:last-child{grid-column:1/-1;background:var(--field);border-color:var(--gc)}.nfcard .nfsum b{font-size:var(--fs-lg);display:block;overflow-wrap:anywhere}.nfcard .nfsum small{display:block;font-size:var(--fs-xs);color:var(--muted)}.nfcard .nfinputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);min-width:0}.nfcard .nfinputs input{width:100%;min-width:0;box-sizing:border-box}.nfcard .nfinputs label{min-width:0}.nfcard table{font-size:var(--fs-xs)}
 
 .pnf .an-time{display:flex;gap:8px;align-items:center}.pnf .an-time input{flex:1;min-width:0}.pnh{margin-top:var(--s2)}.pnh>input{margin-top:6px;width:100%}.pnh>label.sub{display:block}.an-note{max-width:760px;margin:0 auto;min-width:0}.an-note .an-time{display:flex;gap:8px;align-items:center}.an-time input{flex:1}
-.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.an-note .chip{min-height:44px;white-space:normal;text-align:left}.an-note .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}.an-note .an-field{margin:0 0 12px;min-width:0}.an-note .an-field label{display:block;margin-bottom:4px}.an-note textarea,.an-note input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:9px 12px}.an-note .an-section-head{width:100%;background:none;border:0;color:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;min-height:44px}.an-section-head small{grid-column:1;grid-row:2;color:var(--muted)}.an-section-head span{grid-column:2;grid-row:1 / 3;align-self:center}.an-body{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}.an-actions #an-issues:empty{display:none}.an-review{display:flex;gap:8px;align-items:center;min-height:44px}.an-review input{flex-shrink:0}.an-actions button:disabled{opacity:.5;cursor:not-allowed}.an-depthbar{display:flex;justify-content:space-between;border-bottom:4px solid var(--gc);margin:8px 0}.an-note .an-actions{position:static;scroll-margin-top:64px}.an-quick{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.an-quick .iconbtn{min-height:44px;white-space:nowrap}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.anev{display:grid;grid-template-columns:110px 1fr auto;gap:6px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.anev input[data-anev$="|a"],.anev input[data-anev$="|r"]{grid-column:1 / 3}.anev .chip{grid-column:3;grid-row:1}.an-note .chip{min-height:44px;white-space:normal;text-align:left}.an-note .chip[aria-pressed=true]{background:var(--gc);color:var(--bg);border-color:var(--gc)}.an-note .an-field{margin:0 0 12px;min-width:0}.an-note .an-field label{display:block;margin-bottom:4px}.an-note textarea,.an-note input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:9px 12px}.an-note .an-section-head{width:100%;background:none;border:0;color:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;min-height:44px}.an-section-head small{grid-column:1;grid-row:2;color:var(--muted)}.an-section-head span{grid-column:2;grid-row:1 / 3;align-self:center}.an-body{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}.an-actions #an-issues:empty{display:none}.an-review{display:flex;gap:8px;align-items:center;min-height:44px}.an-review input{flex-shrink:0}.an-actions button:disabled{opacity:.5;cursor:not-allowed}.an-depthbar{display:flex;justify-content:space-between;border-bottom:4px solid var(--gc);margin:8px 0}.an-note .an-actions{position:static;scroll-margin-top:64px}.an-quick{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.an-quick .iconbtn{min-height:44px;white-space:nowrap}
 .docbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 8px}.docbar .iconbtn{min-height:44px;white-space:nowrap}   /* v2.265: same bar as Intra-op .an-quick */.an-note .an-field{scroll-margin-top:64px}.an-note #an-preview{scroll-margin-top:64px}.an-note .an-actions .homebtn{margin:6px 0}
 
 /* v2.241.2: older Chrome (before 111) has no color-mix, and a rule using var() cannot fall back on its own; these plain tints stand in. */
@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.334.0";
+const APP_VERSION = "2.336.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1528,7 +1528,7 @@ const store = {
 // Inputs are not remembered between uses (per plan): state lives in memory only.
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
-            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cKind:"adult", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
+            touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", anLay:"lines", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:"F", cKind:"adult", cY:40, cM:0, cH:160, cW:60, cD:7, cGA:40, cBW:3, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"English", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
 
 function src(text){ return `<div class="src">Source: ${text}</div>`; }
 function protoSrc(inNotes){
@@ -4683,6 +4683,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
     return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="Intra-op note preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button></div>
      <h2 class="dstitle">Intra-op note</h2><p class="sub">${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
      ${anVal("GA","packIn") && !anVal("GA","packOut") && s.tech.includes("GA") ? `<div class="warn"><b>Throat pack in at ${esc(anVal("GA","packIn"))}</b> — no removal time entered.</div>` : ""}
+     <div class="pnf"><span class="sub">Layout</span>${seg("anLay",[["lines","One per line"],["para","Paragraphs"]])}</div>
      <textarea id="an-preview" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note">${esc(anText())}</textarea>
      <button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"${s.editStale ? "" : " hidden"}>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p>
      <p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>
@@ -8691,7 +8692,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -8733,7 +8734,7 @@ screens.cases = () => {
 
 /* Anaesthetic Notes: structured observations only, no clinical recommendations or calculated drug doses. */
 const AN_NOTES_CHECKED = true; // checked by author 27 Nov 2026
-const AN_NAMES={GA:"General anaesthesia",MAC:"Monitored anaesthesia care",SAB:"Spinal anaesthesia",CSE:"Combined spinal–epidural",EA:"Epidural anaesthesia"};
+const AN_NAMES={GA:"General anaesthesia",MAC:"Monitored anaesthesia care",SAB:"Spinal anaesthesia",CSE:"Combined spinal–epidural",EA:"Epidural anaesthesia",PNB:"Peripheral nerve block"};   // v2.335: PNB added (owner, 14 Dec 2026)
 const anF=(key,label,choices=null,kind="text")=>({key,label,choices,kind});
 const AN_COMMON=[
  anF("monitor","Monitoring actually used",["ECG","NIBP","IABP","SpO₂","Capnography","O₂ analyser","ETAG","Temperature","TOF","BIS","Other"],"multi"),
@@ -8748,7 +8749,7 @@ const AN_CASE=[anF("dx","Diagnosis"),anF("op","Operation"),anF("cs","Caesarean s
 const AN_TIMES=[anF("tIn","Patient in",null,"time"),anF("tAn","Anaesthesia start",null,"time"),anF("tOp","Operation start",null,"time"),anF("tBaby","Baby out",null,"time"),anF("tDone","Operation completed",null,"time"),anF("tOut","Patient out",null,"time")];
 const AN_STAFF=[anF("surgeon","Surgeon"),anF("anaes","Anaesthetist"),anF("nurse","GA nurse")];
 const AN_MEDS=[{...anF("drugs","Drugs given",null,"area"),hint:"drug, dose, time"},anF("fluids","Fluids given",null,"area"),anF("ebl","Estimated blood loss (mL)",null,"nonnegative"),anF("urine","Urine output (mL)",null,"nonnegative")];
-const AN_ORDER=t=>["case","times","staff","common",...t,"meds","end"], AN_TITLE={case:"Case",times:"Times",staff:"Team",meds:"Drugs & fluids"};
+const AN_ORDER=t=>["case","times","staff","common",...(t.length>1?["conv"]:[]),...t,"meds","end"], AN_TITLE={case:"Case",times:"Times",staff:"Team",meds:"Drugs & fluids"};
 const AN_END=[anF("condition","Condition on transfer",null,"area"),anF("destination","Destination",["PACU","Ward","HDU","ICU","Other"]),anF("events","Complications / intraoperative events",["None observed","Present","Not assessed"]),anF("eventDetails","Event details / interventions",null,"area"),anF("comments","Additional comments",null,"area")];
 const AN_NEUR=[anF("position","Position",["Sitting","Left lateral","Right lateral","Other"]),anF("asepsis","Aseptic technique",["Performed","Not performed","Not documented"]),anF("identification","Identification / monitoring",["Landmarks","Ultrasound","Other"],"multi"),anF("approach","Approach",["Midline","Paramedian","Other"]),anF("level","Interspace / site"),anF("attempts","Attempts",null,"integer")];
 const AN_SP=[anF("spType","Spinal needle",["Pencan","Spinocan","Other"]),anF("spGauge","Gauge",["25G","26G","27G","Other"]),anF("spNeedle","Spinal needle details (if other)"),anF("csf","CSF finding",["Free flow confirmed","Other finding","Not confirmed"]),anF("spBlood","Blood on aspiration",["No blood aspirated","Blood aspirated"]),anF("spDrugs","Intrathecal agents: concentration, volume / dose and time",null,"area")];
@@ -8762,14 +8763,22 @@ const AN_SPEC={
  MAC:[anF("oxygen","Oxygen delivery",["Room air","Nasal cannula","Face mask","HFNO","Other"]),anF("oxygenFlow","Oxygen flow (L/min)",null,"nonnegative"),anF("sedation","Observed sedation depth",["Minimal","Moderate","Deep","No sedation","Not assessed"]),anF("ventilation","Ventilation",["Spontaneous","Assisted","Other"]),anF("airwayIntervention","Airway interventions",null,"area"),anF("drugs","Actual sedatives / analgesics, doses, rates, routes and times",null,"area"),anF("tolerance","Tolerance / conversion details",null,"area")],
  SAB:[...AN_NEUR,...AN_SP,...AN_BLOCK],
  CSE:[...AN_NEUR,anF("method","CSE technique",["Needle-through-needle","Separate spaces","Other"]),anF("spLevel","Spinal level (if separate)"),anF("epiLevel","Epidural level (if separate)"),...AN_SP,...AN_EPI,...AN_BLOCK],
- EA:[...AN_NEUR,...AN_EPI,...AN_BLOCK]};
+ EA:[...AN_NEUR,...AN_EPI,...AN_BLOCK],
+ // v2.335 (owner, 14 Dec 2026): nerve block as a technique. Block names come from the Block finder; doses are only what you type (never copied from a plan or calculator).
+ PNB:[anF("pnbBlocks","Block(s)",[BLK_isb,BLK_scb,BLK_icb,BLK_axb,BLK_ssn,BLK_wrist,BLK_scp,BLK_pecs,BLK_sap,BLK_tpvb,BLK_esp,BLK_rsb,BLK_tap,BLK_ql,BLK_ii,BLK_fem,BLK_fic,BLK_peng,BLK_lfcn,BLK_obt,BLK_acb,BLK_ipack,BLK_gen,BLK_pop,BLK_ankle].map(b=>b.t).concat("Other"),"multi"),anF("pnbOther","Other block (name)"),
+  anF("pnbSide","Side",["Left","Right","Bilateral","Midline"]),anF("pnbPurpose","Purpose",["Surgical anaesthesia","Analgesia","Rescue / supplement"]),anF("pnbWhen","Performed",["Awake, no GA","Before induction","After induction","At end of surgery"]),
+  anF("sbyb","Stop Before You Block",["Done","Not done"]),anF("asepsis","Aseptic technique",["Performed","Not performed","Not documented"]),anF("pnbGuide","Guidance",["Ultrasound","Nerve stimulator","Landmarks"],"multi"),anF("pnbPlane","Needle approach",["In-plane","Out-of-plane"]),
+  anF("pnbNeedle","Needle (gauge, length, type)"),anF("pnbCath","Catheter left in",["No","Yes"]),anF("pnbDrugs","Drug, concentration and volume given (one line per block)",null,"area"),
+  anF("pnbFind","Findings (spread, paraesthesia, injection pressure, aspiration)",null,"area"),anF("pnbSens","Sensory assessment (time and result)"),anF("pnbMotor","Motor assessment"),
+  anF("blockEvents","Block difficulties / complications",["None observed","Present","Not assessed"]),anF("blockDetails","Block findings, difficulties or interventions",null,"area")]};
+const AN_CONV=[anF("rel","Two techniques were",["Combined (planned)","Converted"]),anF("convWhat","Converted from / to (e.g. SAB → GA)"),anF("convTime","Time of conversion",null,"time"),anF("convWhy","Reason",null,"area")];   // v2.335
 function anState(){return S.an||(S.an={tech:[],tab:"",mode:"brief",fields:{},open:{prep:false,tech:true,end:false,preview:true},review:false,edit:null});}
-function anFields(scope){return scope==="common"?AN_COMMON:scope==="end"?AN_END:scope==="case"?AN_CASE:scope==="times"?AN_TIMES:scope==="staff"?AN_STAFF:scope==="meds"?AN_MEDS:AN_SPEC[scope]||[];}
+function anFields(scope){return scope==="conv"?AN_CONV:scope==="common"?AN_COMMON:scope==="end"?AN_END:scope==="case"?AN_CASE:scope==="times"?AN_TIMES:scope==="staff"?AN_STAFF:scope==="meds"?AN_MEDS:AN_SPEC[scope]||[];}
 function anVal(scope,key){return anState().fields[scope]?.[key]??"";}
 /* v2.277 (Documentation 2.0, owner-approved): planned techniques from Plan & consent are offered as suggestions only; differences are shown, never resolved silently.
    Diagnosis / operation from the Pre-op note can be copied in with one tap — never filled automatically. */
 const AN_FROM_CS = {ga: "GA", sp: "SAB", epi: "EA", sed: "MAC"};
-function anPlanned(){ const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => k); return {codes: [...new Set(t.map(k => AN_FROM_CS[k]).filter(Boolean))], nb: t.includes("pnb"), any: t.length > 0}; }
+function anPlanned(){ const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => k); return {codes: [...new Set(t.map(k => AN_FROM_CS[k]).concat(t.includes("pnb") ? ["PNB"] : []).filter(Boolean))], nb: false, any: t.length > 0}; }   // v2.335: a planned nerve block is offered as PNB
 function anPlanVsDone(){ const s = anState(), pl = anPlanned(); if (!pl.any) return "";
   const lbl = c => AN_NAMES[c] ? c : c, notDone = pl.codes.filter(c => !s.tech.includes(c)), extra = s.tech.filter(c => !pl.codes.includes(c));
   const sug = notDone.map(c => `<button class="chip ansug" data-antech="${c}">+ ${lbl(c)} <small>(planned)</small></button>`).join("");
@@ -8782,6 +8791,8 @@ function anFromPreop(){ const dx = pnVal("dx"), op = pnVal("op"); if (!dx && !op
   if ((!dx || cdx === dx) && (!op || cop === op)) return "";
   return `<div class="anplan"><span class="sub">From the Pre-op note: <b>${esc([dx, op].filter(Boolean).join(" · "))}</b> <span class="from2">From Pre-op</span></span> <button class="chip" data-anfrompre="1">Use for this note</button></div>`; }
 function anVisible(scope,f){
+ if(scope==="conv"&&f.key!=="rel")return anVal("conv","rel")==="Converted";
+ if(scope==="PNB"&&f.key==="pnbOther")return (anVal("PNB","pnbBlocks")||[]).includes("Other");
  if(scope==="times"&&f.key==="tBaby")return anVal("case","cs")==="Yes"||/caesar|lscs|c-?section/i.test(anVal("case","op"));
  if(scope==="common"&&f.key==="balance")return !!String(anVal(scope,"balance")).trim();   // v2.238: split into Fluids / EBL / Urine; old entries still show
  if(scope==="GA"){
@@ -8824,7 +8835,7 @@ function anIssues(){const s=anState(),a=[];if(!s.tech.length)a.push("Select the 
   if(["EA","CSE"].includes(scope)&&anVal(scope,"space")&&anVal(scope,"catheter")&&anDepth(scope)===null)a.push(AN_NAMES[scope]+": check catheter and space depths");
   if(scope==="GA"&&anVal(scope,"cuff")==="Cuffed"&&!anVal(scope,"cuffPressure"))a.push("Measured initial cuff pressure not entered");
   if(scope==="end"&&anVal(scope,"events")==="Present"&&!anVal(scope,"eventDetails").trim())a.push("Enter complication details");
-  if(["SAB","EA","CSE"].includes(scope)&&anVal(scope,"blockEvents")==="Present"&&!anVal(scope,"blockDetails").trim())a.push(AN_NAMES[scope]+": enter block difficulty details");
+  if(["SAB","EA","CSE","PNB"].includes(scope)&&anVal(scope,"blockEvents")==="Present"&&!anVal(scope,"blockDetails").trim())a.push(AN_NAMES[scope]+": enter block difficulty details");
  }return a;
 }
 /* v2.240 (owner): plain-text note for Notepad. Data parts as aligned "Label : value" lines; techniques as short sentences, one per line.
@@ -8868,6 +8879,20 @@ function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===
   if(v("sedation"))L.push(v("sedation")==="No sedation"?"No sedation.":v("sedation")==="Not assessed"?"Sedation depth not assessed.":v("sedation")+" sedation.");
   if(v("ventilation"))L.push(v("ventilation")+" ventilation.");
   for(const [k,h] of [["airwayIntervention","Airway: "],["drugs","Sedation drugs: "],["tolerance",""]])if(v(k))L.push(h+v(k));}
+ else if(scope==="PNB"){   // v2.335: only what was entered
+  const bl=(v("pnbBlocks")||[]).filter(x=>x!=="Other").concat(v("pnbOther")?[v("pnbOther")]:[]);
+  L.push("Nerve block"+(bl.length?": "+bl.join(", "):"")+(v("pnbSide")?" ("+low(v("pnbSide"))+")":"")+(v("pnbPurpose")?", for "+low(v("pnbPurpose")):"")+(v("pnbWhen")?", "+low(v("pnbWhen")):"")+".");
+  if(v("sbyb"))L.push("Stop Before You Block "+low(v("sbyb"))+".");
+  if(v("asepsis"))L.push(v("asepsis")==="Performed"?"Aseptic technique.":"Aseptic technique "+low(v("asepsis"))+".");
+  const gd=[(v("pnbGuide")||[]).map(x=>x==="Ultrasound"?"ultrasound":x==="Nerve stimulator"?"nerve stimulator":"landmarks").join(" + ")+((v("pnbGuide")||[]).length?" guided":""),v("pnbPlane")?low(v("pnbPlane")):"",v("pnbNeedle")?"needle "+v("pnbNeedle"):""].filter(Boolean);
+  if(gd.length)L.push(gd.join(", ").replace(/^./,c=>c.toUpperCase())+".");
+  if(v("pnbCath"))L.push(v("pnbCath")==="Yes"?"Catheter left in.":"No catheter.");
+  if(v("pnbDrugs"))L.push("Block drugs: "+v("pnbDrugs"));
+  if(v("pnbFind"))L.push("Findings: "+v("pnbFind"));
+  if(v("pnbSens"))L.push("Sensory: "+v("pnbSens"));
+  if(v("pnbMotor"))L.push("Motor: "+v("pnbMotor"));
+  if(v("blockEvents")==="None observed")L.push("No block difficulties observed.");else if(v("blockEvents")==="Present")L.push("Block difficulties / complications present.");else if(v("blockEvents"))L.push("Block complications not assessed.");
+  if(v("blockDetails"))L.push(v("blockDetails"));}
  else {
   const pos=v("position")&&v("position")!=="Other"?" in "+low(v("position"))+" position":"",asep=v("asepsis")==="Performed"?", aseptic technique":"";
   L.push(AN_NAMES[scope]+pos+asep+".");if(v("asepsis")&&v("asepsis")!=="Performed")L.push("Aseptic technique "+low(v("asepsis"))+".");
@@ -8893,12 +8918,21 @@ function anSentences(scope){const v=k=>{const f=anFields(scope).find(x=>x.key===
  return L.filter(Boolean).join("\n");}
 function anGenerated(){
  const s=anState();if(!s.tech.length)return "";
- const parts=[anAlign(anRows("case",["cs"])),anAlign(anRows("times")),anAlign(anRows("staff")),"Technique : "+s.tech.map(x=>AN_NAMES[x]).join(" + "),anAlign(anRows("common"))];
+ const parts=[anAlign(anRows("case",["cs"])),anAlign(anRows("times")),anAlign(anRows("staff")),"Technique : "+s.tech.map(x=>AN_NAMES[x]).join(" + ")+anConvText(),anAlign(anRows("common"))];
  for(const t of s.tech){const x=anSentences(t);if(x&&x!==AN_NAMES[t])parts.push((t==="GA"||t==="MAC"?AN_NAMES[t].toUpperCase()+"\n":"")+x);}
- parts.push(anAlign(anRows("meds")),anAlign(anRows("end")));
+ parts.push(anAlign(anRows("meds")),anAlign(anRows("end")),anEvText());
  return "ANAESTHETIC NOTE\n\n"+parts.filter(Boolean).join("\n\n");
 }
-function anText(){const s=anState();return s.edit===null?anGenerated():s.edit;}
+function anConvText(){const s=anState();if(s.tech.length<2)return "";const r=anVal("conv","rel");if(r==="Combined (planned)")return "\nCombined (planned).";if(r!=="Converted")return "";
+ const w=String(anVal("conv","convWhat")).trim(),t=anVal("conv","convTime"),y=String(anVal("conv","convWhy")).trim();return "\nConverted"+(w?": "+w:"")+(t&&anValid(AN_CONV[2],t)?" at "+t:"")+"."+(y?" Reason: "+y:"");}
+function anEvText(){const ev=(anState().ev||[]).filter(e=>[e.t,e.e,e.a,e.r].some(x=>String(x||"").trim()));if(!ev.length)return "";
+ return "EVENTS\n"+ev.map(e=>[e.t,e.e,e.a?"action: "+e.a:"",e.r?"response: "+e.r:""].map(x=>String(x||"").trim()).filter(Boolean).join(" · ")).join("\n");}   // v2.335: optional timed event lines
+function anPara(t){   // v2.336: same content, written as paragraphs; headings stay on their own line
+ return t.split("\n\n").map(b=>{const L=b.split("\n"),h=/^[A-Z][A-Z ()–-]+$/.test(L[0])?L.shift()+"\n":"";
+  const out=[];for(const l of L){if(/^\s+\S/.test(l)&&out.length){out[out.length-1]=out[out.length-1].replace(/\.$/,"")+", "+l.trim()+".";continue;}const x=l.replace(/^(.+?)\s+:\s+/,"$1: ").trim();if(x)out.push(/[.!?]$/.test(x)?x:x+".");}
+  return h+out.join(" ");}).join("\n\n");}
+function anText(){const s=anState();return s.edit===null?(S.anLay==="para"?anPara(anGenerated()):anGenerated()):s.edit;}
+function anEvUI(){const ev=anState().ev||[];return '<div class="an-field"><label class="sub">Timed events (optional)</label>'+ev.map((e,i)=>'<div class="anev"><input class="search pnin" type="time" aria-label="Event time" data-anev="'+i+'|t" value="'+esc(e.t||"")+'"><input class="search pnin" maxlength="120" placeholder="Event" aria-label="Event" data-anev="'+i+'|e" value="'+esc(e.e||"")+'"><input class="search pnin" maxlength="120" placeholder="Action" aria-label="Action" data-anev="'+i+'|a" value="'+esc(e.a||"")+'"><input class="search pnin" maxlength="120" placeholder="Response" aria-label="Response" data-anev="'+i+'|r" value="'+esc(e.r||"")+'"><button type="button" class="chip" data-anevdel="'+i+'" aria-label="Remove event">×</button></div>').join("")+'<button type="button" class="chip" data-anevadd="1">+ Event</button></div>';}
 function anButton(label,attrs,on=false){return '<button type="button" class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" '+attrs+'>'+esc(label)+'</button>';}
 function anInput(scope,f){
  if(!anVisible(scope,f))return "";
@@ -8912,11 +8946,15 @@ function anInput(scope,f){
 }
 /* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
 function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview');const c=t&&t.closest('.an-section');if(!c)return;const bar=document.querySelector('.topbar,header');const off=(bar&&getComputedStyle(bar).position.match(/sticky|fixed/)?bar.getBoundingClientRect().height:0)+8;window.scrollTo(0,window.scrollY+c.getBoundingClientRect().top-off);};go();requestAnimationFrame(go);setTimeout(go,120);}
-function anSection(key,title,summary,body,idx,filled){   // v2.333: stepper row (amber) like the other notes
- const o=!!anState().open[key],L="ABCDEFGH"[idx||0],f=filled===undefined?pnFilled(summary)&&summary!=="Not started":!!filled,nw=f&&S.stWas&&S.stWas.an&&S.stWas.an[key]===false;(S.stWasNext.an=S.stWasNext.an||{})[key]=f;
- return '<div class="pnsec an-section'+(f?' pnfill':'')+(nw?' pnnew':'')+'" style="--i:'+(idx||0)+'"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><span class="pnl">'+(f?"✓":L)+'</span><span class="pss"><b>'+esc(title)+'</b><small>'+(f?esc(summary):"—")+'</small></span><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
+function anSection(key,title,summary,body,idx,filled,started){   // v2.333: stepper row (amber) like the other notes; v2.336: half-filled badge = started, ✓ = key items done
+ const o=!!anState().open[key],L="ABCDEFGH"[idx||0],f=filled===undefined?pnFilled(summary)&&summary!=="Not started":!!filled,pt=!f&&!!started,nw=f&&S.stWas&&S.stWas.an&&S.stWas.an[key]===false;(S.stWasNext.an=S.stWasNext.an||{})[key]=f;
+ return '<div class="pnsec an-section'+(f?' pnfill':pt?' pnpart':'')+(nw?' pnnew':'')+'" style="--i:'+(idx||0)+'"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><span class="pnl"'+(pt?' title="Started"':'')+'>'+(f?"✓":L)+'</span><span class="pss"><b>'+esc(title)+'</b><small>'+(f||pt?esc(summary):"—")+'</small></span><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
 }
-const anFills=()=>{const s=anState();return [anCount("case")+anCount("times")+anCount("staff")>0,anCount("common")>0,s.tech.length>0,anCount("meds")>0,anCount("end")>0];};
+const AN_KEY={GA:["induction","airway","placed","maintenance","emergence"],MAC:["oxygen","sedation","drugs"],SAB:["level","spDrugs","adequacy"],CSE:["level","spDrugs","catheter","adequacy"],EA:["level","catheter","epiDrugs","adequacy"],PNB:["pnbBlocks","pnbSide","sbyb","pnbDrugs"]};   // v2.336 (owner, 14 Dec 2026): key items that make a section done
+const anHas=(sc,k)=>{const x=anVal(sc,k);return Array.isArray(x)?x.length>0:!!String(x).trim();};
+const anStarted=()=>{const s=anState();return [anCount("case")+anCount("times")+anCount("staff")>0,anCount("common")>0,s.tech.length>0,anCount("meds")>0,anCount("end")>0||(s.ev||[]).length>0];};
+const anFills=()=>{const s=anState();return [anHas("case","op")&&anHas("times","tAn")&&anHas("staff","anaes"),anHas("common","monitor")&&anHas("common","access"),
+ s.tech.length>0&&s.tech.every(t=>(AN_KEY[t]||[]).every(k=>anHas(t,k)))&&(s.tech.length<2||anHas("conv","rel")),anHas("meds","drugs")&&anHas("meds","fluids"),anHas("end","events")&&anHas("end","destination")&&anHas("end","condition")];};
 function anBrief(...scopes){const v=[];scopes.forEach(sc=>anFields(sc).forEach(f=>{if(!anVisible(sc,f))return;const x=String(anVal(sc,f.key)).trim();if(x)v.push(x.length>28?x.slice(0,27)+"…":x);}));return v.length?v.slice(0,4).join(" · ")+(v.length>4?" · +"+(v.length-4):""):"Not started";}   // v2.278: a short summary instead of "n fields entered"
 function anCount(scope){return anFields(scope).filter(f=>anVisible(scope,f)&&String(anVal(scope,f.key)).trim()).length;}
 function anDepthUI(scope){
@@ -8933,22 +8971,23 @@ function anPreviewUpdate(){
 }
 gaCards.anotes=()=>{
  const s=anState(),ac=activeCase(),tab=s.tech.includes(s.tab)?s.tab:s.tech[0],f=tab?AN_SPEC[tab]:[];
- const technique=s.tech.length?(s.tech.length>1?'<div class="an-chips">'+s.tech.map(t=>anButton(t,'data-antab="'+t+'"',tab===t)).join("")+'</div>':'')+f.map(x=>anInput(tab,x)).join("")+(["EA","CSE"].includes(tab)?anDepthUI(tab):""):'<p class="sub">Select actual technique(s) above.</p>';
+ const technique=s.tech.length?(s.tech.length>1?AN_CONV.map(x=>anInput("conv",x)).join("")+'<div class="an-chips">'+s.tech.map(t=>anButton(t,'data-antab="'+t+'"',tab===t)).join("")+'</div>':'')+f.map(x=>anInput(tab,x)).join("")+(["EA","CSE"].includes(tab)?anDepthUI(tab):""):'<p class="sub">Select actual technique(s) above.</p>';
  return '<div class="card"><h2>3. Intra-op note</h2><div class="an-note">'+   // v2.272: Review & copy moved to the bottom bar
 
  (AN_NOTES_CHECKED?"":'<div class="warn">DRAFT — anaesthetic documentation prototype. Not clinically signed off; do not use for patient records.</div>')+
  '<div class="card"><p class="sub">'+(ac?'Active anonymous case: '+esc(ac.label):'No active case. Entries are session-only.')+' · No names, IC, MRN or other identifiers.</p><h3>Techniques actually performed</h3><div class="an-chips">'+Object.keys(AN_NAMES).map(t=>anButton(t,'data-antech="'+t+'"',s.tech.includes(t))).join("")+'</div><p class="sub">Select more than one for combined techniques or conversion. No findings or doses are preselected.</p>'+anPlanVsDone()+anFromPreop()+'</div>'+
  (stepBegin("an"),'<div class="pnsecs dstep anstep" style="--dc:var(--g-airway)">')+
- anSection("case","Case, times & team",anBrief("case","times","staff"),'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""),0,anFills()[0])+
- anSection("prep","Monitoring & preparation",anBrief("common"),AN_COMMON.map(f=>anInput("common",f)).join(""),1,anFills()[1])+
- anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"",technique,2,s.tech.length>0)+
- anSection("meds","Drugs & fluids",anBrief("meds"),AN_MEDS.map(f=>anInput("meds",f)).join(""),3,anFills()[3])+
- anSection("end","Events & outcome",anBrief("end"),AN_END.map(f=>anInput("end",f)).join(""),4,anFills()[4])+'</div>'+
+ anSection("case","Case, times & team",anBrief("case","times","staff"),'<h3>Case</h3>'+AN_CASE.map(f=>anInput("case",f)).join("")+'<h3>Times</h3>'+AN_TIMES.map(f=>anInput("times",f)).join("")+'<h3>Team</h3><p class="sub">Staff names stay with this case only and clear with a new patient.</p>'+AN_STAFF.map(f=>anInput("staff",f)).join(""),0,anFills()[0],anStarted()[0])+
+ anSection("prep","Monitoring & preparation",anBrief("common"),AN_COMMON.map(f=>anInput("common",f)).join(""),1,anFills()[1],anStarted()[1])+
+ anSection("tech","Technique details",s.tech.length?s.tech.join(" + "):"",technique,2,anFills()[2],anStarted()[2])+
+ anSection("meds","Drugs & fluids",anBrief("meds"),AN_MEDS.map(f=>anInput("meds",f)).join(""),3,anFills()[3],anStarted()[3])+
+ anSection("end","Events & outcome",anBrief("end"),AN_END.map(f=>anInput("end",f)).join("")+anEvUI(),4,anFills()[4],anStarted()[4])+'</div>'+
  '<div class="psbtns"><button class="iconbtn" data-anclear="1">Clear all entries</button></div>'+   // v2.333: preview, review tick and Copy moved into Review & copy
  '<details class="ndet"><summary>Reference and scope</summary><p>MAC-specific fields are a proposed extension. This is a narrative supplement, not a replacement for time-based observations, drug charts or the signed official record.</p></details></div>'+src("MOH Malaysia Anaesthesia Record PRP-BOR-38/A (2024), pages 2–3, and Appendix A.")+'</div>';
 };
 document.addEventListener("input",e=>{
  const t=e.target;if(t.dataset?.anfield){const [scope,key]=t.dataset.anfield.split("|");anPut(scope,key,t.value);anPreviewUpdate();}
+ if(t.dataset?.anev){const [i,k]=t.dataset.anev.split("|"),ev=anState().ev||[];if(ev[i]){ev[i][k]=t.value.slice(0,120);anResetReview();anPreviewUpdate();}}
  if(t.id==="an-preview"){const s=anState();s.edit=t.value.slice(0,12000);s.review=false;anPreviewUpdate();}
 });
 document.addEventListener("change",e=>{if(e.target.dataset?.anreview){anState().review=e.target.checked;anPreviewUpdate();}});
@@ -8957,6 +8996,8 @@ document.addEventListener("click",e=>{
  if(d.anfrompre){const dx=pnVal("dx"),op=pnVal("op");if(dx)anPut("case","dx",dx);if(op)anPut("case","op",op);anResetReview();render();return;}
  if(d.antech){const t=d.antech;if(s.tech.includes(t)){if(!window.confirm("Remove "+t+" and its entered details?"))return;s.tech=s.tech.filter(x=>x!==t);delete s.fields[t];s.tab=s.tech[0]||"";}else{s.tech.push(t);s.tab=t;}anResetReview();render();return;}
  if(d.antab){s.tab=d.antab;render();return;}
+ if(d.anevadd){(s.ev=s.ev||[]).push({t:"",e:"",a:"",r:""});anResetReview();render();return;}
+ if(d.anevdel){(s.ev||[]).splice(+d.anevdel,1);anResetReview();render();return;}
  if(d.annow){const [sc,k]=d.annow.split("|"),n=new Date();anPut(sc,k,String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"));render();return;}
  if(d.ansection){s.open[d.ansection]=!s.open[d.ansection];render();return;}
  if(d.anquick){s.open.preview=true;renderNow();anGoPreview();return;}
@@ -8975,6 +9016,8 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.336","Intra-op note: a section shows a half-filled badge once started and ✓ only when its key items are in — Case: operation, anaesthesia start, anaesthetist · Monitoring: monitoring and access · Technique: GA induction, airway, placement, maintenance, airway at end; MAC oxygen, sedation, drugs; spinal level, intrathecal drugs, adequacy (CSE / epidural add the catheter, epidural drugs); nerve block blocks, side, Stop Before You Block, drugs; Combined / Converted when two are ticked · Drugs & fluids: both · Events & outcome: events, destination, condition. The header counts done sections. Review & copy can write the same note as paragraphs (one per line stays the default)."],
+  ["2.335","Intra-op note: nerve block is now a technique (PNB). Pick the block(s) from the Block finder list, side, purpose, when it was done, Stop Before You Block, guidance, needle approach and needle, catheter, the drug and volume actually given, findings, sensory and motor checks and complications. Nothing is copied from the plan or the LA calculator. A planned nerve block in Plan & consent is offered as PNB. With two techniques ticked, choose Combined (planned) or Converted (what, when, why). Events & outcome has an optional + Event line (time, event, action, response)."],
   ["2.334","Intra-op note fixes: an airway attempt count no longer writes \"Successful\" — choose Placed / Failed / Abandoned (a failed or abandoned airway reads \"attempted\", with no tube depth). Operation is no longer filled from the case name. Each case keeps its intra-op entries while the app is open when you switch cases (still never saved). Tube depth has a reference point (teeth, lips, gums, nostril). Reversal is split into agent, dose, time and measured TOF ratio. Review & copy warns when a throat pack is in with no removal time."],
   ["2.333","Plan & consent, Intra-op note and Post-op note now match the Pre-op note: stepper rows (✓ when done, — when empty) joined by a line in the note's colour — blue for Plan & consent, amber for Intra-op, green for Post-op — with the same open / new-section animation and a progress count in the header. Each note is previewed, edited and copied only in Review & copy; Plan & consent's output choices and the intra-op review tick moved there too."],
   ["2.332","Pre-op note: sections now read as a path — letter badges joined by a line that fills blue as each section is done (a done section shows ✓ and what it holds; an empty one shows —). The line draws itself when you open the note, and a newly finished section pops in. The header shows progress (4 / 7). Preview, layout choice and copy now live only in Review & copy; the duplicate identifier box moved there too; Clear no longer hides under the bottom bar."],
