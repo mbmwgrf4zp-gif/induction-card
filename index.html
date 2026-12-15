@@ -1455,6 +1455,39 @@ details.ptx .pbs{margin-top:2px}
 /* v2.353: stronger blood red in dark mode (owner) */
 [data-theme="dark"] .bk .bkw{background:#dc2626;opacity:.45}[data-theme="dark"] .bk .bkc{color:#f87171}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bk .bkw{background:#dc2626;opacity:.45}:root:not([data-theme="light"]) .bk .bkc{color:#f87171}}
+/* v2.354: Home timer flip clock (owner chose A) */
+.hero.tmron .hero-in{visibility:hidden}
+.hero.tmron .ticker,.hero.tmron .tick{visibility:hidden}
+.hero.tflipout{animation:tfo .23s ease-in forwards}
+.hero.tflipin{animation:tfi .32s cubic-bezier(.3,1.35,.5,1)}
+@keyframes tfo{to{transform:perspective(900px) rotateX(-90deg)}}
+@keyframes tfi{from{transform:perspective(900px) rotateX(90deg)}to{transform:perspective(900px) rotateX(0)}}
+.tface{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;padding:46px 14px 10px;background:var(--mon-bg);color:var(--mon-ink)}
+.tfh{position:absolute;top:8px;left:14px;right:6px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.tfdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px;vertical-align:1px}
+.tface.run .tfdot{background:#22c55e;animation:tfpl 1.6s infinite}
+@keyframes tfpl{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.tfx{background:none;border:0;color:inherit;font-size:18px;min-width:44px;min-height:40px;cursor:pointer;opacity:.75}
+.fclk{display:flex;align-items:center;gap:5px;margin-top:0;--fh:68px;--fw:46px}
+.fsep{font-size:30px;font-weight:700;opacity:.5;margin:0 1px}
+.fd{position:relative;display:inline-block;min-width:var(--fw);height:var(--fh);font:700 50px/var(--fh) "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;perspective:300px;color:#f5f7f6}
+.fd>span{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1c2321;padding:0 4px}
+.fd .u,.fd .fu{top:0;border-radius:8px 8px 0 0;border-bottom:1px solid #050807}
+.fd .l,.fd .fl2{bottom:0;border-radius:0 0 8px 8px}
+.fd .l>span,.fd .fl2>span{display:block;margin-top:calc(var(--fh)/-2)}
+.fd .u{position:relative;display:block;height:50%}
+.fd .fu{z-index:2;transform-origin:bottom;transform:rotateX(90deg)}
+.fd .fl2{z-index:2;transform-origin:top;transform:rotateX(90deg)}
+.fd.go .fu{animation:fdu .24s ease-in}
+.fd.go .fl2{animation:fdl .24s .24s ease-out both}
+@keyframes fdu{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fdl{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.tfs{font-size:13px;opacity:.7}
+.tfb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.tfb .tb{min-height:44px;padding:0 18px}
+.tface .twake{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
+@media (max-width:359px){.fclk{--fh:56px;--fw:36px}.fd{font-size:40px}.tfb .tb{padding:0 12px}}
+@media (prefers-reduced-motion: reduce){.hero.tflipout,.hero.tflipin,.fd.go .fu,.fd.go .fl2,.tface.run .tfdot{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1487,7 +1520,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.353.0";
+const APP_VERSION = "2.354.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -1723,6 +1756,21 @@ function tmrPanel(){ if (!S.tmrOpen) return ""; const t = tmrState();
   return `<div class="tmrpanel" id="tmrpanel">${TMR_KEYS.map(row).join("")}
     <label class="twake"><input type="checkbox" data-tmrwake="1" ${store.get("wake", false) ? "checked" : ""}> Keep screen on while a timer runs</label>
     <p class="sub">Counts up from when you press Start. Stays correct if you lock the phone or close the app; cleared after 24 h.</p></div>`; }
+/* v2.354: Home timer — the whole hero card flips over to a flip clock (owner chose A, 15 Dec 2026). Nothing below the hero moves. */
+let TFLIP = false;
+const fdHtml = (v, i) => `<span class="fd" data-fd="${i}"><span class="u"><span>${v}</span></span><span class="l"><span>${v}</span></span><span class="fu"><span>${v}</span></span><span class="fl2"><span>${v}</span></span></span>`;
+function tmrDigits(ms){ const s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60), c = s%60; return [String(h), String(Math.floor(m/10)), String(m%10), String(Math.floor(c/10)), String(c%10)]; }
+function tmrFace(){ if (!S.tmrOpen) return ""; const t = tmrState(), x = t.an, on = tmrOn(x), d = tmrDigits(tmrEl(x)), arm = S.tmrArm === "an";
+  const btn = (act, lab, cls = "") => `<button class="tb ${cls}" data-tmr="${act}:an">${lab}</button>`;
+  return `<div class="tface${x.run ? " run" : ""}" id="tmrpanel" role="group" aria-label="Anaesthesia timer">
+    <div class="tfh"><span><i class="tfdot"></i>ANAESTHESIA</span><button class="tfx" data-tmr="toggle" aria-label="Close timer">✕</button></div>
+    <div class="fclk" id="fclk" aria-live="off">${fdHtml(d[0],0)}<b class="fsep">:</b>${fdHtml(d[1],1)}${fdHtml(d[2],2)}<b class="fsep">:</b>${fdHtml(d[3],3)}${fdHtml(d[4],4)}</div>
+    <div class="tfs">since induction · ${x.run ? "running" : on ? "paused" : "not started"}</div>
+    <div class="tfb">${btn(x.run ? "pause" : "start", x.run ? "Pause" : on ? "Resume" : "Start", x.run ? "" : "pri")}${on ? (arm ? btn("reset2", "Tap again to reset", "warn") : btn("reset", "Reset")) : ""}<label class="twake"><input type="checkbox" data-tmrwake="1" ${store.get("wake", false) ? "checked" : ""}> Screen on</label></div></div>`; }
+function fdSet(el, v){ const u = el.querySelector(".u span"); if (u.textContent === v) return; const old = u.textContent;
+  if (el.offsetHeight > 0 && v.length !== old.length) el.style.width = "";
+  el.querySelector(".fu span").textContent = old; el.querySelector(".fl2 span").textContent = v; u.textContent = v;
+  el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); setTimeout(() => { el.querySelector(".l span").textContent = v; }, 480); }
 function tmrPill(){ const t = tmrState(), txt = tmrPillTxt(t); if (!txt) return S.tmrOpen ? tmrPanel() : "";
   const al = TMR_KEYS.some(([k]) => tmrShow(k) && tmrAlert(k, t));
   return `<button class="tmrpill ${al ? "alert" : ""}" data-tmr="toggle">${svg("capno")} ${txt}</button>${tmrPanel()}`; }
@@ -1732,6 +1780,7 @@ async function tmrWake(){ const t = tmrState(), want = store.get("wake", false) 
 document.addEventListener("visibilitychange", tmrWake);
 const TMR_BUZZ = {};
 setInterval(() => { const t = tmrState(); document.querySelectorAll("[data-tt]").forEach(el => { const k = el.dataset.tt, v = tmrText(k, t); el.textContent = v === "DUE" ? "redose due" : v; el.classList.toggle("due", v === "DUE"); });
+  const fc = document.getElementById("fclk"); if (fc){ const dg = tmrDigits(tmrEl(t.an)); fc.querySelectorAll(".fd").forEach((el, i) => fdSet(el, dg[i])); }
   const m = tmrMain(t), mv = document.getElementById("tmrv"), ml = document.getElementById("tmrl"); if (mv){ mv.textContent = m.txt; } if (ml) ml.textContent = m.lab;
   TMR_KEYS.forEach(([k]) => { const a = !!(tmrShow(k) && tmrAlert(k, t));   // !! — toggle(x, undefined) would flip the class every second document.querySelectorAll(`[data-trow="${k}"]`).forEach(r => r.classList.toggle("alert", a));
     if (a && !TMR_BUZZ[k]){ TMR_BUZZ[k] = true; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} } if (!a) TMR_BUZZ[k] = false; });
@@ -2054,14 +2103,14 @@ screens.home = () => {
   const th = store.get("theme","auto"), thLabel = th==="auto" ? "◐\uFE0E" : th==="dark" ? "☾\uFE0E" : "☀\uFE0E";
   const secs = ["premed","ga","regional","paeds","obs","tx"].map(id=>GROUPS.find(g=>g.id===id));
   const short = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
-  return `<section class="hero"><div class="hero-in">
+  return `<section class="hero${S.tmrOpen ? " tmron" : ""}${TFLIP ? " tflipin" : ""}"><div class="hero-in"${S.tmrOpen ? ' aria-hidden="true"' : ""}>
     <svg class="capno" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path d="${CAPNO}"/></g></svg>
     <div class="hero-top"><span class="brand">${svg("capno")} Induction Card</span>
       <span class="hero-r"><button class="iconbtn herobtn gearbtn" data-go="settings" aria-label="Customise">${svg("sliders")}</button>${custBubble()}<button class="iconbtn themebtn herobtn" data-theme-toggle aria-label="Theme: ${th}">${thLabel}</button><button class="iconbtn herobtn favhome" data-go="fav" aria-label="Favourites">★</button></span></div>
     <div class="hero-mid"><div class="hgreet"><h1 class="hello">${greet()},<br>${(() => { const w = esc(doctorName()).split(" "), last = w.pop(); return `${w.join(" ")}${w.length ? " " : ""}<span class="nobr">${last}&nbsp;<button class="namebtn" data-go="settings" aria-label="Change display name">✎</button></span>`; })()}</h1>${!customName() && tvDoc()[1] ? `<div class="tvdoc"><i>${esc(tvDoc()[1])}</i></div>` : ""}
     <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
-    ${ticker()}
-  </section>${tmrPanel()}
+    ${ticker()}${tmrFace()}
+  </section>
   <div class="searchbox${hintOn() ? " hinting" : ""}">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"><span class="qhint" aria-hidden="true">Search <span class="qw"><span>${QHINTS[HINT_I]}…</span></span></span></div><div id="results"></div>
   ${recentRow()}
   ${caseStrip()}
@@ -9427,6 +9476,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.354","Home timer: tapping it flips the whole greeting card over to a flip clock (hours : minutes : seconds) with Start / Pause / Reset; nothing below moves. ✕ flips back."],
   ["2.353","Card lists look the same in every section: cards in a run share one box with thin dividers (as in Pre-op). Emergencies unchanged. Back button blood is a stronger red in dark mode."],
   ["2.352","Back button is animated: a blood level ripples left inside it and the arrow beats; faster when you tap or hover. Still with Reduce motion."],
   ["2.351","Consent language starts as Malay (owner: Malaysian hospital default); change it when the discussion was in another language."],
@@ -11292,7 +11342,9 @@ document.addEventListener("click", e => {
   if (d.bfturn){ BF.turn(); return; }
   if (d.bflist){ S.bfList = !S.bfList; render(); return; }
   if (d.tmr){ const [act, k] = d.tmr.split(":"), t = tmrState(), x = k && t[k], now = Date.now();
-    if (act === "toggle"){ S.tmrOpen = !S.tmrOpen; S.tmrArm = null; render(); if (S.tmrOpen && window.scrollY > 200) window.scrollTo({top: 0, behavior: "smooth"}); return; }
+    if (act === "toggle"){ const hero = document.querySelector("section.hero"), rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (hero && !rm && !hero.classList.contains("tflipout")){ hero.classList.add("tflipout"); setTimeout(() => { S.tmrOpen = !S.tmrOpen; S.tmrArm = null; TFLIP = true; render(); TFLIP = false; }, 230); return; }
+      S.tmrOpen = !S.tmrOpen; S.tmrArm = null; render(); if (S.tmrOpen && window.scrollY > 200) window.scrollTo({top: 0, behavior: "smooth"}); return; }
     if (act === "start"){ x.start = now; x.run = true; } else if (act === "pause"){ x.acc = tmrEl(x); x.run = false; }
     else if (act === "dose"){ x.n = (x.n || 0) + 1; x.acc = 0; x.start = now; x.run = true; }
     else if (act === "reset"){ S.tmrArm = k; render(); return; } else if (act === "reset2"){ t[k] = k === "nm" ? {remind: x.remind} : {}; }
