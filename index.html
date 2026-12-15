@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.346.0";
+const APP_VERSION = "2.347.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8092,7 +8092,8 @@ const WP_P = [["osa","OSA"],["dm","Diabetes"],["dai","Difficult airway"],["bl","
 const WP_SEL = {wpMon: [["loc","Local post-op protocol"],["aps","APS: hourly × 4 h, then 4-hourly"],["enh","Enhanced (write in)"]],
   wpO2: [["std","94–98%"],["hyp","88–92% (hypercapnia risk)"],["ind","Individual target"]], wpOral: [["safe","When safe"],["nbm","NBM"]], wpIV: [["ind","As indicated"],["sep","Separate prescription"]]};
 const wpSel = k => S[k] || WP_SEL[k][0][0];
-const wpFromAn = () => { const t = (anState().tech || []).map(String); return {ga: t.includes("GA"), mac: t.includes("MAC"), sp: t.includes("SAB") || t.includes("CSE"), ep: t.includes("EA") || t.includes("CSE"), pnb: t.includes("PNB")}; };
+const wpFromAn = () => { const t = (anState().tech || []).map(String), itDr = ["SAB","CSE"].filter(x => t.includes(x)).map(x => String(anVal(x, "spDrugs") || "")).join(" ");   /* v2.347: from what was given / left in, not just what was ticked */
+  return {ga: t.includes("GA"), mac: t.includes("MAC"), sp: t.includes("SAB") || t.includes("CSE"), itm: /morphine/i.test(itDr), ep: ["EA","CSE"].some(x => t.includes(x) && String(anVal(x, "catheter") || "").trim() !== ""), pnb: t.includes("PNB")}; };
 const wpSpConv = () => { const t = (anState().tech || []).map(String); const to = anVal("conv", "convTo") || (t.includes("GA") ? "GA" : ""); return t.includes("SAB") && anVal("SAB", "adequacy") === "Inadequate" ? (t.length > 1 && anVal("conv", "rel") === "Converted" && to && to !== "SAB" ? ` (inadequate, converted to ${to})` : " (inadequate)") : ""; };   // v2.343 issue 5: intrathecal drug was still given
 const wpOn = k => { const v = (S.sc.wpt || {})[k]; return v === undefined ? !!wpFromAn()[k] : v === 1; };
 function wpLines(){ const L = [], on = wpOn, a = ponStage("ald", ALDRETE), bm = v => v === "" || v == null ? "–" : v;
@@ -8103,22 +8104,41 @@ function wpLines(){ const L = [], on = wpOn, a = ponStage("ald", ALDRETE), bm = 
     : "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score per local post-op protocol.");
   const o2 = wpSel("wpO2");
   L.push(o2 === "hyp" ? "O₂ if indicated, target SpO₂ 88–92% (risk of hypercapnic respiratory failure)." : o2 === "ind" ? "O₂ if indicated, target SpO₂ ____." : "O₂ if indicated, target SpO₂ 94–98%.");
+  /* v2.347 (owner-approved sample, 15 Dec 2026): one combined plan by topic. Every technique instruction, frequency, duration and target is kept,
+     merged where techniques repeat the same instruction. New (owner-approved): difficult-airway handover line; fall precautions with Bromage ≥ 1. */
+  const ga = on("ga"), sp = on("sp"), itm = on("itm"), ep = on("ep"), pnb = on("pnb"), mac = on("mac"), pca = on("pca"), J = a => a.filter(Boolean).join(" ");
+  // observations
+  L[1] = J([L[1], itm ? "Sedation score and RR for at least 24 h after IT morphine." : "", pca ? "PCA: pain, sedation score, RR and SpO₂ (2-hourly oximetry)." : "",
+    ep ? "Epidural: BP, pulse, sensory level, motor block (Bromage), pain and sedation." : "", mac ? "After MAC / sedation: airway patency, respiration and conscious level." : ""]);
+  // breathing
+  const obs = [...(ga ? ["airway obstruction", "hypoventilation", "excessive sedation", "residual neuromuscular weakness"] : []), ...(itm ? ["delayed respiratory depression"] : []), ...(mac ? ["recurrent sedation after reversal agents"] : [])];
+  L[2] = J([L[2], obs.length ? "Observe for " + (obs.length > 1 ? obs.slice(0, -1).join(", ") + " and " + obs.slice(-1) : obs[0]) + "." : "", ga ? "Encourage deep breathing and coughing." : ""]);
+  // sedatives and opioids
+  if (itm || pca) L.push(itm && pca ? "No additional sedatives or opioids without review (IT morphine); none without APS approval while on PCA. Only the patient presses the PCA button."
+    : itm ? "No additional sedatives or opioids without review." : "No other opioids or sedatives without APS approval. Only the patient presses the PCA button.");
+  // block
+  const bmN = v => v === "" || v == null ? 0 : +v, fall = (sp || ep || pnb) && (bmN(S.bmL) >= 1 || bmN(S.bmR) >= 1);
+  const blk = J([sp ? `Monitor regression of spinal${wpSpConv()} sensory and motor block${S.bmL || S.bmR ? ` (Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)})` : ""}.` : "",
+    pnb ? "Monitor nerve block sensory and motor recovery. Protect the insensate limb from pressure, injury and heat." : "",
+    ep ? "Document epidural catheter site and infusion settings. Coordinate anticoagulation and catheter removal." : "",
+    fall ? "Fall precautions until motor block resolves." : "",
+    sp ? "Inform anaesthetist if block regression is delayed or new neurological symptoms develop." : "", ep ? "Report new neurological deficit immediately." : ""]);
+  if (blk) L.push("Block: " + blk[0].toLowerCase() + blk.slice(1));
+  // mobilisation
+  L.push("Early mobilisation with assistance" + (sp ? " until adequate motor and sensory recovery" : "") + (pnb && !sp ? ", and while motor block present" : "") + ", subject to surgical and anaesthetic restrictions." + (mac ? " Assist initial mobilisation after sedation." : ""));
+  // analgesia, antiemetics
+  L.push(J(["Regular multimodal analgesia with rescue analgesia as prescribed.", pnb ? "Start analgesia before the nerve block wears off." : "", ep || pca ? "Refer to APS." : ""]));
+  L.push(J(["Antiemetics PRN.", itm ? "Observe for pruritus and PONV." : ""]));
   L.push(wpSel("wpOral") === "nbm" ? "Nil by mouth: ____." : "Orally once fully awake and safe to swallow, subject to surgical restrictions.");
-  L.push(wpSel("wpIV") === "sep" ? "IV fluids as per separate fluid prescription." : "IV fluids as clinically indicated until adequate oral intake.");
-  L.push("Regular multimodal analgesia with rescue analgesia as prescribed.", "Antiemetics PRN.", "Monitor fluid balance and UO as indicated.",
-    "Early mobilisation with assistance, subject to surgical and anaesthetic restrictions.", "DVT prophylaxis per surgical team, with precautions after regional anaesthesia.",
-    "Resume regular medications as clinically appropriate.");
-  if (on("ep") || on("pca")) L.push("Refer to APS.");
-  if (on("ga")) L.push("After GA: observe for airway obstruction, hypoventilation, excessive sedation and residual neuromuscular weakness. Encourage deep breathing and coughing.");
-  if (on("sp")) L.push(`After spinal${wpSpConv()}: monitor regression of sensory and motor block${S.bmL || S.bmR ? ` (Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)})` : ""}. Assist mobilisation until adequate motor and sensory recovery. Observe for urinary retention. Inform anaesthetist if block regression is delayed or new neurological symptoms develop.`);
-  if (on("itm")) L.push("IT morphine: monitor sedation score and RR for at least 24 h after the dose. Observe for delayed respiratory depression, pruritus, PONV and urinary retention. No additional sedatives or opioids without review.");
-  if (on("ep")) L.push("Epidural: monitor BP, pulse, sensory level, motor block (Bromage), pain and sedation. Document catheter site and infusion settings. Coordinate anticoagulation and catheter removal. Report new neurological deficit immediately.");
-  if (on("pnb")) L.push("Nerve block: protect the insensate limb from pressure, injury and heat. Assist mobilisation if motor block present. Monitor sensory and motor recovery. Start analgesia before the block wears off. Observe for local anaesthetic systemic toxicity.");
-  if (on("mac")) L.push("After MAC / sedation: monitor airway patency, respiration and conscious level. Observe for recurrent sedation after reversal agents. Assist initial mobilisation.");
-  if (on("pca")) L.push("PCA: monitor pain, sedation score, RR and SpO₂ (2-hourly oximetry). Only the patient presses the button. No other opioids or sedatives without APS approval.");
+  L.push(J([wpSel("wpIV") === "sep" ? "IV fluids as per separate fluid prescription." : "IV fluids as clinically indicated until adequate oral intake.", "Monitor fluid balance and UO as indicated.", sp || itm ? "Observe for urinary retention." : ""]));
+  L.push("DVT prophylaxis per surgical team, with precautions after regional anaesthesia.", "Resume regular medications as clinically appropriate.");
+  if (pnb) L.push("Observe for local anaesthetic systemic toxicity.");
+  const s0 = anState(), da = (s0.tech || []).includes("GA") && (anVal("GA", "difficult") === "Difficult" || ["Difficult", "Impossible"].includes(anVal("GA", "maskv")) || ["Failed", "Abandoned"].includes(anVal("GA", "placed")));
+  if (da) L.push("Difficult airway this anaesthetic: documented in the anaesthetic note; hand over to the ward team.");
   WP_P.forEach(([k, l]) => { if ((S.sc.wpp || {})[k] === 1) L.push(`${l}: ____.`); });
   const note = (S.wpNote || "").trim(); if (note) L.push(note);
   L.push("Inform anaesthetic or surgical team of any deterioration or anaesthesia-related complication.");
+  if (S.wpMoh) L.push("Call the APS doctor / anaesthetist on call (MOH Pain Management Handbook) if: sedation score = 2, respiratory rate < 8; sedation score = 3, irrespective of RR; the pain score is ≥ 4; vomiting is persistent despite anti-emetics; hypotension (systolic < 90 mmHg); Bromage score ≥ 2.");   /* optional, word for word from the MOH list on this card */
   return L; }
 const wpText = () => "Ward plan\n" + wpLines().map((l, i) => `${i + 1}. ${l}`).join("\n");
 const wpTechLabel = () => WP_T.filter(([k]) => wpOn(k)).map(x => x[1]).join(" + ") || "No technique";
@@ -8215,6 +8235,7 @@ gaCards.ponote = () => { for (const k of ["bmL","bmR"]) if (typeof S[k] === "num
    ${S.wpMod ? `<h3>Technique <span class="sub">(pre-ticked from the Intra-op note)</span></h3><div class="txck">${WP_T.map(([k, l]) => wchip(k, l)).join("")}</div>
    <h3>Plan</h3>${wpSel2("wpMon", "Monitoring")}${wpSel2("wpO2", "O₂ target")}${wpSel2("wpOral", "Oral intake")}${wpSel2("wpIV", "IV fluids")}
    <h3>Patient-specific</h3><div class="txck">${WP_P.map(([k, l]) => tog("wpp", k, l)).join("")}</div><p class="sub">Each adds a line for you to complete.</p>
+   <label class="wprow"><b>MOH call criteria</b><input type="checkbox" data-wpmoh="1"${S.wpMoh ? " checked" : ""} aria-label="Add the MOH call-the-APS criteria to the plan"></label>
    <label class="sub" for="wpNote">Additional instructions</label><textarea id="wpNote" class="csnote" rows="2" maxlength="300" placeholder="No names, IC or MRN.">${esc(S.wpNote || "")}</textarea>${pkBtn("S|wpNote")}` : ""}
    <details class="ndet"><summary>Call the anaesthetist if… (MOH)</summary>
    <p><b>MOH Pain Management Handbook — when to call the APS doctor / anaesthetist on call:</b></p><ul><li>Sedation score = 2, respiratory rate &lt; 8</li><li>Sedation score = 3, irrespective of RR</li><li>The pain score is ≥ 4</li><li>Vomiting is persistent despite anti-emetics</li><li>Hypotension (systolic &lt; 90 mmHg)</li><li>Bromage score ≥ 2</li></ul>
@@ -8767,7 +8788,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["wpMoh","blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -9275,6 +9296,7 @@ document.addEventListener("input",e=>{
  if(t.id==="an-preview"){const s=anState();s.edit=t.value.slice(0,12000);s.review=false;anPreviewUpdate();}
 });
 document.addEventListener("change",e=>{if(e.target.dataset?.anreview){anState().review=e.target.checked;anPreviewUpdate();}});
+document.addEventListener("change",e=>{if(e.target.dataset?.wpmoh){S.wpMoh=e.target.checked;render();}});
 document.addEventListener("change",e=>{const id=e.target.dataset?.docrev;if(id){S.docRev=e.target.checked?id:null;const b=document.querySelector('[data-doccopy="'+id+'"]');if(b)b.disabled=!e.target.checked;}});   /* v2.345 */
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(!Object.keys(d).some(k=>k.startsWith("an")))return;const s=anState();
@@ -9303,6 +9325,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.347","Ward plan combined by topic (owner-approved sample): observations, breathing, sedatives and opioids, block, mobilisation, analgesia, antiemetics, oral intake, fluids, DVT, medications. Techniques no longer each add their own repeated lines; every frequency, duration, target and precaution is kept. Carried from the Intra-op note by what happened: IT morphine only when morphine is in the IT drugs, epidural only when a catheter was left in, spinal monitoring kept after a failed spinal. New: difficult-airway handover line; fall precautions with Bromage ≥ 1. Optional tick adds the MOH call-the-APS criteria word for word."],
   ["2.346","Post-op note: new Clinical assessment step first — vital signs (typed or scroll wheels: BP, HR, SpO₂, RR, T), pain score, conscious level, airway, breathing, circulation and PONV. Regional recovery takes sensory level each side, Bromage each side (shared with the Bromage card) and the time assessed. Destination adds Remain in PACU. The note prints these findings first; Aldrete and PADSS stay as supporting scores."],
   ["2.345","Intra-op: optional mask ventilation (easy / difficult / impossible / not attempted) and extubation awake / deep; warning when an ETT is placed without waveform capnography confirmed; an SGA with no type prints \"SGA\". Fuller sentences (owner-approved): \"SAB performed at L3/4 via midline approach in sitting position under aseptic technique using 27G Pencan\", \"Free flow of CSF obtained\", \"Easy intubation on first attempt using …\", \"Epidural catheter at … cm in epidural space\", \"Block adequacy confirmed\", \"Catheter retained\", \"Baby delivered\". Events choice renamed \"No significant events\". Pre-op: problems can have \"-\" sub-points, fasting instruction kept apart from last intake (now under Currently), Plan split into Ward / OT / Post-op. Consent: \"Concerns addressed\" tick. Every note asks you to tick that you reviewed it before Copy."],
   ["2.344","Documentation safety fixes. Pre-op BP wheels record a BP only once both numbers are touched (an untouched diastolic or systolic is never written). Consent writes \"Chose …\" only when the patient agreed. Removing nerve block clears every block. Conversion uses From / To pickers from the ticked techniques; the note follows that direction. Timed events earlier than anaesthesia start are treated as after midnight. Post-op note starts with where it was assessed (PACU / OT / ward / ICU). Score labels read \"≥ 9, no zero\" instead of fit to go / ready to leave; the criteria-met time is no longer pre-filled."],
