@@ -1488,6 +1488,16 @@ details.ptx .pbs{margin-top:2px}
 .tface .twake{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
 @media (max-width:359px){.fclk{--fh:56px;--fw:36px}.fd{font-size:40px}.tfb .tb{padding:0 12px}}
 @media (prefers-reduced-motion: reduce){.hero.tflipout,.hero.tflipin,.fd.go .fu,.fd.go .fl2,.tface.run .tfdot{animation:none!important}}
+/* v2.355: Home Emergencies card animated (owner chose 2 + 3, 15 Dec 2026): the ⚠ beats with a soft ring, a sheen glides across every 4 s; faster while pressed; still with Reduce motion. Words and colour unchanged. */
+.tr-emerg .t-emerg{position:relative;overflow:hidden;isolation:isolate;--ems:1}
+.tr-emerg .t-emerg:hover,.tr-emerg .t-emerg:active{--ems:.35}
+.tr-emerg .t-emerg>*{position:relative;z-index:1}
+.tr-emerg .t-emerg::after{content:"";position:absolute;z-index:0;top:0;bottom:0;left:-50%;width:45%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);animation:emsw calc(4s*var(--ems)) ease-in-out infinite}
+.tr-emerg .t-emerg .ico{animation:embt calc(3.2s*var(--ems)) ease-in-out infinite}
+@keyframes emsw{0%{left:-50%}45%,100%{left:110%}}
+@keyframes embt{0%,40%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.35)}10%{transform:scale(1.1)}20%{transform:scale(1)}30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion: reduce){.tr-emerg .t-emerg::after,.tr-emerg .t-emerg .ico{animation:none!important}.tr-emerg .t-emerg::after{display:none}}
 </style>
 </head>
 <body>
@@ -1520,7 +1530,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.354.0";
+const APP_VERSION = "2.355.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -9476,6 +9486,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.355","Home Emergencies card is animated: the warning icon beats and a soft sheen glides across; faster while pressed. Still with Reduce motion."],
   ["2.354","Home timer: tapping it flips the whole greeting card over to a flip clock (hours : minutes : seconds) with Start / Pause / Reset; nothing below moves. ✕ flips back."],
   ["2.353","Card lists look the same in every section: cards in a run share one box with thin dividers (as in Pre-op). Emergencies unchanged. Back button blood is a stronger red in dark mode."],
   ["2.352","Back button is animated: a blood level ripples left inside it and the arrow beats; faster when you tap or hover. Still with Reduce motion."],
