@@ -1462,7 +1462,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.347.0";
+const APP_VERSION = "2.348.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -8849,7 +8849,7 @@ const AN_ORDER=t=>["case","times","staff","common",...(t.length>1?["conv"]:[]),.
 const AN_END=[anF("condition","Condition on transfer",null,"area"),anF("destination","Destination",["PACU","Ward","HDU","ICU","Other"]),anF("events","Complications / intraoperative events",["No significant events","Present","Not assessed"]),anF("eventDetails","Event details / interventions",null,"area"),anF("comments","Additional comments",null,"area")];
 const AN_NEUR=[anF("position","Position",["Sitting","Left lateral","Right lateral","Other"]),anF("asepsis","Aseptic technique",["Performed","Not performed","Not documented"]),anF("identification","Identification / monitoring",["Landmarks","Ultrasound","Other"],"multi"),anF("approach","Approach",["Midline","Paramedian","Other"]),anF("level","Interspace / site"),anF("attempts","Attempts",null,"integer")];
 const AN_SP=[anF("spType","Spinal needle",["Pencan","Spinocan","Other"]),anF("spGauge","Gauge",["25G","26G","27G","Other"]),anF("spNeedle","Spinal needle details (if other)"),anF("csf","CSF finding",["Free flow confirmed","Other finding","Not confirmed"]),anF("spBlood","Blood on aspiration",["No blood aspirated","Blood aspirated"]),anF("spDrugs","Intrathecal agents: concentration, volume / dose and time",null,"area")];
-const AN_EPI=[anF("tuohy","Epidural needle / catheter type and gauge"),anF("lor","Loss of resistance",["Saline","Air","Other","Not performed"]),anF("space","Skin to space (cm)",null,"positive"),anF("catheter","Catheter at skin (cm)",null,"positive"),anF("aspiration","Aspiration finding",["Negative","Blood","CSF","Not performed"]),anF("testDose","Test dose: agent, amount, time and response, or not performed",null,"area"),anF("epiDrugs","Epidural loading / infusion: agent, concentration, dose, rate and time",null,"area")];
+const AN_EPI=[anF("tuohy","Epidural needle (gauge and type)"),anF("catType","Epidural catheter",["Closed-end multi-orifice","Open-ended"]),anF("lor","Loss of resistance",["Saline","Air","Other","Not performed"]),anF("space","Skin to space (cm)",null,"positive"),anF("catheter","Catheter at skin (cm)",null,"positive"),anF("aspiration","Aspiration finding",["Negative","Blood","CSF","Not performed"]),anF("testDose","Test dose: agent, amount, time and response, or not performed",null,"area"),anF("epiDrugs","Epidural loading / infusion: agent, concentration, dose, rate and time",null,"area")];
 const AN_BLOCK=[anF("sensoryLeft","Measured sensory level, left"),anF("sensoryRight","Measured sensory level, right"),anF("modality","Sensory assessment method",["Cold","Pinprick","Light touch","Other"],"multi"),anF("motor","Motor findings / score"),anF("assessmentTime","Assessment time"),anF("adequacy","Block adequacy before incision",["Adequate","Inadequate","Not assessed"]),anF("blockEvents","Block difficulties / complications",["None observed","Present","Not assessed"]),anF("blockDetails","Block findings, difficulties or interventions",null,"area")];
 const AN_SPEC={
  GA:[anF("induction","Induction",["IV","Inhalational","RSI","Awake airway","Other"]),anF("preox","Preoxygenation (actual)"),anF("maskv","Mask ventilation",["Easy","Difficult","Impossible","Not attempted"]),anF("airway","Airway device",["ETT","SGA","Face mask","Tracheostomy","Other"]),
@@ -8957,58 +8957,71 @@ function anTimesLine(){const v=k=>anV("times",k),o=[];
  if(v("tIn"))o.push("In theatre "+v("tIn")+".");if(v("tAn"))o.push("Anaesthesia start "+v("tAn")+".");
  if(v("tOp")&&v("tDone"))o.push("Surgery "+v("tOp")+" to "+v("tDone")+".");else if(v("tOp"))o.push("Surgery start "+v("tOp")+".");else if(v("tDone"))o.push("Surgery completed "+v("tDone")+".");
  if(v("tOut"))o.push("Out of theatre "+v("tOut")+".");return o.join(" ");}
+
+/* v2.348 (owner-approved samples, 15 Dec 2026): mass added only when one drug part holds exactly one % and one mL (not mL/h or /mL) and no mg typed.
+   % × 10 mg/mL × mL. Your text is never reordered; the mass goes after it. */
+function laMass(text){const t=String(text||"").trim();if(!t)return {parts:[],sfx:""};const segs=t.split(/\s*(?:\+|;|\n)\s*/).filter(Boolean),parts=[];
+ for(const g of segs){if(/\bmg\b|mL\/h|\/\s*mL/i.test(g))continue;const pc=g.match(/(\d+(?:\.\d+)?)\s*%/g)||[],ml=g.match(/(\d+(?:\.\d+)?)\s*mL\b/gi)||[];if(pc.length!==1||ml.length!==1)continue;
+  const P=parseFloat(pc[0]),V=parseFloat(ml[0]);if(!(P>0&&V>0))continue;const mg=Math.round(P*10*V*10)/10;
+  const after=g.split(pc[0])[1]||"",before=g.split(pc[0])[0]||"",skip=x=>/^(heavy|plain|hyperbaric|isobaric|with|mL|no|and|of|in)$/i.test(x),w=(before.match(/[A-Za-z][A-Za-z-]{2,}/g)||[]).filter(x=>!skip(x)).slice(-1)[0]||(after.match(/[A-Za-z][A-Za-z-]{2,}/g)||[]).filter(x=>!skip(x))[0]||"";   /* the drug word before the %, else the first after it */
+  parts.push({name:w.toLowerCase(),mg,seg:g});}
+ if(!parts.length)return {parts,sfx:""};
+ const bare=segs.length===1&&parts.length===1&&/mL\s*\.?$/i.test(segs[0]);
+ return {parts,sfx:" ("+(bare?parts[0].mg+" mg":parts.map(x=>x.name+" "+x.mg+" mg").join(", "))+")"};}
+const laTxt=t=>{const m=laMass(t);return nF(String(t).trim().replace(/\.$/,"")+m.sfx);};
 function anPnbName(sc){const b=anV(sc,"pnbBlocks"),nm=b==="Other"?anV(sc,"pnbOther"):b;if(!nm)return "";const sd=anV(sc,"pnbSide");
  return ((sd&&sd!=="Midline"?sd+" ":sd==="Midline"?"Midline ":"")+(sd?lc1(nm):nm)+(/block$/i.test(nm)?"":" block"));}
-function anPnbWhen(sc){const w=anV(sc,"pnbWhen");return !w?"":w==="Awake, no GA"?", awake, no GA":" "+w.toLowerCase();}
-function anPnbBody(sc,skip){const v=k=>anV(sc,k),o=[];
- if(!skip){if(v("sbyb"))o.push("Stop Before You Block "+v("sbyb").toLowerCase()+".");
-  if(v("asepsis"))o.push(v("asepsis")==="Performed"?"Aseptic technique.":"Aseptic technique "+v("asepsis").toLowerCase()+".");}
- const g=(v("pnbGuide")||[]).map(x=>x==="Ultrasound"?"US-guided":x==="Nerve stimulator"?"nerve stimulator":"landmark technique");
- const gl=[g.join(" + "),v("pnbPlane")?v("pnbPlane").toLowerCase():"",v("pnbNeedle")?v("pnbNeedle")+" needle":""].filter(Boolean).join(", ");
- if(gl)o.push(nF(gl.replace(/^./,c=>c.toUpperCase())));
- if(v("pnbCath")==="Yes")o.push("Catheter retained.");
- return o.join(" ");}
+function anPnbWhen(sc){const w=anV(sc,"pnbWhen");return !w?"":w==="Awake, no GA"?" awake, no GA":" "+w.toLowerCase();}
+const anSbyb=v=>v==="Done"?"Stop Before You Block completed.":v?"Stop Before You Block "+v.toLowerCase()+".":"";
+const anAsep=v=>v==="Performed"?"Aseptic technique.":v?"Aseptic technique "+v.toLowerCase()+".":"";
+function anPnbGuide(sc){const v=k=>anV(sc,k),g=(v("pnbGuide")||[]).map(x=>x==="Ultrasound"?"US-guided":x==="Nerve stimulator"?"nerve stimulator":"landmark technique").join(" + ");
+ const l=[g,v("pnbPlane")?v("pnbPlane").toLowerCase()+" approach":""].filter(Boolean).join(", ")+(v("pnbNeedle")?(g||v("pnbPlane")?" using ":"")+v("pnbNeedle")+" needle":"");
+ return l?nF(l.replace(/^./,c=>c.toUpperCase())):"";}
 function anPnbLines(scs){const L=[];if(!scs.length)return L;
  if(scs.length===1){const sc=scs[0],v=k=>anV(sc,k),nm=anPnbName(sc);
-  L.push([nF((nm||"Nerve block")+anPnbWhen(sc)+(v("pnbPurpose")?", for "+v("pnbPurpose").toLowerCase():"")),anPnbBody(sc)].filter(Boolean).join(" "));
-  if(v("pnbDrugs"))L.push(v("pnbDrugs"));if(v("pnbFind"))L.push(v("pnbFind"));if(v("pnbSens"))L.push("Sensory: "+v("pnbSens"));if(v("pnbMotor"))L.push("Motor: "+v("pnbMotor"));
+  L.push(nF((nm||"Nerve block")+" performed"+anPnbWhen(sc)+(v("pnbPurpose")?", for "+v("pnbPurpose").toLowerCase():"")));
+  const c=[anSbyb(v("sbyb")),anAsep(v("asepsis"))].filter(Boolean).join(" ");if(c)L.push(c);
+  const g=anPnbGuide(sc);if(g)L.push(g);
+  if(v("pnbDrugs"))L.push(laTxt(v("pnbDrugs")));if(v("pnbCath")==="Yes")L.push("Catheter retained.");
+  if(v("pnbFind"))L.push(v("pnbFind"));if(v("pnbSens"))L.push("Sensory: "+v("pnbSens"));if(v("pnbMotor"))L.push("Motor: "+v("pnbMotor"));
   L.push(...anBlockEv(sc));return L;}
- // several blocks: facts that are the same for every block are written once
  const same=k=>{const a=scs.map(sc=>anV(sc,k));return a.every(x=>x&&x===a[0])?a[0]:"";};
  const w=same("pnbWhen"),pu=same("pnbPurpose"),sb=same("sbyb"),as=same("asepsis");
- const hd=[w?(w==="Awake, no GA"?"Awake, no GA.":nF(w)):"",pu?"For "+pu.toLowerCase()+".":"",sb?"Stop Before You Block "+sb.toLowerCase()+".":"",as?(as==="Performed"?"Aseptic technique.":"Aseptic technique "+as.toLowerCase()+"."):""].filter(Boolean).join(" ");
- if(hd)L.push(hd);
+ const hd=[(w?(w==="Awake, no GA"?"Awake":w)+(pu?", for "+pu.toLowerCase():"")+".":pu?"For "+pu.toLowerCase()+".":""),sb==="Done"?"Stop Before You Block completed for each block.":sb?"Stop Before You Block "+sb.toLowerCase()+" for each block.":"",as?anAsep(as):""].filter(Boolean).join(" ");
+ if(hd)L.push(hd,"");
+ const tot={};
  scs.forEach((sc,i)=>{const v=k=>anV(sc,k),nm=anPnbName(sc)||"Nerve block";
-  const p=[nF(nm+(w?"":anPnbWhen(sc))+(pu||!v("pnbPurpose")?"":", for "+v("pnbPurpose").toLowerCase())),
-   !sb&&v("sbyb")?"Stop Before You Block "+v("sbyb").toLowerCase()+".":"",!as&&v("asepsis")?(v("asepsis")==="Performed"?"Aseptic technique.":"Aseptic technique "+v("asepsis").toLowerCase()+"."):"",
-   anPnbBody(sc,true),v("pnbDrugs"),v("pnbFind")?nF(v("pnbFind")):"",v("pnbSens")?"Sensory: "+nF(v("pnbSens")):"",v("pnbMotor")?"Motor: "+nF(v("pnbMotor")):"",...anBlockEv(sc)];
-  L.push((i+1)+". "+p.filter(Boolean).map((x,j,a)=>j<a.length-1?nF(x):x).join(" "));});
+  const a=[nF(nm+(w?"":anPnbWhen(sc))+(pu||!v("pnbPurpose")?"":", for "+v("pnbPurpose").toLowerCase())),sb?"":anSbyb(v("sbyb")),as?"":anAsep(v("asepsis")),anPnbGuide(sc)].filter(Boolean).join(" ");
+  const b=[v("pnbDrugs")?laTxt(v("pnbDrugs")):"",v("pnbCath")==="Yes"?"Catheter retained.":"",v("pnbFind")?nF(v("pnbFind")):"",v("pnbSens")?"Sensory: "+nF(v("pnbSens")):"",v("pnbMotor")?"Motor: "+nF(v("pnbMotor")):"",...anBlockEv(sc)].filter(Boolean).join(" ");
+  L.push((i+1)+". "+a+(b?"\n   "+b:""));for(const x of laMass(v("pnbDrugs")).parts)tot[x.name]=Math.round(((tot[x.name]||0)+x.mg)*10)/10;});
+ const tk=Object.keys(tot);if(tk.length)L.push("","Total local anaesthetic: "+tk.map(k=>k+" "+tot[k]+" mg").join(", ")+".");
  return L;}
 function anBlockEv(sc){const v=k=>anV(sc,k),o=[];
  if(v("blockEvents")==="None observed")o.push("No block difficulties observed.");else if(v("blockEvents")==="Not assessed")o.push("Block complications not assessed.");
  else if(v("blockEvents")==="Present")o.push("Block difficulties / complications:"+(v("blockDetails")?" "+v("blockDetails"):""));
  if(v("blockDetails")&&v("blockEvents")!=="Present")o.push(v("blockDetails"));return o;}
 function anNeurLines(sc){const v=k=>anV(sc,k),L=[],low=x=>String(x).toLowerCase();
- let nm=sc==="SAB"?"SAB":sc==="EA"?"Epidural":"CSE";
- if(sc==="CSE"&&v("method"))nm+=v("method")==="Needle-through-needle"?", needle-through-needle":v("method")==="Separate spaces"?", separate spaces"+(v("spLevel")?" (spinal "+v("spLevel")+(v("epiLevel")?", epidural "+v("epiLevel"):"")+")":v("epiLevel")?" (epidural "+v("epiLevel")+")":""):"";
- const pos=v("position")&&v("position")!=="Other"?v("position"):"",asp=v("asepsis")==="Performed"?"aseptic technique":v("asepsis")?"aseptic technique "+low(v("asepsis")):"";
- /* v2.345 (owner-approved phrase table): one full first sentence, e.g. "SAB performed at L3/4 via midline approach in sitting position under aseptic technique using 27G Pencan, first attempt." */
- const idf=(v("identification")||[]).filter(x=>x!=="Other").map(x=>x==="Ultrasound"?"US-guided":"landmarks");
+ /* v2.348 (owner-approved samples): position and asepsis, level and approach, needle and identification, CSF, drug, catheter, block — short sentences in that order */
+ const nm=sc==="SAB"?"SAB performed":sc==="EA"?"Epidural inserted":"CSE performed",pos=v("position")&&v("position")!=="Other"?v("position"):"";
+ const idf=(v("identification")||[]).filter(x=>x!=="Other").map(x=>x==="Ultrasound"?"ultrasound":"landmarks");
  const spn=[v("spGauge")&&v("spGauge")!=="Other"?v("spGauge"):"",v("spType")&&v("spType")!=="Other"?v("spType"):""].filter(Boolean).join(" ")||v("spNeedle");
- const lev=sc==="CSE"&&v("method")==="Separate spaces"?"":v("level"),ndl=sc==="SAB"?spn:sc==="EA"?v("tuohy"):[v("tuohy"),spn].filter(Boolean).join(" and ");
- const asp2=v("asepsis")==="Performed"?" under aseptic technique":v("asepsis")?", aseptic technique "+low(v("asepsis")):"";
- const nb=nm.replace(/^(SAB|CSE|Epidural)/,"");L[0]=nm.replace(/^(SAB|CSE|Epidural).*$/,(m,a)=>a+(a==="Epidural"?" inserted":" performed"))+(lev?" at "+lev:"")+(v("approach")&&v("approach")!=="Other"?" via "+low(v("approach"))+" approach":"")+(pos?" in "+low(pos)+" position":"")+asp2+(ndl?" using "+ndl:"")+(idf.length?" ("+idf.join(", ")+")":"")+nb+(v("attempts")?", "+anAtt(v("attempts")):"")+".";
+ const sep=sc==="CSE"&&v("method")==="Separate spaces",lev=sep?"":v("level");
+ const att=v("attempts")?anAtt(v("attempts")):"";
+ const l1=nm+(pos?" in "+low(pos)+" position":"")+(v("asepsis")==="Performed"?" under aseptic technique":v("asepsis")?", aseptic technique "+low(v("asepsis"))+",":"")+(lev?" at "+lev:"")+(sep&&(v("spLevel")||v("epiLevel"))?" (separate spaces: "+[v("spLevel")?"spinal "+v("spLevel"):"",v("epiLevel")?"epidural "+v("epiLevel"):""].filter(Boolean).join(", ")+")":"")+(v("approach")&&v("approach")!=="Other"?" via "+low(v("approach"))+" approach":"")+(idf.length?" using "+idf.join(" and "):"");
  const csf=()=>[v("csf")==="Free flow confirmed"?"Free flow of CSF obtained.":v("csf")==="Other finding"?"CSF: other finding.":v("csf")==="Not confirmed"?"Free flow of CSF not confirmed.":"",v("spBlood")==="No blood aspirated"?"No blood aspirated.":v("spBlood")==="Blood aspirated"?"Blood aspirated.":""].filter(Boolean).join(" ");
- const lor=()=>v("lor")==="Not performed"?"LOR not performed.":v("lor")?"LOR to "+low(v("lor"))+(v("space")?" at "+v("space")+" cm":"")+".":v("space")?"Epidural space at "+v("space")+" cm.":"";
- const cat=()=>v("catheter")?"Epidural catheter at "+v("catheter")+" cm at skin"+(anDepth(sc)!==null?", "+anDepth(sc)+" cm in epidural space":"")+".":"";
- const asr=()=>!v("aspiration")?"":v("aspiration")==="Negative"?"Aspiration negative.":v("aspiration")==="Not performed"?"Aspiration not performed.":"Aspiration: "+low(v("aspiration"))+".";
- if(sc==="SAB"){const c=csf();if(c)L.push(c);}
- if(sc==="CSE"){const a=[lor(),csf()].filter(Boolean).join(" ");if(a)L.push(a);}
- if(sc!=="EA"&&v("spDrugs"))L.push("IT: "+v("spDrugs"));
+ const lorT=v("lor")==="Not performed"?"LOR not performed":v("lor")&&v("lor")!=="Other"?"LOR to "+low(v("lor"))+(v("space")?" at "+v("space")+" cm":""):v("space")?(v("tuohy")?"at "+v("space")+" cm":"Epidural space at "+v("space")+" cm"):"";
+ const tuo=v("tuohy")?v("tuohy")+(/needle$/i.test(v("tuohy"))?"":" needle"):"";
+ const idl=()=>{const x=tuo?"Epidural space identified using "+tuo+(lorT?", "+lorT:""):lorT?lorT.replace(/^./,c=>c.toUpperCase()):"";return x;};
+ if(sc==="SAB"){L.push(nF(l1+(!spn&&att?", "+att:"")));const n2=[spn?nF(spn+(att?", "+att:"")):"",csf()].filter(Boolean).join(" ");if(n2)L.push(n2);}
+ else if(sc==="EA"){L.push(nF(l1));const x=idl();if(x||att)L.push(nF([x,att].filter(Boolean).join(", ")));}
+ else {L.push(nF(l1));const x=idl();if(x||att)L.push(nF([x,att].filter(Boolean).join(", ")));
+  const nn=v("method")==="Needle-through-needle"?(spn?"Needle-through-needle technique using "+spn+".":"Needle-through-needle technique."):spn?"Spinal needle "+spn+".":"";const n3=[nn,csf()].filter(Boolean).join(" ");if(n3)L.push(n3);}
+ if(sc!=="EA"&&v("spDrugs"))L.push("IT: "+laTxt(v("spDrugs")));
  if(sc==="SAB"&&v("spNeedle")&&spn!==v("spNeedle"))L.push("Spinal needle: "+v("spNeedle"));
- if(sc==="EA"){const a=[lor(),cat(),asr()].filter(Boolean).join(" ");if(a)L.push(a);}
- if(sc==="CSE"){const a=[cat(),asr()].filter(Boolean).join(" ");if(a)L.push(a);}
- if(sc!=="SAB"){if(v("testDose"))L.push("Test dose: "+v("testDose"));if(v("epiDrugs"))L.push("Epidural: "+v("epiDrugs"));}
+ if(sc!=="SAB"){const ct={"Closed-end multi-orifice":"Closed-end multi-orifice epidural catheter","Open-ended":"Open-ended epidural catheter"}[v("catType")]||"Epidural catheter";
+  const asr=!v("aspiration")?"":v("aspiration")==="Negative"?"Negative aspiration.":v("aspiration")==="Not performed"?"Aspiration not performed.":"Aspiration: "+low(v("aspiration"))+".";
+  const c=[v("catheter")?ct+" at "+v("catheter")+" cm at skin"+(anDepth(sc)!==null?", "+anDepth(sc)+" cm in epidural space":"")+".":v("catType")?ct+".":"",asr].filter(Boolean).join(" ");if(c)L.push(c);
+  if(v("testDose"))L.push("Test dose: "+laTxt(v("testDose")));if(v("epiDrugs"))L.push("Epidural: "+v("epiDrugs"));}
  const lv=v("sensoryLeft"),rv=v("sensoryRight"),lvl=lv&&rv&&low(lv)===low(rv)?lv+" bilaterally":[lv?lv+" left":"",rv?rv+" right":""].filter(Boolean).join(", "),mod=(v("modality")||[]).filter(x=>x!=="Other").map(low).join(" / ");
  const b=[lvl?"Block to "+lvl+(mod?" ("+mod+")":"")+(v("assessmentTime")?" at "+v("assessmentTime"):"")+".":"",v("motor")?nF(/^bromage/i.test(v("motor"))?v("motor"):"Motor: "+v("motor")):"",
   v("adequacy")==="Adequate"?"Block adequacy confirmed before incision.":v("adequacy")==="Inadequate"?"Block inadequate before incision.":v("adequacy")==="Not assessed"?"Block adequacy before incision not assessed.":""].filter(Boolean).join(" ");
@@ -9018,11 +9031,11 @@ function anGaStart(){const v=k=>anV("GA",k),L=[];
  const ind=v("induction")==="IV"?"IV induction.":v("induction")==="Inhalational"?"Inhalational induction.":v("induction")==="RSI"?"RSI.":v("induction")==="Awake airway"?"Awake airway technique.":v("induction")==="Other"?"Other induction technique.":"";
  const mv={"Easy":"Mask ventilation easy.","Difficult":"DIFFICULT MASK VENTILATION.","Impossible":"IMPOSSIBLE MASK VENTILATION.","Not attempted":"Mask ventilation not attempted."}[v("maskv")]||"";
  const l1=[v("preox")?"Preoxygenated ("+v("preox")+").":"",ind,mv].filter(Boolean).join(" ");if(l1)L.push(l1);
- const a=v("airway"),pl=v("placed"),n=v("attempts"),lar={"Direct laryngoscopy":"direct laryngoscopy","Video laryngoscopy":"video laryngoscopy","Flexible scope awake":"awake flexible scope","Flexible scope asleep":"flexible scope (asleep)"}[v("laryngoscopy")]||"";
+ const a=v("airway"),pl=v("placed"),n=v("attempts"),lar={"Direct laryngoscopy":"direct laryngoscope","Video laryngoscopy":"video laryngoscope","Flexible scope awake":"awake flexible scope","Flexible scope asleep":"flexible scope (asleep)"}[v("laryngoscopy")]||"";
  const dev=[v("lscope"),lar].filter(Boolean).join(" "),cl=v("cl")&&v("cl")!=="Not assessed"?"CL grade "+v("cl"):v("cl")==="Not assessed"?"CL grade not assessed":"";
  const capOk=pl==="Placed"&&v("capno")==="Confirmed",capTxt=v("capno")==="Not confirmed"?"Capnography not confirmed.":v("capno")==="Not assessed"?"Capnography not assessed.":capOk?"Placement confirmed by waveform capnography.":"";
  if(a==="ETT"){const nas=v("route")==="Nasal",tube=[v("cuff"),["RAE","Armoured"].includes(v("tubeType"))?v("tubeType"):""].filter(Boolean).join(" ");
-  const tubeL=v("tubeSize")||tube?nF((tube?tube+" ":"")+(nas?"nasal ":"")+"ETT"+(v("tubeSize")?" "+v("tubeSize")+" mm":"")+(pl==="Placed"&&v("tubeDepth")?", "+v("tubeDepth")+" cm"+(v("tubeRef")?" at "+v("tubeRef").toLowerCase():""):"")).replace(/^./,c=>c.toUpperCase()):"";
+  const tubeL=v("tubeSize")||tube?nF((tube?tube+" ":"")+(nas?"nasal ":"")+"ETT"+(v("tubeSize")?" "+v("tubeSize")+" mm":"")+(pl==="Placed"&&v("tubeDepth")?" secured at "+v("tubeDepth")+" cm"+(v("tubeRef")?" at "+v("tubeRef").toLowerCase():""):"")).replace(/^./,c=>c.toUpperCase()):"";
   const tail=[dev?" using "+dev:"",cl?", "+cl:""].join(""),k=n?(Number(n)===1?" 1 attempt":" "+n+" attempts"):"";
   let l="";
   const at=n?(Number(n)===1?" on first attempt":" after "+n+" attempts"):"";
@@ -9030,7 +9043,8 @@ function anGaStart(){const v=k=>anV("GA",k),L=[];
   else if(pl==="Failed")l=(v("difficult")==="Difficult"?"DIFFICULT INTUBATION. ":"")+"INTUBATION FAILED"+(n?" after"+k:"")+tail+".";
   else if(pl==="Abandoned")l=(v("difficult")==="Difficult"?"DIFFICULT INTUBATION. ":"")+"Intubation abandoned"+(n?" after"+k:"")+tail+".";
   else l=[v("difficult")==="Difficult"?"DIFFICULT INTUBATION.":"",dev?nF("Laryngoscopy: "+dev+(cl?", "+cl:"")):cl?nF(cl):"",n?"Airway attempts: "+n+".":""].filter(Boolean).join(" ");   /* a difficult airway prints whether or not placement was chosen */
-  L.push([l,tubeL,pl==="Failed"||pl==="Abandoned"?"":capTxt,v("cuffPressure")?"Cuff pressure "+v("cuffPressure")+" cmH₂O.":"",v("pogo")?"POGO "+v("pogo")+"%.":""].filter(Boolean).join(" "));}
+  const t2=[tubeL,pl==="Failed"||pl==="Abandoned"?"":capTxt,v("cuffPressure")?"Cuff pressure "+v("cuffPressure")+" cmH₂O.":"",v("pogo")?"POGO "+v("pogo")+"%.":""].filter(Boolean).join(" ");
+  if(pl==="Placed")L.push(...[l,t2].filter(Boolean));else L.push([l,t2].filter(Boolean).join(" "));}
  else if(a==="SGA"){const ty=v("sgatype"),t=!ty?"SGA":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(ty)?ty:"SGA "+(/^\s*(size|no\.?|#)/i.test(ty)?ty:"size "+ty),k=n?(Number(n)===1?"1 attempt":n+" attempts"):"";
   const l=pl==="Placed"?t+" inserted"+(n?(Number(n)===1?" on first attempt":" after "+n+" attempts"):"")+".":pl==="Failed"?t+" insertion FAILED"+(k?" after "+k:"")+".":pl==="Abandoned"?t+" insertion abandoned"+(k?" after "+k:"")+".":nF(t)+(n?" Airway attempts: "+n+".":"");
   L.push([l,pl==="Failed"||pl==="Abandoned"?"":capTxt].filter(Boolean).join(" "));}
@@ -9041,7 +9055,7 @@ function anGaStart(){const v=k=>anV("GA",k),L=[];
  if(v("packIn")||v("packOut"))L.push("Throat pack"+(v("packIn")?" in "+v("packIn"):"")+(v("packOut")?(v("packIn")?",":"")+" out "+v("packOut"):"")+".");
  const vent=v("vent")?v("vent")+" ventilation"+(v("circuit")&&v("circuit")!=="Other"?" via "+(v("circuit")==="Circle"?"circle system":v("circuit")):"")+".":v("circuit")&&v("circuit")!=="Other"?"Breathing system: "+v("circuit")+".":"";
  const m=v("maintenance"),md=v("maintDetails");
- const mt=md?nF("Maintained with "+lc1(md)):m==="Volatile"?"Volatile maintenance.":m==="TIVA"?"Maintained with TIVA.":m==="Combined"?"Volatile and TIVA maintenance.":"";
+ const mt=md?nF("Anaesthesia maintained with "+lc1(md)):m==="Volatile"?"Anaesthesia maintained with volatile.":m==="TIVA"?"Anaesthesia maintained with TIVA.":m==="Combined"?"Anaesthesia maintained with volatile and TIVA.":"";
  const l3=[vent,v("ventSettings")?nF("Ventilator: "+v("ventSettings")):"",mt].filter(Boolean).join(" ");if(l3)L.push(l3);
  return L;}
 function anGaEnd(){const v=k=>anV("GA",k),L=[],ra=v("revAgent");
@@ -9064,13 +9078,13 @@ function anGenerated(){
  const v=(sc,k)=>anV(sc,k),P=[],t=s.tech,conv=t.length>1?v("conv","rel"):"",pnbs=t.includes("PNB")?anPnbScopes():[];
  // header
  const op=v("case","op"),dx=v("case","dx"),h=[op?nF("Op: "+op):"",dx?nF("Dx: "+dx):""].filter(Boolean).join(" "),tl=anTimesLine();
- const st=[["surgeon","Surgeon"],["anaes","Anaesthetist"],["nurse","Nurse"]].filter(([k])=>v("staff",k)).map(([k,l])=>l+": "+nF(v("staff",k))).join(" ");
+ const st=[["surgeon","Surgeon"],["anaes","Anaesthetist"],["nurse","Nurse"]].filter(([k])=>{const x=String(v("staff",k)||"").trim();return x&&!/__/.test(x)&&!/^(dr|mr|mrs|ms|miss|prof|sn|sister|staff nurse|nurse)\.?$/i.test(x)&&x.replace(/[^A-Za-z]/g,"").length>=2;})   /* v2.348: no title-only or placeholder names */.map(([k,l])=>l+": "+nF(v("staff",k))).join(" ");
  P.push([h,tl,st].filter(Boolean).join("\n"));
  // monitoring, access, position
  const mon=(v("common","monitor")||[]).filter(x=>x!=="Other").map(x=>x==="ECG"&&v("common","ecg")&&v("common","ecg")!=="Other"?"ECG ("+v("common","ecg")+")":["Capnography","Temperature"].includes(x)?x.toLowerCase():x);
  const acc=(v("common","accessories")||[]).filter(x=>x!=="Other").map(x=>["HME","DVT"].some(y=>x.startsWith(y))?x:lc1(x));
  const m=[mon.length?(mon.length>1?mon.slice(0,-1).join(", ")+" and "+mon.slice(-1):mon[0])+" monitoring.":"",v("common","access")?nF("IV access "+v("common","access")):"",
-  v("common","position")&&v("common","position")!=="Other"?"Positioned "+v("common","position").toLowerCase()+".":"",acc.length?nF(acc.join(", ").replace(/^./,c=>c.toUpperCase())):"",v("common","care")?nF(v("common","care")):""].filter(Boolean).join(" ");
+  acc.length?nF(acc.join(", ").replace(/^./,c=>c.toUpperCase())):"",v("common","care")?nF(v("common","care")):""].filter(Boolean).join(" ");
  if(m)P.push(m);
  // planned combination
  const nameOf=x=>x==="PNB"?(pnbs.length===1&&anPnbName("PNB")?lc1(anPnbName("PNB")):"nerve block"):AN_SHORTN[x];
@@ -9086,6 +9100,8 @@ function anGenerated(){
   if(to){seq=seq.filter(x=>x!==key(to));const at=from?seq.indexOf(key(from)):-1;seq.splice(at>=0?at+1:seq.indexOf("GA")>=0?seq.indexOf("GA"):seq.length,0,"CONV",key(to));B.CONV=line;}
   else {seq.splice(seq.indexOf("GA")>=0?seq.indexOf("GA"):seq.length,0,"CONV");B.CONV=line;}}
  for(const k of seq)if(B[k])P.push(B[k]);
+ const sp=v("common","position")&&v("common","position")!=="Other"?"Positioned "+v("common","position").toLowerCase()+" for surgery.":"";   /* v2.348: surgical position apart from block / spinal position */
+ if(sp){if(P.length>1)P[P.length-1]+="\n"+sp;else P.push(sp);}
  // timed events (before emergence)
  const tm=anTimed(),ev=v("end","events"),det=v("end","eventDetails");
  const evL=[...tm];if(ev==="No significant events"&&!tm.length)evL.push("No significant intraoperative events observed.");else if(ev==="Not assessed")evL.push("Intraoperative events not assessed.");
@@ -9096,7 +9112,7 @@ function anGenerated(){
   v("meds","ebl")!==""?"EBL: "+v("meds","ebl")+" mL.":"",v("meds","urine")!==""?"UO: "+v("meds","urine")+" mL.":"",v("common","balance")?"Fluid balance: "+v("common","balance"):""].filter(Boolean);
  if(df.length)P.push(df.join("\n"));
  // reversal, emergence, transfer
- const ge=t.includes("GA")?anGaEnd():{L:[],em:""},d=v("end","destination"),c=v("end","condition");
+ const ge=t.includes("GA")?anGaEnd():{L:[],em:""},d=v("end","destination"),c0=v("end","condition"),c=/^Extubated/.test(ge.em)?String(c0).replace(/^extubated\s*[,;.]?\s*/i,""):c0;   /* no repeated "extubated" */
  const tr=d&&d!=="Other"?"Transferred to "+(d==="Ward"?"ward":d)+(c?": "+c:"."):d==="Other"?(c?"Transferred: "+c:""):c?"Condition: "+c:"";
  const e=[...ge.L,[ge.em,tr].filter(Boolean).join(" ")].filter(Boolean);if(e.length)P.push(e.join("\n"));
  if(v("end","comments"))P.push(v("end","comments"));
@@ -9113,6 +9129,10 @@ function anWarns(){const s=anState(),w=[],t=s.tech,v=(sc,k)=>anV(sc,k);
   if(v("GA","tofr")&&!v("GA","tofU"))w.push("TOF: choose ratio, % or count");
   if(v("GA","packIn")&&!v("GA","packOut"))w.push("Throat pack in at "+v("GA","packIn")+": no removal time entered");}
  if(t.length>1&&!v("conv","rel"))w.push("Two techniques: choose Combined (planned) or Converted");
+ const dchk=(lab,x,rate)=>{if(!x)return;const amt=/\d\s*(mL|ml|mg|mcg|micrograms|units)\b/i.test(x),conc=/%|mg\s*\/\s*mL|mcg\s*\/\s*mL|\d\s*(mg|mcg)\b/i.test(x);if(!amt)w.push(lab+": dose or volume not entered");else if(!conc)w.push(lab+": concentration not entered");};   /* v2.348 */
+ for(const sc of ["SAB","CSE"].filter(x=>t.includes(x)))dchk("IT drug",v(sc,"spDrugs"));
+ for(const sc of ["EA","CSE"].filter(x=>t.includes(x))){dchk("Epidural drug",v(sc,"epiDrugs"));const td=v(sc,"testDose");if(td&&(!/\d\s*(mL|ml|mg)\b/i.test(td)||!/no change|negative|positive|change|rise|increase|tachy|tingling|tinnitus|motor|block|nil|none/i.test(td)))w.push("Test dose: volume or response not entered");}
+ if(t.includes("PNB"))for(const sc of anPnbScopes())dchk("Nerve block drug",v(sc,"pnbDrugs"));
  if(v("end","events")==="Present"&&!v("end","eventDetails")&&!(s.ev||[]).some(e=>String(e.e||"").trim()))w.push("Events present: no details entered");
  for(const sc of [...["SAB","EA","CSE"].filter(x=>t.includes(x)),...(t.includes("PNB")?anPnbScopes():[])])if(v(sc,"blockEvents")==="Present"&&!v(sc,"blockDetails"))w.push((/^PNB/.test(sc)?"Nerve block":AN_NAMES[sc])+": no block difficulty details");
  return w;}
@@ -9144,7 +9164,7 @@ const AN_OPTS={
  "airwayIntervention":{g:[["Used",["Oral airway","Nasal airway","Jaw thrust","Chin lift","Two-person mask","Head-up"],1]]},
  "level":{g:[["Interspace",AN_LEVELS]],num:1},"spLevel":{g:[["Interspace",AN_LEVELS]],num:1},"epiLevel":{g:[["Interspace",AN_LEVELS.concat(["T6/7","T7/8","T8/9","T9/10","T10/11","T11/12"])]],num:1},
  "spNeedle":{g:[["Gauge",["25G","26G","27G"]],["Type",["Quincke","Pencil-point","Sprotte","Whitacre"]],["Introducer",["With introducer"],1]]},
- "tuohy":{g:[["Needle",["16G Tuohy","18G Tuohy"]],["Catheter",["Closed-end multi-orifice catheter","Open-end catheter"]],["Loss of resistance",["LOR to saline","LOR to air"]]]},
+ "tuohy":{g:[["Needle",["16G Tuohy","18G Tuohy"]]],num:1},
  "sensoryLeft":{g:[["Level",["T4","T5","T6","T7","T8","T10","T12","L1"]],["Test",["cold","pinprick","light touch"]]],fmt:sel=>[(sel[0]||[])[0],(sel[1]||[])[0]?"to "+(sel[1]||[])[0]:""].filter(Boolean).join(" "),num:1},
  "motor":{g:[["Bromage",["Bromage 0","Bromage 1","Bromage 2","Bromage 3"]]],num:1},
  "testDose":{g:[["Test dose",["Not performed","Lignocaine 2% with adrenaline __ mL","Negative","Positive"],1]]},
@@ -9325,6 +9345,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.348","Intra-op note wording (owner-approved samples): neuraxial notes written in procedural order as short sentences (position and asepsis, level and approach, needle and LOR, CSF, IT drug, catheter, block); nerve blocks the same, with a total local anaesthetic for several blocks; drug mass added when a % and mL are typed (e.g. \"0.5% heavy bupivacaine 2.4 mL (12 mg)\"); new epidural catheter type field; intubation and tube as two sentences; surgical position printed apart from block position; title-only staff names not printed; no repeated \"extubated\". Review & copy flags drug lines without a dose, volume or concentration, and a test dose without a volume or response."],
   ["2.347","Ward plan combined by topic (owner-approved sample): observations, breathing, sedatives and opioids, block, mobilisation, analgesia, antiemetics, oral intake, fluids, DVT, medications. Techniques no longer each add their own repeated lines; every frequency, duration, target and precaution is kept. Carried from the Intra-op note by what happened: IT morphine only when morphine is in the IT drugs, epidural only when a catheter was left in, spinal monitoring kept after a failed spinal. New: difficult-airway handover line; fall precautions with Bromage ≥ 1. Optional tick adds the MOH call-the-APS criteria word for word."],
   ["2.346","Post-op note: new Clinical assessment step first — vital signs (typed or scroll wheels: BP, HR, SpO₂, RR, T), pain score, conscious level, airway, breathing, circulation and PONV. Regional recovery takes sensory level each side, Bromage each side (shared with the Bromage card) and the time assessed. Destination adds Remain in PACU. The note prints these findings first; Aldrete and PADSS stay as supporting scores."],
   ["2.345","Intra-op: optional mask ventilation (easy / difficult / impossible / not attempted) and extubation awake / deep; warning when an ETT is placed without waveform capnography confirmed; an SGA with no type prints \"SGA\". Fuller sentences (owner-approved): \"SAB performed at L3/4 via midline approach in sitting position under aseptic technique using 27G Pencan\", \"Free flow of CSF obtained\", \"Easy intubation on first attempt using …\", \"Epidural catheter at … cm in epidural space\", \"Block adequacy confirmed\", \"Catheter retained\", \"Baby delivered\". Events choice renamed \"No significant events\". Pre-op: problems can have \"-\" sub-points, fasting instruction kept apart from last intake (now under Currently), Plan split into Ward / OT / Post-op. Consent: \"Concerns addressed\" tick. Every note asks you to tick that you reviewed it before Copy."],
