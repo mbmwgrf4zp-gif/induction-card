@@ -1444,6 +1444,17 @@ details.ptx .pbs{margin-top:2px}
 @keyframes bkwave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes bkbeat{0%,55%,100%{transform:scale(1)}12%{transform:scale(1.35)}24%{transform:scale(1)}34%{transform:scale(1.2)}}
 @media (prefers-reduced-motion: reduce){.bk .bkw,.bk .bkc{animation:none!important}}
+/* v2.353: grouped list in every section (owner, 15 Dec 2026): a run of cards shares one box whatever comes before or after it */
+.grp2>:not(details.acc)+details.acc{border-top-width:1px;border-radius:14px 14px 0 0}
+.grp2>details.acc:not(:has(+ details.acc)){border-radius:0 0 14px 14px}
+.grp2>:not(details.acc)+details.acc:not(:has(+ details.acc)){border-radius:14px}
+.grp2>details.acc:first-child{border-top-width:1px;border-radius:14px 14px 0 0}
+.grp2>details.acc:first-child:not(:has(+ details.acc)){border-radius:14px}
+.grp2>details.acc:not(:has(+ details.acc)){margin-bottom:var(--s3)}
+.grp2>details.acc[open]{border-radius:14px;border-top-width:1px}
+/* v2.353: stronger blood red in dark mode (owner) */
+[data-theme="dark"] .bk .bkw{background:#dc2626;opacity:.45}[data-theme="dark"] .bk .bkc{color:#f87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bk .bkw{background:#dc2626;opacity:.45}:root:not([data-theme="light"]) .bk .bkc{color:#f87171}}
 </style>
 </head>
 <body>
@@ -1476,7 +1487,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.352.0";
+const APP_VERSION = "2.353.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "14 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -9416,6 +9427,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.353","Card lists look the same in every section: cards in a run share one box with thin dividers (as in Pre-op). Emergencies unchanged. Back button blood is a stronger red in dark mode."],
   ["2.352","Back button is animated: a blood level ripples left inside it and the arrow beats; faster when you tap or hover. Still with Reduce motion."],
   ["2.351","Consent language starts as Malay (owner: Malaysian hospital default); change it when the discussion was in another language."],
   ["2.350","Fewer taps (owner-approved audit): one-tap bundles that record exactly what they list — Pre-op \"Fit and well\" (no known medical illness, not on medication, NKDA, no recent URTI, no family history, no smoking / alcohol) and \"S1S2, no murmur. Lungs clear\"; Plan & consent \"Standard discussion\" (capacity, alternatives, concerns, questions, understanding); Post-op \"Routine recovery\" and \"Aldrete all 2\". Bundles never overwrite what you already entered. Pre-op, consent and post-op Review & copy: one \"Reviewed — copy\" button instead of a tick plus Copy."],
@@ -10807,7 +10819,7 @@ function groupScreen(g){
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
     return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${g.tabs.map(t=>`<button aria-pressed="${t===tab}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
-      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id === "premed" ? " grp2" : ""}${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (tab.top ? tab.top() : "") +
+      `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id !== "emerg" ? " grp2" : ""}${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "") +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
   }
