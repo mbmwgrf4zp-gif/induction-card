@@ -1499,6 +1499,21 @@ details.ptx .pbs{margin-top:2px}
 @keyframes emsw{0%{left:-50%}45%,100%{left:110%}}
 @keyframes embt{0%,40%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.35)}10%{transform:scale(1.1)}20%{transform:scale(1)}30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion: reduce){.tr-emerg .t-emerg::after,.tr-emerg .t-emerg .ico{animation:none!important}.tr-emerg .t-emerg::after{display:none}}
+/* v2.356 IV compatibility card */
+.ivlbl{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:4px 0 4px}
+.ivrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ivlbl+.ivrow{border-top:0}
+.ivrow small,.ivres small{display:block;font-size:13px;color:var(--muted)}
+.ivic{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.ivic.ivbad{background:var(--danger-bg);color:var(--danger-ink)}.ivic.ivwarn{background:var(--warn-bg);color:var(--warn-ink)}
+.ivpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ivpick select{min-height:44px;font-size:16px;width:100%}
+.ivres{border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px}
+.ivres b{display:block;font-size:16px}
+.ivres.ivbad{background:var(--danger-bg);color:var(--danger-ink)}.ivres.ivwarn{background:var(--warn-bg);color:var(--warn-ink)}
+.ivres.ivinfo,.ivres.ivnone{background:var(--soft,rgba(127,127,127,.1))}
+.ivres span{display:block;color:var(--ink)}
+.ivppt{margin-top:10px}.ivppt b{display:block}
 </style>
 </head>
 <body>
@@ -1531,9 +1546,9 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.355.1";
+const APP_VERSION = "2.356.1";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
-const APP_DATE = "14 Dec 2026";
+const APP_DATE = "17 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -4476,6 +4491,63 @@ gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, 
   ${gLinkId("ga-intra-abg-analysis", "ABG analysis")}${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}${gLinkId("ga-intra-tranexamic-acid", "Tranexamic acid")}${gLinkId("emerg-adult-massive-obstetric-haemorrhage", "Obstetric: Massive obstetric haemorrhage")}
   ${src("MOH Malaysia Consensus Statement on Patient Blood Management (March 2024): perioperative and massive haemorrhage modules. AABB red cell transfusion guideline (Carson et al., JAMA 2023); MINT trial (NEJM 2023); NICE NG24 Blood transfusion (2015); British Society for Haematology guidance; Malaysian National Blood Centre Transfusion Practice Guidelines. Follow your hospital's major haemorrhage protocol.")}</div>`; };
 
+/* v2.356: IV compatibility (owner chose layout C, 17 Dec 2026). DRAFT until "Check and pass".
+   Only pairs that trace to a fetched public source (evidence register v0.1). Anything not listed = "No data — give separately". No green tick. */
+const IVC_CHECKED = true;   // checked by author 17 Dec 2026;
+const IVC_SRC = {
+  pl:"Pantoprazole for injection label (Fresenius Kabi, US) §2.5, rev 12/2024",
+  st:"Stabilis 4.0 pantoprazole monograph → Péré 2004 (Pharmactuel 37:193–6) and Y-site studies",
+  sr:"Sriram 2020, J Res Pharm Pract 9(2):106–11 (database-derived)",
+  cx:"Ceftriaxone 1 g SmPC (hameln, UK) §4.2–4.5, 6.2, 6.6, rev 21/04/2026",
+  kt:"Ketamine 50 mg/mL SmPC (Flynn, UK) §6.2, rev 09/12/2024",
+  sg:"Sugammadex 100 mg/mL SmPC (Piramal, UK) §6.2, 6.6, rev 03/10/2025",
+  pp:"Propofol injectable emulsion label (Avenacy, US) §2.1, 5.15, rev 4/2025",
+  vl:"Vallée 2019, Hosp Pharm 56(4):228–34 — lactated Ringer's, simulated Y-site 1:1, 4 h, physical only"};
+const IVC_DRUGS = ["Pantoprazole","Ceftriaxone","Ketamine","Sugammadex","Propofol","Cefazolin","Dexamethasone","Diazepam","Fentanyl","Furosemide","GTN","Ketorolac","Magnesium sulphate","Metoclopramide","Midazolam","Noradrenaline","Ondansetron","Oxytocin","Pethidine","Phenytoin","Ranitidine","Rocuronium","Sodium bicarbonate","Thiopentone","Vasopressin","Vecuronium","Verapamil",
+  "Hartmann's / LR","0.9% NaCl","5% dextrose","Calcium (gluconate / chloride)","TPN","Blood / plasma"];
+const IVC_R = [];
+const ivcAdd = (a, list, st, txt, s) => list.forEach(b => IVC_R.push({a, b, st, txt, s}));
+ivcAdd("Pantoprazole", ["Dexamethasone"], "x", "Y-site: immediate precipitate.", "st");
+ivcAdd("Pantoprazole", ["Midazolam"], "x", "Y-site: precipitate or colour change.", "pl");
+ivcAdd("Pantoprazole", ["Oxytocin","Vecuronium","Thiopentone","Metoclopramide","Magnesium sulphate","Pethidine","Sodium bicarbonate","Phenytoin"], "x", "Y-site: precipitate (immediate to 4 h).", "st");
+ivcAdd("Pantoprazole", ["Noradrenaline","Vasopressin","Furosemide"], "x", "Y-site in 0.9% NaCl: precipitate or turbidity.", "st");
+ivcAdd("Pantoprazole", ["Ondansetron"], "x", "Y-site: precipitate or colour change (user report and database listing only).", "st");
+ivcAdd("Pantoprazole", ["Fentanyl"], "w", "Conflicting: no precipitate in 0.9% NaCl; precipitate in 5% glucose at 4 h and in one Y-site study at 15 min.", "st");
+ivcAdd("Pantoprazole", ["Ketorolac"], "w", "Listed incompatible in databases only; no primary study in hand.", "sr");
+ivcAdd("Pantoprazole", ["Hartmann's / LR","0.9% NaCl","5% dextrose"], "i", "Label: Y-site compatible (lactated Ringer's, 0.9% NaCl, 5% dextrose). Own line or Y-site; flush before and after.", "pl");
+ivcAdd("Ceftriaxone", ["Hartmann's / LR","Calcium (gluconate / chloride)","TPN"], "x", "Any age: never mixed or given at the same time; not for reconstitution or dilution. Neonate ≤ 28 d needing IV calcium: contraindicated. > 28 d: sequential only — different sites, or line replaced or flushed with saline between.", "cx");
+ivcAdd("Ketamine", ["Diazepam","Thiopentone"], "x", "Precipitate. Not in the same syringe or infusion fluid.", "kt");
+ivcAdd("Ketamine", ["Hartmann's / LR"], "x", "One lab study (Y-site, 1:1): precipitate. Concentration tested not yet checked.", "vl");
+ivcAdd("Sugammadex", ["Ondansetron","Verapamil","Ranitidine"], "x", "Physical incompatibility. Do not mix; flush the line between.", "sg");
+ivcAdd("Sugammadex", ["Hartmann's / LR","0.9% NaCl","5% dextrose"], "i", "Label: can be injected into a running line of these fluids. Flush (e.g. 0.9% NaCl) between sugammadex and other drugs.", "sg");
+ivcAdd("Propofol", ["Hartmann's / LR"], "w", "Conflicting: label allows via a Y-type set; one lab study (1:1) found a precipitate.", "pp");
+ivcAdd("Propofol", ["5% dextrose"], "i", "Label: compatible via a Y-type set; dilute only with 5% dextrose, not below 2 mg/mL.", "pp");
+ivcAdd("Propofol", ["Blood / plasma"], "x", "Not through the same catheter: emulsion aggregates.", "pp");
+ivcAdd("Hartmann's / LR", ["Diazepam","Phenytoin","GTN"], "x", "One lab study (Y-site, 1:1): precipitate or particles.", "vl");
+ivcAdd("Hartmann's / LR", ["Dexamethasone","Midazolam","Fentanyl","Rocuronium","Noradrenaline","Oxytocin","Cefazolin"], "i", "One lab study (Baxter LR, Y-site 1:1, 4 h): no precipitate. Physical only; chemical stability not tested.", "vl");
+const ivcFind = (a, b) => IVC_R.filter(r => (r.a===a && r.b===b) || (r.a===b && r.b===a));
+const IVC_ST = {x:["bad","✗ Incompatible"], w:["warn","⚠ Conflicting / unverified"], i:["info","ℹ Label or study condition"]};
+function ivcResult(){ const a = S.ivcA || "", b = S.ivcB || "";
+  if (!a || !b) return `<div class="ivres ivnone">Pick two.</div>`;
+  if (a === b) return `<div class="ivres ivnone">Pick two different items.</div>`;
+  const rs = ivcFind(a, b);
+  if (!rs.length) return `<div class="ivres ivnone"><b>? No data — give separately</b><small>Not in the checked list. No data is not "compatible".</small></div>`;
+  return rs.map(r => { const [c, l] = IVC_ST[r.st]; return `<div class="ivres iv${c}"><b>${l}</b><span>${r.txt}</span><small>${IVC_SRC[r.s]}</small></div>`; }).join(""); }
+gaCards.ivc = () => { const opt = (k) => `<select data-wpsel="${k}" aria-label="${k === "ivcA" ? "First drug or fluid" : "Second drug or fluid"}"><option value="">—</option>${IVC_DRUGS.map(d => `<option${S[k] === d ? " selected" : ""}>${d}</option>`).join("")}</select>`;
+  const row = (ic, h, sub) => `<div class="ivrow"><span class="ivic iv${ic}">${ic === "bad" ? "✗" : "⚠"}</span><div>${h}<small>${sub}</small></div></div>`;
+  return `<div class="card"><h2>13. IV compatibility</h2>
+  ${IVC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — IV compatibility (UK/US labels, lab studies). NPRA inserts not yet checked. Not yet ticked by you.</div>`}
+  <div class="ivlbl">Never together</div>
+  ${row("bad", "<b>Pantoprazole</b> + most OT drugs", "Own line, or flush before and after")}
+  ${row("bad", "<b>Ceftriaxone</b> + Hartmann's / any calcium", "Any age. Neonate ≤ 28 d on IV calcium: contraindicated")}
+  ${row("bad", "<b>Ketamine</b> + thiopentone / diazepam", "Same syringe or bag")}
+  ${row("bad", "<b>Sugammadex</b> + ondansetron", "Flush between")}
+  ${row("warn", "<b>Propofol</b> + Hartmann's", "Label OK via Y-set; lab study: precipitate")}
+  <details class="ndet ivchk"${S.ivcA || S.ivcB ? " open" : ""}><summary>Check two drugs</summary>
+    <div class="ivpick">${opt("ivcA")}${opt("ivcB")}</div>${ivcResult()}</details>
+  <div class="danger ivppt"><b>Precipitate or cloudiness in the line</b> Never flush it into the patient. Stop that line · replace tubing · check the cannula · report.</div>
+  ${src(IVC_SRC.pl)}${src(IVC_SRC.st)}${src(IVC_SRC.cx)}${src(IVC_SRC.kt)}${src(IVC_SRC.sg)}${src(IVC_SRC.pp)}${src(IVC_SRC.vl)}${src(IVC_SRC.sr)}
+  </div>`; };
 // 12. ABG analysis — interpretation engine (no treatment advice)
 const ABG_F = [["ph", "pH", "", 6.5, 8.0, true], ["pco2", "PaCO₂", "mmHg", 5, 200, true], ["hco3", "HCO₃⁻", "mmol/L", 1, 70, true],
   ["po2", "PaO₂", "mmHg", 10, 700], ["fio2", "FiO₂", "0.21–1 or %", 0.21, 100], ["na", "Na⁺", "mmol/L", 90, 200], ["k", "K⁺", "mmol/L", 1, 12], ["cl", "Cl⁻", "mmol/L", 50, 160],
@@ -8362,7 +8434,7 @@ pCards.disch = () => { const w = W();
 const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine 50–100 mcg, ephedrine 6–9 mg, adrenaline 10–100 mcg, atropine 0.5 mg (max 3), glyco 200–400 mcg; RSI if failing","LAST (adult + paeds): intralipid 20% 1.5 mL/kg bolus, 15 mL/kg/h, repeat ×2 + 30 mL/kg/h, max 12 mL/kg; midazolam 1–2 mg adult / 0.05–0.1 mg/kg paeds","Anaphylaxis adult: IV adrenaline 50 mcg, IM 0.5 mg; fluid 20 mL/kg; infusion 0.05–0.1 mcg/kg/min; chlorphenamine 10 mg, hydrocortisone 200 mg","Anaphylaxis paeds: IV adrenaline 1 mcg/kg (0.01 mL/kg 1:10 000); IM 10 mcg/kg (0.01 mL/kg 1:1000, max 0.5 mL); fluid 10 mL/kg; hydrocortisone 4 mg/kg","Spinal hypotension: phenylephrine 50–100 mcg bolus or 25–50 mcg/min (30–60 mL/h of 50 mcg/mL); ephedrine 6–9 mg / glyco 200 mcg if HR <60","Adult ALS: atropine 500 mcg to 3 mg; adrenaline 1 mg q3–5 min; amiodarone 300 then 150 mg; 150–200 J","Bronchospasm adult: salbutamol 6–10 puffs / neb 5 mg / IV 250 mcg; Mg 2 g; ketamine 0.5–1 mg/kg; hydrocortisone 200 mg","Bronchospasm paeds: IV salbutamol 15 mcg/kg (max 250); Mg 40 mg/kg (max 2 g); ketamine 1–2 mg/kg; adrenaline 1 mcg/kg","MH (adult + paeds): dantrolene 2.5 mg/kg, repeat 1 mg/kg to max 10 mg/kg; 20 mg vials in 60 mL; stop cooling 38.5 °C; paeds CaCl 0.2 mL/kg, insulin 0.1 U/kg + D10 5 mL/kg","CICO: DAS plans A–D; sugammadex 16 mg/kg; scalpel–bougie–6.0 tube","PPH: oxytocin 5 IU then 40 IU/500 mL at 125 mL/h; ergometrine 500 mcg IM; carboprost 250 mcg IM q15 min max 8; misoprostol 800 mcg; TXA 1 g, repeat once","Eclampsia: MgSO4 4 g over 10–15 min then 1 g/h × 24 h; recurrent 2 g; toxicity Ca gluconate 10% 10 mL; labetalol 20/40/80 mg, hydralazine 5 mg","Paeds arrest: adrenaline 0.1 mL/kg 1:10 000; 4 J/kg; amiodarone 5 mg/kg (max 300); fluid 10 mL/kg; D10 2 mL/kg; CaCl 0.2 mL/kg"]],
  ["Hyperkalaemia","15 Nov 2026",["Hyperkalaemia (UKKA): ≥ 6.5 or ECG → CaCl 10% 10 mL / Ca gluconate 10% 30 mL; insulin 10 u + glucose 25 g (10% glucose 50 mL/h × 5 h if glucose < 7); salbutamol 10–20 mg neb; bicarbonate only if acidotic; dialysis"]],
  ["Guideline updates Nov 2026","14 Nov 2026",["CICO: VL first-line; routine NMB; peroxygenation; 3 + 1 attempts; 2nd-gen SGA max 3, no blind intubation; prepare FONA if SGA difficult","MH: dantrolene 2–2.5 mg/kg actual weight, max 300 mg per dose, repeat every 10 min; max 10 mg/kg may be exceeded; charcoal filters; chilled crystalloid 2–3 L; stop cooling < 38.5 °C","Adult ALS (RCUK 2025): first shock ≥ 150 J; lignocaine 100 mg alternative; isoprenaline 5 mcg/min for bradycardia"]]]],
- ["General",[["Clinical Frailty Scale 9 wording","14 Dec 2026",["CFS 9: \"Terminally ill (life expectancy < 6 months)\" — not labelled \"living with frailty\"; same perioperative advice as CFS ≥ 5 (Rockwood CFS v2.0)"]],
+ ["General",[["IV compatibility","17 Dec 2026",["Never together: pantoprazole + most OT drugs (own line or flush before/after); ceftriaxone + Hartmann's/any calcium (any age; neonate ≤ 28 d on IV calcium contraindicated); ketamine + thiopentone/diazepam; sugammadex + ondansetron/verapamil/ranitidine; propofol + Hartmann's conflicting. Checker: 33 items, only sourced pairs; everything else \"No data — give separately\". Sources: UK SmPCs, US labels, Stabilis, Vallée 2019, Sriram 2020."]],["Clinical Frailty Scale 9 wording","14 Dec 2026",["CFS 9: \"Terminally ill (life expectancy < 6 months)\" — not labelled \"living with frailty\"; same perioperative advice as CFS ≥ 5 (Rockwood CFS v2.0)"]],
   ["Peripheral nerve blocks (Malaysian SIG 2019)","14 Dec 2026",["Lipid emulsion 20% with resuscitation drugs; ECG, NIBP, SpO₂","Awake or light sedation (verbal contact)","Chlorhexidine in alcohol; sterile probe cover and gel; catheters: mask, gown, drape","Injection-pressure monitor when available; under GA / neuraxial: US + nerve stimulator + pressure monitor; fascial plane blocks safe under anaesthesia","Catheter use > 48 h not recommended","Protect limb: sling + elbow padding (ulnar), leg padding (common peroneal); no full weight bearing until recovery","Anticoagulants: document cites ASRA 4th ed 2018; app uses ASRA 5th ed"]],
   ["Airway assessment rules (audit, Dec 2026)","14 Dec 2026",["Sources: DAS 2025; DAS ATI 2020; ASA 2022; SOBA 2025; Langeron 2000; Kheterpal 2006; Brodsky 2002","Mask flags: BMI ≥ 30, age > 55, beard, no teeth, snoring/OSA, poor jaw protrusion, Mallampati 3–4, TMD < 6 cm, neck circumference > 40 cm, stridor, H&N radiotherapy, previous difficult","Laryngoscopy flags add neck circumference > 40 cm; front of neck keeps BMI ≥ 35","Anticipated difficult: previous difficult, or mask ≥ 2, or laryngoscopy ≥ 2 (app's count, not a validated score)","Consider awake: airway pathology, or (laryngoscopy ≥ 2 or previous difficult) plus any of mask ≥ 2, aspiration risk, poor apnoea tolerance, front-of-neck flag (ASA 2022)","BMI > 40: videolaryngoscope first-line (SOBA 2025)"]],
   ["Adult ETT","",["Depth (oral, at mouth corner ≈ upper canine) = 4 + height(cm)/10, rounded to 0.5 cm — Chula formula","Female size 6.5–7.0 mm (shown with 6.0 / 7.5)","Male size 7.0–7.5 mm (shown with 6.5 / 8.0)","21/23 cm shown for comparison only"]],
@@ -9487,6 +9559,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.356","General › Intra-op: new card 13. IV compatibility — five \"never together\" rules on view, a two-drug checker (sourced pairs only; anything else shows \"No data — give separately\"), and a red box for precipitate in the line. (checked)"],
   ["2.355.1","Home timer: the card flip is slower and smoother (with a little shading as it turns); removed a stray line across the flip-clock digits."],
   ["2.355","Home Emergencies card is animated: the warning icon beats and a soft sheen glides across; faster while pressed. Still with Reduce motion."],
   ["2.354","Home timer: tapping it flips the whole greeting card over to a flip clock (hours : minutes : seconds) with Start / Pause / Reset; nothing below moves. ✕ flips back."],
@@ -10248,7 +10321,7 @@ const GROUPS = [
     cards:["§Before incision","1. Antibiotic prophylaxis","2. Tranexamic acid",["PONV: Apfel score","3. PONV: Apfel score"],
       "§Maintenance","4. Ventilation strategies","5. One-lung ventilation","6. TIVA","7. Volatile: MAC by age",
       "§Analgesia","8. Intra-op analgesia",
-      "§Circulation & physiology","9. Fluid management","10. Vasopressors & inotropes","11. Blood management","12. ABG analysis"], see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
+      "§Circulation & physiology","9. Fluid management","10. Vasopressors & inotropes","11. Blood management","12. ABG analysis","§Drugs & lines","13. IV compatibility"], see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
     links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Malignant hyperthermia","adult","Malignant hyperthermia"],["LA toxicity (LAST)","adult","LA toxicity"],["Bradycardia","adult","Bradycardia"],["Cardiac arrest","adult","Cardiac arrest"],["Massive blood loss","adult","Massive blood loss"],["Hyperkalaemia","adult","Hyperkalaemia"]]},
    {id:"post", label:"Post-op", input:()=>gaInputs(), hint:"Reverse → extubate → analgesia → discharge → IM doses. PONV prevention: Intra-op.",
     cards:["§Emergence","1. Reversal",["Extubation criteria","2. Extubation criteria"],
@@ -10336,6 +10409,7 @@ const GROUPS = [
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
 const SEARCH_EXTRA = {
+  "ga-intra-iv-compatibility":"iv compatibility incompatible incompatibility precipitate y-site same line mix syringe pantoprazole ceftriaxone hartmann ringer flush",
   "premed-plan-post-op-note":"ward plan post-anaesthesia plan post anaesthesia ward orders post-op orders postop instructions ward instructions hdu icu handover destination transfer post-op note postop note post anaesthetic note recovery discharge daycare discharge home aldrete padss documentation copy",
   "regional-neuraxial-bromage-score":"bromage motor block leg weakness score epidural spinal",
   "premed-plan-anaesthetic-notes":"anaesthetic notes intra-op note intraoperative note anaesthesia record documentation procedure note GA general anaesthesia MAC monitored anaesthesia care SAB spinal CSE combined spinal epidural EA epidural MOH",
@@ -10566,6 +10640,7 @@ const CARD_IDS = {
   "9. Fluid management":"ga-intra-fluid-management",
   "11. Blood management":"ga-intra-blood-management",
   "12. ABG analysis":"ga-intra-abg-analysis",
+  "13. IV compatibility":"ga-intra-iv-compatibility",
   "1. Antibiotic prophylaxis":"ga-intra-antibiotic-prophylaxis",
   "2. Tranexamic acid":"ga-intra-tranexamic-acid",
   "1. Reversal":"ga-post-reversal",
