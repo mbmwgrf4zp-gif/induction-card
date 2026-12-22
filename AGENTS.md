@@ -86,6 +86,8 @@ Phone width (< 700 px) only; iPad and desktop keep the earlier look. The code is
 - **Floating Emergency button on every page** except Emergencies. On a section tab it opens a panel: Cardiac arrest and Anaphylaxis always first, then the open card's own crisis link, then the tab's fixed list (`links` in `GROUPS`), then All emergencies where the button was. Home goes straight to the full list. Paediatric tabs open the paeds cards. Back returns to the card.
 - **It must never cover a number:** it tucks to the screen edge when text with a digit is under it (`tuck()`).
 - **No red box and no separate crisis links on phones.** A crisis link that is part of a warning sentence or step stays.
+- **Patient boxes** sit straight on the section colour (no white panel): white numbers, dimmed while they are samples (owner, 22 Dec 2026).
+- **Selectors inside cards** (`.seg`, `.vpk`, `.vband`, `.bfchips`, `.mppills`): one black frame split by lines, the choice solid black; − / + have the same black outline. New pickers reuse these classes (owner, 22 Dec 2026).
 - **Answers strip** (`STRIPS`): General Induction, Paediatric Induction (from 1 year), Caesarean. Values are copied from the card's own row, never calculated again; no patient entered or a missing row = no strip; conditions stay beside the number.
 
 ## 4. Code map (search for these names)

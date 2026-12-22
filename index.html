@@ -1533,7 +1533,11 @@ html.nx{--f-emerg:#b42318;--f-premed:#1d4ed8;--f-ga:#b45309;--f-regional:#0e7490
 html.nx[data-nxs="emerg"]{--nxf:var(--f-emerg)}html.nx[data-nxs="premed"]{--nxf:var(--f-premed)}html.nx[data-nxs="ga"]{--nxf:var(--f-ga)}html.nx[data-nxs="regional"]{--nxf:var(--f-regional)}html.nx[data-nxs="paeds"]{--nxf:var(--f-paeds)}html.nx[data-nxs="obs"]{--nxf:var(--f-obs)}html.nx[data-nxs="tx"]{--nxf:var(--f-tx)}
 html.nx[data-nxd="1"]{--nxr:#e4eeec;--nxhl:#2f403d}
 html.nx body{overflow-x:clip}
-html.nx main{padding-bottom:112px}
+html.nx main{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+html.nx.nxhome main{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+html.nx .content>:is(footer,.disc){text-align:left;padding-right:84px;font-size:.8125rem}
+html.nx.nxhome footer.disc{margin-top:0;padding:14px 84px 0 4px;border:0;min-height:74px}html.nx.nxhome footer.disc .dsig{display:none}
+html.nx.nxhome footer.disc .d2{justify-content:flex-start;text-align:left;margin:0}html.nx.nxhome footer.disc .d2 .flink:first-of-type{margin-left:-6px}
 /* --- edge trace --- */
 html.nx .nxedge:not(.slim){position:relative}
 html.nx .gside.slim.nxedge{position:sticky;top:env(safe-area-inset-top,0px);z-index:7}
@@ -1613,6 +1617,47 @@ html.nx.nxsec .gmain .acchead::after{content:"";flex:1;height:3px;background:var
 html.nx.nxsec .gmain>details.acc h3.irh{display:flex;align-items:center;gap:12px;font-size:1.0625rem;color:var(--gc);margin-top:18px}
 html.nx.nxsec .gmain>details.acc h3.irh::after{content:"";flex:1;height:3px;background:var(--nxr)}
 html.nx.nxsec .card.emlinks,html.nx.nxsec .nxhide{display:none!important}
+/* --- selectors: ink frame (owner-picked A, 22 Dec 2026) --- */
+html.nx:is(.nxsec,.nxpage) .content .vpanel{background:none;padding:0;border-radius:0;color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content .vph .vpi svg{color:var(--gc)}html.nx:is(.nxsec,.nxpage) .content .vpt::before{color:var(--muted);letter-spacing:0;font-size:.8125rem}html.nx:is(.nxsec,.nxpage) .content .vpt::after{color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode){gap:2px;padding:0;background:var(--card);border:2px solid var(--nxr);border-radius:10px;overflow:hidden}
+html.nx:is(.nxsec,.nxpage) .content .vpk.nagtabs{overflow-x:auto;overflow-y:hidden}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button{background:var(--card);border:0;border-radius:0;box-shadow:0 0 0 1px var(--nxr),0 0 0 2px var(--nxr);min-height:46px;margin:0;letter-spacing:0;font-weight:600;color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.bfchips,.mppills,.kfmode) button{flex:1 1 auto}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button svg{color:inherit}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button:is([aria-pressed="true"],[aria-selected="true"]){background:var(--nxr);color:var(--bg)}html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button:is([aria-pressed="true"],[aria-selected="true"]) svg{color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button:active{transform:none}
+html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.mppills,.kfmode) button:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
+html.nx:is(.nxsec,.nxpage) .content :is(.step,.lrh) button{background:var(--card);border:2px solid var(--nxr);border-radius:10px;font-weight:600;color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content :is(.step,.lrh) input{border:2px solid var(--nxr);border-radius:10px;background:var(--card)}
+html.nx:is(.nxsec,.nxpage) .content :is(.chips,.echips,.an-chips,.sedchips:not(.vpanel)) :is(.chip,button)[aria-pressed="true"]{background:var(--nxr);border-color:var(--nxr);color:var(--bg)}
+/* --- patient box: on the section colour (owner-picked B, 22 Dec 2026) --- */
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile){background:none;border:0;box-shadow:none;padding:4px 4px 0;margin:0;color:#fff;--ink:#fff;--muted:rgba(255,255,255,.9);--warn-ink:#fff}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .pthead .t{color:#fff;letter-spacing:0;text-transform:none;font-size:1.0625rem;font-weight:600}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles{gap:0;border-top:2px solid #fff}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile{background:none;border:0;border-radius:0;padding:8px 7px 10px;border-left:1px solid rgba(255,255,255,.45)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile:first-child{border-left:0;padding-left:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile:last-child{padding-right:0}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile small{color:#fff;align-self:flex-start;letter-spacing:0;text-transform:none;font-size:.9375rem;font-weight:600}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile small .u{color:rgba(255,255,255,.9);font-size:.8125rem}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile input{font-size:2rem;color:#fff;text-align:left;opacity:1}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile.sample input{color:rgba(255,255,255,.68)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile input:focus{background:rgba(0,0,0,.2);outline-color:#fff}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) input{font-size:1.625rem}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) .ptile{padding-inline:5px}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) .ptile:first-child{padding-left:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) .ptile:last-child{padding-right:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) small{font-size:.875rem;gap:3px}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile .pm{gap:3px}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile .pm button{height:46px;border:0;border-radius:0;background:rgba(0,0,0,.2);color:#fff;font-size:1.5rem}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile .pm button:active{background:rgba(0,0,0,.4)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptrow2 .ptiles{margin-top:0;border-top:1px solid rgba(255,255,255,.45)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) :is(.dline,.dline b,.ptnote,.ptnote b,.smpnote){color:#fff}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptnote .iconbtn{background:#fff;color:var(--nxf);border:0}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini{border:0;border-radius:0;gap:3px}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini button{height:44px;width:48px;background:rgba(0,0,0,.2);color:#fff}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini button[aria-pressed="true"]{background:#fff;color:var(--nxf)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptdone{height:44px;border:0;border-radius:0;background:#fff;color:var(--nxf);font-size:1rem}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptdone:disabled{background:rgba(0,0,0,.2);color:#fff;opacity:.75}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini button svg{color:inherit!important;stroke:currentColor}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptdone{margin-left:auto}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini+.ptdone{margin-left:0}
+@media (min-width:340px){html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(5)){grid-template-columns:repeat(4,minmax(0,1fr))}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(5)) .ptile:nth-child(4n+1){border-left:0;padding-left:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles .ptile:nth-child(n+5){border-top:1px solid rgba(255,255,255,.45)}}
+html.nx.nxsec .gmain>details.acc[open]>summary :is(.st,.st *,.sub,small){color:#fff}
+html.nx.nxsec .gmain>details.acc[open]>summary .dst{background:var(--card);opacity:1}
+html.nx .cswitch{border:2px solid var(--nxr);border-radius:10px}html.nx .cswitch button{min-height:44px;min-width:48px}html.nx .cswitch button[aria-pressed="true"]{background:var(--nxr);color:var(--bg)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini{flex:none}
+@media (max-width:339px){html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles:has(.ptile:nth-child(4)) .ptile:nth-child(3n+1){border-left:0;padding-left:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles .ptile:nth-child(n+4){border-top:1px solid rgba(255,255,255,.45)}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini button{width:42px}html.nx .cswitch button{padding:4px 7px;min-width:44px}}
 /* --- Customise, Favourites, Today's list, About --- */
 html.nx.nxpage{padding-top:0!important}
 html.nx.nxpage .content>header{margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 14px 12px;background:#0b1517;color:#fff;flex-wrap:wrap;gap:0 4px;border-bottom:4px solid #facc15}
@@ -1636,8 +1681,9 @@ html.nx.nxhome .brand svg{display:none}
 html.nx.nxhome .herobtn{background:none;border:0;box-shadow:none;min-width:44px;min-height:44px}
 html.nx.nxhome h1.hello{font-size:min(2.625rem,10.4vw);line-height:1.1;font-weight:700;letter-spacing:-.025em}
 html.nx.nxhome h1.hello::first-line{font-size:1.125rem;font-weight:400;letter-spacing:0;line-height:1.5}
-html.nx.nxhome .hero-mid{align-items:flex-end}
-html.nx.nxhome .tmrbtn small{letter-spacing:0;text-transform:capitalize;font-size:.875rem;font-weight:400}
+html.nx.nxhome .hero-mid{align-items:start}
+html.nx.nxhome .tmrbtn{padding:0;align-self:start}html.nx.nxhome .tmrbtn .clock{line-height:46px;font-size:1.5rem}
+html.nx.nxhome .tmrbtn small{line-height:27px;letter-spacing:0;text-transform:capitalize;font-size:.875rem;font-weight:400}
 html.nx.nxhome #tmrl{text-transform:lowercase}html.nx.nxhome #tmrl::first-letter{text-transform:uppercase}
 html.nx.nxhome .hero .ticker{margin-top:38px;border:0;height:30px;--tk:var(--ink);color:var(--ink)}
 html.nx.nxhome .hero .ticker *{text-shadow:none!important}
@@ -1682,6 +1728,8 @@ html.nx.nxhome .grid2 .vdial .rg{stroke:rgba(255,255,255,.34)!important}html.nx.
 html.nx.nxhome .grid2 .sqt.sqt{font-size:1.5rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#fff!important}
 html.nx.nxhome .grid2 .sqs.sqs{font-size:.875rem;color:#fff!important}
 html.nx.nxhome .grid2.ts-bag .sqt.sqt{font-size:1.1875rem}
+html.nx.nxhome footer.disc .d2{display:flex;flex-wrap:wrap}html.nx.nxhome footer.disc .d2>.dsep:nth-of-type(3){flex-basis:100%;height:0;overflow:hidden;margin:0}
+html.nx.nxhome .recent .label{margin:14px 4px 6px;letter-spacing:0;text-transform:none;font-size:1.25rem;font-weight:700;color:var(--ink)}html.nx.nxhome .recent .rchips>*{border-radius:10px}
 /* --- floating Emergency --- */
 html.nx .nxfab{all:unset;box-sizing:border-box;display:grid;place-items:center;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:#b42318;color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(11,21,23,.4);z-index:39;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html.nx .nxfab svg{width:30px;height:30px;margin-top:-3px;stroke-width:2.2}
@@ -1743,9 +1791,9 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.357.0";
+const APP_VERSION = "2.358.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
-const APP_DATE = "17 Dec 2026";
+const APP_DATE = "22 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -2093,7 +2141,7 @@ const QT = (() => {
   pett:{lab:"Paeds ETT", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["1. Tube: size, depth, blade, suction","paeds","ind"],
     ans:()=>{ const e=paedEtt(); return sm(e.useCuff?f1(e.cuffed):e.plainTxt,`${e.useCuff?"cuffed · ":""}${fmt(e.depth)} cm`); }},
   rsi:{lab:"RSI drugs", ic:"airway", cls:"t-ga", kind:"adult", keys:A, inp:aBoth, open:["3. RSI","ga","ind"],
-    ans:()=>{ const W2=wts(); return sm(sig(dz(1.5*W2.tbw/50,"mL")*50),`mg sux · roc ${sig(dz(1.2*W2.ibw/10,"mL")*10)} mg`); }},
+    ans:()=>{ const W2=wts(); return sm(sig(dz(1.5*W2.tbw/50,"mL")*50),`mg sux · roc ${rocRsi(W2)} mg`); }},
   tv:{lab:"Tidal volume", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["4. Ventilation strategies","ga","maint"],
     ans:()=>sm(mlr(6,8).replace(" mL",""),`mL · 6–8 mL/kg PBW`)},
   lamax:{lab:"LA maximum", ic:"spinal", cls:"t-regional", kind:"adult", keys:A, inp:aBoth, open:["1. LA dose calculator","regional","safety"],
@@ -2685,6 +2733,8 @@ function dz(x, unit, max){
   if (v <= 0 && x > 0) return sig(x);   // never round a real dose to zero
   return Number(v.toFixed(st<1 ? (st<0.1?2:1) : 0));
 }
+/* v2.357.1 (owner, 22 Dec 2026): one rounding for adult RSI rocuronium 1.2 mg/kg IBW — the same steps as the Induction drugs card (GD), so every card and tile shows one number. */
+const rocRsi = W2 => dz(dz(1.2*W2.ibw/10, "mL")*10, "mg");   // checked by author 22 Dec 2026
 const W = () => S.pw;
 const AGEM = () => S.pY*12 + S.pM;
 /* Age eligibility: a correct calculation is not an appropriate dose. Minimum age (months) below which no dose is shown. Tested in tests/eligibility.test.js */
@@ -5841,7 +5891,7 @@ gaCards.rsi = () => { const W2 = wts();
   <ol><li>Check: suction on, tipping trolley, bougie, VL, SAD, plan A–D said aloud</li><li>Preoxygenate EtO₂ &gt; 0.9 (± high-flow nasal O₂)</li><li>Cricoid 10 N awake → 30 N after LOC; release if view poor</li><li>Induction agent + relaxant, no bag-mask unless SpO₂ falling (then gentle)</li></ol>
   ${f5Draft()}${GT([
     R("Suxamethonium",`1.5 mg/kg · TBW ${sig(W2.tbw)} kg`,`${sig(dz(1.5*W2.tbw/50,"mL")*50)} mg`,`${dz(1.5*W2.tbw/50,"mL")} mL of 50 mg/mL`,"IV"),
-    R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${sig(dz(1.2*W2.ibw/10,"mL")*10)} mg`,`${dz(1.2*W2.ibw/10,"mL")} mL of 10 mg/mL`,"IV"),
+    R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${rocRsi(W2)} mg`,`${dz(rocRsi(W2)/10,"mL")} mL of 10 mg/mL`,"IV"),
     trCls(R("<b>Rescue:</b> sugammadex","16 mg/kg TBW",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg`,`(${dz(16*W2.tbw/100,"mL")} mL)`,"IV"), "rescue")])}
   <p class="sub">Sux: avoid in hyperkalaemia, burns &gt; 48 h, denervation, MH history.</p>${nmbRocAlt(true)}${src(GSRC)}</div>`; };
 // v2.221 (draft): obesity airway, SOBA 2025 (McKechnie et al., Anaesthesia 2025; endorsed by DAS). International source — shown beside, never replacing, the current doses.
@@ -6101,7 +6151,7 @@ txCards.rsi = () => { const W2 = wts(), hi = kHigh();
   <p class="sub">${kTxt()} — ${hi?"<b>rocuronium RSI</b>":"suxamethonium acceptable"}</p>
   ${f5Draft()}${GT([
     trCls(R("Suxamethonium",`1.5 mg/kg · TBW ${sig(W2.tbw)} kg ${hi?"— <b>NOT if K⁺ ≥ 5.5 / unknown</b>":""}`,`${sig(dz(1.5*W2.tbw/50,"mL")*50)} mg`,`${dz(1.5*W2.tbw/50,"mL")} mL of 50 mg/mL · raises K⁺ ≈ 0.5 · single dose only`,"IV"), hi ? "dim" : ""),
-    R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${sig(dz(1.2*W2.ibw/10,"mL")*10)} mg`,`${dz(1.2*W2.ibw/10,"mL")} mL of 10 mg/mL`,"IV"),
+    R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${rocRsi(W2)} mg`,`${dz(rocRsi(W2)/10,"mL")} mL of 10 mg/mL`,"IV"),
     trCls(R("Sugammadex","not recommended in kidney failure — <b>CICO rescue only</b>: 16 mg/kg TBW",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg`,`(${dz(16*W2.tbw/100,"mL")} mL)`,"IV"), "rescue"),
         GD("Atracurium (intubation, non-RSI)",0.5,"mg","ibw",10,"Hofmann — not prolonged in renal failure",null,"IV"),
         GD("Atracurium top-up",[0.1,0.15],"mg","ibw",10,null,null,"IV"),
@@ -9099,6 +9149,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["QRH theatre & equipment (v2.152)",
   "Mains oxygen failure 4-1: UK cylinder sizes C 170 L to J 6800 L at 137 bar; minutes ≈ litres ÷ flow",
   "Mains electricity failure 4-2: socket colours are UK (red secondary, blue uninterrupted) — check local",
   "Emergency evacuation 4-3"]]);
+VGROUPS.find(g => g[0]==="General")[1].push(["RSI rocuronium: one rounding", "22 Dec 2026", ["Rocuronium RSI 1.2 mg/kg IBW (rule unchanged) rounds to 5 mg from 50 mg up on the Induction drugs, RSI and kidney RSI cards, the kidney printed plan and the RSI Quick tile"]]);
 VGROUPS.find(g => g[0]==="General")[1].push(["QRH re-check of existing cards (v2.153)", "26 Nov 2026", [
   "Cardiac arrest + QRH 2-1: fluid 500 mL; atropine 0.5–1 mg (vagal); magnesium 2 g; calcium chloride 10% 10 mL; no EtCO₂ = oesophageal",
   "Anaphylaxis + QRH 3-1 v.5: CPR if SBP < 50; infusion after 3 boluses, 3 mg/50 mL at 3–40 mL/h; vasopressin 2 units; glucagon 1 mg",
@@ -9756,6 +9807,8 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.358","Phones: the patient boxes now sit straight on the section colour with bigger white numbers, and every selector inside cards has one look — a black frame with the choice in solid black. Home timer is back beside your name, the empty space under the footer is gone, and the Emergency button also moves aside for numbers on Home. Look only; no dose or card text changed."],
+  ["2.357.1","Rocuronium for RSI now shows the same dose everywhere: the RSI card, the kidney transplant RSI card and printed plan, and the RSI Quick tile round to 5 mg like the Induction drugs card (male 170 cm: 80 mg = 8 mL, was 79 mg = 7.9 mL). The rule is unchanged: 1.2 mg/kg ideal weight. (checked)"],
   ["2.357","New look on phones: each section fills its header with its own colour, edged by a monitor trace, with one big title; Home is restyled in the same layout. A floating Emergency button is on every page: it opens Cardiac arrest, Anaphylaxis and that tab's own emergencies, then All emergencies, and Back returns to your card. It replaces the red \"If it goes wrong\" box and the separate crisis links on phones (links inside a warning sentence stay). It moves aside when it would cover a number. General and Paediatric Induction and Caesarean open with this patient's key answers, copied from their cards. No dose, rule or card text changed. iPad and desktop look as before."],
   ["2.356","General › Intra-op: new card 13. IV compatibility — five \"never together\" rules on view, a two-drug checker (sourced pairs only; anything else shows \"No data — give separately\"), and a red box for precipitate in the line. (checked)"],
   ["2.355.1","Home timer: the card flip is slower and smoother (with a little shading as it turns); removed a stray line across the flip-clock digits."],
@@ -10439,8 +10492,8 @@ function prTx(){
   ${prTab("2 · Induction", [
     prRow("Propofol 1%", `1–2 mg/kg LBW ${sig(W2.lbw)}`, pq(W2.lbw,[1,2],"mg",null,10)),
     prRow("Fentanyl", "1–3 mcg/kg LBW", pq(W2.lbw,[1,3],"mcg",null,50)),
-    hi ? prRow("Rocuronium RSI", `1.2 mg/kg IBW ${sig(W2.ibw)} (K⁺ ${S.k})`, r(1.2*W2.ibw,10,"mg")) : prRow("Suxamethonium RSI", `1.5 mg/kg TBW (K⁺ ${S.k})`, r(1.5*W2.tbw,50,"mg")+" · single dose"),
-    hi ? prRow("Sugammadex", "16 mg/kg TBW — CICO only", r(16*W2.tbw,100,"mg")) : prRow("or rocuronium", "1.2 mg/kg IBW", r(1.2*W2.ibw,10,"mg")),
+    hi ? prRow("Rocuronium RSI", `1.2 mg/kg IBW ${sig(W2.ibw)} (K⁺ ${S.k})`, `<b>${rocRsi(W2)} mg</b> = ${dz(rocRsi(W2)/10,"mL")} mL`) : prRow("Suxamethonium RSI", `1.5 mg/kg TBW (K⁺ ${S.k})`, r(1.5*W2.tbw,50,"mg")+" · single dose"),
+    hi ? prRow("Sugammadex", "16 mg/kg TBW — CICO only", r(16*W2.tbw,100,"mg")) : prRow("or rocuronium", "1.2 mg/kg IBW", `<b>${rocRsi(W2)} mg</b> = ${dz(rocRsi(W2)/10,"mL")} mL`),
     prRow("Atracurium", "0.5 mg/kg IBW · top-up 0.1–0.15", pq(W2.ibw,0.5,"mg",null,10)),
     prRow("ETT", "", `<b>${sz}</b> · ${depth} cm at mouth corner · NG 14–16 Fr`),
     prRow("CVC R-IJV", "scan first · height/10", `<b>≈ ${sig(S.height/10)} cm</b> · confirm on CXR`),
@@ -11856,7 +11909,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   /* the button must never hide part of a number: if text with a digit is under it, it tucks to the screen edge (still tappable) */
   function tuck(){ if (fab.hidden || !fab.offsetWidth) return; const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
     for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
-      if (seen.has(e) || !e.closest("#app .gmain, #app .nxans")) continue; seen.add(e);
+      if (seen.has(e) || !e.closest("#app .gmain, #app .quick")) continue; seen.add(e);
       for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
         if ([...q.getClientRects()].some(k => k.right > l && k.left < r && k.bottom > t && k.top < b)){ hit = true; break; } }
       if (hit) break; }
