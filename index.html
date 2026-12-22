@@ -1515,6 +1515,203 @@ details.ptx .pbs{margin-top:2px}
 .ivres span{display:block;color:var(--ink)}
 .ivppt{margin-top:10px}.ivppt b{display:block}
 </style>
+<style id="nx-css">
+/* ===== v2.357 redesign (owner, 22 Dec 2026), phone width only. Look only: no card text, rule or calculation is changed here. ===== */
+.nxsheet,.nxfab,.nxans,.nxttl,.nxgrp{display:none}
+@media (max-width:699px){
+html.nx{--nxr:#0b1517;--nxhl:#c3cecc;--nxc:var(--gc);
+ --cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V30H22L30 8L92 4L98 30H142L150 8L212 4L218 30H262L270 8L332 4L338 30H390V0Z'/%3E%3C/svg%3E");
+ --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 30H22L30 8L92 4L98 30H142L150 8L212 4L218 30H262L270 8L332 4L338 30H390' fill='none' stroke='%23000' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.nx[data-nxs="paeds"]{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V30C16 30 18 4 30 4S44 18 52 17S70 30 86 30C102 30 104 4 116 4S130 18 138 17S156 30 172 30C188 30 190 4 202 4S216 18 224 17S242 30 258 30C274 30 276 4 288 4S302 18 310 17S328 30 344 30C360 30 362 4 374 4S386 14 390 16V0Z'/%3E%3C/svg%3E");
+ --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 30C16 30 18 4 30 4S44 18 52 17S70 30 86 30C102 30 104 4 116 4S130 18 138 17S156 30 172 30C188 30 190 4 202 4S216 18 224 17S242 30 258 30C274 30 276 4 288 4S302 18 310 17S328 30 344 30C360 30 362 4 374 4S386 14 390 16' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E")}
+html.nx[data-nxs="obs"]{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V31C26 31 34 5 64 5S102 31 130 31S164 5 194 5S232 31 260 31S294 5 324 5S362 31 390 31V0Z'/%3E%3C/svg%3E");
+ --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 31C26 31 34 5 64 5S102 31 130 31S164 5 194 5S232 31 260 31S294 5 324 5S362 31 390 31' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E")}
+html.nx[data-nxs="emerg"]{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V20H34L42 14L50 20H58L66 3L75 33L82 20H164L172 14L180 20H188L196 3L205 33L212 20H294L302 14L310 20H318L326 3L335 33L342 20H390V0Z'/%3E%3C/svg%3E");
+ --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 20H34L42 14L50 20H58L66 3L75 33L82 20H164L172 14L180 20H188L196 3L205 33L212 20H294L302 14L310 20H318L326 3L335 33L342 20H390' fill='none' stroke='%23000' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* dark: section colour as a field, always the deep hue so white text reads */
+html.nx{--f-emerg:#b42318;--f-premed:#1d4ed8;--f-ga:#b45309;--f-regional:#0e7490;--f-paeds:#15803d;--f-obs:#be185d;--f-tx:#6d28d9;--nxf:#0b1517}
+html.nx[data-nxs="emerg"]{--nxf:var(--f-emerg)}html.nx[data-nxs="premed"]{--nxf:var(--f-premed)}html.nx[data-nxs="ga"]{--nxf:var(--f-ga)}html.nx[data-nxs="regional"]{--nxf:var(--f-regional)}html.nx[data-nxs="paeds"]{--nxf:var(--f-paeds)}html.nx[data-nxs="obs"]{--nxf:var(--f-obs)}html.nx[data-nxs="tx"]{--nxf:var(--f-tx)}
+html.nx[data-nxd="1"]{--nxr:#e4eeec;--nxhl:#2f403d}
+html.nx body{overflow-x:clip}
+html.nx main{padding-bottom:112px}
+/* --- edge trace --- */
+html.nx .nxedge:not(.slim){position:relative}
+html.nx .gside.slim.nxedge{position:sticky;top:env(safe-area-inset-top,0px);z-index:7}
+html.nx.nxstuck .gside.slim.nxedge{box-shadow:0 -60px 0 0 var(--nxf)}
+html.nx.nxstuck .gside.slim.nxedge::before{display:none}
+html.nx.nxstuck .gside.slim.nxedge::after{-webkit-mask:none;mask:none;height:4px;top:100%}
+html.nx.nxsec,html.nx.nxhome{padding-top:0!important}
+html.nx .nxedge::before,html.nx .nxedge::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:36px;pointer-events:none;display:block;border:0;inset-inline:0;width:auto;transform:none;opacity:1}
+html.nx .nxedge::before{background:var(--nxf);-webkit-mask:var(--cap) 0 0/100% 100% no-repeat;mask:var(--cap) 0 0/100% 100% no-repeat}
+html.nx .nxedge::after{background:var(--nxl,#0b1517);-webkit-mask:var(--capL) 0 0/100% 100% no-repeat;mask:var(--capL) 0 0/100% 100% no-repeat}
+/* --- section pages --- */
+html.nx.nxsec .content{display:flex;flex-direction:column}
+html.nx.nxsec .content>*{min-width:0}
+html.nx.nxsec .gwrap{display:contents}
+html.nx.nxsec .content>header{order:0;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0 12px;background:var(--nxf);color:#fff;flex-wrap:wrap;gap:0 4px}
+html.nx.nxsec .content>header h1{order:1;font-size:1rem;font-weight:600;color:#fff;min-height:44px}
+html.nx.nxsec .content>header .hico{display:none}
+html.nx.nxsec .content>header .iconbtn{order:2;background:none;border:0;box-shadow:none;color:#fff;min-width:44px;min-height:44px;overflow:visible}
+html.nx.nxsec .content>header .iconbtn[aria-pressed="true"]{background:rgba(255,255,255,.22)}
+html.nx.nxsec .content>header .bk{order:0;padding:0 6px 0 0;font-size:1rem}
+html.nx.nxsec .content>header .bk .bkw{display:none}
+html.nx.nxsec .content>header .bk .bkt,html.nx.nxsec .content>header .bk .bkc{color:#fff}
+html.nx.nxsec .nxttl{display:block;order:9;flex-basis:100%;font-size:min(2.625rem,11.4vw);line-height:1.1;font-weight:700;letter-spacing:-.025em;padding:0 4px 6px;overflow-wrap:anywhere}
+html.nx.nxsec .nxgrp{all:unset;box-sizing:border-box;cursor:pointer;order:10;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 4px;font-size:1.0625rem;font-weight:600;color:#fff}html.nx.nxsec .nxgrp u{font-size:1rem;text-underline-offset:4px}
+html.nx.nxsec .gside.slim,html.nx.nxsec .gside{order:1;margin:0 -16px;padding:0 16px 2px;background:var(--nxf);color:#fff}
+html.nx.nxsec .gside:empty{display:none}
+html.nx.nxsec .gside.slim .ptwrap{margin:0}
+html.nx.nxsec .gside.slim .ptbar{background:none;border:0;border-radius:0;color:#fff;padding:6px 4px;min-height:48px;font-size:1.0625rem;font-weight:600;box-shadow:none}
+html.nx.nxsec .gside.slim .ptwrap:has(.pbedit) .ptbar{padding-right:50px}
+html.nx.nxsec .gside.slim .ptbar>summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding-right:0}html.nx.nxsec .gside.slim .ptbar .pbbmi{margin:0}
+html.nx.nxsec .gside.slim .ptbar:not([open]) :is(span,small,em),html.nx.nxsec .gside.slim .ptbar :is(.n7,.pbm,.pbs,summary,svg,.pbcar){color:#fff}
+html.nx.nxsec .gside.slim .ptbar .pbbmi{background:rgba(255,255,255,.18);color:#fff}
+html.nx.nxsec .gside.slim .ptbar[open]{background:var(--card);color:var(--ink);border-radius:12px;padding-left:12px}
+html.nx.nxsec .gside.slim .ptbar[open] :is(.n7,.pbm,.pbs,summary,svg,.pbcar){color:var(--ink)}
+html.nx.nxsec .gside.slim .ptbar[open] .pbbmi{background:var(--gc-soft);color:var(--gc)}
+html.nx.nxsec .gside.slim .pbedit{background:none;border:0;color:#fff;box-shadow:none}
+html.nx.nxsec .gside.slim .ptbar[open]+.pbedit{color:var(--ink)}
+html.nx.nxsec .gside:not(.slim)>*{color:var(--ink)}
+html.nx.nxsec .content .nxedge.nxedge{margin-bottom:38px}
+html.nx.nxsec .gmain>details.acc[open]>summary{margin-bottom:12px}
+html.nx.nxsec:not(.glass) .seg.emtabs{order:2;margin:0 -16px 4px;padding:0 16px;background:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:20px;position:static;justify-content:space-between}
+html.nx.nxsec:not(.glass) .seg.emtabs::-webkit-scrollbar{display:none}
+html.nx.nxsec:not(.glass) .seg.emtabs button{flex:none;width:auto;min-width:0;background:none;border:0;border-bottom:4px solid transparent;border-radius:0;box-shadow:none;color:var(--muted);font-size:1rem;font-weight:600;padding:0 1px;min-height:46px;white-space:nowrap}
+html.nx.nxsec:not(.glass) .seg.emtabs button[aria-pressed="true"]{background:none;color:var(--ink);border-bottom-color:var(--nxf)}
+html.nx.nxsec .gmain{order:3}
+html.nx.nxsec .content>:not(header,.gwrap,.seg.emtabs,.gside,.gmain,footer,.disc){order:2}
+html.nx.nxsec .content>:is(footer,.disc){order:9;margin-top:20px}
+html.nx.nxsec .gmain>details.acc{scroll-margin-top:var(--nxsm,0px)}
+html.nx.nxsec .gmain>details.acc [data-anchor]{scroll-margin-top:calc(var(--nxsm,0px) + 12px)}
+html.nx[data-nxs="emerg"] .content>header h1>span{visibility:hidden}
+html.nx.nxsec .gmain>details.acc[open]>.jumprow{margin-top:0}
+html.nx.glass.nxsec .seg.emtabs{order:2}html.nx.glass .gside.slim.nxedge{z-index:5}
+/* answers */
+html.nx .nxans{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid var(--nxr);margin:0 0 2px}
+html.nx .nxans>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 0 11px;min-width:0;color:var(--ink)}
+html.nx .nxans>button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+html.nx .nxans>button:nth-child(odd){padding-right:8px}
+html.nx .nxans>button:nth-child(even){padding-left:14px;border-left:1px solid var(--nxhl)}
+html.nx .nxans>button:nth-child(n+3){border-top:1px solid var(--nxhl)}
+html.nx .nxans b{display:block;font-size:1.625rem;line-height:1.25;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html.nx .nxans b i{font:600 .9375rem/1 var(--font-sans);letter-spacing:0;margin-left:4px}
+html.nx .nxans span{display:block;font-size:.9375rem;font-weight:600;line-height:1.3}
+html.nx .nxans small{display:block;font-size:.875rem;color:var(--muted);line-height:1.35}
+/* list */
+html.nx.nxsec .gmain>details.acc{margin:0;border:0;border-radius:0;box-shadow:none;background:none;border-top:1px solid var(--nxhl)}
+html.nx.nxsec .gmain>.acchead+details.acc,html.nx.nxsec .gmain>.nxans+details.acc{border-top:0}
+html.nx.nxsec .gmain>details.acc>summary{padding:8px 0;min-height:56px;font-size:1.0625rem;font-weight:600;gap:6px}
+html.nx.nxsec .gmain>details.acc>summary .stepno{background:none;color:var(--gc);min-width:32px;width:32px;justify-content:flex-start;text-align:left;font-size:.9375rem;font-weight:600}
+html.nx.nxsec .gmain>details.acc:not([open])>summary .favbtn[aria-pressed="false"]{display:none}
+html.nx.nxsec .gmain>details.acc:not([open])>summary .favbtn{color:var(--gc);opacity:1}
+html.nx.nxsec .gmain>details.acc[open]{margin:0 -16px 12px;padding:0 0 12px;border-top:0;border-bottom:3px solid var(--nxr);background:var(--card)}
+html.nx.nxsec .gmain>details.acc[open]>summary{background:var(--nxf);color:#fff;padding:8px 16px;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;border:0;min-height:60px}
+html.nx.nxsec .gmain>details.acc[open]>summary :is(.stepno,.favbtn){color:#fff;opacity:1;background:none;border:0}
+html.nx.nxsec .gmain>details.acc[open]>summary::after{color:#fff}
+html.nx.nxsec .gmain .acchead{margin:20px 0 0;display:flex;align-items:center;gap:12px;font-size:1.125rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700}
+html.nx.nxsec .gmain .acchead::after{content:"";flex:1;height:3px;background:var(--nxr)}
+html.nx.nxsec .gmain>details.acc h3.irh{display:flex;align-items:center;gap:12px;font-size:1.0625rem;color:var(--gc);margin-top:18px}
+html.nx.nxsec .gmain>details.acc h3.irh::after{content:"";flex:1;height:3px;background:var(--nxr)}
+html.nx.nxsec .card.emlinks,html.nx.nxsec .nxhide{display:none!important}
+/* --- Customise, Favourites, Today's list, About --- */
+html.nx.nxpage{padding-top:0!important}
+html.nx.nxpage .content>header{margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 14px 12px;background:#0b1517;color:#fff;flex-wrap:wrap;gap:0 4px;border-bottom:4px solid #facc15}
+html.nx[data-nxd="1"].nxpage .content>header{background:#000}
+html.nx.nxpage .content>header h1{order:9;flex-basis:100%;font-size:min(2.625rem,11.4vw);line-height:1.1;letter-spacing:-.025em;color:#fff;padding:0 4px}
+html.nx.nxpage .content>header .hico{display:none}
+html.nx.nxpage .content>header .iconbtn{background:none;border:0;box-shadow:none;color:#fff;min-width:44px;min-height:44px;overflow:visible}
+html.nx.nxpage .content>header .bk{padding:0 6px 0 0;margin-right:auto;font-size:1rem}
+html.nx.nxpage .content>header .bk .bkw{display:none}html.nx.nxpage .content>header .bk :is(.bkt,.bkc){color:#fff}
+/* --- Home --- */
+html.nx.nxhome .hero{margin:0 -16px 0;border-radius:0;background:none;overflow:visible}
+html.nx.nxhome .hero-in{background:#0b1517;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 4px 20px;--nxf:#0b1517;--nxl:#facc15}
+html.nx[data-nxd="1"].nxhome .hero-in{background:#000;--nxf:#000}
+html.nx.nxhome .hero-in>svg.capno{top:calc(100% - 7px);bottom:auto;height:44px;opacity:1;background:linear-gradient(#0b1517 0 82%,transparent 82%)}
+html.nx[data-nxd="1"].nxhome .hero-in>svg.capno{background:linear-gradient(#000 0 82%,transparent 82%)}
+html.nx.nxhome .hero-in>svg.capno path{fill:var(--bg);stroke:#facc15;stroke-width:4}
+html.nx.nxhome .hero-in{overflow:visible}
+html.nx.nxhome .hero::before,html.nx.nxhome .hero::after{display:none}
+html.nx.nxhome .brand{letter-spacing:0;text-transform:none;font-size:1rem;font-weight:600;color:#fff;font-family:var(--font-sans)}
+html.nx.nxhome .brand svg{display:none}
+html.nx.nxhome .herobtn{background:none;border:0;box-shadow:none;min-width:44px;min-height:44px}
+html.nx.nxhome h1.hello{font-size:min(2.625rem,10.4vw);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+html.nx.nxhome h1.hello::first-line{font-size:1.125rem;font-weight:400;letter-spacing:0;line-height:1.5}
+html.nx.nxhome .hero-mid{align-items:flex-end}
+html.nx.nxhome .tmrbtn small{letter-spacing:0;text-transform:capitalize;font-size:.875rem;font-weight:400}
+html.nx.nxhome #tmrl{text-transform:lowercase}html.nx.nxhome #tmrl::first-letter{text-transform:uppercase}
+html.nx.nxhome .hero .ticker{margin-top:38px;border:0;height:30px;--tk:var(--ink);color:var(--ink)}
+html.nx.nxhome .hero .ticker *{text-shadow:none!important}
+html.nx.nxhome .searchbox{margin:8px 4px 0}
+html.nx.nxhome .searchbox input.search{border:3px solid var(--nxr);border-radius:10px;background:var(--card);min-height:54px;box-shadow:none}
+html.nx.nxhome .casestrip{background:none;border:0;color:var(--ink);margin:6px 4px 0;padding:0;min-height:56px;--cs:var(--ink);border-radius:0}
+html.nx.nxhome .casestrip::before,html.nx.nxhome .casestrip::after{display:none}
+html.nx.nxhome .casestrip :is(b,.csico){color:var(--ink);text-shadow:none}
+html.nx.nxhome .casestrip .csnone{color:var(--muted)}
+html.nx.nxhome .casestrip .cschip{background:none;color:var(--ink);border:2px solid var(--nxr);border-radius:10px;box-shadow:none;text-shadow:none}
+html.nx.nxhome .casestrip .cschip.add{border:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:0;min-height:44px}
+html.nx.nxhome .toprow{display:block;margin:4px 0 0}
+html.nx.nxhome .t-emerg{margin:0 -16px;width:calc(100% + 32px);border-radius:0;border:0;min-height:92px;background:var(--f-emerg);padding:0 20px;gap:16px;box-shadow:none}
+html.nx.nxhome .t-emerg::before,html.nx.nxhome .t-emerg::after{display:none}
+html.nx.nxhome .t-emerg .ico{background:none;border:0;box-shadow:none;animation:none;width:42px;height:42px}html.nx.nxhome .t-emerg .ico::before,html.nx.nxhome .t-emerg .ico::after{display:none}html.nx.nxhome .t-emerg .ico svg{filter:none}
+html.nx.nxhome .t-emerg .ico svg{width:42px;height:42px}
+html.nx.nxhome .t-emerg .tt{font-size:1.875rem;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+html.nx.nxhome .t-emerg .ts{font-size:1rem}
+html.nx.nxhome .label.qhead{display:flex;align-items:center;gap:14px;margin:14px 4px 0;font-size:1.25rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700;min-height:44px}
+html.nx.nxhome .label.qhead::after{content:"";order:1;flex:1;height:3px;background:var(--nxr)}
+html.nx.nxhome .label.qhead .aboutlink{order:2;color:var(--ink);font-size:1rem;font-weight:600}
+html.nx.nxhome .quick{gap:0;margin:2px 4px 0}
+html.nx.nxhome .quick .qbtn{background:none;border:0;border-left:1px solid var(--nxhl);border-radius:0;box-shadow:none;padding:4px 8px 4px 10px;color:var(--ink);animation:none;--qh:color-mix(in srgb,var(--lcd) 58%,#0b1517)}
+html.nx[data-nxd="1"].nxhome .quick .qbtn{--qh:var(--lcd)}
+html.nx.nxhome .quick .qbtn:first-child{border-left:0;padding-left:0}
+html.nx.nxhome .quick .qbtn::before,html.nx.nxhome .quick .qbtn::after{display:none}
+html.nx.nxhome .quick .qbtn *{text-shadow:none!important;filter:none}
+html.nx.nxhome .quick .qlab{color:var(--qh,var(--ink));letter-spacing:0;text-transform:none;font-size:.9375rem;font-weight:600}
+html.nx.nxhome .quick .qi{background:none;border:0;color:var(--qh,var(--ink))}
+html.nx.nxhome .quick .qans{color:var(--ink)!important;opacity:1}
+html.nx.nxhome .quick .qans small,html.nx.nxhome .quick .qin{color:var(--muted)!important;opacity:1}
+html.nx.nxhome .quick .stag{background:#facc15;color:#0b1517;border:0}
+html.nx.nxhome .quick .qman{fill:var(--ink)!important;opacity:.8}
+html.nx.nxhome .nolabel{display:none}
+html.nx.nxhome .grid2{gap:4px;margin:18px -16px 0;background:#0b1517;border-block:4px solid #0b1517}
+html.nx.nxhome .grid2 .sq.sty.sq{border:0;border-radius:0;background:var(--sf,#0b1517);color:#fff;padding:14px 14px 16px 20px;min-height:172px;box-shadow:none;--gc:#fff;--card:var(--sf);--ink:#fff;--muted:#fff;--line:rgba(255,255,255,.34);--dim:rgba(255,255,255,.34);--dim2:rgba(255,255,255,.34)}
+html.nx.nxhome .grid2 .sq.sty.sq::before,html.nx.nxhome .grid2 .sq.sty.sq::after{display:none}
+html.nx.nxhome .grid2 .t-premed{--sf:var(--f-premed)}html.nx.nxhome .grid2 .t-ga{--sf:var(--f-ga)}html.nx.nxhome .grid2 .t-regional{--sf:var(--f-regional)}html.nx.nxhome .grid2 .t-paeds{--sf:var(--f-paeds)}html.nx.nxhome .grid2 .t-obs{--sf:var(--f-obs)}html.nx.nxhome .grid2 .t-tx{--sf:var(--f-tx)}
+html.nx.nxhome .grid2 .vtop :is(b,span){background:none!important;color:#fff!important;padding:0;font-size:.875rem}
+html.nx.nxhome .grid2 .vdial{align-self:flex-start;margin-left:-4px;max-width:132px}
+html.nx.nxhome .grid2 .vdial .rg{stroke:rgba(255,255,255,.34)!important}html.nx.nxhome .grid2 .vdial .rv,html.nx.nxhome .grid2 .vdial .tk,html.nx.nxhome .grid2 .vdial .nd{stroke:#fff!important}html.nx.nxhome .grid2 .vdial text,html.nx.nxhome .grid2 .vdial .hub{fill:#fff!important}
+html.nx.nxhome .grid2 .sqt.sqt{font-size:1.5rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#fff!important}
+html.nx.nxhome .grid2 .sqs.sqs{font-size:.875rem;color:#fff!important}
+html.nx.nxhome .grid2.ts-bag .sqt.sqt{font-size:1.1875rem}
+/* --- floating Emergency --- */
+html.nx .nxfab{all:unset;box-sizing:border-box;display:grid;place-items:center;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:#b42318;color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(11,21,23,.4);z-index:39;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.nx .nxfab svg{width:30px;height:30px;margin-top:-3px;stroke-width:2.2}
+html.nx .nxfab:active{background:#8f1b12}html.nx .nxfab:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+html.nx .nxfab{transition:transform .14s ease-out}
+html.nx .nxfab.tuck{transform:translateX(calc(54px + env(safe-area-inset-right,0px)))}
+html.nx .nxfab.tuck::before{content:"";position:absolute;inset:-6px -6px -6px -26px}
+html.nx .nxfab.tuck svg{visibility:hidden}
+@media (prefers-reduced-motion:reduce){html.nx .nxfab{transition:none}}
+html.nx .nxfab[hidden]{display:none}
+html.nx body:has(.docbar2) .nxfab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+html.nx body:has(.docsheet) .nxfab,html.nx body:has(.ackbar) .nxfab{display:none}
+/* --- suggested emergencies --- */
+html.nx .nxsheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;background:rgba(11,21,23,.6)}
+html.nx .nxsheet[hidden]{display:none}
+html.nx.nxsheeton body{overflow:hidden}html.nx.nxsheeton .nxfab{visibility:hidden}
+html.nx .nxsb{box-sizing:border-box;width:100%;max-height:100%;overflow:auto;background:#b42318;color:#fff;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));outline:0;border-top:4px solid #0b1517}
+html.nx .nxst{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:1.0625rem}html.nx .nxst b{font-weight:600}
+html.nx .nxsheet button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.nx .nxsheet .nxx{width:52px;height:52px;margin-right:-14px;display:grid;place-items:center;font-size:1.25rem}
+html.nx .nxsg{display:grid;gap:8px}html.nx .nxsg.two{grid-template-columns:1fr 1fr}
+html.nx .nxsg.rest:not(:empty){margin-top:8px;padding-top:10px;border-top:2px solid rgba(255,255,255,.55)}html.nx .nxsg.rest:empty{display:none}html.nx .nxsg.pin{padding-bottom:2px}
+html.nx .nxsheet .emlink{background:#fff;color:#7f1d1d;border-radius:10px;min-height:64px;padding:8px 14px;display:flex;align-items:center;font-size:1.125rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+html.nx .nxsheet .emlink:active{background:#fde9e9}
+html.nx .nxsheet .nxall{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:64px;margin-top:12px;padding:0 16px;border:2px solid #fff;border-radius:10px;font-size:1.125rem;font-weight:700}
+html.nx .nxsheet .nxall:active{background:#8f1b12}
+html.nx .nxsheet button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+@media (max-width:359px){html.nx .nxsheet .emlink{font-size:1rem;padding:8px 10px}}
+}
+</style>
 </head>
 <body>
 <div id="boot" hidden aria-hidden="true"><div class="bp bt"></div><div class="bp bb"></div><div class="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h4l1.5-9c3 0 6-.6 8.5-1.2L17.5 16H22"/></svg><b>Induction Card</b><i></i></div></div>
@@ -1546,7 +1743,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.356.1";
+const APP_VERSION = "2.357.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "17 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -9559,6 +9756,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.357","New look on phones: each section fills its header with its own colour, edged by a monitor trace, with one big title; Home is restyled in the same layout. A floating Emergency button is on every page: it opens Cardiac arrest, Anaphylaxis and that tab's own emergencies, then All emergencies, and Back returns to your card. It replaces the red \"If it goes wrong\" box and the separate crisis links on phones (links inside a warning sentence stay). It moves aside when it would cover a number. General and Paediatric Induction and Caesarean open with this patient's key answers, copied from their cards. No dose, rule or card text changed. iPad and desktop look as before."],
   ["2.356","General › Intra-op: new card 13. IV compatibility — five \"never together\" rules on view, a two-drug checker (sourced pairs only; anything else shows \"No data — give separately\"), and a red box for precipitate in the line. (checked)"],
   ["2.355.1","Home timer: the card flip is slower and smoother (with a little shading as it turns); removed a stray line across the flip-clock digits."],
   ["2.355","Home Emergencies card is animated: the warning icon beats and a soft sheen glides across; faster while pressed. Still with Reduce motion."],
@@ -11573,6 +11771,124 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     const bar = document.createElement("button"); bar.id = "updbar"; bar.className = "updbar"; bar.textContent = "Update downloaded — tap to load the new version";
     bar.addEventListener("click", () => location.reload()); document.body.appendChild(bar); });
 }
+</script>
+<script id="nx-js">
+/* v2.357 redesign (owner, 22 Dec 2026), phone width: the look, page title, answers strip and floating Emergency button.
+   Every number in the answers strip is copied from the card's own row on the same page; nothing is calculated here. */
+(function(){
+  const root = document.documentElement; root.classList.add("nx");
+  /* Answers strip: [card id, row label (or null = first row), options]. Shown only once the patient is entered; one missing row = no strip. */
+  const row = (id, name) => { const d = document.querySelector(`#app details[data-id="${id}"]`); if (!d) return null;
+    for (const tr of d.querySelectorAll("table.dt tr")){ const n = tr.querySelector(".dn"); if (n && (name === null || n.textContent.trim() === name)) return tr; } return null; };
+  const clean = x => x.replace(/\s+/g, " ").trim(), keep = x => x.replace(/ /g, "\u00a0");
+  const val = tr => { const h = tr && tr.querySelector("td.hl"); if (!h) return ""; const n = h.querySelector(".nw"); return clean((n || h).textContent); };
+  const fromRow = (id, name, o = {}) => { const tr = row(id, name), v = val(tr); if (!v) return null; const sub = tr.querySelector("td.sub"), note = tr.querySelector(".dnote");
+    let r = sub ? [...sub.childNodes].map(x => clean(x.textContent)).filter(Boolean) : [];
+    if (o.depth){ const d = val(row(id, o.depth)); if (!d) return null; r = [d + ", " + o.at]; }
+    if (o.note){ if (!note) return null; r.push(clean(note.textContent)); }
+    if (o.add) r.push(o.add);
+    return {id, label: o.label || clean(tr.querySelector(".dn").textContent), v, r: r.map((x, i) => i ? keep(x) : x).join(" · ")}; };
+  const STRIPS = {
+    "ga|ind": {ready: () => ["height","aw"].every(k => S.touched[k]), get: () => [
+      fromRow("ga-ind-tube-and-airway-kit", "Tube ID", {depth: "Oral depth at mouth corner", at: "mouth corner"}), fromRow("ga-ind-induction-drugs", "Fentanyl"),
+      fromRow("ga-ind-induction-drugs", "Propofol 1%", {note: true}), fromRow("ga-ind-induction-drugs", "Rocuronium (RSI)")]},
+    "paeds|ind": {ready: () => ["pw","pY"].every(k => S.touched[k]) && S.pY >= 1, get: () => [   // under 1 year: no strip — neonate and infant rules are on the cards
+      fromRow("paeds-ind-ett", null, {depth: "Oral depth (anchor)", at: "oral"}), fromRow("paeds-ind-induction-drugs", "Fentanyl"),
+      fromRow("paeds-ind-induction-drugs", "Propofol (healthy child)", {add: "ill: see card"}), fromRow("paeds-ind-induction-drugs", "Rocuronium (RSI)")]},
+    "obs|lscs": {ready: () => S.touched.spHt, get: () => { const A = "obs-lscs-spinal-dose", B = "obs-lscs-spinal-phenylephrine", a = document.querySelector(`#app details[data-id="${A}"] .result`), b = document.querySelector(`#app details[data-id="${B}"] ol`);
+      if (!a || !b) return [null]; const big = a.querySelector(".big"), mg = [...a.querySelectorAll(":scope > .sub")].map(x => clean(x.textContent)).find(x => /^= .*mg$/.test(x)), cut = /REDUCE/.test((a.querySelector(".warn") || {}).textContent || ""), c = [...b.querySelectorAll("b")].map(x => clean(x.textContent)), conc = c.find(x => /^[\d.]+ mcg\/mL$/.test(x)), am = c.find(x => /\(\d+ mcg\)$/.test(x)), vol = c.find(x => /^\d+ mL$/.test(x));
+      if (!big || !mg || !cut || !conc || !am || !vol) return [null];
+      return [{id: A, label: "Heavy bupi 0.5%", v: clean(big.textContent), r: mg.replace(/^= /, "") + " · " + keep("REDUCE if obese /") + " big abdomen"}, {id: B, label: "Phenylephrine infusion", v: conc, r: am.replace(/^.*\((.*)\)$/, "$1") + " made up to " + keep(vol)}]; }}
+  };
+  function answers(gm){
+    const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || !gm) return;
+    if (document.querySelector("#app .gwrap .gside:not(.slim) .ptile")) return;   // boxes open: the strip waits for Done, so nothing below moves while values are entered
+    const cfg = STRIPS[g.id + "|" + S[g.tabKey]]; if (!cfg || !S.touched || !cfg.ready()) return;
+    const items = cfg.get(); if (!items.every(Boolean)) return;
+    const box = document.createElement("div"); box.className = "nxans"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "This patient");
+    for (const it of items){ const m = it.v.match(/^([\d.,]+(?:\s*[–-]\s*[\d.,]+)?)\s*(.*)$/); if (!m) return;
+      const b = document.createElement("button"); b.type = "button"; b.dataset.open = document.querySelector(`#app details[data-id="${it.id}"]`).dataset.t; b.dataset.g = g.id; b.dataset.tab = S[g.tabKey];
+      const s = document.createElement("span"), n = document.createElement("b"), u = document.createElement("i"), r = document.createElement("small");
+      s.textContent = it.label; n.textContent = m[1].replace(/\s*[–-]\s*/, "–"); u.textContent = " " + m[2]; n.append(u); r.textContent = it.r; b.append(s, n, r); box.append(b); }
+    const first = gm.querySelector(":scope > details.acc, :scope > .acchead"); if (first) gm.insertBefore(box, first);
+  }
+  const fab = document.createElement("button"); fab.className = "nxfab"; fab.type = "button"; fab.setAttribute("aria-label", "Emergencies"); fab.innerHTML = svg("emerg");
+  /* Tap 1 shows this tab's own "If it goes wrong" shortcuts (copied from that box, same order, nothing added).
+     "All emergencies" sits where the button was, so a second tap on the same spot opens the full list.
+     Where a tab has no shortcuts (and on Home), the full list opens at once. */
+  const sheet = document.createElement("div"); sheet.className = "nxsheet"; sheet.hidden = true;
+  let ctx = null;
+  const where = () => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g) return null; const d = document.querySelector("#app .gmain > details.acc[open]"); return {g: g.id, tab: S[g.tabKey], open: d ? d.dataset.t : null}; };
+  const shut = f => { if (sheet.hidden) return; sheet.hidden = true; root.classList.remove("nxsheeton"); if (f) fab.focus({preventScroll: true}); };
+  function all(){ ctx = where(); shut(); S.emTab = ctx && ctx.g === "paeds" ? "paeds" : "adult"; S.open = null; S.srch = false; S.scrollTo = false; S.ret = ctx; S.navTop = true; navTo("#g-emerg"); window.scrollTo(0, 0); }
+  const bare = x => (x || "").replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, "").replace(/^.*(?:→|:)\s+/, "").replace(/^paeds\s+/i, "").trim(), key = x => bare(x).toLowerCase();
+  const isEm = b => b.dataset.g === "emerg" || /^emerg-/.test(b.dataset.id || "");
+  /* Panel = Cardiac arrest + Anaphylaxis always first (owner, 22 Dec 2026), then the open card's own crisis link, then the tab's list; no repeats. */
+  function list(){ const kid = ctx.g === "paeds" ? "paeds" : "adult", et = GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === kid), out = [], seen = new Set();
+    const add = (label, open, tab, pin) => { const k = key(open) + "|" + tab; if (seen.has(k)) return; seen.add(k); out.push({label, open, tab, pin}); };
+    for (const n of ["cardiac arrest", "anaphylaxis"]){ const c = et.cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === n); if (c) add(bare(c), c, kid, true); }
+    const d = document.querySelector("#app .gmain > details.acc[open]");
+    if (d) d.querySelectorAll("button").forEach(b => { if (!isEm(b)) return; const e = b.dataset.id ? findEntry(b.dataset.id, "emerg", b.dataset.tab) : null, o = e ? e.label : b.dataset.open; if (o) add(bare(o), o, e ? e.tab : b.dataset.tab || kid); });
+    document.querySelectorAll("#app .card.emlinks button.emlink").forEach(b => add(b.textContent.replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, ""), b.dataset.open, b.dataset.tab));
+    return out; }
+  function open(){ ctx = where(); if (!ctx) return all();
+    const ls = list(), g = GROUPS.find(x => x.id === ctx.g), t = g.tabs.find(x => x.id === ctx.tab);
+    sheet.innerHTML = '<div class="nxsb" role="dialog" aria-modal="true" aria-labelledby="nxsh" tabindex="-1"><div class="nxst"><b id="nxsh"></b><button type="button" class="nxx" aria-label="Close">✕</button></div><div class="nxsg two pin"></div><div class="nxsg rest"></div><button type="button" class="nxall"><span>All emergencies</span><span aria-hidden="true">›</span></button></div>';
+    sheet.querySelector("#nxsh").textContent = g.name + " › " + t.label;
+    const pin = sheet.querySelector(".pin"), rest = sheet.querySelector(".rest"); rest.classList.toggle("two", ls.filter(x => !x.pin).length > 1);
+    ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
+    sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
+  /* The floating button replaces the red box and the cards' stand-alone crisis links (owner, 22 Dec 2026). A link that is part of a sentence stays. */
+  function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
+    document.querySelectorAll("#app .gmain > details.acc button").forEach(b => { if (!isEm(b)) return; const bar = b.closest(".lbar"), p = b.closest("p, li, td");
+      const alone = p && [...p.childNodes].every(n => n === b || (n.nodeType === 3 ? !/[a-z0-9]/i.test(n.data) : n.matches && n.matches("button") && isEm(n)));
+      if (bar || !p) b.classList.add("nxhide"); else if (alone) p.classList.add("nxhide");
+      if (bar && ![...bar.children].some(x => !x.classList.contains("nxhide"))) bar.classList.add("nxhide"); }); }
+  document.addEventListener("toggle", () => setTimeout(hideEm, 0), true);
+  fab.addEventListener("click", e => { e.stopPropagation(); open(); });
+  sheet.addEventListener("click", e => { if (e.target.closest(".nxall")){ e.stopPropagation(); all(); } else if (e.target === sheet || e.target.closest(".nxx")){ e.stopPropagation(); shut(true); } });
+  addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".nxsheet .emlink")) return; shut(); S.ret = ctx; if (document.querySelector('#app[data-group="emerg"]')) render(); });   // the app has opened the crisis card; Back now returns to the card you were on
+  addEventListener("keydown", e => { if (sheet.hidden) return; if (e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); shut(true); return; }
+    if (e.key === "Tab"){ const f = [...sheet.querySelectorAll("button")], i = f.indexOf(document.activeElement), n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i + 1) % f.length; e.preventDefault(); f[n].focus(); } else e.stopPropagation(); }, true);
+  addEventListener("hashchange", () => shut());
+  document.body.append(sheet);
+  document.body.append(fab);
+  /* the button must never hide part of a number: if text with a digit is under it, it tucks to the screen edge (still tappable) */
+  function tuck(){ if (fab.hidden || !fab.offsetWidth) return; const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
+    for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
+      if (seen.has(e) || !e.closest("#app .gmain, #app .nxans")) continue; seen.add(e);
+      for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
+        if ([...q.getClientRects()].some(k => k.right > l && k.left < r && k.bottom > t && k.top < b)){ hit = true; break; } }
+      if (hit) break; }
+    fab.classList.toggle("tuck", hit); }
+  let tk = 0, tkAt = 0; const tuckSoon = () => { const now = performance.now(); clearTimeout(tk); tk = setTimeout(() => { tkAt = performance.now(); tuck(); }, now - tkAt > 90 ? 0 : 90); };
+  addEventListener("scroll", tuckSoon, {passive: true, capture: true}); addEventListener("resize", tuckSoon); document.addEventListener("toggle", () => { tuckSoon(); setTimeout(tuck, 320); }, true);
+  function stuck(){ const s = document.querySelector("#app .gside.slim.nxedge"), h = document.querySelector("#app .content > header"); root.classList.toggle("nxstuck", !!s && !!h && h.getBoundingClientRect().bottom < s.getBoundingClientRect().top - .5); }
+  addEventListener("scroll", stuck, {passive: true});
+  function skin(){
+    const app = document.getElementById("app"), g = app.dataset.group, c = app.querySelector(".content"); if (!c) return;
+    const home = !!c.querySelector(".hero");
+    root.classList.toggle("nxsec", !!g && !!c.querySelector(".gwrap")); root.classList.toggle("nxhome", home);
+    root.dataset.nxs = g || ""; const th = root.getAttribute("data-theme"); root.dataset.nxd = th === "dark" || (!th && matchMedia("(prefers-color-scheme: dark)").matches) ? "1" : "";
+    tuckSoon();
+    fab.hidden = g === "emerg" || !!app.querySelector(".ackbar");
+    const pg = !home && !root.classList.contains("nxsec") && !app.querySelector(".ackbar") && !!c.querySelector(":scope > header"); root.classList.toggle("nxpage", pg);
+    if (home) return;
+    if (!root.classList.contains("nxsec")) return;
+    const hd = c.querySelector(":scope > header"), on = c.querySelector('.seg.emtabs button[aria-pressed="true"]');
+    if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t);
+      if (g === "obs" && S.obTab === "lscs" && S.touched.spHt){ const h = document.createElement("button"); h.type = "button"; h.className = "nxgrp"; h.dataset.open = document.querySelector('#app details[data-id="obs-lscs-spinal-dose"]').dataset.t; h.dataset.g = "obs"; h.dataset.tab = "lscs"; h.innerHTML = "<span></span><u>Edit</u>"; h.firstChild.textContent = "Height " + Math.round(S.spHt) + " cm"; hd.append(h); } }
+    const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
+    (full ? side : hd).classList.add("nxedge");
+    root.style.setProperty("--nxsm", (full && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
+    answers(c.querySelector(".gmain")); stuck(); hideEm();
+    const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+  }
+  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); }
+    if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", skin);
+  skin();
+})();
 </script>
 </body>
 </html>
