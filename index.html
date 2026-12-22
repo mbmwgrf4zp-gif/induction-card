@@ -1782,6 +1782,12 @@ html.nx .nxsheet .nxall{display:flex;width:100%;justify-content:space-between;al
 html.nx .nxsheet .nxall:active{background:#8f1b12}
 html.nx .nxsheet button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
 @media (max-width:359px){html.nx .nxsheet .emlink{font-size:1rem;padding:8px 10px}}
+/* v2.360.1: text on the section colour is white (case line, "Patient entered", BMI pill, units) */
+html.nx.nxsec .gside .ptbar .pbc.pbc{color:#fff;letter-spacing:0;text-transform:none;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+html.nx.nxsec .gside.slim .ptbar[open] .pbc.pbc{color:var(--ink)}
+html.nx.nxsec .gside .ptbar:not([open]) .pbbmi.pbbmi{background:rgba(0,0,0,.22);color:#fff}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile.ptile small .u{color:#fff}
+html.nx.nxsec .gside .samplewarn.swdone.swdone,html.nx.nxsec .gside .samplewarn.swdone.swdone *{color:#fff}html.nx.nxsec .gside .samplewarn.swdone.swdone{background:rgba(0,0,0,.22);border-color:transparent}
 }
 </style>
 </head>
@@ -1800,8 +1806,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.360.0";
-const APP_DATE = "22 Dec 2026";
+const APP_VERSION = "2.360.1";
+const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -9814,6 +9820,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.360.1","Phones: the case line in the header (\"Case 2 · change\") was unreadable on the section colour, and invisible on General, Regional and Kidney Transplant. It is now white, like the rest of the header. \"Patient entered\", the BMI pill and the units are clearer too. Colour only."],
   ["2.360","The black opening curtain is gone, at launch and after the first-launch screen: the app opens straight away. Its switch is removed from Customise. On phones the first-launch screen matches the new look, and the confirm box now comes after the text instead of covering it. Wording unchanged."],
   ["2.359","Phones: tick lists, score rows and the Bromage options now use the same black frame as the other selectors. Pick-one choices fill solid black; in tick lists only the box fills, so a long list stays readable. Frailty now shows its 1–9 numbers before you choose. Look only."],
   ["2.358","Phones: the patient boxes now sit straight on the section colour with bigger white numbers, and every selector inside cards has one look — a black frame with the choice in solid black. Home timer is back beside your name, the empty space under the footer is gone, and the Emergency button also moves aside for numbers on Home. Look only; no dose or card text changed."],
