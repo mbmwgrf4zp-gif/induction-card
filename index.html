@@ -1445,31 +1445,12 @@ details.ptx .pbs{margin-top:2px}
 @keyframes tfi{from{transform:perspective(1200px) rotateX(90deg);filter:brightness(.6)}to{transform:perspective(1200px) rotateX(0);filter:brightness(1)}}
 .tface{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;padding:46px 14px 10px;background:var(--mon-bg);color:var(--mon-ink)}
 .tfh{position:absolute;top:8px;left:14px;right:6px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;letter-spacing:.08em;opacity:.85}
-.tfdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px;vertical-align:1px}
-.tface.run .tfdot{background:#22c55e;animation:tfpl 1.6s infinite}
-@keyframes tfpl{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
 .tfx{background:none;border:0;color:inherit;font-size:18px;min-width:44px;min-height:40px;cursor:pointer;opacity:.75}
-.fclk{display:flex;align-items:center;gap:5px;margin-top:0;--fh:68px;--fw:46px}
-.fsep{font-size:30px;font-weight:700;opacity:.5;margin:0 1px}
-.fd{position:relative;display:inline-block;min-width:var(--fw);height:var(--fh);font:700 50px/var(--fh) "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;perspective:300px;color:#f5f7f6}
-.fd>span{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1c2321;padding:0 4px}
-.fd .u,.fd .fu{top:0;border-radius:8px 8px 0 0;border-bottom:1px solid #050807}
-.fd .l,.fd .fl2{bottom:0;border-radius:0 0 8px 8px}
-.fd .l>span,.fd .fl2>span{display:block;margin-top:calc(var(--fh)/-2)}
-.fd .u{position:relative;display:block;height:50%}
-.fd .fu{z-index:2;transform-origin:bottom;transform:rotateX(90deg);visibility:hidden}
-.fd .fl2{z-index:2;transform-origin:top;transform:rotateX(90deg);visibility:hidden}
-.fd.go .fu,.fd.go .fl2{visibility:visible}
-.fd.go .fu{animation:fdu .24s ease-in}
-.fd.go .fl2{animation:fdl .24s .24s ease-out both}
-@keyframes fdu{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
-@keyframes fdl{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 .tfs{font-size:13px;opacity:.7}
 .tfb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .tfb .tb{min-height:44px;padding:0 18px}
 .tface .twake{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
-@media (max-width:359px){.fclk{--fh:56px;--fw:36px}.fd{font-size:40px}.tfb .tb{padding:0 12px}}
-@media (prefers-reduced-motion: reduce){.hero.tflipout,.hero.tflipin,.fd.go .fu,.fd.go .fl2,.tface.run .tfdot{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.hero.tflipout,.hero.tflipin{animation:none!important}}
 /* v2.355: Home Emergencies card animated (owner chose 2 + 3, 15 Dec 2026): the ⚠ beats with a soft ring, a sheen glides across every 4 s; faster while pressed; still with Reduce motion. Words and colour unchanged. */
 .tr-emerg .t-emerg{position:relative;overflow:hidden;isolation:isolate;--ems:1}
 .tr-emerg .t-emerg:hover,.tr-emerg .t-emerg:active{--ems:.35}
@@ -1873,6 +1854,31 @@ html.nx.nxsec .gside .samplewarn.swdone.swdone,html.nx.nxsec .gside .samplewarn.
 html.nx.nxsec .content>header .nxgrp.nxgrp{color:#fff}
 /* v2.361: Pre-op card numbers in the section blue (owner, 23 Dec 2026) */
 html.nx.nxsec[data-nxs="premed"] .gmain>details.acc:not([open])>summary .stepno{color:var(--g-premed)}
+/* ===== v2.362 yellow timer (owner chose C, 23 Dec 2026): solid yellow = running, black = stopped ===== */
+.tface{align-items:flex-start;gap:0;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0;background:#0b1517;color:#fff;--ti:#fff;--tb:#0b1517}.tface.run{background:#facc15;color:#0b1517;--ti:#0b1517;--tb:#facc15}
+.tfh{position:static;width:100%;font-size:1.125rem;letter-spacing:0;opacity:1}.tfx{opacity:1;margin-right:-12px}
+.fclk{display:block;white-space:nowrap;font:700 min(5.25rem,21vw)/1.05 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.fclk.lng{font-size:min(4.5rem,17.5vw)}.fsep{font-weight:700}
+.tfs{font-size:.9375rem;opacity:1;margin:2px 0 14px}.tfb{width:100%;justify-content:flex-start;gap:10px}
+.tfb .tb.tb{min-height:46px;border-radius:0;border:2px solid var(--ti);background:none;color:var(--ti);font-size:1rem}.tfb .tb.tb:first-child{background:var(--ti);color:var(--tb)}.tface:not(.run) .tfb .tb.tb:first-child{background:#facc15;border-color:#facc15;color:#0b1517}
+.tface .twake{opacity:1;font-size:.9375rem;margin-left:auto;gap:8px;min-height:44px}.tface .twake input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--ti);border-radius:0;background:none;display:grid;place-items:center}.tface .twake input:checked{background:var(--ti)}.tface .twake input:checked::after{content:"\2713";color:var(--tb);font:700 16px/1 "IBM Plex Sans",sans-serif}
+.tfe{position:absolute;left:0;right:0;bottom:0;width:100%;height:46px;display:block;overflow:hidden}.tface .tfe path.fil.fil{fill:var(--bg);stroke:none}.tfe path{fill:none;stroke:#facc15;stroke-width:4;vector-effect:non-scaling-stroke}.tface.run .tfe path{stroke:#0b1517}
+.tface :is(button,input):focus-visible{outline:3px solid var(--ti);outline-offset:3px}
+html.nx.nxhome .tmrbtn.run.run{background:#facc15;color:#0b1517;padding:4px 10px 6px;justify-items:start}html.nx.nxhome .tmrbtn.run small{color:#0b1517;line-height:20px}html.nx.nxhome .tmrbtn.run .clock{line-height:30px;color:#0b1517;text-align:left}html.nx.nxhome .tmrbtn .clock{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;width:auto;min-width:3.9em}
+@media (max-width:359px){.tfb .tb.tb{padding:0 12px}.tface{padding-inline:16px}}
+/* ===== v2.362 Name that trace ===== */
+.hero-in>svg.capno{-webkit-touch-callout:none}
+.trpg{max-width:640px;font-size:1rem}.trpg h2{font-size:1.75rem;line-height:1.15;margin:16px 0 6px}.trpg p{margin:0 0 12px}.trbox{margin-top:8px}
+.trsv{display:block;width:100%;height:auto;background:#0b1517}.trsv line{stroke:#33423f;stroke-width:1}.trsv text{fill:#9fb0ac;font:500 11px "IBM Plex Sans",sans-serif}.trsv path{fill:none;stroke:#facc15;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.trsv.run path{stroke-dasharray:1;stroke-dashoffset:1;animation:trdr 1.8s linear forwards}@keyframes trdr{to{stroke-dashoffset:0}}
+.trst{display:flex;align-items:baseline;gap:8px;margin:4px 0 10px}.trst>b{font-size:2rem;line-height:1}.trx{margin-left:auto}
+.trbarw{height:8px;background:var(--line);margin:10px 0 14px}.trbarw i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.tropts{border:2px solid var(--ink);display:grid}.tropts button{min-height:52px;padding:8px 14px;text-align:left;font:600 1.0625rem/1.25 "IBM Plex Sans",sans-serif;background:var(--card);color:var(--ink);border:0;border-top:2px solid var(--ink);border-radius:0;cursor:pointer}.tropts button:first-child{border-top:0}
+.tropts button.ok{background:#facc15;color:#0b1517}.tropts button.no{background:var(--ink);color:var(--bg)}.tropts button.off{color:var(--muted)}.tropts button:disabled{opacity:1;cursor:default}
+.trfb{min-height:130px;padding-top:14px}.trgo{min-height:52px;padding:0 28px;border:0;border-radius:0;background:var(--ink);color:var(--bg);font:700 1.0625rem "IBM Plex Sans",sans-serif;cursor:pointer}.trh{margin:26px 0 10px}.trmiss{margin-bottom:20px}.trmiss b{display:block;margin-top:8px}
+@media (min-width:700px){.tropts{grid-template-columns:1fr 1fr}.tropts button:nth-child(2){border-top:0}.tropts button:nth-child(even){border-left:2px solid var(--ink)}}
+@media (prefers-reduced-motion:reduce){.trsv.run path{animation:none;stroke-dashoffset:0}}
+.tmrpill.tmrpill{border-radius:0;border:0;min-height:44px;background:#0b1517;color:#fff}.tmrpill.tmrpill b{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:700;color:#facc15;font-size:1.25rem}.tmrpill.run.run{background:#facc15;color:#0b1517}.tmrpill.run.run :is(b,svg){color:#0b1517}.tmrpill.run .tdot.on{background:#0b1517;box-shadow:none}
+@media (min-width:700px){.tface{padding:10px 32px 0}.fclk{font-size:3.75rem}.fclk.lng{font-size:3.75rem}.tfs{margin:0 0 8px}}@media (min-width:700px) and (max-width:1099px){.tface{padding-inline:24px}}
 </style>
 </head>
 <body>
@@ -1890,7 +1896,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.361.0";
+const APP_VERSION = "2.362.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2127,22 +2133,20 @@ function tmrPanel(){ if (!S.tmrOpen) return ""; const t = tmrState();
     <p class="sub">Counts up from when you press Start. Stays correct if you lock the phone or close the app; cleared after 24 h.</p></div>`; }
 /* v2.354: Home timer — the whole hero card flips over to a flip clock (owner chose A, 15 Dec 2026). Nothing below the hero moves. */
 let TFLIP = false;
-const fdHtml = (v, i) => `<span class="fd" data-fd="${i}"><span class="u"><span>${v}</span></span><span class="l"><span>${v}</span></span><span class="fu"><span>${v}</span></span><span class="fl2"><span>${v}</span></span></span>`;
+const fdHtml = (v, i) => `<span class="fd" data-fd="${i}">${v}</span>`;   // v2.362: plain digits (owner chose C, yellow block, 23 Dec 2026)
+const tmrBegan = x => { const at = x.first || (x.run && !x.acc ? x.start : 0); return at ? new Date(at).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", hour12: false}) : ""; };   // first press of Start; unknown (left out) for a case paused before v2.362
 function tmrDigits(ms){ const s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60), c = s%60; return [String(h), String(Math.floor(m/10)), String(m%10), String(Math.floor(c/10)), String(c%10)]; }
 function tmrFace(){ if (!S.tmrOpen) return ""; const t = tmrState(), x = t.an, on = tmrOn(x), d = tmrDigits(tmrEl(x)), arm = S.tmrArm === "an";
   const btn = (act, lab, cls = "") => `<button class="tb ${cls}" data-tmr="${act}:an">${lab}</button>`;
   return `<div class="tface${x.run ? " run" : ""}" id="tmrpanel" role="group" aria-label="Anaesthesia timer">
-    <div class="tfh"><span><i class="tfdot"></i>ANAESTHESIA</span><button class="tfx" data-tmr="toggle" aria-label="Close timer">✕</button></div>
-    <div class="fclk" id="fclk" aria-live="off">${fdHtml(d[0],0)}<b class="fsep">:</b>${fdHtml(d[1],1)}${fdHtml(d[2],2)}<b class="fsep">:</b>${fdHtml(d[3],3)}${fdHtml(d[4],4)}</div>
-    <div class="tfs">since induction · ${x.run ? "running" : on ? "paused" : "not started"}</div>
-    <div class="tfb">${btn(x.run ? "pause" : "start", x.run ? "Pause" : on ? "Resume" : "Start", x.run ? "" : "pri")}${on ? (arm ? btn("reset2", "Tap again to reset", "warn") : btn("reset", "Reset")) : ""}<label class="twake"><input type="checkbox" data-tmrwake="1" ${store.get("wake", false) ? "checked" : ""}> Screen on</label></div></div>`; }
-function fdSet(el, v){ const u = el.querySelector(".u span"); if (u.textContent === v) return; const old = u.textContent;
-  if (el.offsetHeight > 0 && v.length !== old.length) el.style.width = "";
-  el.querySelector(".fu span").textContent = old; el.querySelector(".fl2 span").textContent = v; u.textContent = v;
-  el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); setTimeout(() => { el.querySelector(".l span").textContent = v; }, 480); }
+    <div class="tfh"><span>Anaesthesia</span><button class="tfx" data-tmr="toggle" aria-label="Close timer">✕</button></div>
+    <div class="fclk${d[0].length > 1 ? " lng" : ""}" id="fclk" aria-live="off">${fdHtml(d[0],0)}<b class="fsep">:</b>${fdHtml(d[1],1)}${fdHtml(d[2],2)}<b class="fsep">:</b>${fdHtml(d[3],3)}${fdHtml(d[4],4)}</div>
+    <div class="tfs">Since induction · ${!on ? "not started" : [x.run ? "" : "paused", tmrBegan(x) ? "started " + tmrBegan(x) : x.run ? "running" : ""].filter(Boolean).join(" · ")}</div>
+    <div class="tfb">${btn(x.run ? "pause" : "start", x.run ? "Pause" : on ? "Resume" : "Start", x.run ? "" : "pri")}${on ? (arm ? btn("reset2", "Tap again to reset", "warn") : btn("reset", "Reset")) : ""}<label class="twake"><input type="checkbox" data-tmrwake="1" ${store.get("wake", false) ? "checked" : ""}> Screen on</label></div><svg class="tfe" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><path class="fil" d="${CAPNO} V60 H0Z"/><path d="${CAPNO}"/></svg></div>`; }
+function fdSet(el, v){ if (el.textContent !== v) el.textContent = v; }
 function tmrPill(){ const t = tmrState(), txt = tmrPillTxt(t); if (!txt) return S.tmrOpen ? tmrPanel() : "";
   const al = TMR_KEYS.some(([k]) => tmrShow(k) && tmrAlert(k, t));
-  return `<button class="tmrpill ${al ? "alert" : ""}" data-tmr="toggle">${svg("capno")} ${txt}</button>${tmrPanel()}`; }
+  return `<button class="tmrpill ${al ? "alert" : ""}${t.an.run ? " run" : ""}" data-tmr="toggle">${svg("capno")} ${txt}</button>${tmrPanel()}`; }
 let WAKE = null;
 async function tmrWake(){ const t = tmrState(), want = store.get("wake", false) && TMR_KEYS.some(([k]) => t[k].run) && !document.hidden;
   try { if (want && !WAKE && navigator.wakeLock){ WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); } else if (!want && WAKE){ await WAKE.release(); WAKE = null; } } catch (e) { WAKE = null; } }
@@ -2477,7 +2481,7 @@ screens.home = () => {
     <div class="hero-top"><span class="brand">${svg("capno")} Induction Card</span>
       <span class="hero-r"><button class="iconbtn herobtn gearbtn" data-go="settings" aria-label="Customise">${svg("sliders")}</button>${custBubble()}<button class="iconbtn themebtn herobtn" data-theme-toggle aria-label="Theme: ${th}">${thLabel}</button><button class="iconbtn herobtn favhome" data-go="fav" aria-label="Favourites">★</button></span></div>
     <div class="hero-mid"><div class="hgreet"><h1 class="hello">${greet()},<br>${(() => { const w = esc(doctorName()).split(" "), last = w.pop(); return `${w.join(" ")}${w.length ? " " : ""}<span class="nobr">${last}&nbsp;<button class="namebtn" data-go="settings" aria-label="Change display name">✎</button></span>`; })()}</h1>${!customName() && tvDoc()[1] ? `<div class="tvdoc"><i>${esc(tvDoc()[1])}</i></div>` : ""}
-    <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
+    <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn${tmrState().an.run ? " run" : ""}" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
     ${ticker()}${tmrFace()}
   </section>
   <div class="searchbox${hintOn() ? " hinting" : ""}">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"><span class="qhint" aria-hidden="true">Search <span class="qw"><span>${QHINTS[HINT_I]}…</span></span></span></div><div id="results"></div>
@@ -9904,6 +9908,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.362","New anaesthesia timer: big plain numbers and the start time. Solid yellow means running, black means stopped. The timer counts exactly as before. Also a small capnography game, Name that trace: hold the trace on Home, or open it from About. It is locked while the timer is running."],
   ["2.361","iPad and desktop now have the same look as phones: the section colour fills the header with the monitor trace, answers sit on top, and selectors and tick lists use the black frame. The patient box stays at the side on the section colour, and Caesarean shows the height its spinal dose is based on. iPad upright: the floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Desktop and iPad sideways: a black side menu with Emergencies in solid red, and the red box stays. Pre-op card numbers are now blue. Look only; no dose or card text changed."],
   ["2.360.1","Phones: the case line in the header (\"Case 2 · change\") was unreadable on the section colour, and invisible on General, Regional and Kidney Transplant. It is now white, like the rest of the header. \"Patient entered\", the BMI pill and the units are clearer too. Colour only."],
   ["2.360","The black opening curtain is gone, at launch and after the first-launch screen: the app opens straight away. Its switch is removed from Customise. On phones the first-launch screen matches the new look, and the confirm box now comes after the text instead of covering it. Wording unchanged."],
@@ -10314,7 +10319,7 @@ const ABOUT_GROUPS = [["In theatre", [["Emergencies","crisis cards","emerg","eme
     ["Anaesthesia timer","start, pause, keep screen on","capno","airway",'data-tmr="toggle"']]],
   ["Plan & paperwork", [["Plan & consent","note builder","values","premed",'data-open="2. Plan &amp; consent" data-g="premed" data-tab="consent"'],["Today's list","anonymous cases, 36 h","list","values",'data-go="cases"'],
     ["Print: paeds","one A4 plan","paeds","paeds",'data-go="print-paeds"'],["Print: transplant","kidney recipient","tx","tx",'data-go="print-tx"']]],
-  ["Make it yours", [["Quick tiles","home screen","capno","airway",'data-go="quick"'],["Customise","tiles, colours, 3D","sliders","airway",'data-go="settings"'],["Values sheet","your review ticks","values","values",'data-go="values"']]]];
+  ["Make it yours", [["Quick tiles","home screen","capno","airway",'data-go="quick"'],["Customise","tiles, colours, 3D","sliders","airway",'data-go="settings"'],["Values sheet","your review ticks","values","values",'data-go="values"'],["Name that trace","capno game","capno","airway",'data-go="trace"']]]];
 const ABOUT_LINKS = ABOUT_GROUPS.flatMap(g => g[1]);
 // FAQ (v2.106): [group, [[question, answer html, optional link attrs]]]
 const FAQ = [["Getting started", [["Is it free? Do I need an account?", "Free. No login, no ads."], ["Is it official or endorsed?", "No. It is a personal memory aid, not endorsed by any hospital or the Ministry of Health. Clinical judgement and local protocols come first."], ["Is it only for Malaysia?", "It is adapted to Malaysian practice and local protocols. Elsewhere, check your own guidelines first."], ["Is it for ICU or ED use?", "It is built for perioperative anaesthesia: theatre, recovery and labour ward. ICU infusions and protocols may differ."], ["Does it work on an iPad or laptop?", "Yes. On wide screens several cards can be open side by side. Keys: <b>/</b> search, <b>Esc</b> back, <b>1–6</b> switch tabs."], ["How do I search well?", "Short words and abbreviations work: <i>sux</i>, <i>lipid</i>, <i>LSCS</i>, <i>MH</i>, <i>caudal</i>."], ["What is the Values sheet?", "Your own checklist for reviewing the numbers. Ticks stay on this phone; a line whose wording changes comes back unticked.", "data-go=\"values\""]]], ["Doses & safety", [["How do I combine local anaesthetics (e.g. lignocaine then ropivacaine)?", "Regional › Safety › <b>LA dose calculator</b>: add each drug and volume (block cards have a one-tap <b>+ Add</b>; skin infiltration has its own button). It adds each drug as % of its own maximum and shows the total; doses over the same few hours count together. Once anything is added, every block card shows the running total.", 'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'], ["Where are the myotomes?", "Regional › Finder › <b>Block finder</b> › <b>Myotomes</b> (also in Neuraxial › Dermatomes): the ASIA key muscle for each level (C5–T1, L2–S1) and the diaphragm (C3–C5) on the 3D body.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"myo\""], ["Where is the nerve map?", "Regional › Finder › <b>Block finder</b> › <b>Nerves</b>: skin territory of each arm and leg nerve on the 3D body; tap one to see the blocks that cover it. <b>Joints</b> lists which nerves supply each joint.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"nerve\""], ["Where do the numbers come from?", "Each card shows its source line; the full list is in Details › Sources. Reviewed Nov 2026; next review Nov 2027."], ["Why does it say “sample”?", "Placeholder values until you enter the patient. Quick tiles and emergency doses stay blank until a real weight is entered."], ["Which weight does it use?", "It depends on the drug: total (TBW), ideal (IBW), lean (LBW) or adjusted (AdjBW) body weight. Each dose row says which. See Details › How it works."], ["Why is the dose different from my own calculation?", "It is rounded to an amount you can draw up from the stated strength (0.1 mL steps under 10 mL), and never above a stated maximum; maximum caps are applied automatically."], ["Which drug strengths does it assume?", "Each row states the strength, for example ephedrine 6 mg/mL. Check against the ampoule in your hand — local dilutions vary."], ["Can I change a dose or add my hospital’s protocol?", "No. Values are fixed so everyone sees the same checked numbers. Send corrections to whoever shared the app with you."], ["What if I don’t know the child’s weight?", "In any Paediatric section the patient box shows an APLS estimate from the age, with a <b>Use</b> button. Replace it with a measured weight as soon as you can."], ["Can I use it for children and pregnant patients?", "Yes — the Paediatric (including neonatal) and Obstetric sections. Adult tiles say so when a child case is active."], ["Why do some tiles say “child case” or “male case”?", "When a case is active, tiles that do not fit it (for example LSCS spinal for a male case) show why instead of a number."], ["I found an error. What should I do?", "Screenshot the card and tell whoever shared the app with you."]]], ["Your data", [["Is patient data stored or sent anywhere?", "Nothing leaves the phone. Anonymous cases are deleted after 36 h. See Details › Privacy."], ["Does it remember my patient after I close it?", "No — inputs reset. Save anonymous cases (sex, age, height, weight) in Today’s list for 36 h.", "data-go=\"cases\""], ["How much space or data does it use?", "About 1 MB. It downloads updates only when you open it with signal."]]], ["Install & updates", [["How do I install it on iPhone or Android?", "See <b>Install</b> above."], ["Does it work without signal?", "Yes, after you have opened it once with signal. The Version card shows “Offline copy: ready”."], ["How do I get updates?", "Open the app with signal. When the <b>Update</b> bar appears, tap it."]]], ["Customising", [["Can it time the anaesthesia?", "Yes. Tap the timer at the top of the home screen and press <b>Start</b> at induction. While it runs, it shows at the top of every screen; it stays correct if you lock the phone."], ["How do I change the home screen, tiles or colours?", "Tap the <b>sliders button</b> (top right of the home screen): quick tiles, tile style, light/dark, colours, name, tips and 3D.", "data-go=\"settings\""], ["The 3D body won’t show or turned itself off.", "Some devices cannot run 3D, and after a problem the app switches back to the list or 2D chart. Tap <b>Show 3D</b> to try again, or turn it on in Customise."]]]];
@@ -10400,6 +10405,52 @@ function ackOpen(){ render(); window.scrollTo(0, 0); }
 const ackStatus = () => { const a = ackRec(); if (!a) return "Not yet accepted on this phone."; let d = ""; try { d = new Date(a.t).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}); } catch(e){ d = String(a.t || ""); }
   return `Accepted ${esc(d)} · terms v${+a.v}${+a.v < TERMS_VERSION ? ` (current v${TERMS_VERSION})` : ""} · stored on this phone only, not verified.`; };
 
+/* ================= NAME THAT TRACE (v2.362, owner's idea, 23 Dec 2026) =================
+   Hidden capnography game: hold the trace on Home, or About > Make it yours. Locked while the anaesthesia timer runs.
+   Shapes and causes come only from TR_SRC. Released on the owner's instruction without "Check and pass"; not marked as author-checked. */
+const TR_SRC = [["Kodali BS. Capnography outside the operating rooms. Anesthesiology 2013;118:192–201", "https://pubmed.ncbi.nlm.nih.gov/23221867/"], ["Deranged Physiology: abnormal capnography waveforms", "https://derangedphysiology.com/main/cicm-primary-exam/respiratory-system/Chapter-5593/abnormal-capnography-waveforms-and-their-interpretation"], ["LITFL: capnography waveform interpretation", "https://litfl.com/capnography-waveform-interpretation/"], ["Medtronic: normal and abnormal waveforms (poster)", "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/patient-monitoring/capnography-normal-and-abnormal-waveforms-poster.pdf"]];
+// one breath = [part of the breath 0–1, CO2 mmHg]
+const trBr = (h, b0 = 0, b1 = b0) => [[0, b0], [.28, b0], [.33, b0 + (h - b0)*.88], [.7, h], [.75, b1], [1, b1]];
+const TR = [
+  {k: "norm", n: "Normal", l: "Flat baseline, steep upstroke, near-level plateau.", br: () => Array.from({length: 6}, () => trBr(38))},
+  {k: "spasm", n: "Bronchospasm", l: "Sloping, shark-fin upstroke with no clear plateau.", x: ["endo"], br: () => Array.from({length: 6}, () => [[0, 0], [.22, 0], [.28, 14], [.36, 24], [.46, 32], [.58, 39], [.72, 46], [.77, 0], [1, 0]])},
+  {k: "rebr", n: "Rebreathing (exhausted absorber)", l: "The baseline climbs and no longer returns to zero.", x: ["hypo"], br: () => [0, 3, 6, 9, 12, 15].map((b, i) => trBr(38 + i*2, b, Math.min(15, b + 3)))},
+  {k: "oeso", n: "Oesophageal intubation", l: "A few small, shrinking waves, then nothing.", x: ["disc", "hyper"], br: () => [20, 12, 6, 2, 0, 0].map(h => trBr(h))},
+  {k: "cleft", n: "Relaxant wearing off (curare cleft)", l: "A notch in the plateau: the patient is trying to breathe.", br: () => [0, 1, 1, 1, 1, 1].map(c => c ? [[0, 0], [.28, 0], [.33, 34], [.5, 37], [.55, 20], [.6, 36], [.7, 38], [.75, 0], [1, 0]] : trBr(38))},
+  {k: "card", n: "Cardiogenic oscillations", l: "Small regular ripples, in time with the heartbeat, on the way down.", br: () => Array.from({length: 5}, () => [[0, 0], [.12, 0], [.16, 34], [.4, 38], [.47, 27], [.51, 31], [.57, 20], [.61, 24], [.67, 13], [.71, 17], [.77, 6], [.81, 9], [.86, 0], [1, 0]])},
+  {k: "disc", n: "Circuit disconnection", l: "Normal waves, then a sudden drop to zero.", x: ["oeso", "hyper"], br: () => [38, 38, 38, 0, 0, 0].map(h => trBr(h))},
+  {k: "hyper", n: "Hyperventilation", l: "Normal shape, each plateau a little lower.", x: ["oeso", "disc"], br: () => [40, 37, 34, 31, 28, 26, 24].map(h => trBr(h))},
+  {k: "hypo", n: "Hypoventilation", l: "Normal shape, each plateau a little higher. The same rise can be malignant hyperthermia.", x: ["rosc", "rebr"], br: () => [36, 40, 44, 48, 52, 56].map(h => trBr(h))},
+  {k: "endo", n: "Endobronchial intubation", l: "Two-step wave: the lungs empty at different speeds.", x: ["spasm"], br: () => Array.from({length: 6}, () => [[0, 0], [.24, 0], [.28, 24], [.44, 26], [.52, 37], [.7, 39], [.75, 0], [1, 0]])},
+  {k: "pig", n: "Stiff chest: obesity or late pregnancy", l: "A sharp spike at the very end of the plateau.", br: () => Array.from({length: 6}, () => [[0, 0], [.28, 0], [.33, 33], [.64, 36], [.71, 48], [.75, 0], [1, 0]])},
+  {k: "rosc", n: "Return of circulation during CPR", l: "Low waves, then a sudden, lasting jump.", x: ["hypo"], br: () => [11, 12, 11, 36, 46, 47].map(h => trBr(h))}];
+let TG = null, TGT = 0;
+const trShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const trSecs = n => Math.max(4, 10 - n*.5);   // seconds to answer: 10, half a second less for each right answer, never under 4
+const trLocked = () => !!tmrState().an.run;
+function trNext(){ const last = TG.q && TG.q.k; if (!TG.bag.length) TG.bag = trShuf(TR.map(t => t.k)); if (TG.bag[0] === last && TG.bag.length > 1) TG.bag.push(TG.bag.shift());
+  const qk = TG.bag.shift(), q = TR.find(t => t.k === qk), clash = o => (q.x || []).includes(o.k) || (o.x || []).includes(q.k);
+  TG.q = q; TG.opts = trShuf([q, ...trShuf(TR.filter(o => o !== q && !clash(o))).slice(0, 3)]); TG.pick = null; TG.end = performance.now() + trSecs(TG.right)*1000; }
+function trPath(q){ const B = q.br(), w = 360/B.length, Y = v => (132 - v*2).toFixed(1); return "M" + B.map((b, i) => b.map(([t, v]) => `${((i + t)*w).toFixed(1)} ${Y(v)}`).join(" L")).join(" L"); }
+const trSvg = (q, cls = "") => `<svg class="trsv ${cls}" viewBox="0 0 360 140" role="img" aria-label="Capnography trace">${[0, 40].map(v => `<line x1="0" x2="360" y1="${132 - v*2}" y2="${132 - v*2}"/><text x="2" y="${128 - v*2}">${v}</text>`).join("")}<path pathLength="1" d="${trPath(q)}"/></svg>`;
+function trEnd(k){ if (!TG || TG.pick || !TG.q) return; TG.pick = k || "time"; if (k === TG.q.k) TG.right++; else TG.miss.push(TG.q.k); if (TG.right > store.get("trBest", 0)){ store.set("trBest", TG.right); TG.best = true; } render(); }
+function trTick(){ clearInterval(TGT); if (location.hash !== "#trace"){ if (TG) TG = null; return; } if (!TG || TG.pick || TG.over) return;
+  TGT = setInterval(() => { const b = document.getElementById("trbar"); if (location.hash !== "#trace" || !TG || TG.pick){ clearInterval(TGT); return; } if (document.hidden){ TG.end += 100; return; }
+    const left = TG.end - performance.now(); if (b) b.style.transform = `scaleX(${Math.max(0, left/(trSecs(TG.right)*1000))})`; if (left <= 0) trEnd(null); }, 100); }
+screens.trace = () => { const best = store.get("trBest", 0), src = `<details class="ndet"><summary>Sources</summary><ul>${TR_SRC.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a></li>`).join("")}</ul></details>`, note = `<p class="sub">A game with drawn examples. Not for diagnosis.</p>`;
+  let body;
+  if (trLocked()){ TG = null; body = `<div class="trbox"><h2>Locked during a case</h2><p>The anaesthesia timer is running. The game opens when it stops.</p></div>`; }
+  else if (!TG) body = `<div class="trbox">${trSvg(TR[4], "still")}<h2>What is this trace?</h2><p>Pick the cause before the time runs out. Each right answer makes it faster. Three misses and it ends.</p>${best ? `<p><b>Best ${best}</b></p>` : ""}<button class="trgo" data-tr="new">Play</button></div>${note}${src}`;
+  else if (TG.over) body = `<div class="trbox"><h2>Score ${TG.right}</h2>${TG.best ? "<p>New best.</p>" : best ? `<p>Best ${best}.</p>` : ""}<button class="trgo" data-tr="new">Play again</button></div><h3 class="trh">The ones you missed</h3>${[...new Set(TG.miss)].map(k => { const q = TR.find(t => t.k === k); return `<div class="trmiss">${trSvg(q, "still")}<b>${q.n}</b><p>${q.l}</p></div>`; }).join("")}${note}${src}`;
+  else { const p = TG.pick, q = TG.q; body = `<div class="trst"><b>${TG.right}</b><span>right</span><span class="trx">Misses <b>${TG.miss.length}</b> of 3</span></div>${trSvg(q, p ? "still" : "run")}<div class="trbarw"><i id="trbar"></i></div>
+    <div class="tropts">${TG.opts.map(o => `<button data-tr="pick:${o.k}" ${p ? "disabled" : ""} class="${p ? (o.k === q.k ? "ok" : o.k === p ? "no" : "off") : ""}">${o.n}${p && o.k === q.k ? " ✓" : p && o.k === p ? " ✕" : ""}</button>`).join("")}</div>
+    <div class="trfb" aria-live="polite">${p ? `<p><b>${p === q.k ? "Right." : p === "time" ? "Out of time." : "Not this one."}</b> ${q.l}</p><button class="trgo" data-tr="next">${TG.miss.length >= 3 ? "See score" : "Next trace"}</button>` : ""}</div>`; }
+  setTimeout(trTick, 0);
+  return head("Name that trace", "home") + `<div class="trpg">${body}</div>` + disc; };
+{ let lp = 0, x0 = 0, y0 = 0; const stop = () => { clearTimeout(lp); lp = 0; };   // hold Home's trace for 0.7 s to open the game
+  addEventListener("pointerdown", e => { stop(); const c = document.querySelector("section.hero:not(.tmron) .hero-in>svg.capno"); if (!c || e.button || (e.target.closest && e.target.closest("button,a,input"))) return; const r = c.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return;
+    x0 = e.clientX; y0 = e.clientY; lp = setTimeout(() => { lp = 0; navTo("#trace"); }, 700); }, true);
+  addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); }, true); ["pointerup", "pointercancel", "scroll"].forEach(t => addEventListener(t, stop, true)); }
 screens.about = () => { const nBlk = Object.keys(BLKS).length, srcLi = ls => ls.map(([t,u]) => `<li>${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>` : t}</li>`).join("");
   return head("About","home") + `
   <section class="ahero"><div class="ahtop"><span class="ahico">${svg("capno")}</span><div><div class="ahname">Induction Card</div><div class="ahtag">Every dose for your patient — offline</div></div><span class="ahver mono">v${APP_VERSION}</span></div>
@@ -11771,17 +11822,18 @@ document.addEventListener("click", e => {
   if (d.bfreg){ S.bf = S.bf && S.bf.reg === d.bfreg && !S.bf.side ? null : {reg: d.bfreg, side: ""}; BF.focus(S.bf); render(); return; }
   if (d.bfturn){ BF.turn(); return; }
   if (d.bflist){ S.bfList = !S.bfList; render(); return; }
+  if (d.tr){ const [a, k] = d.tr.split(":"); if (a === "new" && !trLocked()){ TG = {right: 0, miss: [], bag: []}; trNext(); } else if (a === "pick"){ trEnd(k); return; } else if (a === "next" && TG){ if (TG.miss.length >= 3) TG.over = true; else trNext(); } render(); if (window.scrollY > 40) window.scrollTo(0, 0); return; }
   if (d.tmr){ const [act, k] = d.tmr.split(":"), t = tmrState(), x = k && t[k], now = Date.now();
     if (act === "toggle"){ const hero = document.querySelector("section.hero"), rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (hero && !rm && !hero.classList.contains("tflipout")){ hero.classList.add("tflipout"); setTimeout(() => { S.tmrOpen = !S.tmrOpen; S.tmrArm = null; TFLIP = true; render(); TFLIP = false; }, 420); return; }
       S.tmrOpen = !S.tmrOpen; S.tmrArm = null; render(); if (S.tmrOpen && window.scrollY > 200) window.scrollTo({top: 0, behavior: "smooth"}); return; }
-    if (act === "start"){ x.start = now; x.run = true; } else if (act === "pause"){ x.acc = tmrEl(x); x.run = false; }
+    if (act === "start"){ if (!x.first && !x.acc) x.first = now; x.start = now; x.run = true; } else if (act === "pause"){ x.acc = tmrEl(x); x.run = false; }
     else if (act === "dose"){ x.n = (x.n || 0) + 1; x.acc = 0; x.start = now; x.run = true; }
     else if (act === "reset"){ S.tmrArm = k; render(); return; } else if (act === "reset2"){ t[k] = k === "nm" ? {remind: x.remind} : {}; }
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol","trBest"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else navTo("#about"); return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }

@@ -29,7 +29,7 @@ If a request conflicts with this file, stop and ask the owner.
 ## 3. Design system (keep it — this is what makes the app)
 
 - **One file:** `docs/index.html` (HTML + CSS + JS, no framework, no build step, no external runtime calls; CSP `connect-src 'self'`). Service worker `docs/sw.js`. Fonts in `docs/fonts/`.
-- **Font:** IBM Plex Sans everywhere. The digital "DSEG7" monitor font is **only** for Home (monitor tiles, quick answers, clock) and the relaxant timer. Monospace only for the Home ticker and version numbers.
+- **Font:** IBM Plex Sans everywhere. The digital "DSEG7" monitor font is **only** for Home monitor tiles and quick answers. **The anaesthesia timer uses IBM Plex Sans (owner, 23 Dec 2026).** Monospace only for the Home ticker and version numbers.
 - **Type scale inside cards:** 13 / 14 / 15 / 16 / 17 px. **Bold dose numbers use exactly three sizes:** 20 px (the calculated answer), 17 px (dose inside a crisis step), 16 px (reference / secondary). Tests enforce this.
 - **Colours:** use the CSS variables, never hard-coded new palettes. Section colour `--gc` (General `--g-airway` amber, Obstetric `--g-obs` pink, Regional `--g-spinal` teal, Paeds `--g-paeds` green, Pre-op `--g-premed` blue, Transplant `--g-tx` purple, Emergencies `--g-emerg` red). Status: `--warn-*`, `--danger-*`. Drug colours: bupivacaine `--sy-bupi` pink, morphine `--sy-mor` amber, fentanyl `--sy-fen` blue; ropivacaine purple, lignocaine teal.
 - **Light and dark mode** must both work (check `prefers-color-scheme` and `data-theme`).
@@ -94,6 +94,9 @@ All widths. The code is one style block (`#nx-css`) and one script (`#nx-js`) at
 - **Tick lists and option rows** (`.txck`, `.qgrid`, `.scopts`, `.bmopts`): the same black frame. Pick one = solid black row; tick any = only the box fills (owner, 22 Dec 2026).
 - **First-launch screen**: black header with the yellow trace, plain rows, confirm box after the text. Its wording is owner-checked: never change it without "Check and pass". **No opening animation or curtain** (removed by owner, 22 Dec 2026).
 - **Answers strip** (`STRIPS`): General Induction, Paediatric Induction (from 1 year), Caesarean. Values are copied from the card's own row, never calculated again; no patient entered or a missing row = no strip; conditions stay beside the number.
+
+- **Anaesthesia timer (owner chose "yellow block", 23 Dec 2026):** solid yellow = running, black = stopped, everywhere it shows. Shows the start time.
+- **Name that trace** (`screens.trace`, `TR`): hidden capnography game — hold the trace on Home, or About. Always locked while the timer runs. Every shape and cause must trace to `TR_SRC`. Released on the owner's instruction without "Check and pass"; do not mark it as author-checked.
 
 ## 4. Code map (search for these names)
 
