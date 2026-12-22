@@ -1497,9 +1497,9 @@ details.ptx .pbs{margin-top:2px}
 .ivppt{margin-top:10px}.ivppt b{display:block}
 </style>
 <style id="nx-css">
-/* ===== v2.357 redesign (owner, 22 Dec 2026), phone width only. Look only: no card text, rule or calculation is changed here. ===== */
+/* ===== v2.357 redesign (owner, 22 Dec 2026): shared look first (phone layout), then iPad and desktop (v2.361, owner-picked B) at the end. Look only: no card text, rule or calculation is changed here. ===== */
 .nxsheet,.nxfab,.nxans,.nxttl,.nxgrp{display:none}
-@media (max-width:699px){
+@media all{
 html.nx{--nxr:#0b1517;--nxhl:#c3cecc;--nxc:var(--gc);
  --cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V30H22L30 8L92 4L98 30H142L150 8L212 4L218 30H262L270 8L332 4L338 30H390V0Z'/%3E%3C/svg%3E");
  --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 30H22L30 8L92 4L98 30H142L150 8L212 4L218 30H262L270 8L332 4L338 30H390' fill='none' stroke='%23000' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -1782,13 +1782,97 @@ html.nx .nxsheet .nxall{display:flex;width:100%;justify-content:space-between;al
 html.nx .nxsheet .nxall:active{background:#8f1b12}
 html.nx .nxsheet button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
 @media (max-width:359px){html.nx .nxsheet .emlink{font-size:1rem;padding:8px 10px}}
+}
+/* ===== v2.361 iPad and desktop (owner-picked B, 22 Dec 2026): slim colour band with the trace, patient panel at the side on the section colour, black side menu ===== */
+@media (min-width:700px){
+html.nx.nxsec .content{display:block}html.nx.nxsec .gwrap{display:grid}
+html.nx main{padding-bottom:40px}
+/* band */
+html.nx:is(.nxsec,.nxpage) .content>header{flex-wrap:nowrap;padding:12px 24px 10px 20px;margin:0 -16px 0;min-height:76px;position:relative}
+html.nx.nxsec .content>header h1{flex:none;font-size:1rem;opacity:.9;border-right:2px solid rgba(255,255,255,.4);padding-right:14px;margin-right:12px;min-height:30px}
+html.nx.nxsec .content>header .nxttl{order:1;flex:1;font-size:2.25rem;padding:0}
+html.nx.nxsec .content>header{margin-bottom:44px!important}
+html.nx.nxsec .content>header::before,html.nx.nxsec .content>header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:30px;pointer-events:none}
+html.nx.nxsec .content>header::before{background:var(--nxf);-webkit-mask:var(--cap) 0 0/390px 100% repeat-x;mask:var(--cap) 0 0/390px 100% repeat-x}
+html.nx.nxsec .content>header::after{background:#0b1517;-webkit-mask:var(--capL) 0 0/390px 100% repeat-x;mask:var(--capL) 0 0/390px 100% repeat-x}
+html.nx.nxsec .gside.nxedge::before,html.nx.nxsec .gside.nxedge::after{display:none!important}html.nx .gside.slim.nxedge{box-shadow:none!important}
+html.nx.nxsec:not(.glass) .seg.emtabs{justify-content:flex-start;gap:32px;margin:0 0 14px;padding:0 4px}html.nx.nxsec:not(.glass) .seg.emtabs button{font-size:1.0625rem}
+/* patient panel */
+html.nx.nxsec .gside,html.nx.nxsec .gside.slim{margin:0;padding:12px 14px;order:2;border-radius:10px;top:12px}
+html.nx.nxsec .gside.slim .ptbar{font-size:1.25rem;line-height:1.35;padding-left:0}
+html.nx.nxsec .content .nxedge.nxedge.gside{margin-bottom:0}
+html.nx.nxsec .gmain>details.acc[open]{margin-inline:0}html.nx.nxsec .gmain>details.acc[open]>summary{padding-inline:14px}
+html.nx.nxsec .card.emlinks{margin-inline:0;border-radius:10px;display:none}
+html.nx .nxans{grid-template-columns:repeat(4,1fr)}html.nx .nxans>button:nth-child(n){border-top:0;border-left:1px solid var(--nxhl);padding:10px 10px 12px 14px}html.nx .nxans>button:first-child{border-left:0;padding-left:0}
+html.nx.nxsec .content>:is(footer,.disc),html.nx .content>:is(footer,.disc){padding-right:0}
+/* Home */
+html.nx.nxhome .hero-in{padding-inline:24px}html.nx.nxhome h1.hello{font-size:3rem}
+html.nx.nxhome .hero-in>svg.capno{height:52px;top:calc(100% - 9px)}html.nx.nxhome .hero .ticker{margin-top:46px}
+html.nx.nxhome .t-emerg{margin:0 -16px;padding-inline:28px}
+html.nx.nxhome .grid2{grid-template-columns:repeat(3,1fr)}html.nx.nxhome .grid2 .sq.sty.sq{min-height:190px}
+html.nx .nxsb{max-width:560px;margin-inline:auto}html.nx .nxfab{right:24px;bottom:28px;width:68px;height:68px}
+}
+@media (min-width:1100px){
+html.nx .nxfab{display:none}html.nx.nxsec .card.emlinks{display:block}
+html.nx main{max-width:none;padding:0}html.nx .shell{gap:0;grid-template-columns:260px minmax(0,1fr)}
+html.nx .content{padding:0 32px 40px}html.nx:is(.nxsec,.nxpage) .content>header{margin-inline:-32px;padding-inline:32px}
+html.nx .sidenav{padding:18px 14px;min-height:100vh;border-right:3px solid #0b1517;gap:2px;box-sizing:border-box}
+html.nx .snbrand{text-transform:none;letter-spacing:0;font-size:1.0625rem;color:inherit;padding:4px 10px 14px}
+html.nx .snitem{border-radius:0;padding:9px 10px;font-size:1rem}html.nx .snitem .snico{background:none;width:24px;height:24px}
+html.nx .snitem.on{background:var(--nxf);color:#fff;box-shadow:none}html.nx .snitem.on .snico{color:#fff}
+html.nx .snitem.sn-emerg{background:#b42318;color:#fff;font-weight:700;margin-bottom:8px;min-height:52px}html.nx .snitem.sn-emerg .snico{color:#fff}
+html.nx.nxsec .gwrap{grid-template-columns:minmax(0,900px)}
+html.nx .gside.innav{margin:10px 0 0;background:var(--nxf);color:#fff;border-radius:0;padding:12px}
+html.nx.nxhome .hero{margin-inline:-32px}html.nx.nxhome .hero-in{padding-inline:32px}
+html.nx.nxhome .toprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;margin-top:10px}html.nx.nxhome .t-emerg{margin:0;width:100%;height:100%}
+html.nx.nxhome .grid2{margin-inline:-32px;grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:1100px){html.nx .sidenav{background:#0b1517;color:#fff;border:0}html.nx .snitem{color:#e6f1ef}html.nx .snitem:hover:not(.on,.sn-emerg){background:#1b2a2c}html.nx .snitem:not(.on,.sn-emerg) .snico{color:#b4c4c1}html.nx .snkeys{color:#8fa7a3}html.nx.nxhome .snitem.on{background:#facc15;color:#0b1517}html.nx.nxhome .snitem.on .snico{color:#0b1517}}
+@media (min-width:700px){html.nx.nxsec .gmain{order:1}html.nx.nxhome .date{margin-bottom:0}html.nx.nxhome .hero-mid{padding-bottom:4px}html.nx .nxans b{white-space:nowrap}}
+@media (min-width:700px) and (max-width:1099px){html.nx.nxsec .gwrap{grid-template-columns:minmax(0,1fr) 208px;gap:24px}html.nx.nxsec .gside.slim .ptbar .pbm{display:block}html.nx .nxans{grid-template-columns:repeat(2,1fr)}html.nx .nxans>button:nth-child(odd){border-left:0;padding-left:0}html.nx .nxans>button:nth-child(n+3){border-top:1px solid var(--nxhl)}}
+@media (min-width:1100px){html.nx.nxsec .card.emlinks{display:block!important}html.nx .gside.innav{order:0}html.nx .snkeys{order:1}html.nx.nxhome .t-emerg{min-height:120px}html.nx.nxhome .t-emerg .tt{font-size:1.625rem}html.nx.nxhome .t-emerg .chev{display:none}html.nx.nxhome .grid2 .sq.sty.sq{min-height:150px;padding:12px}html.nx.nxhome .grid2 .sqt.sqt{font-size:1.25rem}html.nx.nxhome .searchbox{margin-top:4px}}
+
+@media (min-width:1100px){html.nx.nxsec .card.emlinks{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:16px}html.nx.nxsec .card.emlinks>.sub{grid-column:1/-1}html.nx.nxsec .card.emlinks .emlink{width:100%;margin:0}}
+@media (min-width:700px){html.nx .gside .ptbar .pbm{white-space:normal;word-spacing:0}html.nx .gside.slim .ptbar{font-size:1.125rem}}
+
+@media (min-width:700px){
+html.nx.nxsec .gwrap.noside{grid-template-columns:minmax(0,1fr)}html.nx.nxsec .gwrap.fw{grid-template-columns:minmax(0,1fr)}html.nx.nxsec .gwrap.fw .gside{order:0;position:static}
+html.nx.nxpage .content>header{margin-bottom:20px}html.nx.nxpage .content>header h1{order:1;flex:1;font-size:2.25rem;flex-basis:auto}html.nx.nxpage .content>header .bk{margin-right:8px}
+html.nx.nxack .nxh{padding-inline:max(24px,calc(50vw - 320px))}html.nx.nxack :is(.ackw>p,.ackit,.ackbar){margin-inline:auto;width:min(640px,calc(100% - 48px));box-sizing:border-box}html.nx.nxack .nxedge::before{-webkit-mask-size:390px 100%;mask-size:390px 100%;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}html.nx.nxack .nxedge::after{-webkit-mask-size:390px 100%;mask-size:390px 100%;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}
+html.nx .gside:not(.slim) .smpnote{color:#fff}
+}
+@media (min-width:1100px){html.nx.nxsec .gwrap.fw{grid-template-columns:minmax(0,1fr)}}
+/* patient boxes at the side: one row each */
+@media (min-width:700px){
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile){padding:0}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .pthead{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .pthead .t{flex:1 1 100%}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini{flex:1;display:flex}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .segmini button{flex:1;width:auto}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptdone.ptdone{flex:1;margin:0;padding:0 8px;justify-content:center}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptdone .lbl{display:none}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles.ptiles.ptiles{grid-template-columns:minmax(0,1fr)}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles.ptiles .ptile.ptile.ptile{display:flex;flex-flow:row nowrap;align-items:center;gap:4px;border-left:0;padding:4px 0;min-height:46px;border-top:1px solid rgba(255,255,255,.35)}html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles.ptiles .ptile.ptile.ptile:first-child{border-top:0}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles.ptiles .ptile.ptile small{flex:1 1 0;min-width:0;align-self:center;flex-direction:column;align-items:flex-start;gap:0;font-size:.875rem;line-height:1.2}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptiles.ptiles .ptile.ptile input{flex:none;width:2.7em;font-size:1.25rem;text-align:right;padding:4px 4px}
+html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile.ptile .pm button{width:36px;height:40px;font-size:1.25rem}
+html.nx.nxpage .content>header>:is(.themebtn,.iconbtn,button):not(.bk){order:2}
+html.nx.nxsec[data-nxs="emerg"] .content>header h1{display:none}
+html.nx.nxack .nxh{padding-inline:max(24px,calc(50% - 320px))}
+html.nx.nxsec .content>header .nxgrp{order:1;margin:0 14px 0 0}
+}
+@media (min-width:700px) and (max-width:1099px){html.nx.nxsec .gwrap:not(.noside,.fw){grid-template-columns:minmax(0,1fr) 228px;gap:20px}}
+@media (min-width:1100px){html.nx.nxack .nxh{margin-inline:-32px}}
+@media (min-width:700px){html.nx[data-nxs="paeds"]{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 344 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0V30C16 30 18 4 30 4S44 18 52 17S70 30 86 30C102 30 104 4 116 4S130 18 138 17S156 30 172 30C188 30 190 4 202 4S216 18 224 17S242 30 258 30C274 30 276 4 288 4S302 18 310 17S328 30 344 30C360 30 362 4 374 4S386 14 390 16V0Z'/%3E%3C/svg%3E");
+ --capL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 344 36' preserveAspectRatio='none'%3E%3Cpath d='M0 30C16 30 18 4 30 4S44 18 52 17S70 30 86 30C102 30 104 4 116 4S130 18 138 17S156 30 172 30C188 30 190 4 202 4S216 18 224 17S242 30 258 30C274 30 276 4 288 4S302 18 310 17S328 30 344 30C360 30 362 4 374 4S386 14 390 16' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E")}
+html.nx.nxsec[data-nxs="paeds"] .content>header:is(header)::before,html.nx.nxsec[data-nxs="paeds"] .content>header:is(header)::after{-webkit-mask-size:344px 100%;mask-size:344px 100%}
+html.nx.nxsec .content>header .nxgrp.nxgrp{display:flex;order:1;flex:none;width:auto;gap:10px;margin:0 14px 0 0;padding:8px 4px;align-items:center}html.nx.nxsec .content>header .nxttl{white-space:nowrap}
+html.nx .gside .smpnote::before{content:"Dimmed = sample value \2014  type the patient\2019s own."}
+}
+@media (min-width:1100px){html.nx.nxack .nxh.nxh{padding-inline:max(24px,calc(50% - 288px))}}
 /* v2.360.1: text on the section colour is white (case line, "Patient entered", BMI pill, units) */
 html.nx.nxsec .gside .ptbar .pbc.pbc{color:#fff;letter-spacing:0;text-transform:none;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 html.nx.nxsec .gside.slim .ptbar[open] .pbc.pbc{color:var(--ink)}
 html.nx.nxsec .gside .ptbar:not([open]) .pbbmi.pbbmi{background:rgba(0,0,0,.22);color:#fff}
 html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .ptile.ptile small .u{color:#fff}
 html.nx.nxsec .gside .samplewarn.swdone.swdone,html.nx.nxsec .gside .samplewarn.swdone.swdone *{color:#fff}html.nx.nxsec .gside .samplewarn.swdone.swdone{background:rgba(0,0,0,.22);border-color:transparent}
-}
+html.nx.nxsec .content>header .nxgrp.nxgrp{color:#fff}
+/* v2.361: Pre-op card numbers in the section blue (owner, 23 Dec 2026) */
+html.nx.nxsec[data-nxs="premed"] .gmain>details.acc:not([open])>summary .stepno{color:var(--g-premed)}
 </style>
 </head>
 <body>
@@ -1806,7 +1890,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.360.1";
+const APP_VERSION = "2.361.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -9820,6 +9904,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.361","iPad and desktop now have the same look as phones: the section colour fills the header with the monitor trace, answers sit on top, and selectors and tick lists use the black frame. The patient box stays at the side on the section colour, and Caesarean shows the height its spinal dose is based on. iPad upright: the floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Desktop and iPad sideways: a black side menu with Emergencies in solid red, and the red box stays. Pre-op card numbers are now blue. Look only; no dose or card text changed."],
   ["2.360.1","Phones: the case line in the header (\"Case 2 · change\") was unreadable on the section colour, and invisible on General, Regional and Kidney Transplant. It is now white, like the rest of the header. \"Patient entered\", the BMI pill and the units are clearer too. Colour only."],
   ["2.360","The black opening curtain is gone, at launch and after the first-launch screen: the app opens straight away. Its switch is removed from Customise. On phones the first-launch screen matches the new look, and the confirm box now comes after the text instead of covering it. Wording unchanged."],
   ["2.359","Phones: tick lists, score rows and the Bromage options now use the same black frame as the other selectors. Pick-one choices fill solid black; in tick lists only the box fills, so a long list stays readable. Frailty now shows its 1–9 numbers before you choose. Look only."],
@@ -11831,7 +11916,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
 }
 </script>
 <script id="nx-js">
-/* v2.357 redesign (owner, 22 Dec 2026), phone width: the look, page title, answers strip and floating Emergency button.
+/* v2.357 redesign (owner, 22 Dec 2026), all widths since v2.361: the look, page title, answers strip and floating Emergency button.
    Every number in the answers strip is copied from the card's own row on the same page; nothing is calculated here. */
 (function(){
   const root = document.documentElement; root.classList.add("nx");
@@ -11897,7 +11982,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
     sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
   /* The floating button replaces the red box and the cards' stand-alone crisis links (owner, 22 Dec 2026). A link that is part of a sentence stays. */
-  function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
+  function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg" || matchMedia("(min-width:1100px)").matches) return;   // desktop keeps the red box and the cards' links
     document.querySelectorAll("#app .gmain > details.acc button").forEach(b => { if (!isEm(b)) return; const bar = b.closest(".lbar"), p = b.closest("p, li, td");
       const alone = p && [...p.childNodes].every(n => n === b || (n.nodeType === 3 ? !/[a-z0-9]/i.test(n.data) : n.matches && n.matches("button") && isEm(n)));
       if (bar || !p) b.classList.add("nxhide"); else if (alone) p.classList.add("nxhide");
@@ -11939,14 +12024,15 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t);
       if (g === "obs" && S.obTab === "lscs" && S.touched.spHt){ const h = document.createElement("button"); h.type = "button"; h.className = "nxgrp"; h.dataset.open = document.querySelector('#app details[data-id="obs-lscs-spinal-dose"]').dataset.t; h.dataset.g = "obs"; h.dataset.tab = "lscs"; h.innerHTML = "<span></span><u>Edit</u>"; h.firstChild.textContent = "Height " + Math.round(S.spHt) + " cm"; hd.append(h); } }
     const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
-    (full ? side : hd).classList.add("nxedge");
-    root.style.setProperty("--nxsm", (full && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
+    const phone = !matchMedia("(min-width:700px)").matches; (full && phone ? side : hd).classList.add("nxedge");
+    root.style.setProperty("--nxsm", (full && phone && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
     answers(c.querySelector(".gmain")); stuck(); hideEm();
     const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
   const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", skin);
+  for (const q of ["(min-width:700px)", "(min-width:1100px)"]) matchMedia(q).addEventListener("change", () => renderNow());   // rotating an iPad or resizing a window
   skin();
 })();
 </script>
