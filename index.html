@@ -1631,6 +1631,31 @@ html.nx:is(.nxsec,.nxpage) .content :is(.seg:not(.emtabs),.vpk,.vband,.bfchips,.
 html.nx:is(.nxsec,.nxpage) .content :is(.step,.lrh) button{background:var(--card);border:2px solid var(--nxr);border-radius:10px;font-weight:600;color:var(--ink)}
 html.nx:is(.nxsec,.nxpage) .content :is(.step,.lrh) input{border:2px solid var(--nxr);border-radius:10px;background:var(--card)}
 html.nx:is(.nxsec,.nxpage) .content :is(.chips,.echips,.an-chips,.sedchips:not(.vpanel)) :is(.chip,button)[aria-pressed="true"]{background:var(--nxr);border-color:var(--nxr);color:var(--bg)}
+/* --- tick lists and option rows: ink frame (owner, 22 Dec 2026). Pick one = solid black row; tick any = only the box fills. --- */
+html.nx:is(.nxsec,.nxpage) .content details.acc .txck,html.nx:is(.nxsec,.nxpage) .content details.acc .qgrid{gap:0;border:2px solid var(--nxr);border-radius:10px;overflow:hidden;background:var(--card)}
+html.nx:is(.nxsec,.nxpage) .content details.acc :is(.txck,.qgrid) .txci{border:0;border-radius:0;background:var(--card);box-shadow:0 0 0 1px var(--nxhl);min-height:48px}
+html.nx:is(.nxsec,.nxpage) .content details.acc .qgrid .txci{box-shadow:0 0 0 1px var(--nxr)}html.nx:is(.nxsec,.nxpage) .content details.acc .qgrid{gap:2px}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txci:not(.txck .txci,.qgrid .txci){border:2px solid var(--nxr);border-radius:10px}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txci .box{border-color:var(--nxr);border-radius:4px;color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txci.on .box{background:var(--nxr);border-color:var(--nxr);color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc :is(.txck,.qgrid) .txci.on{background:color-mix(in srgb,var(--nxr) 8%,var(--card))}
+html.nx:is(.nxsec,.nxpage) .content details.acc :is(.txck,.qgrid) .txci.sugg:not(.on){outline:2px dashed var(--gc);outline-offset:-5px}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txci.on:not([data-txck]){color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txck:has(.txci:not(.on) .box:not(:empty)) .txci.on{background:var(--nxr);color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .txck:has(.txci:not(.on) .box:not(:empty)) .txci.on .box{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .scopts:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts{gap:0;border:2px solid var(--nxr);border-radius:10px;overflow:hidden}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts button{border:0;border-radius:0;box-shadow:0 0 0 1px var(--nxr)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts .bmn{border:2px solid var(--nxr);border-radius:4px;color:var(--ink)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts button[aria-pressed="true"]{background:var(--nxr);color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts button[aria-pressed="true"] small{color:var(--bg);opacity:.85}
+html.nx:is(.nxsec,.nxpage) .content details.acc .brom .bmopts button[aria-pressed="true"] .bmn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .scopts{gap:2px;border:2px solid var(--nxr);border-radius:10px;overflow:hidden;background:var(--card)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .scopt{border:0;border-radius:0;box-shadow:0 0 0 1px var(--nxr);padding:6px 8px;min-height:46px}
+html.nx:is(.nxsec,.nxpage) .content details.acc .scopt.on{background:var(--nxr);color:var(--bg)}html.nx:is(.nxsec,.nxpage) .content details.acc .scopt.on :is(b,small,span){color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc .tck{border:2px solid var(--nxhl);border-radius:10px}html.nx:is(.nxsec,.nxpage) .content details.acc .tck[aria-pressed="true"]{background:var(--nxr);border-color:var(--nxr);color:var(--bg)}
+html.nx:is(.nxsec,.nxpage) .content details.acc :is(.txci,.scopt,.brom .bmopts button):active{transform:none}
+html.nx:is(.nxsec,.nxpage) .content details.acc :is(.txci,.scopt,.brom .bmopts button):focus-visible{outline:3px solid #facc15;outline-offset:-3px}
 /* --- patient box: on the section colour (owner-picked B, 22 Dec 2026) --- */
 html.nx.nxsec .gside:not(.slim) .card:has(.ptile){background:none;border:0;box-shadow:none;padding:4px 4px 0;margin:0;color:#fff;--ink:#fff;--muted:rgba(255,255,255,.9);--warn-ink:#fff}
 html.nx.nxsec .gside:not(.slim) .card:has(.ptile) .pthead .t{color:#fff;letter-spacing:0;text-transform:none;font-size:1.0625rem;font-weight:600}
@@ -1791,7 +1816,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.358.0";
+const APP_VERSION = "2.359.0";
 { const bi = document.querySelector("#boot .bm i"); if (bi) bi.textContent = "v" + APP_VERSION; }   // v2.286: version on the opening animation
 const APP_DATE = "22 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
@@ -9807,6 +9832,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.359","Phones: tick lists, score rows and the Bromage options now use the same black frame as the other selectors. Pick-one choices fill solid black; in tick lists only the box fills, so a long list stays readable. Frailty now shows its 1–9 numbers before you choose. Look only."],
   ["2.358","Phones: the patient boxes now sit straight on the section colour with bigger white numbers, and every selector inside cards has one look — a black frame with the choice in solid black. Home timer is back beside your name, the empty space under the footer is gone, and the Emergency button also moves aside for numbers on Home. Look only; no dose or card text changed."],
   ["2.357.1","Rocuronium for RSI now shows the same dose everywhere: the RSI card, the kidney transplant RSI card and printed plan, and the RSI Quick tile round to 5 mg like the Induction drugs card (male 170 cm: 80 mg = 8 mL, was 79 mg = 7.9 mL). The rule is unchanged: 1.2 mg/kg ideal weight. (checked)"],
   ["2.357","New look on phones: each section fills its header with its own colour, edged by a monitor trace, with one big title; Home is restyled in the same layout. A floating Emergency button is on every page: it opens Cardiac arrest, Anaphylaxis and that tab's own emergencies, then All emergencies, and Back returns to your card. It replaces the red \"If it goes wrong\" box and the separate crisis links on phones (links inside a warning sentence stay). It moves aside when it would cover a number. General and Paediatric Induction and Caesarean open with this patient's key answers, copied from their cards. No dose, rule or card text changed. iPad and desktop look as before."],
