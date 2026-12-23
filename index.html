@@ -1969,6 +1969,23 @@ html.nx.nxhome .grid2 .bxs{display:block;align-self:end;pointer-events:none;colo
 @media screen and (min-width:1100px) and (max-height:719px){html.nx.nxhome .grid2 .sq.fx.sq{padding-top:8px}html.nx.nxhome .grid2 .sq.fx .vdial{top:8px;width:48px}html.nx.nxhome .grid2 .bxs{padding-bottom:2px}.bxa{padding-block:0}.bxa em,.bxa i{line-height:1.2}.bxa b{font-size:1.375rem}.bxs .who{font-size:.8125rem}}
 /* v2.367.1 desktop: the whole 3D box fits its pane, so Turn and the lower buttons show together */
 @media screen and (min-width:1100px){html.nx.nxsec .bfin .bfstage.bfstage.bfstage{height:max(320px,calc(100vh - 216px));height:max(320px,calc(100svh - 216px))}}
+/* v2.369 3D figure, full screen */
+#bffx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bf-st1);color:var(--ink);font-family:"IBM Plex Sans",sans-serif}#bffx[hidden]{display:none}#bffx:focus{outline:none}
+html.bffx body{overflow:hidden}html.nx.bffx .nxfab{z-index:61;display:grid;right:calc(var(--fxr,0px) + 14px + env(safe-area-inset-right,0px));bottom:calc(var(--fxb,0px) + 14px + env(safe-area-inset-bottom,0px))}
+.fxst{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}.fxst .bfcv{position:absolute;inset:0;touch-action:none}
+.fxb{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:2px solid var(--bf-st1);background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0;cursor:pointer;z-index:2}.fxx{left:calc(10px + env(safe-area-inset-left,0px))}.fxturn{right:calc(10px + env(safe-area-inset-right,0px))}
+.fxcap{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 136px);padding:3px 8px;border-radius:8px;background:var(--bf-st1);font-size:.8125rem;line-height:1.35;text-align:center;pointer-events:none}
+.fxrow{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));right:90px;bottom:16px;min-height:48px;display:flex;align-items:center;gap:8px;pointer-events:none}.fxwhole{pointer-events:auto;flex:none;min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 .9375rem "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.fxwhole[hidden]{display:none}
+.fxhint{margin:0;padding:3px 8px;line-height:1.25;border-radius:8px;background:var(--bf-st1);font-size:.9375rem;font-weight:600}.fxhint:empty{display:none}
+.fxsh{flex:none;background:var(--card);min-width:0;padding-bottom:env(safe-area-inset-bottom,0px)}.fxsh[hidden]{display:none}
+.fxhd{width:100%;min-height:56px;border:0;border-radius:0;background:#0f7490;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font-family:inherit;text-align:left;cursor:pointer}.fxhd b{font-size:1.25rem;line-height:1.2;font-weight:700;min-width:0;overflow-wrap:anywhere}.fxhd b.long{font-size:1.0625rem}.fxhd span{flex:none;font-size:1rem;font-weight:600}.fxhd span::after{content:" ▲";font-size:.8em}.up .fxhd span::after{content:" ▼"}
+.fxhd:focus-visible,.fxb:focus-visible,.fxwhole:focus-visible{outline:3px solid #facc15;outline-offset:-4px}
+.fxwn{padding:9px 16px}.fxwn[hidden]{display:none}.fxwn .bfside{font-size:.9375rem}
+.fxin{display:none;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;max-height:min(46vh,calc(100vh - 340px));max-height:min(46svh,calc(100svh - 340px))}.up .fxin{display:block}.fxin>.npanel{border:0;padding:12px 0 0;margin:0;background:none}
+.fxin .bfpanel{margin:0;gap:0}.fxin .bfpanel>h3,.fxin .bfpanel>p{margin:10px 0!important}.fxin .bfb{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding-inline:0;margin:0}.fxin .bfpanel>:not(.bfb){margin-top:10px}
+@media (orientation:landscape){#bffx{flex-direction:row}.fxsh{width:min(420px,42vw);display:flex;flex-direction:column;border-left:4px solid #0b1517;padding-right:env(safe-area-inset-right,0px)}.fxsh .fxin{display:block;max-height:none;flex:1;min-height:0}.fxhd{pointer-events:none;flex:none}.fxsh .fxhd span::after{content:""}}
+.fxin>.dproc{padding-top:12px}.fxin>.dchips{margin-top:12px}
+@media (max-width:359px){.fxwhole:not([hidden])+.fxhint{display:none}}
 </style>
 </head>
 <body>
@@ -1986,7 +2003,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.368.0";
+const APP_VERSION = "2.369.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7692,7 +7709,7 @@ raCards.finder = () => { const can = glAvail() && !BF.st.nogl, on = can && bf3d(
   return `<div class="card"><h2>Block finder</h2>${finderDraft()}${sw}
   <div class="bfops"><div class="searchbox">${svg("search")}<input id="bfq" class="search" type="search" placeholder="Operation, e.g. TKA, mastectomy" autocomplete="off" value="${esc(S.bfq || "")}"></div><div id="bfopsr">${bfOpsList()}</div></div>
   <div class="bffig"><div class="bfin"><div class="bfleft">
-  ${on ? `<div class="bfstage" id="bfstage"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body to zoom in</div>
+  ${on ? `<div class="bfstage" id="bfstage"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body for full screen</div>
     <button class="bfturn" data-bfturn="1" aria-label="Turn the figure: front, side, back" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
     <div class="bfcap">Schematic — not exact nerve boundaries or guaranteed block spread.</div>
     <div class="bfbar"><div class="bfbtns"><button class="bfov" data-bflist="1" aria-expanded="${!!S.bfList}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>${S.bfList ? "Hide list" : "List"}</button><button class="bfov" data-bf3d="off"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/><path d="M3 3l18 18"/></svg>Hide 3D</button></div>
@@ -7828,10 +7845,16 @@ const BF = (() => {
   const GS = `precision highp float; varying vec2 g; void main(){ float d = length(g); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.2*smoothstep(1.0, 0.0, d)); }`;
   const GV = `attribute vec2 v; uniform vec3 ro; uniform vec3 fw; uniform vec3 rt; uniform vec3 up; uniform float asp; varying vec2 g;
     void main(){ g = v; vec3 p = vec3(v.x*0.36, 0.0, v.y*0.22); vec3 q = p - ro; float z = dot(q, fw); gl_Position = vec4(3.24*dot(q, rt)/asp, 3.24*dot(q, up), (z*10.1/9.9 - 2.0/9.9), z); }`;
+  const fx = {on: false, el: null, stage: null, sh: null, up: false, key: null, real: false};
   const st = {cv: null, gl: null, prog: null, U: null, ok: null, yaw: 0, pitch: 0, T: [0, .9, 0], D: 3.35, goal: null, low: false, queued: false, pulsed: false, pulse: 0, raf: 0, selKey: null};
-  function home(){ const e = document.getElementById("bfstage"), H = e && e.clientHeight, W = e && e.clientWidth, f = !st.mode || st.mode === "finder"; if (!H || !W) return {T: [0, .9, 0], D: 3.35};   // v2.367.1 whole body: sized to the space left between the words and the buttons; hands stay inside a tall narrow box
-    const cap = e.querySelector(".bfcap"), top = f ? (cap ? cap.offsetTop + cap.offsetHeight : 30) + 6 : H*.077, bot = f ? 68 : H*.077, tall = 1.62*1.79*H/(H - top - bot), wide = .33 + 1.62*.58*H/(W/2 - 6), D = Math.max(3.35, tall, wide);
+  function home(){ const e = fx.on ? fx.stage : document.getElementById("bfstage"), H = e && e.clientHeight, W = e && e.clientWidth, f = !st.mode || st.mode === "finder"; if (!H || !W) return {T: [0, .9, 0], D: 3.35};   // v2.367.1 whole body: sized to the space left between the words and the buttons; hands stay inside a tall narrow box
+    const cap = e.querySelector(".bfcap"), top = fx.on ? 66 : f ? (cap ? cap.offsetTop + cap.offsetHeight : 30) + 6 : H*.077, bot = fx.on ? (W > H ? 24 : 72) : f ? 68 : H*.077, tall = 1.62*1.79*H/Math.max(60, H - top - bot), wide = .33 + 1.62*.58*H/(W/2 - 6), D = Math.max(fx.on ? 0 : 3.35, tall, wide);
     return {T: [0, .875 + (top - bot)/2/H*D/1.62, 0], D}; }
+  // v2.369 full screen: a zoom keeps the same part in view whatever the shape of the box (st.k = how much of the usual height must show)
+  const fitS = () => { if (!fx.on) return 1; const e = fx.stage; return e.clientHeight ? Math.max(st.k || .85, .5625*e.clientHeight/Math.max(1, e.clientWidth)) : 1; };
+  const zd = (D, k) => { st.k = k; st.free = false; st.s = fitS(); return D*st.s; };
+  const isWholeBody = () => !st.zone && !st.nzone && !S.bf && !st.free;
+  function relayout(){ const n = fitS(); if (isWholeBody()){ if (st.goal) st.goal = Object.assign(st.goal, home()); else Object.assign(st, home()); } else { const q = n/(st.s || 1); st.D *= q; if (st.goal && st.goal.D) st.goal.D *= q; } st.s = n; redraw(); }
   const cam = () => { const cp = Math.cos(st.pitch), ro = [st.T[0] + st.D*Math.sin(st.yaw)*cp, st.T[1] + st.D*Math.sin(st.pitch), st.T[2] + st.D*Math.cos(st.yaw)*cp];
     const fw = nz(sub(st.T, ro)), rt = nz(cross(fw, [0, 1, 0])), up = cross(rt, fw); return {ro, fw, rt, up}; };
   function giveUp(){ st.ok = false; st.nogl = true; st.failed = true; store.set("bf3d", "off"); store.set("bfBoot", false); if (st.cv) st.cv.remove(); render(); }
@@ -7885,7 +7908,7 @@ const BF = (() => {
   function draw(){ st.queued = false; const cv = st.cv, gl = st.gl; if (!cv || !cv.isConnected) return;
     const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return;
     // pixel budget and automatic quality drop on slow GPUs, so a laptop's graphics never stall
-    const dpr = Math.min(devicePixelRatio || 1, 2)*(st.q || 1), w = Math.max(1, Math.round(cw*dpr)), h = Math.max(1, Math.round(ch*dpr));
+    const dpr = Math.min(devicePixelRatio || 1, 2, fx.on ? Math.max(.5, Math.sqrt(2.4e6/(cw*ch))) : 2)*(st.q || 1), w = Math.max(1, Math.round(cw*dpr)), h = Math.max(1, Math.round(ch*dpr));
     if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); if (st.mode === "joint") gl.clearColor(...hex(cssv("--bf-st1")), 1); else gl.clearColor(0, 0, 0, 0); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, st.mode === "joint" ? gl.ONE : gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const c = cam(), sel = S.bf && R[S.bf.reg] ? S.bf : null, L = nz([-.45*Math.cos(st.yaw) + .7*Math.sin(st.yaw), .65, .45*Math.sin(st.yaw) + .7*Math.cos(st.yaw)]), asp = w/h;
     const att = (pr, name, b, n) => { const l = gl.getAttribLocation(pr, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return l; };
@@ -7918,11 +7941,11 @@ const BF = (() => {
       if (g.T) st.T = st.T.map((x, i) => { const d = g.T[i] - x; if (Math.abs(d) > .001){ done = false; return x + d*k; } return g.T[i]; });
       draw(); if (!done) st.raf = requestAnimationFrame(step); else st.goal = null; }; step(); }
   function focus(sel){ if (sel && ANCH[sel.reg]){ const sx = sel.side === "Right" ? -1 : 1, a0 = ANCH[sel.reg];
-      st.goal = {T: [["chest","upabdo","loabdo","back"].includes(sel.reg) ? 0 : a0[0]*sx*(sel.reg === "hand" ? .92 : .6), a0[1], 0], D: ZD[sel.reg] || 2};   // the hand sits far out: centre on it
-      if (sel.reg === "back"){ const c = Math.cos(st.yaw); if (c > -0.5) st.goal.yaw = Math.round(st.yaw/(2*Math.PI))*2*Math.PI + Math.PI; } /* turn round to show the back */ } else { st.goal = home(); st.zone = null; } ease(); }
+      st.goal = {T: [["chest","upabdo","loabdo","back"].includes(sel.reg) ? 0 : a0[0]*sx*(sel.reg === "hand" ? .92 : .6), a0[1], 0], D: zd(ZD[sel.reg] || 2, .7)};   // the hand sits far out: centre on it
+      if (sel.reg === "back"){ const c = Math.cos(st.yaw); if (c > -0.5) st.goal.yaw = Math.round(st.yaw/(2*Math.PI))*2*Math.PI + Math.PI; } /* turn round to show the back */ } else { st.free = false; st.goal = home(); st.zone = null; } ease(); }
   const ZONE = {shoulder: "upper", arm: "upper", clavicle: "upper", chest: "trunk", breast: "trunk", upabdo: "trunk", loabdo: "trunk", back: "trunk", hip: "lower", knee: "lower", foot: "lower", hand: "upper", thigh: "lower"};
   const ZV = {upper: s => ({T: [.28*s, 1.24, 0], D: 1.55}), trunk: () => ({T: [0, 1.16, 0], D: 1.55}), lower: s => ({T: [.12*s, .5, 0], D: 2.05})};
-  function zoneTo(z, s){ st.zone = {z, s}; const g = ZV[z](s || 1), asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; g.D *= Math.max(1, .75/asp); st.goal = g; ease(); }   // tall narrow box (wide screens): step back so the hand / foot stays in view
+  function zoneTo(z, s){ st.zone = {z, s}; const g = ZV[z](s || 1), asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; g.D = zd(g.D, .85)*(fx.on ? 1 : Math.max(1, .75/asp)); st.goal = g; ease(); }   // tall narrow box (wide screens): step back so the hand / foot stays in view
   // v2.135 (from the parked v2.124 draft) schematic skeleton for Joints: rods from the model's own joint centres, both sides; tap markers on the left side only (like the Nerves view, one limb at a time)
   const SKJ = {"shoulder":[0.1886,1.395,0.0029],"elbow":[0.3562,1.2031,0.0006],"hand":[0.4924,1.0729,0.1948],"upper-leg":[0.1097,0.9294,-0.0229],"knee":[0.153,0.5108,0.012],"ankle":[0.2,0.0723,0.0002],"foot-1":[0.2041,0.0084,0.1271],"foot-2":[0.2035,0.0122,0.2101],"finger-1-1":[0.4935,1.0662,0.2441],"finger-1-2":[0.4705,1.0575,0.2677],"finger-1-3":[0.4567,1.0434,0.3029],"finger-1-4":[0.4506,1.0252,0.3268],"finger-2-1":[0.5229,1.0318,0.3013],"finger-2-2":[0.5265,1.0159,0.3249],"finger-2-3":[0.526,0.9985,0.3438],"finger-2-4":[0.5221,0.9772,0.364],"finger-3-1":[0.5411,1.0188,0.2823],"finger-3-2":[0.5491,0.991,0.3059],"finger-3-3":[0.552,0.9681,0.3257],"finger-3-4":[0.5519,0.9438,0.343],"finger-4-1":[0.5495,1.0098,0.2635],"finger-4-2":[0.5598,0.9833,0.2801],"finger-4-3":[0.5647,0.9607,0.295],"finger-4-4":[0.5672,0.9345,0.3082],"finger-5-1":[0.5511,0.9993,0.2422],"finger-5-2":[0.5576,0.9786,0.2514],"finger-5-3":[0.5596,0.9628,0.2582],"finger-5-4":[0.5624,0.9428,0.2667],"toe-1-1":[0.1727,0.0333,0.142],"toe-1-2":[0.175,0.0256,0.1689],"toe-1-3":[0.179,0.0133,0.1988],"toe-2-1":[0.1972,0.0299,0.1451],"toe-2-2":[0.1987,0.0267,0.1675],"toe-2-3":[0.199,0.0209,0.1815],"toe-2-4":[0.1998,0.0139,0.1989],"toe-3-1":[0.2147,0.0271,0.142],"toe-3-2":[0.2152,0.0247,0.1627],"toe-3-3":[0.2148,0.0201,0.1756],"toe-3-4":[0.2148,0.0158,0.1891],"toe-4-1":[0.2301,0.0265,0.1339],"toe-4-2":[0.2303,0.0243,0.15],"toe-4-3":[0.2292,0.02,0.1626],"toe-4-4":[0.2298,0.0143,0.174],"toe-5-1":[0.2448,0.0254,0.13],"toe-5-2":[0.2447,0.0226,0.1419],"toe-5-3":[0.2433,0.02,0.1504],"toe-5-4":[0.2432,0.0129,0.1619]};
   const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v)*t), J3 = k => SKJ[k];
@@ -7966,7 +7989,7 @@ const BF = (() => {
   // nerve map zoom: whole body, or one arm / leg (s = side, +1 left, −1 right)
   function nerveZoom(limb, s){ s = s || 1; st.nzone = limb ? {limb, s} : null; st.vi = 0; const base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI;
     const g = limb === "arm" ? {T: [.34*s, 1.15, .1], D: 1.45} : limb === "leg" ? {T: [.13*s, .52, .05], D: 2.35} : limb === "trunk" ? {T: [0, 1.13, .02], D: 1.75} : home();
-    const asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; if (limb) g.D *= Math.max(1, .75/asp); g.yaw = base; g.pitch = 0; st.goal = g; ease(); }
+    const asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; if (limb) g.D = zd(g.D, .85)*(fx.on ? 1 : Math.max(1, .75/asp)); else { st.free = false; g.T = home().T; g.D = home().D; } g.yaw = base; g.pitch = 0; st.goal = g; ease(); }
   function turn(){ if (st.mode === "nerve" || st.mode === "myo" || st.mode === "joint"){ const z = st.nzone && st.nzone.limb, VV = z === "leg" ? [[0, 0], [Math.PI, 0], [Math.PI/2, 0], [-.2, -1.1]] : z === "arm" ? [[0, 0], [Math.PI, 0], [-.6, -1.05], [.5, 1.0]] : [[0, 0], [Math.PI, 0], [Math.PI/2, 0]];
     st.vi = ((st.vi || 0) + 1) % VV.length; const V = VV[st.vi], base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI; st.goal = {yaw: base + V[0], pitch: V[1]}; ease(); return; }   // nerve map: front, back, palm (from below), back of the hand (from above)
     st.vi = ((st.vi || 0) + 1) % 3; view([0, Math.PI/2, Math.PI][st.vi]); }
@@ -7993,19 +8016,25 @@ const BF = (() => {
     const id = m.id[hit], reg = Math.floor(id/3);
     if (reg >= 1 && reg <= 3){ const y = o[1] + d[1]*best, k = Object.keys(BAND).find(b => y >= BAND[b][0] && y < BAND[b][1]); return {reg: R[k], s: 0}; }
     return {reg, s: id - reg*3 - 1}; }
-  function bind(cv){ let down = null;
-    cv.addEventListener("pointerdown", e => { if (!st.touched){ st.touched = true; const h = document.getElementById("bfhint"); if (h) h.classList.add("gone"); } down = {x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, moved: false, tilt: false}; cv.setPointerCapture(e.pointerId); cancelAnimationFrame(st.raf); st.goal = null; });
-    cv.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  const clampV = () => { st.D = Math.max(.42, Math.min(st.D, Math.max(5, home().D*1.25))); st.T = [Math.max(-.65, Math.min(.65, st.T[0])), Math.max(-.05, Math.min(1.8, st.T[1])), Math.max(-.35, Math.min(.4, st.T[2]))]; };
+  // zoom about a point on the screen: the spot under the fingers (or the mouse) stays where it is; dx, dy = slide
+  function zoomAt(k, x, y, dx, dy){ const c = cam(), H = st.cv.clientHeight, u = x - st.cv.clientWidth/2, v = H/2 - y, D0 = st.D; st.D = D0*k; clampV(); const m = (D0 - st.D)/(1.62*H), n = st.D/(1.62*H); st.T = st.T.map((t, i) => t + c.rt[i]*(u*m - dx*n) + c.up[i]*(v*m + dy*n)); clampV(); st.free = true; st.goal = null; cancelAnimationFrame(st.raf); redraw(); fxWhole(); }
+  function bind(cv){ let down = null, pin2 = null; const P = new Map();
+    const two = () => { const [a, b] = [...P.values()], r = cv.getBoundingClientRect(); return {d: Math.max(12, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x)/2 - r.left, y: (a.y + b.y)/2 - r.top}; };
+    cv.addEventListener("wheel", e => { if (!fx.on) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(Math.exp(Math.max(-60, Math.min(60, e.deltaY*(e.deltaMode ? 20 : 1)))*(e.ctrlKey ? .01 : .002)), e.clientX - r.left, e.clientY - r.top, 0, 0); }, {passive: false});
+    cv.addEventListener("pointerdown", e => { if (!st.touched){ st.touched = true; const h = document.getElementById("bfhint"); if (h) h.classList.add("gone"); } P.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fx.on && P.size === 2){ pin2 = two(); down = null; return; } if (P.size > 1) return;
+      down = {x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, moved: false, tilt: false}; cv.setPointerCapture(e.pointerId); cancelAnimationFrame(st.raf); st.goal = null; });
+    cv.addEventListener("pointermove", e => { if (P.has(e.pointerId)) P.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (pin2 && P.size === 2){ const q = two(); zoomAt(pin2.d/q.d, q.x, q.y, q.x - pin2.x, q.y - pin2.y); pin2 = q; return; } if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (!down.moved && Math.hypot(dx, dy) > 6){ down.moved = true; down.tilt = Math.abs(dy) > Math.abs(dx)*.8 && Math.abs(dx) > 4; }
-      if (down.moved){ st.yaw = down.yaw - dx*.012; if (down.tilt){ const lim = st.mode === "nerve" || st.mode === "joint" ? 1.2 : .35; st.pitch = Math.max(-lim, Math.min(lim, down.pitch + dy*.006)); } redraw(); } });
-    const end = e => { if (!down) return; const tap = !down.moved; down = null; if (!tap) return;
+      if (down.moved){ st.yaw = down.yaw - dx*.012; if (down.tilt || fx.on){ const lim = st.mode === "nerve" || st.mode === "joint" ? 1.2 : fx.on ? .6 : .35; st.pitch = Math.max(-lim, Math.min(lim, down.pitch + dy*.006)); } redraw(); } });
+    const end = e => { P.delete(e.pointerId); if (P.size < 2) pin2 = null; if (!down) return; const tap = !down.moved; down = null; if (!tap) return;
       const r = cv.getBoundingClientRect();
-      if (st.mode === "joint"){ const jr = jpick(e.clientX - r.left, e.clientY - r.top);   // first tap on an arm or leg zooms (left side); then tap a marker
+      if (st.mode === "joint"){ const jr = jpick(e.clientX - r.left, e.clientY - r.top); if (!fx.on && (jr.skin || jr.joint)) full(true);   // first tap on an arm or leg zooms (left side); then tap a marker
         if (!st.nzone){ const rn = jr.reg != null ? Object.keys(R).find(k => R[k] === jr.reg) : null, zl = ["shoulder", "arm", "hand", "clavicle", "chest", "breast"].includes(rn) ? "arm" : ["hip", "thigh", "knee", "foot"].includes(rn) ? "leg" : null;
           if (zl){ nerveZoom(zl, 1); render(); } return; }
         if (jr.joint){ S.joint = S.joint === jr.joint ? null : jr.joint; render(); return; }
         if (!jr.skin){ S.joint = null; nerveZoom(null); render(); } return; }
-      const q = pick(e.clientX - r.left, e.clientY - r.top);
+      const q = pick(e.clientX - r.left, e.clientY - r.top); if (!fx.on && q) full(true);   // v2.369 (owner, 23 Dec 2026): the first tap on the body opens it full screen and goes on to zoom or choose, in one go
       if (st.mode === "myo"){ if (!q){ if (S.myo != null || st.nzone){ S.myo = null; nerveZoom(null); render(); } return; }
         if (!st.nzone){ if (q.limb){ nerveZoom(q.limb, q.s); render(); } return; }   // first tap zooms; second picks the muscle group
         if (q.myo >= 0){ S.myo = S.myo === q.myo ? null : q.myo; render(); } return; }
@@ -8019,14 +8048,48 @@ const BF = (() => {
       const key = Object.keys(R).find(k => R[k] === q.reg);
       if (!S.bf && !st.zone && ZONE[key]){ zoneTo(ZONE[key], q.s < 0 ? -1 : 1); render(); return; }   // first tap on the whole body → zoom to that area; second tap chooses
       S.bf = {reg: key, side: q.s < 0 ? "Right" : q.s > 0 ? "Left" : ""}; focus(S.bf); render(); };
-    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", () => { down = null; redraw(); }); }
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", e => { P.delete(e.pointerId); pin2 = null; down = null; redraw(); }); }
+  /* v2.369 FULL SCREEN (owner: "our signature feature, as big as possible", 23 Dec 2026). A layer above the app holds the one canvas; the page underneath stays as it is, so every choice still goes through the same code.
+     Computers, Android and iPad also hide the browser itself; iPhone allows that only for video, so there the figure fills the app window. */
+  const IC = {turn: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>', x: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', whole: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'};
+  const zoomed = () => !!(st.zone || st.nzone || S.bf || st.free);
+  const fxWhole = () => { if (!fx.on) return; const picked = {nerve: S.nerve, myo: S.myo != null, joint: S.joint}[st.mode]; fx.el.querySelector(".fxwhole").hidden = !(zoomed() || picked); };
+  function fxBuild(){ if (fx.el) return; const el = fx.el = document.createElement("div"); el.id = "bffx"; el.hidden = true; el.tabIndex = -1; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "3D figure, full screen");
+    el.innerHTML = `<div class="fxst"><button class="fxb fxx" data-fxclose="1" aria-label="Close full screen">${IC.x}</button><div class="fxcap">Schematic — not exact nerve boundaries or guaranteed block spread.</div><button class="fxb fxturn" data-bfturn="1" aria-label="Turn the figure">${IC.turn}</button><div class="fxrow"><button class="fxwhole" data-bfwhole="1" hidden>${IC.whole}Whole body</button><p class="fxhint" role="status"></p></div></div>
+      <section class="fxsh" hidden><button class="fxhd" data-fxup="1" aria-expanded="false"><b></b><span></span></button><div class="fxwn"></div><div class="fxin"></div></section>`;
+    document.body.append(el); fx.stage = el.querySelector(".fxst"); fx.sh = el.querySelector(".fxsh");
+    el.addEventListener("click", e => { if (e.target.closest("[data-fxclose]")) full(false); else if (e.target.closest("[data-fxup]")){ fx.up = !fx.up; fxUp(); } });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (fx.on && st.cv && st.cv.parentNode === fx.stage){ fxEdge(); relayout(); } }).observe(fx.stage); else addEventListener("resize", () => { if (fx.on){ fxEdge(); relayout(); } }); }
+  const fxEdge = () => { const a = fx.el.getBoundingClientRect(), b = fx.stage.getBoundingClientRect(), R = document.documentElement.style; R.setProperty("--fxb", Math.max(0, a.bottom - b.bottom) + "px"); R.setProperty("--fxr", Math.max(0, a.right - b.right) + "px"); };   // the Emergency button sits on the figure, never on the panel
+  function fxUp(){ fx.el.classList.toggle("up", fx.up); fx.sh.querySelector(".fxhd").setAttribute("aria-expanded", String(fx.up)); fxEdge(); }
+  // after every redraw of the page: move the details of what is chosen into the panel
+  function fxSync(){ if (!fx.on) return; const stage = document.getElementById("bfstage"); if (!stage || !st.cv){ full(false, true); return; } const $c = q => stage.closest("details, .card, #app").querySelector(q), sh = fx.sh, inn = sh.querySelector(".fxin"), wn = sh.querySelector(".fxwn"), m = st.mode;
+    let title = "", tag = "", warn = [], body = [], key = "";
+    if (m === "finder" && S.bf){ const p = $c(".bfpanel"); if (p){ const h = p.querySelector("h3"); title = h.textContent; h.remove(); warn = [...p.querySelectorAll(".bfside, .bfsidepick")]; const n = p.querySelectorAll(".bfb").length; tag = n + (n === 1 ? " block" : " blocks"); body = [p]; key = S.bf.reg + S.bf.side; } }
+    else if (m === "nerve" && S.nerve || m === "joint" && S.joint){ const p = $c(".npanel"); if (p){ const h = p.querySelector("h3"); title = h.textContent.trim(); h.remove(); tag = "Blocks"; body = [p]; key = m + (S.nerve || "") + (S.nerveLvl || "") + (S.joint || ""); if (m === "joint"){ const q = document.createElement("p"); q.className = "sub"; q.textContent = "A block that numbs the skin may not cover the joint, and vice versa."; body.push(q); } } }
+    else if (m === "myo" && S.myo != null){ const w = MYO.find(x => x[0] === S.myo); title = w[1] + " · " + w[2]; tag = "Details"; key = "m" + S.myo; const d = document.createElement("div"); d.innerHTML = `<p style="margin:0"><b>${w[3]}</b></p>${w[4] ? `<p class="sub">${w[4]}${w[0] === 2 ? " " + raLink("Interscalene") : ""}</p>` : ""}<p class="sub">Most muscles get more than one level; these are the standard test muscles.</p>`; body = [d]; }
+    else if (m === "derm" && S.derm){ const d = $c(".dsel"); title = d.textContent.trim(); tag = S.dermMode === "single" ? "Levels" : "Operations"; key = "derm"; const cd = stage.closest(".card, details"); body = [...cd.querySelectorAll(".dproc, .dchips"), ...[...cd.querySelectorAll("p.sub")].filter(x => /^Cold is usually/.test(x.textContent))]; }
+    if (key !== fx.key){ fx.key = key; fx.up = false; inn.scrollTop = 0; }
+    sh.hidden = !title; if (title){ sh.querySelector(".fxhd b").textContent = title.replace(/(\S)–(\S)/g, "$1\u2060–\u2060$2"); sh.querySelector(".fxhd b").className = title.length > 26 ? "long" : ""; sh.querySelector(".fxhd span").textContent = tag; wn.replaceChildren(...warn); wn.hidden = !warn.length; inn.replaceChildren(...body); }
+    fx.stage.querySelector(".fxhint").textContent = title ? "" : m === "derm" ? "Tap a level" : !st.zone && !st.nzone ? "Tap the body to zoom in" : m === "finder" ? "Tap the exact spot" : m === "nerve" ? "Tap the skin" : m === "joint" ? "Tap a round marker" : "Tap a coloured muscle group";
+    fxWhole(); fxUp(); }
+  function full(on, nav){ if (on === fx.on) return; const R = document.documentElement, app = document.getElementById("app");
+    if (on){ fxBuild(); fx.on = true; fx.key = null; fx.up = false; fx.el.hidden = false; R.classList.add("bffx"); app.inert = true; st.frames = 0; st.mt = 0; st.q = undefined;   // measure this larger picture afresh: a slow computer gets a lighter one
+      history.pushState({bffx: 1}, "", location.href); const F = R.requestFullscreen || R.webkitRequestFullscreen; fx.real = false; if (F) try { const p = F.call(R, {navigationUI: "hide"}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      mount(); fxSync(); fx.el.focus({preventScroll: true}); return; }
+    fx.on = false; fx.el.hidden = true; R.classList.remove("bffx"); app.inert = false; fx.sh.querySelector(".fxin").replaceChildren(); st.frames = 0; st.mt = 0; st.q = undefined; st.free = false;
+    if (document.fullscreenElement || document.webkitFullscreenElement) try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    if (nav) return; if (history.state && history.state.bffx) history.back(); render(); }
+  addEventListener("popstate", () => { if (fx.on) full(false); });
+  for (const n of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(n, () => { if (document.fullscreenElement || document.webkitFullscreenElement) fx.real = true; else if (fx.on && fx.real){ fx.real = false; if (matchMedia("(pointer: fine)").matches) full(false); } });   // Esc on a computer leaves both; on a tablet a swipe down only brings the browser bars back
+  addEventListener("keydown", e => { if (!fx.on || !document.querySelector(".nxsheet[hidden]")) return; if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); full(false); } else if (!["Tab", "Enter", " ", "PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) e.stopImmediatePropagation(); else if (e.key.startsWith("Arrow")) e.stopPropagation(); }, true);
   function mount(){ const stage = document.getElementById("bfstage"); if (!stage) return;
     if (st.ok === null) store.set("bfBoot", true);   // crash guard on: cleared once the figure has drawn
     if (!init()){ store.set("bfBoot", false); st.nogl = true; render(); return; }
     const mode = stage.dataset.mode || "finder"; if (mode !== st.mode){ st.mode = mode; st.nzone = null; st.vi = 0; st.selKey = null; cancelAnimationFrame(st.raf); st.goal = null; Object.assign(st, home()); st.pitch = 0; st.zone = null; if (mode === "nerve" || mode === "joint") st.yaw = 0; }
     if (mode === "nerve" && S.nerveZoomReq){ const r = S.nerveZoomReq; S.nerveZoomReq = null; setTimeout(() => { nerveZoom(r.limb, r.s); render(); }, 0); }   // opened from "See the nerves of this arm / leg"
-    if (!st.goal && !st.zone && !st.nzone && !S.bf) Object.assign(st, home());   // the box may have changed size since the last draw
-    if (st.cv.parentNode !== stage) stage.prepend(st.cv); if (!document.getElementById("bfpin")){ const p = document.createElement("div"); p.id = "bfpin"; p.className = "bfpin"; p.hidden = true; stage.appendChild(p); }
+    if (!st.goal && isWholeBody()) Object.assign(st, home());   // the box may have changed size since the last draw
+    const box = fx.on ? fx.stage : stage; if (st.cv.parentNode !== box){ box.prepend(st.cv); relayout(); } { let p = document.getElementById("bfpin"); if (!p){ p = document.createElement("div"); p.id = "bfpin"; p.className = "bfpin"; p.hidden = true; } if (p.parentNode !== box) box.appendChild(p); }
     redraw(); if (false){ st.pulsed = true; const t0 = performance.now(); const pl = () => { const k = (performance.now() - t0)/1400; st.pulse = k < 1 ? Math.sin(k*Math.PI) : 0; draw(); if (k < 1) requestAnimationFrame(pl); }; setTimeout(() => requestAnimationFrame(pl), 300); } }
   // the block spreads up from the feet (or recedes) over ≈1 s, like the 2D chart; display only
   function dermRise(prev){ const ds = dermState(); if (st.mode !== "derm" || !st.cv || !st.cv.isConnected || ds.mode !== "block" || !ds.top || reduceMotion()){ st.dlo = undefined; redraw(); return; }
@@ -8034,7 +8097,7 @@ const BF = (() => {
     const t0 = performance.now(), dur = to < from ? 1000 : 600; cancelAnimationFrame(st.draf);
     const step = () => { const k = Math.min(1, (performance.now() - t0)/dur); st.dlo = from + (to - from)*k; draw(); if (k < 1) st.draf = requestAnimationFrame(step); else { st.dlo = undefined; redraw(); } }; step(); }
   const regColor = k => { const c = RPAL[k]; return c ? "rgb(" + c.map(x => Math.round(x*255)).join(",") + ")" : ""; };
-  return {mount, focus, zoneTo, nerveZoom, jpick, view, turn, redraw, pick, cam, st, R, dermRise, regColor};
+  return {fx, full, fxSync, mount, focus, zoneTo, nerveZoom, jpick, view, turn, redraw, pick, cam, st, R, dermRise, regColor};
 })();
 
 /* PAEDS calculator card */
@@ -8409,7 +8472,7 @@ function nerveView(){
   return `${NERVE_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — nerve map (v2.115). Compare with your references before use.</div>`}${!NERVE_CHECKED2 ? `<div class="warn" style="margin-top:0">DRAFT — leg nerve map (v2.116). Compare with your references before use.</div>` : ""}${!NERVE_CHECKED3 ? `<div class="warn" style="margin-top:0">DRAFT — trunk nerve map (v2.123). Compare with your references before use.</div>` : ""}
   <div class="dsel">${nv ? `<b>${nv.n}</b> (${nv.r}) — ${nv.skin}` : zl ? `Tap the skin, or a nerve below, to see which blocks cover it.` : "Tap an arm, a leg or the trunk to zoom in, or pick a nerve below."}</div>
   <div class="bffig"><div class="bfin"><div class="bfleft">
-  ${on3 ? `<div class="bfstage" id="bfstage" data-mode="nerve"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap a limb to zoom in</div>
+  ${on3 ? `<div class="bfstage" id="bfstage" data-mode="nerve"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body for full screen</div>
       <button class="bfwhole" data-bfwhole="1"${zl || S.nerve ? "" : " hidden"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Whole body</button>
       <button class="bfturn" data-bfturn="1" aria-label="${leg ? "Turn: front, back, side, sole" : zl === "arm" ? "Turn: front, back, palm, back of hand" : "Turn: front, back, side"}" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
       <div class="bfrow"><span class="sub">3D body · typical territories, schematic — not exact boundaries or guaranteed spread</span><button class="bflink bfmute" data-bf3d="off">Hide 3D</button></div>`
@@ -8447,7 +8510,7 @@ function jointView(){ const on3 = glAvail() && !BF.st.nogl && bf3d(), can = glAv
   return `${NERVE_CHECKED2 ? "" : `<div class="warn" style="margin-top:0">DRAFT — joints table (v2.116). Compare with your references before use.</div>`}${JOINT3D_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — joints on the skeleton and blocks for each joint (v2.135). Compare with your references before use.</div>`}
   <div class="dsel">${j ? `<b>${j.n}</b> — ${j.rows.map(r => jNames(r)).join("; ")}` : zl ? "Tap a joint (the round markers)." : "Tap an arm or a leg to zoom in, or pick a joint."}</div>
   <div class="bffig"><div class="bfin"><div class="bfleft">
-  ${on3 ? `<div class="bfstage" id="bfstage" data-mode="joint"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap a limb to zoom in</div>
+  ${on3 ? `<div class="bfstage" id="bfstage" data-mode="joint"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body for full screen</div>
       <button class="bfwhole" data-bfwhole="1"${zl || k ? "" : " hidden"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Whole body</button>
       <button class="bfturn" data-bfturn="1" aria-label="Turn the figure" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
       <div class="bfrow"><span class="sub">Schematic skeleton · ${k ? "shaded: skin areas of these nerves, not exact boundaries" : "joints on the left side"}</span><button class="bflink bfmute" data-bf3d="off">Hide 3D</button></div>`
@@ -8478,7 +8541,7 @@ function myoView(fin){ const on3 = glAvail() && !BF.st.nogl && bf3d(), can = glA
   ${fin ? "" : vband("dmView", [["derm", "Dermatomes"], ["myo", "Myotomes"]], "derm")}
   <div class="dsel">${sel ? `<b>${sel[1]}</b> — ${sel[2]}: <b>${sel[3].toLowerCase()}</b>` : zl ? "Tap a coloured muscle group, or a level below." : "Tap an arm, a leg or the chest to zoom in, or pick a level below."}</div>
   ${fin ? `<div class="bffig"><div class="bfin"><div class="bfleft">` : ""}
-  ${on3 ? `<div class="bfstage${fin ? "" : " dmstage"}" id="bfstage" data-mode="myo"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap to zoom in</div>
+  ${on3 ? `<div class="bfstage${fin ? "" : " dmstage"}" id="bfstage" data-mode="myo"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body for full screen</div>
       <button class="bfwhole" data-bfwhole="1"${zl || sel ? "" : " hidden"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Whole body</button>
       <button class="bfturn" data-bfturn="1" aria-label="Turn the figure" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
       <div class="bfrow"><span class="sub">3D body · key muscle groups, schematic</span><button class="bflink bfmute" data-bf3d="off">Hide 3D</button></div>`
@@ -8506,7 +8569,7 @@ function dermCard(){
   ${seg("dermMode",[["block","Block up to"],["single","Single level"]])}
   <div class="dsel">${info}</div>
   ${(() => { const can = glAvail() && !BF.st.nogl, on3 = can && bf3d();   // 3D body (same device choice as the Block finder); the 2D chart otherwise
-    return on3 ? `<div class="bfstage dmstage" id="bfstage" data-mode="derm"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap a level</div>
+    return on3 ? `<div class="bfstage dmstage" id="bfstage" data-mode="derm"><div class="bfhint${BF.st.touched ? " gone" : ""}" id="bfhint">Drag to turn · tap the body for full screen</div>
       <button class="bfturn" data-bfturn="1" aria-label="Turn the figure: front, side, back" title="Turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
       <div class="bfrow"><span class="sub">3D body · ${DERM3D_CHECKED ? "schematic" : "DRAFT, schematic"}</span><button class="bflink bfmute" data-bf3d="off">Hide 3D</button></div>`
       : `<div class="dwrap2"><div class="dfcol">${dermSVG(S.dermBack ? "B" : "F")}<button class="linkbtn dback" data-dermback="1">${S.dermBack ? "‹ Front" : "Back ›"}</button>${can ? `<button class="linkbtn dback" data-bf3d="on">Show 3D body ›</button>` : ""}</div>`; })()}
@@ -10038,6 +10101,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.369","3D figure: tap the body and it opens full screen, zoomed to where you tapped. Pinch (or mouse wheel) to go closer. What you choose shows as a slim bar; tap the bar for the blocks. On wide screens they sit at the side. Close with ✕, Back or Esc. Works in Operation, Nerves, Myotomes, Joints and Dermatomes. No block, volume or map changed."],
   ["2.368","3D figure: a new look in every view. A plain clay mannequin with crisp lines between areas; what you choose is solid colour and the rest is one plain shade. Same body, same areas and same nerve, muscle and joint information as before. The Schematic note now has a plain strip behind it, so it stays readable over the body."],
   ["2.367.1","3D figure: the Turn button moved to the top right, clear of the red Emergency button, and in Block finder the whole body now stands above the List and Hide 3D buttons, so they no longer cover the feet. Tall iPad screens: the hands are no longer cut off. Desktop: the whole figure fits on the screen."],
   ["2.367","Desktop and iPad sideways: once a patient is entered, the Home boxes show that patient's key numbers (weights, ETT, propofol, maximum bupivacaine, phenylephrine recipe or LSCS spinal). Same numbers as the cards; click one to open its card. All screens: the LSCS spinal Quick tile now says REDUCE if obese / big abdomen, as its card does."],
@@ -11725,7 +11789,7 @@ function transition(kind, update){
 function ownSw(){ const v = store.get("ownSwipe", null); if (v !== null) return !!v; return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }
 function navTo(h){ if (!ownSw()) { location.hash = h; return; } if ((location.hash || "#home") === h) return; history.replaceState(null, "", h); onHash(); }
 let OSW = null;
-document.addEventListener("touchstart", e => { OSW = null; if (!ownSw() || e.touches.length !== 1 || (location.hash || "#home") === "#home") return; const t = e.touches[0]; if (t.clientX > 24) return;
+document.addEventListener("touchstart", e => { OSW = null; if (BF.fx.on || !ownSw() || e.touches.length !== 1 || (location.hash || "#home") === "#home") return; const t = e.touches[0]; if (t.clientX > 24) return;
   const back = document.querySelector("header [data-ret], header [data-go], .ackpbar [data-ackback]"); if (!back) return; OSW = {x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, dir: null, back}; }, {passive: true});
 document.addEventListener("touchmove", e => { if (!OSW) return; const t = e.touches[0], dx = t.clientX - OSW.x, dy = t.clientY - OSW.y;
   if (!OSW.dir){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; OSW.dir = dx > Math.abs(dy) ? "h" : "v"; if (OSW.dir === "v") { OSW = null; return; } }
@@ -12206,7 +12270,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   document.body.append(sheet);
   document.body.append(fab);
   /* the button must never hide part of a number: if text with a digit is under it, it tucks to the screen edge (still tappable) */
-  function tuck(){ if (fab.hidden || !fab.offsetWidth) return; const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
+  function tuck(){ if (fab.hidden || !fab.offsetWidth) return; if (root.classList.contains("bffx")){ fab.classList.remove("tuck"); return; } const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
     for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
       if (seen.has(e) || !e.closest("#app .gmain, #app .gside, #app .quick")) continue; seen.add(e);
       for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
@@ -12287,7 +12351,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     answers(c.querySelector(".gmain")); mark(); stuck(); hideEm();
     const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
-  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); }
+  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); } try { BF.fxSync(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", skin);
   for (const q of ["(min-width:700px)", "(min-width:1100px)"]) matchMedia(q).addEventListener("change", () => renderNow());   // rotating an iPad or resizing a window
