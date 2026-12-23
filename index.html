@@ -2021,7 +2021,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.371.0";
+const APP_VERSION = "2.371.1";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -10119,6 +10119,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.371.1","Report an Issue: the unfinished contact line is replaced with \"Tell whoever shared the app with you\", as in the FAQ."],
   ["2.371","About page: new look, about half as long. Your story first, then Install (with a Computer tab), Share, What's inside and Details as plain rows. The body picture opens the Block finder. Cut: the three sample readings and the six feature boxes that repeated What's inside. Story, clinical governance, terms and privacy: same words."],
   ["2.370.1","About and FAQ corrected: one card is open at a time on wide screens; links to About sections use their current names; space used on the phone; up to nine Quick tiles. No clinical, privacy or terms wording changed."],
   ["2.370","Each section now has its own trace along the header: Pre-op spirometry, Regional a nerve action potential, Kidney Transplant an arterial line. General keeps the capnograph; Paediatric, Obstetric and Emergencies are unchanged. Decoration only."],
@@ -10620,7 +10621,7 @@ screens.report = () => `<div class="wrap ackpage"><div class="ackpbar"><button c
   <p>Please report:</p><ul><li>Incorrect drug doses</li><li>Calculation errors</li><li>Outdated clinical recommendations</li><li>Incorrect references</li><li>Software bugs</li><li>Potential patient safety concerns</li></ul>
   <div class="warn"><b>Do not include patient-identifiable information</b> (names, IC numbers, MRNs, dates of birth, photos of notes).</div>
   <p>Include the card name, the app version (v${APP_VERSION}) and what you expected to see.</p>
-  <p><b>Contact:</b> [address to be confirmed by the owner]</p></div>`;
+  <p><b>Tell whoever shared the app with you.</b></p></div>`;
 /* v2.360 (owner, 22 Dec 2026): the opening curtain is removed — Continue opens the app straight away. */
 function ackOpen(){ render(); window.scrollTo(0, 0); }
 const ackStatus = () => { const a = ackRec(); if (!a) return "Not yet accepted on this phone."; let d = ""; try { d = new Date(a.t).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}); } catch(e){ d = String(a.t || ""); }
