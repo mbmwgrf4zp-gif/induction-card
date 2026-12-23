@@ -98,7 +98,8 @@ All widths. The code is one style block (`#nx-css`) and one script (`#nx-js`) at
 - **Anaesthesia timer (owner chose "yellow block", 23 Dec 2026):** solid yellow = running, black = stopped, everywhere it shows. Shows the start time.
 - **Name that trace** (`screens.trace`, `TR`): hidden capnography game — hold the trace on Home, or About. Always locked while the timer runs. Every shape and cause must trace to `TR_SRC`. Released on the owner's instruction without "Check and pass"; do not mark it as author-checked.
 
-- **Ask adult or child first** (`ptScreen`, `PT`; owner chose split-by-the-trace, two big words, no figures, 23 Dec 2026): optional, **off by default**. It only steers (which emergency list, section and search order): never hides a card, never fills an age or weight. Obstetric tabs always open adult emergencies, Paediatric tabs always child. With a child chosen, the red box and the Emergency panel on the other tabs open the child cards. Not asked while the timer is in use or a Today's list case is active.
+- **Ask adult or child first** (`ptScreen`, `PT`; owner chose split-by-the-trace, two big words, no figures, 23 Dec 2026): optional, **off by default**. It only steers (which emergency list, section and search order): never hides a card, never fills an age or weight. Obstetric tabs always open adult emergencies, Paediatric tabs always child. With a child chosen, the red box and the Emergency panel on the other tabs open the child cards. Not asked while the timer is in use or a Today's list case is active. On Home the choice is a badge beside the icons, **full word** (letter only below 360 px); one tap switches; a hint shows once.
+- **Home on phones (owner, 23 Dec 2026):** name on one line beside the timer; slim Emergencies band. Order and sizes below stay as they are (owner declined a compact Home and three-across sections).
 
 ## 4. Code map (search for these names)
 

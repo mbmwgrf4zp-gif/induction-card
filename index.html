@@ -1888,10 +1888,23 @@ html.nx.nxhome .tmrbtn.run.run{background:#facc15;color:#0b1517;padding:4px 10px
 .ptft{flex:none;display:flex;justify-content:space-between;align-items:center;background:var(--f-paeds,#15803d);padding:10px max(26px,calc(50vw - 380px)) calc(20px + env(safe-area-inset-bottom,0px))}
 .ptem{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border:0;border-radius:0;background:#b42318;color:#fff;font:700 1.0625rem "IBM Plex Sans",sans-serif;cursor:pointer}.ptem svg{width:22px;height:22px}.ptsk{min-height:50px;min-width:64px;border:0;background:none;color:#fff;font:500 1.0625rem "IBM Plex Sans",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .ptq:active{filter:brightness(1.15)}.ptask button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
-.ptchip{display:inline-flex;align-items:baseline;gap:8px;min-height:36px;margin:8px 0 10px;padding:7px 12px;border:0;border-radius:0;background:#facc15;color:#0b1517;font:400 .9375rem/1.4 "IBM Plex Sans",sans-serif;cursor:pointer}.ptchip u{text-underline-offset:3px}.ptchip.child{background:var(--f-paeds,#15803d);color:#fff}.ptchip.none{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.ptbw{position:relative;display:inline-flex;align-items:center;margin-right:2px}.ptchip{min-width:44px;min-height:44px;padding:0 4px;border:0;background:none;color:#fff;display:grid;place-items:center;font:700 .9375rem/1 "IBM Plex Sans",sans-serif;cursor:pointer}
+.ptchip>.pw,.ptchip>.pl,.ptchip.none::before{height:32px;box-sizing:border-box;border:2px solid #fff;border-radius:16px;display:grid;place-items:center}.ptchip>.pw{padding:0 12px}.ptchip>.pl{width:32px;display:none}.ptchip.child>span{background:var(--f-paeds,#15803d);border-color:var(--f-paeds,#15803d)}
+.ptchip.none{font-size:0}.ptchip.none::before{content:"?";width:32px;font-size:.9375rem}.ptchip:focus-visible{outline:3px solid #facc15;outline-offset:-2px}
+.ptht{position:absolute;top:calc(100% + 4px);right:-70px;z-index:6;background:#facc15;color:#0b1517;font:600 .9375rem/1.35 "IBM Plex Sans",sans-serif;padding:9px 13px;white-space:nowrap}.ptht::before{content:"";position:absolute;top:-7px;right:92px;border:7px solid transparent;border-top:0;border-bottom-color:#facc15}
+@media (max-width:359px){.hero-top:has(.ptbw) .brand{display:none}.hero-top:has(.ptbw){justify-content:flex-end}.ptchip>.pw{display:none}.ptchip>.pl{display:grid}.ptht::before{right:84px}}
 @media (min-width:1100px){.ptask.ptask{left:260px}.ptq,.ptft{padding-inline:max(40px,calc((100vw - 260px)/2 - 380px))}}
 @media (max-height:520px) and (orientation:landscape){.pte{height:28px}.ptft{padding-block:6px}.ptq i{font-size:1rem}}
 @media (prefers-reduced-motion:reduce){.pte .trace{animation:none}}
+/* ===== v2.364 phones: shorter Home header (name on one line), slimmer Emergencies (owner, 23 Dec 2026) ===== */
+@media (max-width:699px){
+html.nx.nxhome .hero-r{display:flex;align-items:center}
+html.nx.nxhome .hero-mid{min-height:0;margin:0;padding:0;gap:12px;grid-template-columns:minmax(0,1fr) auto}html.nx.nxhome .hgreet{min-height:0;min-width:0}html.nx.nxhome .hero-in{padding-bottom:14px}
+html.nx.nxhome h1.hello{font-size:var(--nm,1.75rem);line-height:38px;white-space:nowrap;margin:0}html.nx.nxhome h1.hello:not(.wrap){height:67px}html.nx.nxhome h1.hello.wrap{line-height:1.25}html.nx.nxhome .hgreet .date{white-space:nowrap}html.nx.nxhome h1.hello.wrap{white-space:normal}html.nx.nxhome .tvdoc,html.nx.nxhome .date{margin-bottom:0}
+html.nx.nxhome .tmrbtn .clock{line-height:34px}html.nx.nxhome .tmrbtn small{line-height:20px}
+html.nx.nxhome .t-emerg{min-height:60px}html.nx.nxhome .t-emerg .ts{display:none}html.nx.nxhome .t-emerg .ico,html.nx.nxhome .t-emerg .ico svg{width:32px;height:32px}html.nx.nxhome .t-emerg .tt{font-size:1.5rem}
+.tface{padding-top:calc(4px + env(safe-area-inset-top,0px))}.fclk{font-size:min(4.25rem,17vw);line-height:1}.fclk.lng{font-size:min(3.75rem,15vw)}.tfs{margin:2px 0 8px}
+}
 </style>
 </head>
 <body>
@@ -1909,7 +1922,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.363.0";
+const APP_VERSION = "2.364.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2492,9 +2505,9 @@ screens.home = () => {
   return `<section class="hero${S.tmrOpen ? " tmron" : ""}${TFLIP ? " tflipin" : ""}"><div class="hero-in"${S.tmrOpen ? ' aria-hidden="true"' : ""}>
     <svg class="capno" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path d="${CAPNO}"/></g></svg>
     <div class="hero-top"><span class="brand">${svg("capno")} Induction Card</span>
-      <span class="hero-r"><button class="iconbtn herobtn gearbtn" data-go="settings" aria-label="Customise">${svg("sliders")}</button>${custBubble()}<button class="iconbtn themebtn herobtn" data-theme-toggle aria-label="Theme: ${th}">${thLabel}</button><button class="iconbtn herobtn favhome" data-go="fav" aria-label="Favourites">★</button></span></div>
+      <span class="hero-r">${ptChip()}<button class="iconbtn herobtn gearbtn" data-go="settings" aria-label="Customise">${svg("sliders")}</button>${custBubble()}<button class="iconbtn themebtn herobtn" data-theme-toggle aria-label="Theme: ${th}">${thLabel}</button><button class="iconbtn herobtn favhome" data-go="fav" aria-label="Favourites">★</button></span></div>
     <div class="hero-mid"><div class="hgreet"><h1 class="hello">${greet()},<br>${(() => { const w = esc(doctorName()).split(" "), last = w.pop(); return `${w.join(" ")}${w.length ? " " : ""}<span class="nobr">${last}&nbsp;<button class="namebtn" data-go="settings" aria-label="Change display name">✎</button></span>`; })()}</h1>${!customName() && tvDoc()[1] ? `<div class="tvdoc"><i>${esc(tvDoc()[1])}</i></div>` : ""}
-    <div class="date">${dateTxt()}</div>${ptChip()}</div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn${tmrState().an.run ? " run" : ""}" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
+    <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn${tmrState().an.run ? " run" : ""}" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
     ${ticker()}${tmrFace()}
   </section>
   <div class="searchbox${hintOn() ? " hinting" : ""}">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"><span class="qhint" aria-hidden="true">Search <span class="qw"><span>${QHINTS[HINT_I]}…</span></span></span></div><div id="results"></div>
@@ -9324,8 +9337,11 @@ const ptScreen = () => `<main class="ptask" aria-label="Your patient: adult or c
   <svg class="pte" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path class="fil" d="${CAPNO} V60 H0Z"/><path d="${CAPNO}"/></g></svg>
   <button class="ptq ptc" data-pt="child"><b>Child</b><i>Under 16, and newborn</i></button>
   <div class="ptft"><button class="ptem" data-pt="emerg">${svg("emerg")} Emergency</button><button class="ptsk" data-pt="skip">Skip</button></div></main>`;
-const ptChip = () => { if (!ptOn()) return ""; const c = activeCase(), k = ptKind();
-  return `<button class="ptchip ${k || "none"}" ${c ? 'data-go="cases"' : 'data-pt="ask"'}><b>${k === "child" ? "Child" : k === "adult" ? "Adult" : "Adult or child?"}</b>${k ? `<u>${c ? caseName(c) : "change"}</u>` : ""}</button>`; };
+/* Badge beside the Home icons (owner chose the badge, full word, 23 Dec 2026): one tap switches; a Today's list case decides by itself and opens the list; "?" asks again. */
+const ptChip = () => { if (!ptOn()) return ""; const c = activeCase(), k = ptKind(), w = k === "child" ? "Child" : "Adult", o = k === "child" ? "Adult" : "Child";
+  const lab = c ? `${w}, from ${c.label}. Open today's list` : k ? `${w}. Tap to switch to ${o}` : "Adult or child?";
+  return `<span class="ptbw"><button class="ptchip ${k || "none"}" ${c ? 'data-go="cases"' : `data-pt="${k ? o.toLowerCase() : "ask"}"`} aria-label="${esc(lab)}">${k ? `<span class="pw">${w}</span><span class="pl" aria-hidden="true">${w[0]}</span>` : "?"}</button>${k && !c && !store.get("ptHint", false) ? `<span class="ptht" role="status">Tap here to switch to ${o}</span>` : ""}</span>`; };
+document.addEventListener("click", () => { const h = document.querySelector(".ptht"); if (h){ store.set("ptHint", true); h.remove(); } }, true);   // the hint shows once; any tap clears it
 document.addEventListener("visibilitychange", () => { if (document.hidden) { ptSave(); return; } const n = PT.need; ptWake(PT_AWAY); if (PT.need && !n) render(); });
 addEventListener("pagehide", ptSave);
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age","k","hb"], ind:["sex","aw","height","k"], intra:["aw","k","hb"], post:["sex","aw","height"], don:["aw"]}};
@@ -9943,6 +9959,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.364","Phones: a shorter Home header, with the name on one line, and a slimmer Emergencies band. If you turned on Ask adult or child first, the choice is now a small badge beside the icons: one tap switches between Adult and Child."],
   ["2.363","New, off by default: Ask adult or child first (Customise). One tap when you open the app, then Home. Emergency opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes."],
   ["2.362","New anaesthesia timer: big plain numbers and the start time. Solid yellow means running, black means stopped. The timer counts exactly as before. Also a small capnography game, Name that trace: hold the trace on Home, or open it from About. It is locked while the timer is running."],
   ["2.361","iPad and desktop now have the same look as phones: the section colour fills the header with the monitor trace, answers sit on top, and selectors and tick lists use the black frame. The patient box stays at the side on the section colour, and Caesarean shows the height its spinal dose is based on. iPad upright: the floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Desktop and iPad sideways: a black side menu with Emergencies in solid red, and the red box stays. Pre-op card numbers are now blue. Look only; no dose or card text changed."],
@@ -11873,7 +11890,7 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol","trBest","askPt","ptPick"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol","trBest","askPt","ptPick","ptHint"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else navTo("#about"); return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
@@ -12116,6 +12133,11 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   addEventListener("scroll", tuckSoon, {passive: true, capture: true}); addEventListener("resize", tuckSoon); document.addEventListener("toggle", () => { tuckSoon(); setTimeout(tuck, 320); }, true);
   function stuck(){ const s = document.querySelector("#app .gside.slim.nxedge"), h = document.querySelector("#app .content > header"); root.classList.toggle("nxstuck", !!s && !!h && h.getBoundingClientRect().bottom < s.getBoundingClientRect().top - .5); }
   addEventListener("scroll", stuck, {passive: true});
+  /* phones: the name stays on one line; a long one shrinks, down to 16 px, then wraps */
+  function fitName(){ const h = document.querySelector("h1.hello"); if (!h) return; h.classList.remove("wrap"); h.style.removeProperty("--nm"); if (innerWidth > 699) return;
+    const w = h.clientWidth, sw = h.scrollWidth; if (!w || sw <= w) return; let px = Math.floor(28 * w / sw); if (px < 16){ px = 16; h.classList.add("wrap"); } h.style.setProperty("--nm", px + "px");
+    if (px > 16 && h.scrollWidth > h.clientWidth) h.style.setProperty("--nm", (px - 1) + "px"); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
   function skin(){
     const app = document.getElementById("app"), g = app.dataset.group, c = app.querySelector(".content"); if (!c) return;
     const ak = app.querySelector("main.ack .ackh2"), nh = ak && !app.querySelector(".nxh"); root.classList.toggle("nxack", !!ak);
@@ -12126,7 +12148,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     tuckSoon();
     const pa = !!app.querySelector(".ptask"); root.classList.toggle("nxask", pa); fab.hidden = g === "emerg" || pa || !!app.querySelector(".ackbar");
     const pg = !home && !root.classList.contains("nxsec") && !app.querySelector(".ackbar") && !!c.querySelector(":scope > header"); root.classList.toggle("nxpage", pg);
-    if (home) return;
+    if (home){ fitName(); return; }
     if (!root.classList.contains("nxsec")) return;
     const hd = c.querySelector(":scope > header"), on = c.querySelector('.seg.emtabs button[aria-pressed="true"]');
     if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t);
