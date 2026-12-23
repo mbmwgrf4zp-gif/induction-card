@@ -1693,7 +1693,7 @@ html.nx.nxhome .label.qhead{display:flex;align-items:center;gap:14px;margin:14px
 html.nx.nxhome .label.qhead::after{content:"";order:1;flex:1;height:3px;background:var(--nxr)}
 html.nx.nxhome .label.qhead .aboutlink{order:2;color:var(--ink);font-size:1rem;font-weight:600}
 html.nx.nxhome .quick{gap:0;margin:2px 4px 0}
-html.nx.nxhome .quick .qbtn{background:none;border:0;border-left:1px solid var(--nxhl);border-radius:0;box-shadow:none;padding:4px 8px 4px 10px;color:var(--ink);animation:none;--qh:color-mix(in srgb,var(--lcd) 58%,#0b1517)}
+html.nx.nxhome .quick .qbtn{background:none;border:0;border-left:1px solid var(--nxhl);border-radius:0;box-shadow:none;padding:4px 8px 4px 10px;color:var(--ink);animation:none;--qh:color-mix(in srgb,var(--lcd) 49%,#0b1517)}
 html.nx[data-nxd="1"].nxhome .quick .qbtn{--qh:var(--lcd)}
 html.nx.nxhome .quick .qbtn:first-child{border-left:0;padding-left:0}
 html.nx.nxhome .quick .qbtn::before,html.nx.nxhome .quick .qbtn::after{display:none}
@@ -1905,6 +1905,8 @@ html.nx.nxhome .tmrbtn .clock{line-height:34px}html.nx.nxhome .tmrbtn small{line
 html.nx.nxhome .t-emerg{min-height:60px}html.nx.nxhome .t-emerg .ts{display:none}html.nx.nxhome .t-emerg .ico,html.nx.nxhome .t-emerg .ico svg{width:32px;height:32px}html.nx.nxhome .t-emerg .tt{font-size:1.5rem}
 .tface{padding-top:calc(4px + env(safe-area-inset-top,0px))}.fclk{font-size:min(4.25rem,17vw);line-height:1}.fclk.lng{font-size:min(3.75rem,15vw)}.tfs{margin:2px 0 8px}
 }
+/* v2.364.1: quotes in Home's moving line sit on the page colour, so they use the page's ink */
+html.nx.nxhome .hero .ticker .tkq{color:var(--ink)}html.nx.nxhome .hero .ticker .tkq .tka{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1922,7 +1924,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.364.0";
+const APP_VERSION = "2.364.1";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -9959,6 +9961,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.364.1","Home: quotes in the moving line were almost invisible in light mode. They now read clearly. Colour only."],
   ["2.364","Phones: a shorter Home header, with the name on one line, and a slimmer Emergencies band. If you turned on Ask adult or child first, the choice is now a small badge beside the icons: one tap switches between Adult and Child."],
   ["2.363","New, off by default: Ask adult or child first (Customise). One tap when you open the app, then Home. Emergency opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes."],
   ["2.362","New anaesthesia timer: big plain numbers and the start time. Solid yellow means running, black means stopped. The timer counts exactly as before. Also a small capnography game, Name that trace: hold the trace on Home, or open it from About. It is locked while the timer is running."],
