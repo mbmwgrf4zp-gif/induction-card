@@ -1879,6 +1879,19 @@ html.nx.nxhome .tmrbtn.run.run{background:#facc15;color:#0b1517;padding:4px 10px
 @media (prefers-reduced-motion:reduce){.trsv.run path{animation:none;stroke-dashoffset:0}}
 .tmrpill.tmrpill{border-radius:0;border:0;min-height:44px;background:#0b1517;color:#fff}.tmrpill.tmrpill b{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:700;color:#facc15;font-size:1.25rem}.tmrpill.run.run{background:#facc15;color:#0b1517}.tmrpill.run.run :is(b,svg){color:#0b1517}.tmrpill.run .tdot.on{background:#0b1517;box-shadow:none}
 @media (min-width:700px){.tface{padding:10px 32px 0}.fclk{font-size:3.75rem}.fclk.lng{font-size:3.75rem}.tfs{margin:0 0 8px}}@media (min-width:700px) and (max-width:1099px){.tface{padding-inline:24px}}
+/* ===== v2.363 Adult or child first (owner chose A, no figures, 23 Dec 2026) ===== */
+.ptask.ptask{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;padding:0;margin:0;max-width:none;background:#0b1517;color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif}html.nxask{overflow:hidden}
+.ptq{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:min(12px,1.5vh);width:100%;border:0;border-radius:0;margin:0;color:#fff;text-align:left;cursor:pointer;font:inherit;padding:0 max(26px,calc(50vw - 380px))}
+.ptq b{font-size:min(36vw,22vh,13rem);line-height:.9;letter-spacing:-.05em;margin-left:-.04em;font-weight:700}.ptq i{font-style:normal;font-size:1.25rem;line-height:1.3}
+.pta{background:#0b1517;padding-top:calc(12px + env(safe-area-inset-top,0px))}.ptc{background:var(--f-paeds,#15803d)}
+.pte{flex:none;display:block;width:100%;height:46px;margin:-1px 0;background:#0b1517;overflow:hidden}.pte path{fill:none;stroke:#facc15;stroke-width:4;vector-effect:non-scaling-stroke}.pte path.fil.fil{fill:var(--f-paeds,#15803d);stroke:none}.pte .trace{animation:sweep 6s linear infinite;animation-delay:var(--ph,0s)}
+.ptft{flex:none;display:flex;justify-content:space-between;align-items:center;background:var(--f-paeds,#15803d);padding:10px max(26px,calc(50vw - 380px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.ptem{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border:0;border-radius:0;background:#b42318;color:#fff;font:700 1.0625rem "IBM Plex Sans",sans-serif;cursor:pointer}.ptem svg{width:22px;height:22px}.ptsk{min-height:50px;min-width:64px;border:0;background:none;color:#fff;font:500 1.0625rem "IBM Plex Sans",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ptq:active{filter:brightness(1.15)}.ptask button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.ptchip{display:inline-flex;align-items:baseline;gap:8px;min-height:36px;margin:8px 0 10px;padding:7px 12px;border:0;border-radius:0;background:#facc15;color:#0b1517;font:400 .9375rem/1.4 "IBM Plex Sans",sans-serif;cursor:pointer}.ptchip u{text-underline-offset:3px}.ptchip.child{background:var(--f-paeds,#15803d);color:#fff}.ptchip.none{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+@media (min-width:1100px){.ptask.ptask{left:260px}.ptq,.ptft{padding-inline:max(40px,calc((100vw - 260px)/2 - 380px))}}
+@media (max-height:520px) and (orientation:landscape){.pte{height:28px}.ptft{padding-block:6px}.ptq i{font-size:1rem}}
+@media (prefers-reduced-motion:reduce){.pte .trace{animation:none}}
 </style>
 </head>
 <body>
@@ -1896,7 +1909,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.362.0";
+const APP_VERSION = "2.363.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2474,14 +2487,14 @@ function secTile(g, style, tag){ style = style || tileStyle(); tag = tag || "but
   return `<${tag} class="sq t-${g.id}"${act}><span class="qi">${svg(g.id)}</span>${t}</${tag}>`; }
 screens.home = () => {
   const th = store.get("theme","auto"), thLabel = th==="auto" ? "◐\uFE0E" : th==="dark" ? "☾\uFE0E" : "☀\uFE0E";
-  const secs = ["premed","ga","regional","paeds","obs","tx"].map(id=>GROUPS.find(g=>g.id===id));
+  const secs = (ptKind() === "child" ? ["paeds","premed","ga","regional","obs","tx"] : ["premed","ga","regional","paeds","obs","tx"]).map(id=>GROUPS.find(g=>g.id===id));
   const short = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
   return `<section class="hero${S.tmrOpen ? " tmron" : ""}${TFLIP ? " tflipin" : ""}"><div class="hero-in"${S.tmrOpen ? ' aria-hidden="true"' : ""}>
     <svg class="capno" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path d="${CAPNO}"/></g></svg>
     <div class="hero-top"><span class="brand">${svg("capno")} Induction Card</span>
       <span class="hero-r"><button class="iconbtn herobtn gearbtn" data-go="settings" aria-label="Customise">${svg("sliders")}</button>${custBubble()}<button class="iconbtn themebtn herobtn" data-theme-toggle aria-label="Theme: ${th}">${thLabel}</button><button class="iconbtn herobtn favhome" data-go="fav" aria-label="Favourites">★</button></span></div>
     <div class="hero-mid"><div class="hgreet"><h1 class="hello">${greet()},<br>${(() => { const w = esc(doctorName()).split(" "), last = w.pop(); return `${w.join(" ")}${w.length ? " " : ""}<span class="nobr">${last}&nbsp;<button class="namebtn" data-go="settings" aria-label="Change display name">✎</button></span>`; })()}</h1>${!customName() && tvDoc()[1] ? `<div class="tvdoc"><i>${esc(tvDoc()[1])}</i></div>` : ""}
-    <div class="date">${dateTxt()}</div></div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn${tmrState().an.run ? " run" : ""}" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
+    <div class="date">${dateTxt()}</div>${ptChip()}</div>${(() => { const m = tmrMain(tmrState()); return `<button class="tmrbtn${tmrState().an.run ? " run" : ""}" data-tmr="toggle" aria-label="Anaesthesia timer" aria-expanded="${!!S.tmrOpen}"><small id="tmrl">${m.lab}</small><span id="tmrv" class="clock">${m.txt}</span></button>`; })()}</div></div>
     ${ticker()}${tmrFace()}
   </section>
   <div class="searchbox${hintOn() ? " hinting" : ""}">${svg("search")}<input id="q" class="search" type="search" placeholder="Search caudal, remi, LSCS…" autocomplete="off" aria-label="Search cards"><span class="qhint" aria-hidden="true">Search <span class="qw"><span>${QHINTS[HINT_I]}…</span></span></span></div><div id="results"></div>
@@ -8149,6 +8162,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
       <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV doctor each day.</p>`}`)}
     ${row("tips", "Tips and tricks", showQuotes() ? "tips and quotes" : "tips only", `<p class="sub">The moving line on the home screen. Press and hold to pause; tap a tip to open its card.</p>
       ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}`)}
+    ${row("askpt", "Ask adult or child first", ptOn() ? "on" : "off", `<p class="sub">One question when you open the app. Emergency then opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes.</p>`, sw(ptOn(), "askpt"))}
     </div><h3 class="chead">Look</h3><div class="clist">
     ${row("theme", "Light or dark", th === "auto" ? "Auto (follows the phone)" : th === "dark" ? "Dark" : "Light", `<div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l]) => `<button data-themeset="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>`)}
     ${row("lcd", "Display colour", (LCDS.find(x=>x[0]===lcdNow())||[0,lcdNow()])[1], `<p class="sub">Colour of the glowing numbers on the quick tiles, the header clock and the trace. Saved on this phone only.</p>
@@ -8161,7 +8175,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
     ${row("src", "Sources", src ? "always shown" : "one tap away", `<p class="sub">Each card's sources sit under the Sources button at the bottom of the card.</p>`, sw(src, "srcset", ["Always show", "One tap away"]))}
     ${row("haptic", "Vibration", hap ? "on" : "off", `<p class="sub">A small tick on each − / + tap (Android; iPhone with iOS 18 or later).</p>`, sw(hap, "hapticset"))}
     </div>`; })()}
-  <div class="card creset"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look and sources. Your cases and Values-sheet ticks are kept.</p>
+  <div class="card creset"><h2>Reset all</h2><p class="sub">Back to default: quick tiles, tile style, light/dark, colour, name, tips, 3D, vibration, glass look, sources and the adult or child question. Your cases and Values-sheet ticks are kept.</p>
     ${S.resetArm ? `<button class="homebtn danger" data-resetall="2">Tap again to reset everything</button> <button class="linkbtn" data-resetall="0">Cancel</button>` : `<button class="homebtn" data-resetall="1">Reset all to default</button>`}</div>` + disc; };
 
 /* ---------- DERMATOMES (schematic) — DRAFT: ASIA/ISNCSCI 2019 key sensory points ---------- */
@@ -9293,6 +9307,27 @@ function applyCase(c){
   S.emTab = c.y < 16 ? "paeds" : "adult";
   S.ptEditing = false;
 }
+/* ================= ADULT OR CHILD FIRST (v2.363, owner's idea, 23 Dec 2026) =================
+   Optional, off by default (Customise). One tap, then Home. It only steers: which emergency list opens, section and search order.
+   It never hides a card, never fills in an age or weight and never changes a dose. */
+let PT = {v: null, need: false};
+const PT_LOAD = 30*6e4, PT_AWAY = 4*36e5;   // reopened within 30 min = same patient (phones close apps in the background); 4 h away = ask again
+const ptOn = () => store.get("askPt", false) === true, ptBusy = () => TMR_KEYS.some(([k]) => tmrOn(tmrState()[k]));
+const ptSave = () => { if (PT.need) { try { localStorage.removeItem("ic.ptPick"); } catch (e) {} } else if (ptOn()) store.set("ptPick", {v: PT.v, at: Date.now()}); };
+const ptKind = () => { if (!ptOn()) return null; const c = activeCase(); return c ? (c.y < 16 ? "child" : "adult") : PT.v; };
+const ptNeed = () => ptOn() && PT.need && !activeCase() && !ptBusy();
+function ptWake(limit){ if (!ptOn()) return; const p = store.get("ptPick", null), ok = p && typeof p === "object" && (p.v === "adult" || p.v === "child" || p.v === null) && Number.isFinite(p.at), age = ok ? Date.now() - p.at : Infinity;
+  if (ok && ((age >= 0 && age < limit) || ptBusy())){ PT.v = p.v; if (ptKind()) S.emTab = ptKind() === "child" ? "paeds" : "adult"; return; }
+  PT = {v: null, need: !ptBusy()}; S.emTab = ptKind() === "child" ? "paeds" : "adult"; }   // a child case in use keeps the child list
+const ptScreen = () => `<main class="ptask" aria-label="Your patient: adult or child">
+  <button class="ptq pta" data-pt="adult"><b>Adult</b><i>16 and over</i></button>
+  <svg class="pte" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path class="fil" d="${CAPNO} V60 H0Z"/><path d="${CAPNO}"/></g></svg>
+  <button class="ptq ptc" data-pt="child"><b>Child</b><i>Under 16, and newborn</i></button>
+  <div class="ptft"><button class="ptem" data-pt="emerg">${svg("emerg")} Emergency</button><button class="ptsk" data-pt="skip">Skip</button></div></main>`;
+const ptChip = () => { if (!ptOn()) return ""; const c = activeCase(), k = ptKind();
+  return `<button class="ptchip ${k || "none"}" ${c ? 'data-go="cases"' : 'data-pt="ask"'}><b>${k === "child" ? "Child" : k === "adult" ? "Adult" : "Adult or child?"}</b>${k ? `<u>${c ? caseName(c) : "change"}</u>` : ""}</button>`; };
+document.addEventListener("visibilitychange", () => { if (document.hidden) { ptSave(); return; } const n = PT.need; ptWake(PT_AWAY); if (PT.need && !n) render(); });
+addEventListener("pagehide", ptSave);
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age","k","hb"], ind:["sex","aw","height","k"], intra:["aw","k","hb"], post:["sex","aw","height"], don:["aw"]}};
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
 // it keeps its tallest height for the editing session and turns green when everything is entered; it goes on Done.
@@ -9908,6 +9943,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.363","New, off by default: Ask adult or child first (Customise). One tap when you open the app, then Home. Emergency opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes."],
   ["2.362","New anaesthesia timer: big plain numbers and the start time. Solid yellow means running, black means stopped. The timer counts exactly as before. Also a small capnography game, Name that trace: hold the trace on Home, or open it from About. It is locked while the timer is running."],
   ["2.361","iPad and desktop now have the same look as phones: the section colour fills the header with the monitor trace, answers sit on top, and selectors and tick lists use the black frame. The patient box stays at the side on the section colour, and Caesarean shows the height its spinal dose is based on. iPad upright: the floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Desktop and iPad sideways: a black side menu with Emergencies in solid red, and the red box stays. Pre-op card numbers are now blue. Look only; no dose or card text changed."],
   ["2.360.1","Phones: the case line in the header (\"Case 2 · change\") was unreadable on the section colour, and invisible on General, Regional and Kidney Transplant. It is now white, like the rest of the header. \"Patient entered\", the BMI pill and the units are clearer too. Colour only."],
@@ -11385,12 +11421,15 @@ function searchIndex(){
 function searchHits(q, here){
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
   const tests = words.map(wordTest), hereCtx = here ? ctxOf(here[0], here[1]) : null;
-  return searchIndex().map((e, i) => { let lo = 9, sum = 0;
+  const all = searchIndex().map((e, i) => { let lo = 9, sum = 0;
       for (const ts of tests){ const v = ts(e.title) ? 3 : ts(e.terms) ? 2 : ts(e.body) ? 1 : 0; lo = Math.min(lo, v); sum += v; }
       return {e, i, lo, sum}; }).filter(x => x.lo > 0)
-    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i).slice(0, 12).map(x => x.e);
+    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i), top = all.slice(0, 12), pk = ptKind();
+  if (!pk) return top.map(x => x.e);
+  const mine = x => pk === "child" ? x.e.ctx === "child" : x.e.ctx !== "child";   // v2.363: the chosen patient's cards first; every card that would have shown still shows
+  return [...all.filter(mine).slice(0, 12), ...top.filter(x => !mine(x))].map(x => x.e);
 }
-const CSET = [["quick","Quick tiles","quick tiles shortcuts home"],["tile","Home tile style","tile style section tiles vaporiser dial"],["name","Display name","name greeting doctor"],["tips","Tips and tricks","tips quotes ticker"],
+const CSET = [["quick","Quick tiles","quick tiles shortcuts home"],["tile","Home tile style","tile style section tiles vaporiser dial"],["name","Display name","name greeting doctor"],["tips","Tips and tricks","tips quotes ticker"],["askpt","Ask adult or child first","adult child paeds paediatric patient ask start"],
   ["theme","Light or dark","light dark mode theme night"],["lcd","Display colour","colour color monitor display amber green cyan"],["glass","Glass look","glass frosted texture grain"],
   ["3d","3D figures","3d figures body model"],["src","Sources","sources references citations"],["haptic","Vibration","vibration haptic buzz"]];
 function runSearch(q){
@@ -11438,6 +11477,7 @@ function renderNow(){
   if (h==="ett"||h==="g-airway") h="g-ga"; if (h==="spinal"||h==="g-spinal") h="g-regional";
   let html;
   if (ACK_GATE && !ACK_OPEN.includes(h)) html = ackScreen();   // v2.313: first-launch acknowledgement before anything clinical
+  else if (ptNeed() && !h.startsWith("g-") && (h === "home" || !screens[h])) html = ptScreen();   // v2.363: adult or child first (optional)
   else if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
   else html = (screens[h]||screens.home)();
   const app = $("#app"), active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
@@ -11833,7 +11873,7 @@ document.addEventListener("click", e => {
     S.tmrArm = null; tmrSave(t); tmrWake(); render(); return; }
   if (d.themeset){ store.set("theme", d.themeset); applyTheme(); render(); return; }
   if (d.resetall){ if (d.resetall === "1"){ S.resetArm = true; render(); return; } if (d.resetall === "0"){ S.resetArm = false; render(); return; }
-    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol","trBest"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
+    ["quick","tiles","lcd","theme","quotes","bf3d","doctor","timerShow","abxMin","wake","fav","glass","haptic","srcShow","bootAnim","qcol","trBest","askPt","ptPick"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); S.resetArm = false; S.quotesSet = undefined; applyTheme(); applyGlass(); applyLcd(); render(); return; }
   if (d.faq !== undefined){ S.faqOpen = +d.faq; if (location.hash === "#about") render(); else navTo("#about"); return; }
   if (d.insttab){ S.instTab = d.insttab; render(); return; }
   if (d.install){ if (BIP){ BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; render(); }); } return; }
@@ -11874,6 +11914,11 @@ document.addEventListener("click", e => {
   if (d.ackabout){ S.adtOpen = [d.ackabout]; S.navTop = true; navTo("#about"); return; }
   if (d.ackback){ if (history.length > 1) history.back(); else navTo("#home"); return; }
   if (d.go && b.matches(".sq, .tile, .qbtn")){ b.style.transition = "none"; b.style.transform = "none"; }   // v2.312: settle the pressed tile before leaving Home — the phone's back-swipe picture is taken now, so it must show the tile at rest
+  if (d.pt){ if (d.pt === "ask"){ PT.need = true; render(); window.scrollTo(0, 0); return; }
+    if (d.pt === "emerg"){ S.emTab = "adult"; S.open = null; S.ret = null; S.navTop = true; navTo("#g-emerg"); return; }
+    PT = {v: d.pt === "skip" ? null : d.pt, need: false}; S.emTab = PT.v === "child" ? "paeds" : "adult"; ptSave(); render(); window.scrollTo(0, 0); return; }
+  if (d.askpt){ store.set("askPt", d.askpt === "on"); PT = {v: null, need: d.askpt === "on"}; try { localStorage.removeItem("ic.ptPick"); } catch (e) {} render(); return; }
+  if (d.go === "g-emerg" && ptKind()) S.emTab = ptKind() === "child" ? "paeds" : "adult";
   if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; navTo("#"+d.go); } return; }
   if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; navTo("#home"); return; }
   if (d.namerot){ try { localStorage.removeItem("ic.doctor"); } catch (e) {} S.dname = undefined; render(); return; }
@@ -11941,6 +11986,7 @@ document.addEventListener("change", e => {
 });
 function applyGlass(){ document.documentElement.classList.toggle("glass", !!store.get("glass", false)); }
 function applyTheme(){ const t=store.get("theme","auto"); if (t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
+ptWake(PT_LOAD);
 window.addEventListener("hashchange", onHash);
 let wideNow = isWide(); window.addEventListener("resize", () => { if (isWide() !== wideNow){ wideNow = isWide(); render(); } });
 document.addEventListener("keydown", e => {
@@ -12015,12 +12061,22 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   let ctx = null;
   const where = () => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g) return null; const d = document.querySelector("#app .gmain > details.acc[open]"); return {g: g.id, tab: S[g.tabKey], open: d ? d.dataset.t : null}; };
   const shut = f => { if (sheet.hidden) return; sheet.hidden = true; root.classList.remove("nxsheeton"); if (f) fab.focus({preventScroll: true}); };
-  function all(){ ctx = where(); shut(); S.emTab = ctx && ctx.g === "paeds" ? "paeds" : "adult"; S.open = null; S.srch = false; S.scrollTo = false; S.ret = ctx; S.navTop = true; navTo("#g-emerg"); window.scrollTo(0, 0); }
+  /* v2.363: on the paeds tabs always child, on the obstetric tabs always adult; elsewhere the patient chosen at the start decides (none chosen = adult, as before) */
+  const kidNow = c => c && c.g === "paeds" ? true : c && c.g === "obs" ? false : ptKind() === "child";
+  /* child version of an adult crisis card: same name, or one of the three whose child card is named differently */
+  const KIDNAME = {"failed intubation / cico": "difficult airway / cico", "laryngospasm & stridor": "laryngospasm", "massive blood loss": "massive transfusion"};
+  const kidCard = o => { const k = key(o), w = KIDNAME[k] || k; return GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === "paeds").cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === w) || null; };
+  /* red box (desktop, iPad sideways) with a child chosen: opens the child cards; a card with no child version stays, marked (adult) */
+  function kidBox(){ const c = where(); if (!c || c.g === "paeds" || c.g === "emerg" || !kidNow(c)) return; const box = document.querySelector("#app .card.emlinks"); if (!box) return;
+    const h = box.querySelector(".sub"); if (h) h.textContent += " · Child";
+    box.querySelectorAll("button.emlink").forEach(b => { if (b.dataset.tab === "paeds") return; const k = kidCard(b.dataset.open); if (k){ b.dataset.open = k; b.dataset.tab = "paeds"; b.textContent = "⚠ " + bare(k) + " ›"; } else b.textContent = b.textContent.replace(/\s*›\s*$/, " (adult) ›"); }); }
+  function all(){ ctx = where(); shut(); S.emTab = kidNow(ctx) ? "paeds" : "adult"; S.open = null; S.srch = false; S.scrollTo = false; S.ret = ctx; S.navTop = true; navTo("#g-emerg"); window.scrollTo(0, 0); }
   const bare = x => (x || "").replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, "").replace(/^.*(?:→|:)\s+/, "").replace(/^paeds\s+/i, "").trim(), key = x => bare(x).toLowerCase();
   const isEm = b => b.dataset.g === "emerg" || /^emerg-/.test(b.dataset.id || "");
   /* Panel = Cardiac arrest + Anaphylaxis always first (owner, 22 Dec 2026), then the open card's own crisis link, then the tab's list; no repeats. */
-  function list(){ const kid = ctx.g === "paeds" ? "paeds" : "adult", et = GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === kid), out = [], seen = new Set();
-    const add = (label, open, tab, pin) => { const k = key(open) + "|" + tab; if (seen.has(k)) return; seen.add(k); out.push({label, open, tab, pin}); };
+  function list(){ const kid = kidNow(ctx) ? "paeds" : "adult", swap = kid === "paeds" && ctx.g !== "paeds", et = GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === kid), out = [], seen = new Set();
+    const add = (label, open, tab, pin) => { if (swap && tab !== "paeds"){ const c = kidCard(open); if (!c) return; open = c; label = bare(c); tab = "paeds"; }   // child chosen on an adult tab: the child version of the same card, or none (All emergencies has the rest)
+      const k = key(open) + "|" + tab; if (seen.has(k)) return; seen.add(k); out.push({label, open, tab, pin}); };
     for (const n of ["cardiac arrest", "anaphylaxis"]){ const c = et.cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === n); if (c) add(bare(c), c, kid, true); }
     const d = document.querySelector("#app .gmain > details.acc[open]");
     if (d) d.querySelectorAll("button").forEach(b => { if (!isEm(b)) return; const e = b.dataset.id ? findEntry(b.dataset.id, "emerg", b.dataset.tab) : null, o = e ? e.label : b.dataset.open; if (o) add(bare(o), o, e ? e.tab : b.dataset.tab || kid); });
@@ -12029,7 +12085,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   function open(){ ctx = where(); if (!ctx) return all();
     const ls = list(), g = GROUPS.find(x => x.id === ctx.g), t = g.tabs.find(x => x.id === ctx.tab);
     sheet.innerHTML = '<div class="nxsb" role="dialog" aria-modal="true" aria-labelledby="nxsh" tabindex="-1"><div class="nxst"><b id="nxsh"></b><button type="button" class="nxx" aria-label="Close">✕</button></div><div class="nxsg two pin"></div><div class="nxsg rest"></div><button type="button" class="nxall"><span>All emergencies</span><span aria-hidden="true">›</span></button></div>';
-    sheet.querySelector("#nxsh").textContent = g.name + " › " + t.label;
+    sheet.querySelector("#nxsh").textContent = g.name + " › " + t.label + (ptKind() === "child" && ctx.g !== "paeds" && ctx.g !== "obs" ? " · Child" : "");
     const pin = sheet.querySelector(".pin"), rest = sheet.querySelector(".rest"); rest.classList.toggle("two", ls.filter(x => !x.pin).length > 1);
     ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
     sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
@@ -12068,7 +12124,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     root.classList.toggle("nxsec", !!g && !!c.querySelector(".gwrap")); root.classList.toggle("nxhome", home);
     root.dataset.nxs = g || ""; const th = root.getAttribute("data-theme"); root.dataset.nxd = th === "dark" || (!th && matchMedia("(prefers-color-scheme: dark)").matches) ? "1" : "";
     tuckSoon();
-    fab.hidden = g === "emerg" || !!app.querySelector(".ackbar");
+    const pa = !!app.querySelector(".ptask"); root.classList.toggle("nxask", pa); fab.hidden = g === "emerg" || pa || !!app.querySelector(".ackbar");
     const pg = !home && !root.classList.contains("nxsec") && !app.querySelector(".ackbar") && !!c.querySelector(":scope > header"); root.classList.toggle("nxpage", pg);
     if (home) return;
     if (!root.classList.contains("nxsec")) return;
@@ -12078,7 +12134,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
     const phone = !matchMedia("(min-width:700px)").matches; (full && phone ? side : hd).classList.add("nxedge");
     root.style.setProperty("--nxsm", (full && phone && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
-    answers(c.querySelector(".gmain")); stuck(); hideEm();
+    answers(c.querySelector(".gmain")); stuck(); hideEm(); kidBox();
     const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
   const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); }

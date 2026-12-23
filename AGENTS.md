@@ -98,6 +98,8 @@ All widths. The code is one style block (`#nx-css`) and one script (`#nx-js`) at
 - **Anaesthesia timer (owner chose "yellow block", 23 Dec 2026):** solid yellow = running, black = stopped, everywhere it shows. Shows the start time.
 - **Name that trace** (`screens.trace`, `TR`): hidden capnography game — hold the trace on Home, or About. Always locked while the timer runs. Every shape and cause must trace to `TR_SRC`. Released on the owner's instruction without "Check and pass"; do not mark it as author-checked.
 
+- **Ask adult or child first** (`ptScreen`, `PT`; owner chose split-by-the-trace, two big words, no figures, 23 Dec 2026): optional, **off by default**. It only steers (which emergency list, section and search order): never hides a card, never fills an age or weight. Obstetric tabs always open adult emergencies, Paediatric tabs always child. With a child chosen, the red box and the Emergency panel on the other tabs open the child cards. Not asked while the timer is in use or a Today's list case is active.
+
 ## 4. Code map (search for these names)
 
 - Patient state `S`; per-case clinical keys list `CLIN` (add new per-case inputs there so "new patient" resets them).
