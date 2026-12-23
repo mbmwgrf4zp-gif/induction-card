@@ -1949,6 +1949,8 @@ html.nx.nxsec .content:has(.docbar2){padding-bottom:70px}#app:has(.docbar2) .gma
 /* v2.365.1 Today's list: the case in use is solid; the words stay on iPad and desktop */
 html.nx.nxhome .casestrip .cschip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 @media (max-width:699px){.cslab .cswide{display:none}}
+/* v2.366 why the adult / child question is not shown */
+.ptwhy{margin:0;padding:0 12px 12px;font-size:14px;line-height:1.35;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1966,7 +1968,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.365.1";
+const APP_VERSION = "2.366.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -8219,7 +8221,7 @@ screens.settings = () => { store.set("hintCust", true); const th = store.get("th
       <button class="homebtn primary" data-savename="1">Save name</button>${customName() ? ` <button class="homebtn" data-namerot="1">Back to rotating names</button>` : `<p class="sub">Leave empty to keep a different TV doctor each day.</p>`}`)}
     ${row("tips", "Tips and tricks", showQuotes() ? "tips and quotes" : "tips only", `<p class="sub">The moving line on the home screen. Press and hold to pause; tap a tip to open its card.</p>
       ${seg("quotesSet",[["on","Show quotes"],["off","Tips only"]])}`)}
-    ${row("askpt", "Ask adult or child first", ptOn() ? "on" : "off", `<p class="sub">One question when you open the app. Emergency then opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes.</p>`, sw(ptOn(), "askpt"))}
+    ${row("askpt", "Ask adult or child first", ptOn() ? "on" : "off", `<p class="sub">One question when you open the app. Emergency then opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes.</p>`, sw(ptOn(), "askpt"))}${ptWhy()}
     </div><h3 class="chead">Look</h3><div class="clist">
     ${row("theme", "Light or dark", th === "auto" ? "Auto (follows the phone)" : th === "dark" ? "Dark" : "Light", `<div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l]) => `<button data-themeset="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>`)}
     ${row("lcd", "Display colour", (LCDS.find(x=>x[0]===lcdNow())||[0,lcdNow()])[1], `<p class="sub">Colour of the glowing numbers on the quick tiles, the header clock and the trace. Saved on this phone only.</p>
@@ -9376,6 +9378,8 @@ const ptNeed = () => ptOn() && PT.need && !activeCase() && !ptBusy();
 function ptWake(limit){ if (!ptOn()) return; const p = store.get("ptPick", null), ok = p && typeof p === "object" && (p.v === "adult" || p.v === "child" || p.v === null) && Number.isFinite(p.at), age = ok ? Date.now() - p.at : Infinity;
   if (ok && ((age >= 0 && age < limit) || ptBusy())){ PT.v = p.v; if (ptKind()) S.emTab = ptKind() === "child" ? "paeds" : "adult"; return; }
   PT = {v: null, need: !ptBusy()}; S.emTab = ptKind() === "child" ? "paeds" : "adult"; }   // a child case in use keeps the child list
+/* v2.366 (owner, 23 Dec 2026): switching on asks at once; when it cannot, the setting says why */
+const ptWhy = () => { if (!ptOn()) return ""; const c = activeCase(), t = c ? `Not asked now: using ${caseName(c)}'s age` : ptBusy() ? "Not asked while the timer is running" : ""; return t ? `<p class="ptwhy" role="status">${t}</p>` : ""; };
 const ptScreen = () => `<main class="ptask" aria-label="Your patient: adult or child">
   <button class="ptq pta" data-pt="adult"><b>Adult</b><i>16 and over</i></button>
   <svg class="pte" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path class="fil" d="${CAPNO} V60 H0Z"/><path d="${CAPNO}"/></g></svg>
@@ -10003,6 +10007,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.366","Ask adult or child first: switching it on now asks straight away, then goes to Home. If a Today's list case or the timer is in use it is not asked, and a line under the switch says why. When the case in use is removed, it asks again on Home. Still off by default."],
   ["2.365.1","Today's list on Home: the case in use is solid again, so you can see whose weight and height are loaded (it had looked the same as the others since v2.357). iPad and desktop keep the words Today's list when cases are saved."],
   ["2.365","Desktop and iPad sideways redone to match the phone. No side menu. Home: search, Recent and Quick on the left, Emergencies and the six sections full height on the right. Section pages: sections in the header, the list on the left, the open card beside it and the patient box on the right; one card open at a time. The floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Keyboard shortcuts are listed in About, FAQ. No dose or card advice changed."],
   ["2.364.1","Home: quotes in the moving line were almost invisible in light mode. They now read clearly. Colour only."],
@@ -11981,13 +11986,14 @@ document.addEventListener("click", e => {
   if (d.pt){ if (d.pt === "ask"){ PT.need = true; render(); window.scrollTo(0, 0); return; }
     if (d.pt === "emerg"){ S.emTab = "adult"; S.open = null; S.ret = null; S.navTop = true; navTo("#g-emerg"); return; }
     PT = {v: d.pt === "skip" ? null : d.pt, need: false}; S.emTab = PT.v === "child" ? "paeds" : "adult"; ptSave(); render(); window.scrollTo(0, 0); return; }
-  if (d.askpt){ store.set("askPt", d.askpt === "on"); PT = {v: null, need: d.askpt === "on"}; try { localStorage.removeItem("ic.ptPick"); } catch (e) {} render(); return; }
+  if (d.askpt){ store.set("askPt", d.askpt === "on"); PT = {v: null, need: d.askpt === "on"}; try { localStorage.removeItem("ic.ptPick"); } catch (e) {} if (ptNeed()){ S.emTab = "adult"; navTo("#home"); window.scrollTo(0, 0); } else render(); return; }
   if (d.go === "g-emerg" && ptKind()) S.emTab = ptKind() === "child" ? "paeds" : "adult";
   if (d.go){ S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; navTo("#"+d.go); } return; }
   if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; navTo("#home"); return; }
   if (d.namerot){ try { localStorage.removeItem("ic.doctor"); } catch (e) {} S.dname = undefined; render(); return; }
   if (d.case){ const c = getCases().find(x=>x.id===d.case); if (c){ switchClin(store.get("active",null), c.id); store.set("active", c.id); applyCase(c); } if ((location.hash||"#home")==="#cases") render(); else render(); return; }
-  if (d.delcase){ const cs = getCases().filter(x=>x.id!==d.delcase); store.set("cases", cs); if (store.get("active",null)===d.delcase){ CASE_CLIN[d.delcase] = null; switchClin(d.delcase, null); store.set("active", null); } delete CASE_CLIN[d.delcase]; render(); return; }
+  if (d.delcase){ const k = ptKind(), cs = getCases().filter(x=>x.id!==d.delcase); store.set("cases", cs); if (store.get("active",null)===d.delcase){ CASE_CLIN[d.delcase] = null; switchClin(d.delcase, null); store.set("active", null);
+      if (ptOn()){ PT = {v: ptBusy() ? k : null, need: true}; S.emTab = PT.v === "child" ? "paeds" : "adult"; ptSave(); } }   /* v2.366: case finished = ask again on Home; timer still in use = same patient for now */ delete CASE_CLIN[d.delcase]; render(); return; }
   if (d.savecase){ const cs = getCases(); if (cs.length >= CASE_MAX) return;
     const used = cs.map(c=>+c.label.replace("Case ","")); let n = 1; while (used.includes(n)) n++;
     const nick = (S.cNick||"").trim().slice(0,12);
