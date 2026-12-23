@@ -1124,11 +1124,11 @@ details.faqg>summary{cursor:pointer;font-weight:700;color:var(--accent);min-heig
 .bfcv{display:block;width:100%;height:100%;cursor:grab}
 .bfwhole{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:0.875rem;display:inline-flex;align-items:center;gap:6px}.bfwhole[hidden]{display:none}
 @container (min-width:560px){.bfin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s4);align-items:start}.bfin .bfstage{width:auto;margin-left:0!important;margin-right:0!important;aspect-ratio:auto;height:76vh;height:76svh;max-height:none;border-radius:var(--r);border:1px solid var(--line)}.bfin .bfright{position:sticky;top:var(--s3)}}
-.bfhint{position:absolute;left:0;right:0;top:6px;text-align:center;font-size:0.8125rem;color:var(--muted);pointer-events:none}
+.bfhint{position:absolute;left:56px;right:56px;top:6px;line-height:1.35;text-align:center;font-size:0.8125rem;color:var(--muted);pointer-events:none}
 .bfpin{position:absolute;transform:translate(10px,-50%);background:var(--card);color:var(--ink);border:1px solid var(--bf-pick);border-radius:999px;padding:2px 10px;font-size:0.8125rem;font-weight:700;pointer-events:none;white-space:nowrap}
 .bfpin::before{content:"";position:absolute;left:-12px;top:50%;width:10px;border-top:1.5px solid var(--bf-pick)}
 .bfchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--s2)}.bfchips[hidden]{display:none}
-.bfturn{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}.bfstage.nogl .bfturn{display:none}
+.bfturn{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}.bfstage.nogl .bfturn{display:none}
 .bfhint{transition:opacity .4s}.bfhint.gone{opacity:0}
 .bflink,.bfkid{display:block;background:none;border:0;padding:6px 0;min-height:44px;font:600 0.9375rem var(--font-sans);color:var(--gc);cursor:pointer;text-align:left}
 .bfshowrow{margin-bottom:var(--s2)}.bfshow{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0;border-radius:var(--r-sm);border:1px solid var(--gc);background:var(--gc-soft);color:var(--ink);font:600 0.9375rem var(--font-sans);cursor:pointer}
@@ -1217,7 +1217,7 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .bfo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .bfn{font-weight:700;font-size:1rem;color:var(--gc);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.bfempty{margin:0;font-size:0.9375rem}
 /* v2.202 (owner-picked mock C, 2 Dec 2026): List / Hide 3D float on the figure, schematic note as a caption on it, empty state as a dashed box, child link as a row */
-.bfcap{position:absolute;left:12px;right:12px;top:6px;text-align:center;font-size:0.8125rem;line-height:1.35;color:var(--muted);pointer-events:none}
+.bfcap{position:absolute;left:56px;right:56px;top:6px;text-align:center;font-size:0.8125rem;line-height:1.35;color:var(--muted);pointer-events:none}
 .bfcap{transition:opacity .4s}.bfhint:not(.gone)~.bfcap{opacity:0}
 .bfbar{position:absolute;left:8px;bottom:8px;right:60px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;pointer-events:none}
 .bfbar>*{pointer-events:auto}.bfbar .bfwhole{position:static}
@@ -1967,6 +1967,8 @@ html.nx.nxhome .grid2 .bxs{display:block;align-self:end;pointer-events:none;colo
 @media (hover:hover){.bxa:hover{background:rgba(0,0,0,.18)}}
 @media screen and (min-width:1100px) and (max-height:879px),screen and (min-width:1100px) and (max-width:1299px){html.nx.nxhome .grid2 .sq.fx .sqs{display:none}.bxa em,.bxa i{font-size:.8125rem}}
 @media screen and (min-width:1100px) and (max-height:719px){html.nx.nxhome .grid2 .sq.fx.sq{padding-top:8px}html.nx.nxhome .grid2 .sq.fx .vdial{top:8px;width:48px}html.nx.nxhome .grid2 .bxs{padding-bottom:2px}.bxa{padding-block:0}.bxa em,.bxa i{line-height:1.2}.bxa b{font-size:1.375rem}.bxs .who{font-size:.8125rem}}
+/* v2.367.1 desktop: the whole 3D box fits its pane, so Turn and the lower buttons show together */
+@media screen and (min-width:1100px){html.nx.nxsec .bfin .bfstage.bfstage.bfstage{height:max(320px,calc(100vh - 216px));height:max(320px,calc(100svh - 216px))}}
 </style>
 </head>
 <body>
@@ -1984,7 +1986,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.367.0";
+const APP_VERSION = "2.367.1";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -7814,6 +7816,9 @@ const BF = (() => {
   const GV = `attribute vec2 v; uniform vec3 ro; uniform vec3 fw; uniform vec3 rt; uniform vec3 up; uniform float asp; varying vec2 g;
     void main(){ g = v; vec3 p = vec3(v.x*0.36, 0.0, v.y*0.22); vec3 q = p - ro; float z = dot(q, fw); gl_Position = vec4(3.24*dot(q, rt)/asp, 3.24*dot(q, up), (z*10.1/9.9 - 2.0/9.9), z); }`;
   const st = {cv: null, gl: null, prog: null, U: null, ok: null, yaw: 0, pitch: 0, T: [0, .9, 0], D: 3.35, goal: null, low: false, queued: false, pulsed: false, pulse: 0, raf: 0, selKey: null};
+  function home(){ const e = document.getElementById("bfstage"), H = e && e.clientHeight, W = e && e.clientWidth, f = !st.mode || st.mode === "finder"; if (!H || !W) return {T: [0, .9, 0], D: 3.35};   // v2.367.1 whole body: sized to the space left between the words and the buttons; hands stay inside a tall narrow box
+    const cap = e.querySelector(".bfcap"), top = f ? (cap ? cap.offsetTop + cap.offsetHeight : 30) + 6 : H*.077, bot = f ? 62 : H*.077, tall = 1.62*1.79*H/(H - top - bot), wide = .33 + 1.62*.58*H/(W/2 - 6), D = Math.max(3.35, tall, wide);
+    return {T: [0, .875 + (top - bot)/2/H*D/1.62, 0], D}; }
   const cam = () => { const cp = Math.cos(st.pitch), ro = [st.T[0] + st.D*Math.sin(st.yaw)*cp, st.T[1] + st.D*Math.sin(st.pitch), st.T[2] + st.D*Math.cos(st.yaw)*cp];
     const fw = nz(sub(st.T, ro)), rt = nz(cross(fw, [0, 1, 0])), up = cross(rt, fw); return {ro, fw, rt, up}; };
   function giveUp(){ st.ok = false; st.nogl = true; st.failed = true; store.set("bf3d", "off"); store.set("bfBoot", false); if (st.cv) st.cv.remove(); render(); }
@@ -7907,7 +7912,7 @@ const BF = (() => {
       draw(); if (!done) st.raf = requestAnimationFrame(step); else st.goal = null; }; step(); }
   function focus(sel){ if (sel && ANCH[sel.reg]){ const sx = sel.side === "Right" ? -1 : 1, a0 = ANCH[sel.reg];
       st.goal = {T: [["chest","upabdo","loabdo","back"].includes(sel.reg) ? 0 : a0[0]*sx*(sel.reg === "hand" ? .92 : .6), a0[1], 0], D: ZD[sel.reg] || 2};   // the hand sits far out: centre on it
-      if (sel.reg === "back"){ const c = Math.cos(st.yaw); if (c > -0.5) st.goal.yaw = Math.round(st.yaw/(2*Math.PI))*2*Math.PI + Math.PI; } /* turn round to show the back */ } else { st.goal = {T: [0, .9, 0], D: 3.35}; st.zone = null; } ease(); }
+      if (sel.reg === "back"){ const c = Math.cos(st.yaw); if (c > -0.5) st.goal.yaw = Math.round(st.yaw/(2*Math.PI))*2*Math.PI + Math.PI; } /* turn round to show the back */ } else { st.goal = home(); st.zone = null; } ease(); }
   const ZONE = {shoulder: "upper", arm: "upper", clavicle: "upper", chest: "trunk", breast: "trunk", upabdo: "trunk", loabdo: "trunk", back: "trunk", hip: "lower", knee: "lower", foot: "lower", hand: "upper", thigh: "lower"};
   const ZV = {upper: s => ({T: [.28*s, 1.24, 0], D: 1.55}), trunk: () => ({T: [0, 1.16, 0], D: 1.55}), lower: s => ({T: [.12*s, .5, 0], D: 2.05})};
   function zoneTo(z, s){ st.zone = {z, s}; const g = ZV[z](s || 1), asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; g.D *= Math.max(1, .75/asp); st.goal = g; ease(); }   // tall narrow box (wide screens): step back so the hand / foot stays in view
@@ -7953,7 +7958,7 @@ const BF = (() => {
     const sk = pick(px, py); return {joint: hit ? hit.id : null, s: hit ? hit.s : sk && sk.s < 0 ? -1 : 1, reg: sk ? sk.reg : null, skin: !!sk}; }
   // nerve map zoom: whole body, or one arm / leg (s = side, +1 left, −1 right)
   function nerveZoom(limb, s){ s = s || 1; st.nzone = limb ? {limb, s} : null; st.vi = 0; const base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI;
-    const g = limb === "arm" ? {T: [.34*s, 1.15, .1], D: 1.45} : limb === "leg" ? {T: [.13*s, .52, .05], D: 2.35} : limb === "trunk" ? {T: [0, 1.13, .02], D: 1.75} : {T: [0, .9, 0], D: 3.35};
+    const g = limb === "arm" ? {T: [.34*s, 1.15, .1], D: 1.45} : limb === "leg" ? {T: [.13*s, .52, .05], D: 2.35} : limb === "trunk" ? {T: [0, 1.13, .02], D: 1.75} : home();
     const asp = st.cv && st.cv.clientHeight ? st.cv.clientWidth/st.cv.clientHeight : .75; if (limb) g.D *= Math.max(1, .75/asp); g.yaw = base; g.pitch = 0; st.goal = g; ease(); }
   function turn(){ if (st.mode === "nerve" || st.mode === "myo" || st.mode === "joint"){ const z = st.nzone && st.nzone.limb, VV = z === "leg" ? [[0, 0], [Math.PI, 0], [Math.PI/2, 0], [-.2, -1.1]] : z === "arm" ? [[0, 0], [Math.PI, 0], [-.6, -1.05], [.5, 1.0]] : [[0, 0], [Math.PI, 0], [Math.PI/2, 0]];
     st.vi = ((st.vi || 0) + 1) % VV.length; const V = VV[st.vi], base = Math.round(st.yaw/(2*Math.PI))*2*Math.PI; st.goal = {yaw: base + V[0], pitch: V[1]}; ease(); return; }   // nerve map: front, back, palm (from below), back of the hand (from above)
@@ -8011,8 +8016,9 @@ const BF = (() => {
   function mount(){ const stage = document.getElementById("bfstage"); if (!stage) return;
     if (st.ok === null) store.set("bfBoot", true);   // crash guard on: cleared once the figure has drawn
     if (!init()){ store.set("bfBoot", false); st.nogl = true; render(); return; }
-    const mode = stage.dataset.mode || "finder"; if (mode !== st.mode){ st.mode = mode; st.nzone = null; st.vi = 0; st.selKey = null; cancelAnimationFrame(st.raf); st.goal = null; st.T = [0, .9, 0]; st.D = 3.35; st.pitch = 0; st.zone = null; if (mode === "nerve" || mode === "joint") st.yaw = 0; }
+    const mode = stage.dataset.mode || "finder"; if (mode !== st.mode){ st.mode = mode; st.nzone = null; st.vi = 0; st.selKey = null; cancelAnimationFrame(st.raf); st.goal = null; Object.assign(st, home()); st.pitch = 0; st.zone = null; if (mode === "nerve" || mode === "joint") st.yaw = 0; }
     if (mode === "nerve" && S.nerveZoomReq){ const r = S.nerveZoomReq; S.nerveZoomReq = null; setTimeout(() => { nerveZoom(r.limb, r.s); render(); }, 0); }   // opened from "See the nerves of this arm / leg"
+    if (!st.goal && !st.zone && !st.nzone && !S.bf) Object.assign(st, home());   // the box may have changed size since the last draw
     if (st.cv.parentNode !== stage) stage.prepend(st.cv); if (!document.getElementById("bfpin")){ const p = document.createElement("div"); p.id = "bfpin"; p.className = "bfpin"; p.hidden = true; stage.appendChild(p); }
     redraw(); if (false){ st.pulsed = true; const t0 = performance.now(); const pl = () => { const k = (performance.now() - t0)/1400; st.pulse = k < 1 ? Math.sin(k*Math.PI) : 0; draw(); if (k < 1) requestAnimationFrame(pl); }; setTimeout(() => requestAnimationFrame(pl), 300); } }
   // the block spreads up from the feet (or recedes) over ≈1 s, like the 2D chart; display only
@@ -10025,6 +10031,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.367.1","3D figure: the Turn button moved to the top right, clear of the red Emergency button, and in Block finder the whole body now stands above the List and Hide 3D buttons, so they no longer cover the feet. Tall iPad screens: the hands are no longer cut off. Desktop: the whole figure fits on the screen."],
   ["2.367","Desktop and iPad sideways: once a patient is entered, the Home boxes show that patient's key numbers (weights, ETT, propofol, maximum bupivacaine, phenylephrine recipe or LSCS spinal). Same numbers as the cards; click one to open its card. All screens: the LSCS spinal Quick tile now says REDUCE if obese / big abdomen, as its card does."],
   ["2.366","Ask adult or child first: switching it on now asks straight away, then goes to Home. If a Today's list case or the timer is in use it is not asked, and a line under the switch says why. When the case in use is removed, it asks again on Home. Still off by default."],
   ["2.365.1","Today's list on Home: the case in use is solid again, so you can see whose weight and height are loaded (it had looked the same as the others since v2.357). iPad and desktop keep the words Today's list when cases are saved."],
