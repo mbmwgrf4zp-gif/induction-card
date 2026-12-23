@@ -1907,6 +1907,45 @@ html.nx.nxhome .t-emerg{min-height:60px}html.nx.nxhome .t-emerg .ts{display:none
 }
 /* v2.364.1: quotes in Home's moving line sit on the page colour, so they use the page's ink */
 html.nx.nxhome .hero .ticker .tkq{color:var(--ink)}html.nx.nxhome .hero .ticker .tkq .tka{color:var(--muted)}
+/* ===== v2.365 desktop and iPad sideways: no side menu. Home = phone Home on the left, tiles full height on the right. Section pages = list, open card, patient box, each scrolling on its own. ===== */
+@media screen and (min-width:1100px){
+html.nx{--P:max(40px,calc(50vw - 860px));--TW:54vw}
+html.nx .shell{display:block}html.nx .content{padding:0 var(--P) 40px}html.nx.nxpage .content{padding-inline:max(40px,calc(50vw - 520px))}html.nx.nxpage .content>header{margin-inline:calc(-1*max(40px,calc(50vw - 520px)));padding-inline:max(40px,calc(50vw - 520px))}
+html.nx.nxack .content{padding-inline:32px}html .ptask.ptask{left:0}.ptq,.ptft{padding-inline:max(40px,calc(50vw - 380px))}
+html.nx .nxfab{display:grid;right:28px;bottom:24px}html.nx .nxfab[hidden],html.nx.nxhome .nxfab{display:none}
+html.nx.nxsec .card.emlinks.emlinks{display:none!important}
+/* Home */
+html.nx.nxhome .content{padding:0 calc(var(--TW) + 40px) 24px 40px}
+html.nx.nxhome .hero{margin-inline:-40px}html.nx.nxhome .hero-in{padding:20px 40px 10px}html.nx.nxhome .hero-mid{gap:16px}html.nx.nxhome h1.hello{font-size:var(--nm,2.75rem);white-space:nowrap;line-height:1.2}html.nx.nxhome h1.hello.wrap{white-space:normal}html.nx.nxhome .hgreet{min-width:0}
+html.nx.nxhome .toprow,html.nx.nxhome .tr-emerg{display:contents}html.nx.nxhome .tr-emerg .label{display:none}
+html.nx.nxhome .t-emerg{position:fixed;top:0;right:0;width:var(--TW);height:14vh;min-height:76px;max-height:130px;margin:0;padding:0 32px;border-left:4px solid #0b1517;z-index:2}html.nx.nxhome .t-emerg .tt{font-size:2.25rem}html.nx.nxhome .t-emerg .ts{display:none}html.nx.nxhome .t-emerg .chev{display:block}
+html.nx.nxhome .grid2{position:fixed;top:clamp(76px,14vh,130px);right:0;bottom:0;width:var(--TW);margin:0;border:0;border-left:4px solid #0b1517;border-top:4px solid #0b1517;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(150px,1fr);overflow-y:auto;box-sizing:border-box}
+html.nx.nxhome .grid2 .sq.sty.sq{min-height:0;padding:clamp(12px,2.4vh,26px) clamp(16px,1.6vw,32px)}html.nx.nxhome .grid2 .sqt.sqt{font-size:clamp(1.375rem,1.7vw,2rem)}html.nx.nxhome .grid2 .sqs.sqs{font-size:1rem}html.nx.nxhome .grid2 .vdial{max-width:none;width:clamp(110px,18vh,200px)}
+html.nx.nxhome .recent .rchips{flex-wrap:wrap}html.nx.nxhome .searchbox{margin:8px 0 0}html.nx.nxhome .casestrip,html.nx.nxhome .label.qhead,html.nx.nxhome .quick{margin-inline:0}html.nx.nxhome .recent .label{margin-left:0}html.nx.nxhome footer.disc{padding:14px 0 0}html.nx.nxhome .tface{padding-inline:40px}
+/* section pages */
+html.nx.nxsec body{overflow:hidden}html.nx.nxsec .content{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding:0;box-sizing:border-box}
+html.nx.nxsec .content>*{flex:none;margin-inline:var(--P)}
+html.nx.nxsec .content>header{margin:0 0 38px!important;padding:8px var(--P) 6px;min-height:64px;gap:0;align-items:center}html.nx.nxsec .content>header :is(h1,.nxttl){display:none}
+html.nx.nxsec .content>header .bk{margin-right:18px}
+.nxnav{order:1;flex:1;display:flex;align-items:baseline;min-width:0;color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif}.nxnav b{font-size:2.25rem;line-height:1.1;letter-spacing:-.02em;font-weight:700;white-space:nowrap;margin:0 12px}.nxnav button{min-height:44px;padding:0 clamp(7px,.75vw,15px);border:0;border-radius:0;background:none;color:#fff;font:500 1.0625rem "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap;cursor:pointer}.nxnav button:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}.nxnav button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+html.nx.nxsec .seg.emtabs.emtabs{margin-block:0 12px;position:static}html.nx.nxsec .nxans{margin-bottom:14px}
+html.nx.nxsec .content>.searchbox{margin-block:0 10px}html.nx.nxsec .content>#results{max-height:46vh;overflow-y:auto}
+html.nx.nxsec .content>:is(footer,.disc){margin-top:0;padding-block:8px}
+html.nx.nxsec .gwrap.gwrap{flex:1 1 0;min-height:0;display:block;position:relative;--sw:clamp(236px,18vw,320px);--lw:clamp(270px,23vw,400px);--g:clamp(16px,2vw,40px)}
+html.nx.nxsec .gwrap .gmain.gmain{height:100%;max-width:none;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;margin-right:calc(var(--sw) + var(--g));padding:0 6px 24px 0;position:static}html.nx.nxsec .gwrap.noside .gmain.gmain{margin-right:0}
+html.nx.nxsec .gwrap:not(.fw) .gside.gside{position:absolute;right:0;top:0;width:var(--sw);max-height:100%;overflow-y:auto;box-sizing:border-box;margin:0;order:0}
+html.nx.nxsec .gwrap:not(.fw):has(:is(.gmain,.catgrp[open])>details.acc[open]) .gmain.gmain{width:var(--lw);margin-right:0}
+html.nx.nxsec .gwrap:not(.fw) :is(.gmain,.catgrp[open])>details.acc[open]{position:absolute;top:0;left:calc(var(--lw) + var(--g));right:calc(var(--sw) + var(--g));width:auto;max-height:100%;overflow-y:auto;overscroll-behavior:contain;margin:0!important;box-sizing:border-box;scroll-padding-top:68px;z-index:1}html.nx.nxsec .gwrap.noside:not(.fw) :is(.gmain,.catgrp[open])>details.acc[open]{right:0}
+html.nx.nxsec .gwrap:not(.fw) :is(.gmain,.catgrp[open])>details.acc[open]>summary{position:sticky;top:0;z-index:4}
+html.nx.nxsec .gwrap.fw{overflow-y:auto}html.nx.nxsec .gwrap.fw .gmain.gmain{height:auto;overflow:visible;margin-right:0}
+html.nx .nxmk{display:flex;gap:0;align-items:center;min-height:52px;padding:0 12px;background:var(--nxf);color:#fff;font-weight:600;font-size:1.0625rem;line-height:1.25;box-sizing:border-box}html.nx .nxmk .ln{width:32px;flex:none;font-size:.9375rem}
+html.nx.nxsec .content:has(.docbar2){padding-bottom:70px}#app:has(.docbar2) .gmain{padding-bottom:24px}
+}
+@media screen and (min-width:1100px) and (pointer:fine){html.nx .gside .ptile .pm{display:none}}
+@media screen and (min-width:1100px){html.nx.nxsec .content.content>*{order:0}html.nx.nxsec .seg.emtabs.emtabs.emtabs{margin-inline:var(--P);justify-content:flex-start;gap:32px}html.nx.nxsec .seg.emtabs.emtabs.emtabs button{flex:0 0 auto!important}html.nx.nxsec .content>header .nxgrp.nxgrp{order:2;margin:0 10px 0 0;font-size:1rem}}
+@media screen and (min-width:1100px){html.nx.nxsec .content>*{order:0!important}html.nx.nxsec .gwrap:not(.fw) .gside.gside{max-height:calc(100% - 64px)}}
+@media screen and (min-width:1100px) and (max-height:719px){html.nx.nxsec .nxans{display:none}}
+@media screen and (min-width:1100px){html.nx.nxsec .gmain .step .unit{width:auto;min-width:30px;flex:none;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -1924,7 +1963,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.364.1";
+const APP_VERSION = "2.365.0";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5283,7 +5322,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
    <div class="docbar2 dsbar"><button class="dbsec" data-docclose="1">Edit fields</button><button class="dbpri" data-doccopy="${id}">${S.docJustCopied === id ? "Copied ✓" : "Reviewed — " + (id === "premed-plan-post-op-note" ? ({rec: "copy recovery note", wp: "copy ward plan", all: "copy combined"})[ponOut()] : "copy")}</button></div></div>`; }
 const docBar = (status, target, ok = true) => "" && `
   <div class="docbar"><span class="sub">${esc(status)}</span><button class="iconbtn" data-docgo="${target}"${ok ? "" : " disabled"}>Review &amp; copy ›</button></div>`;
-function docGo(id){ const go = () => { const t = document.getElementById(id); if (!t) return; const bar = document.querySelector(".topbar,header"); const off = (bar && getComputedStyle(bar).position.match(/sticky|fixed/) ? bar.getBoundingClientRect().height : 0) + 8;
+function docGo(id){ const go = () => { const t = document.getElementById(id); if (!t || paneGo(t)) return; const bar = document.querySelector(".topbar,header"); const off = (bar && getComputedStyle(bar).position.match(/sticky|fixed/) ? bar.getBoundingClientRect().height : 0) + 8;
   window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - off); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
 const pnField = f => { const [h, ticks, multi] = PN_F[f], v = esc((S.pnF || {})[f] || "");
   return `<div class="pnf"><label class="sub" for="pnf-${f}">${h}</label>${ticks.length ? `<div class="txck">${ticks.map(([k,l]) => tog("pn",k,l)).join("")}</div>` : ""}
@@ -9876,7 +9915,7 @@ function anInput(scope,f){
  return pre+'<div class="an-field"><label class="sub"'+(!f.choices?' for="'+id+'"':'')+'>'+esc(f.label)+(f.hint?' <small>('+esc(f.hint)+')</small>':'')+'</label>'+ui+(f.choices?'':anPickBtn(scope,f))+(scope==="GA"&&f.key==="pogo"&&!anVisible("GA",anFields("GA").find(x=>x.key==="cl"))?' <button type="button" class="linkish" data-anshowcl="1">+ CL grade (optional)</button>':'')+'</div>';
 }
 /* v2.241.1: Review & copy jumps to the preview reliably on iPhone (scroll again after the page settles, below the sticky bar). */
-function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview');const c=t&&t.closest('.an-section');if(!c)return;const bar=document.querySelector('.topbar,header');const off=(bar&&getComputedStyle(bar).position.match(/sticky|fixed/)?bar.getBoundingClientRect().height:0)+8;window.scrollTo(0,window.scrollY+c.getBoundingClientRect().top-off);};go();requestAnimationFrame(go);setTimeout(go,120);}
+function anGoPreview(){const go=()=>{const t=document.getElementById('an-preview');const c=t&&t.closest('.an-section');if(!c||paneGo(c))return;const bar=document.querySelector('.topbar,header');const off=(bar&&getComputedStyle(bar).position.match(/sticky|fixed/)?bar.getBoundingClientRect().height:0)+8;window.scrollTo(0,window.scrollY+c.getBoundingClientRect().top-off);};go();requestAnimationFrame(go);setTimeout(go,120);}
 function anSection(key,title,summary,body,idx,filled,started){   // v2.333: stepper row (amber) like the other notes; v2.336: half-filled badge = started, ✓ = key items done
  const o=!!anState().open[key],L="ABCDEFGH"[idx||0],f=filled===undefined?pnFilled(summary)&&summary!=="Not started":!!filled,pt=!f&&!!started,nw=f&&S.stWas&&S.stWas.an&&S.stWas.an[key]===false;(S.stWasNext.an=S.stWasNext.an||{})[key]=f;
  return '<div class="pnsec an-section'+(f?' pnfill':pt?' pnpart':'')+(nw?' pnnew':'')+'" style="--i:'+(idx||0)+'"><button class="an-section-head" data-ansection="'+key+'" aria-expanded="'+o+'"><span class="pnl"'+(pt?' title="Started"':'')+'>'+(f?"✓":L)+'</span><span class="pss"><b>'+esc(title)+'</b><small>'+(f||pt?esc(summary):"—")+'</small></span><span aria-hidden="true">'+(o?"⌃":"›")+'</span></button>'+(o?'<div class="an-body">'+body+'</div>':'')+'</div>';
@@ -9961,6 +10000,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.365","Desktop and iPad sideways redone to match the phone. No side menu. Home: search, Recent and Quick on the left, Emergencies and the six sections full height on the right. Section pages: sections in the header, the list on the left, the open card beside it and the patient box on the right; one card open at a time. The floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Keyboard shortcuts are listed in About, FAQ. No dose or card advice changed."],
   ["2.364.1","Home: quotes in the moving line were almost invisible in light mode. They now read clearly. Colour only."],
   ["2.364","Phones: a shorter Home header, with the name on one line, and a slimmer Emergencies band. If you turned on Ask adult or child first, the choice is now a small badge beside the icons: one tap switches between Adult and Child."],
   ["2.363","New, off by default: Ask adult or child first (Customise). One tap when you open the app, then Home. Emergency opens the matching list, and matching sections and search results come first. Nothing is hidden and no dose changes."],
@@ -10378,7 +10418,7 @@ const ABOUT_GROUPS = [["In theatre", [["Emergencies","crisis cards","emerg","eme
   ["Make it yours", [["Quick tiles","home screen","capno","airway",'data-go="quick"'],["Customise","tiles, colours, 3D","sliders","airway",'data-go="settings"'],["Values sheet","your review ticks","values","values",'data-go="values"'],["Name that trace","capno game","capno","airway",'data-go="trace"']]]];
 const ABOUT_LINKS = ABOUT_GROUPS.flatMap(g => g[1]);
 // FAQ (v2.106): [group, [[question, answer html, optional link attrs]]]
-const FAQ = [["Getting started", [["Is it free? Do I need an account?", "Free. No login, no ads."], ["Is it official or endorsed?", "No. It is a personal memory aid, not endorsed by any hospital or the Ministry of Health. Clinical judgement and local protocols come first."], ["Is it only for Malaysia?", "It is adapted to Malaysian practice and local protocols. Elsewhere, check your own guidelines first."], ["Is it for ICU or ED use?", "It is built for perioperative anaesthesia: theatre, recovery and labour ward. ICU infusions and protocols may differ."], ["Does it work on an iPad or laptop?", "Yes. On wide screens several cards can be open side by side. Keys: <b>/</b> search, <b>Esc</b> back, <b>1–6</b> switch tabs."], ["How do I search well?", "Short words and abbreviations work: <i>sux</i>, <i>lipid</i>, <i>LSCS</i>, <i>MH</i>, <i>caudal</i>."], ["What is the Values sheet?", "Your own checklist for reviewing the numbers. Ticks stay on this phone; a line whose wording changes comes back unticked.", "data-go=\"values\""]]], ["Doses & safety", [["How do I combine local anaesthetics (e.g. lignocaine then ropivacaine)?", "Regional › Safety › <b>LA dose calculator</b>: add each drug and volume (block cards have a one-tap <b>+ Add</b>; skin infiltration has its own button). It adds each drug as % of its own maximum and shows the total; doses over the same few hours count together. Once anything is added, every block card shows the running total.", 'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'], ["Where are the myotomes?", "Regional › Finder › <b>Block finder</b> › <b>Myotomes</b> (also in Neuraxial › Dermatomes): the ASIA key muscle for each level (C5–T1, L2–S1) and the diaphragm (C3–C5) on the 3D body.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"myo\""], ["Where is the nerve map?", "Regional › Finder › <b>Block finder</b> › <b>Nerves</b>: skin territory of each arm and leg nerve on the 3D body; tap one to see the blocks that cover it. <b>Joints</b> lists which nerves supply each joint.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"nerve\""], ["Where do the numbers come from?", "Each card shows its source line; the full list is in Details › Sources. Reviewed Nov 2026; next review Nov 2027."], ["Why does it say “sample”?", "Placeholder values until you enter the patient. Quick tiles and emergency doses stay blank until a real weight is entered."], ["Which weight does it use?", "It depends on the drug: total (TBW), ideal (IBW), lean (LBW) or adjusted (AdjBW) body weight. Each dose row says which. See Details › How it works."], ["Why is the dose different from my own calculation?", "It is rounded to an amount you can draw up from the stated strength (0.1 mL steps under 10 mL), and never above a stated maximum; maximum caps are applied automatically."], ["Which drug strengths does it assume?", "Each row states the strength, for example ephedrine 6 mg/mL. Check against the ampoule in your hand — local dilutions vary."], ["Can I change a dose or add my hospital’s protocol?", "No. Values are fixed so everyone sees the same checked numbers. Send corrections to whoever shared the app with you."], ["What if I don’t know the child’s weight?", "In any Paediatric section the patient box shows an APLS estimate from the age, with a <b>Use</b> button. Replace it with a measured weight as soon as you can."], ["Can I use it for children and pregnant patients?", "Yes — the Paediatric (including neonatal) and Obstetric sections. Adult tiles say so when a child case is active."], ["Why do some tiles say “child case” or “male case”?", "When a case is active, tiles that do not fit it (for example LSCS spinal for a male case) show why instead of a number."], ["I found an error. What should I do?", "Screenshot the card and tell whoever shared the app with you."]]], ["Your data", [["Is patient data stored or sent anywhere?", "Nothing leaves the phone. Anonymous cases are deleted after 36 h. See Details › Privacy."], ["Does it remember my patient after I close it?", "No — inputs reset. Save anonymous cases (sex, age, height, weight) in Today’s list for 36 h.", "data-go=\"cases\""], ["How much space or data does it use?", "About 1 MB. It downloads updates only when you open it with signal."]]], ["Install & updates", [["How do I install it on iPhone or Android?", "See <b>Install</b> above."], ["Does it work without signal?", "Yes, after you have opened it once with signal. The Version card shows “Offline copy: ready”."], ["How do I get updates?", "Open the app with signal. When the <b>Update</b> bar appears, tap it."]]], ["Customising", [["Can it time the anaesthesia?", "Yes. Tap the timer at the top of the home screen and press <b>Start</b> at induction. While it runs, it shows at the top of every screen; it stays correct if you lock the phone."], ["How do I change the home screen, tiles or colours?", "Tap the <b>sliders button</b> (top right of the home screen): quick tiles, tile style, light/dark, colours, name, tips and 3D.", "data-go=\"settings\""], ["The 3D body won’t show or turned itself off.", "Some devices cannot run 3D, and after a problem the app switches back to the list or 2D chart. Tap <b>Show 3D</b> to try again, or turn it on in Customise."]]]];
+const FAQ = [["Getting started", [["Is it free? Do I need an account?", "Free. No login, no ads."], ["Are there keyboard shortcuts?", "On a computer: / search · Esc back · 1–6 tabs · ↑ ↓ change a patient value."], ["Is it official or endorsed?", "No. It is a personal memory aid, not endorsed by any hospital or the Ministry of Health. Clinical judgement and local protocols come first."], ["Is it only for Malaysia?", "It is adapted to Malaysian practice and local protocols. Elsewhere, check your own guidelines first."], ["Is it for ICU or ED use?", "It is built for perioperative anaesthesia: theatre, recovery and labour ward. ICU infusions and protocols may differ."], ["Does it work on an iPad or laptop?", "Yes. On wide screens several cards can be open side by side. Keys: <b>/</b> search, <b>Esc</b> back, <b>1–6</b> switch tabs."], ["How do I search well?", "Short words and abbreviations work: <i>sux</i>, <i>lipid</i>, <i>LSCS</i>, <i>MH</i>, <i>caudal</i>."], ["What is the Values sheet?", "Your own checklist for reviewing the numbers. Ticks stay on this phone; a line whose wording changes comes back unticked.", "data-go=\"values\""]]], ["Doses & safety", [["How do I combine local anaesthetics (e.g. lignocaine then ropivacaine)?", "Regional › Safety › <b>LA dose calculator</b>: add each drug and volume (block cards have a one-tap <b>+ Add</b>; skin infiltration has its own button). It adds each drug as % of its own maximum and shows the total; doses over the same few hours count together. Once anything is added, every block card shows the running total.", 'data-open="1. LA dose calculator" data-g="regional" data-tab="safety"'], ["Where are the myotomes?", "Regional › Finder › <b>Block finder</b> › <b>Myotomes</b> (also in Neuraxial › Dermatomes): the ASIA key muscle for each level (C5–T1, L2–S1) and the diaphragm (C3–C5) on the 3D body.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"myo\""], ["Where is the nerve map?", "Regional › Finder › <b>Block finder</b> › <b>Nerves</b>: skin territory of each arm and leg nerve on the 3D body; tap one to see the blocks that cover it. <b>Joints</b> lists which nerves supply each joint.", "data-open=\"1. Block finder\" data-g=\"regional\" data-tab=\"finder\" data-bfview=\"nerve\""], ["Where do the numbers come from?", "Each card shows its source line; the full list is in Details › Sources. Reviewed Nov 2026; next review Nov 2027."], ["Why does it say “sample”?", "Placeholder values until you enter the patient. Quick tiles and emergency doses stay blank until a real weight is entered."], ["Which weight does it use?", "It depends on the drug: total (TBW), ideal (IBW), lean (LBW) or adjusted (AdjBW) body weight. Each dose row says which. See Details › How it works."], ["Why is the dose different from my own calculation?", "It is rounded to an amount you can draw up from the stated strength (0.1 mL steps under 10 mL), and never above a stated maximum; maximum caps are applied automatically."], ["Which drug strengths does it assume?", "Each row states the strength, for example ephedrine 6 mg/mL. Check against the ampoule in your hand — local dilutions vary."], ["Can I change a dose or add my hospital’s protocol?", "No. Values are fixed so everyone sees the same checked numbers. Send corrections to whoever shared the app with you."], ["What if I don’t know the child’s weight?", "In any Paediatric section the patient box shows an APLS estimate from the age, with a <b>Use</b> button. Replace it with a measured weight as soon as you can."], ["Can I use it for children and pregnant patients?", "Yes — the Paediatric (including neonatal) and Obstetric sections. Adult tiles say so when a child case is active."], ["Why do some tiles say “child case” or “male case”?", "When a case is active, tiles that do not fit it (for example LSCS spinal for a male case) show why instead of a number."], ["I found an error. What should I do?", "Screenshot the card and tell whoever shared the app with you."]]], ["Your data", [["Is patient data stored or sent anywhere?", "Nothing leaves the phone. Anonymous cases are deleted after 36 h. See Details › Privacy."], ["Does it remember my patient after I close it?", "No — inputs reset. Save anonymous cases (sex, age, height, weight) in Today’s list for 36 h.", "data-go=\"cases\""], ["How much space or data does it use?", "About 1 MB. It downloads updates only when you open it with signal."]]], ["Install & updates", [["How do I install it on iPhone or Android?", "See <b>Install</b> above."], ["Does it work without signal?", "Yes, after you have opened it once with signal. The Version card shows “Offline copy: ready”."], ["How do I get updates?", "Open the app with signal. When the <b>Update</b> bar appears, tap it."]]], ["Customising", [["Can it time the anaesthesia?", "Yes. Tap the timer at the top of the home screen and press <b>Start</b> at induction. While it runs, it shows at the top of every screen; it stays correct if you lock the phone."], ["How do I change the home screen, tiles or colours?", "Tap the <b>sliders button</b> (top right of the home screen): quick tiles, tile style, light/dark, colours, name, tips and 3D.", "data-go=\"settings\""], ["The 3D body won’t show or turned itself off.", "Some devices cannot run 3D, and after a problem the app switches back to the list or 2D chart. Tap <b>Show 3D</b> to try again, or turn it on in Customise."]]]];
 const FAQ_FLAT = FAQ.flatMap(([g, qs]) => qs.map(q => ({g, q: q[0], a: q[1], go: q[2]})));
 function faqCard(){ let n = -1; const open = S.faqOpen, keep = S.faqKeep || new Set();   // v2.208: open FAQ parts survive a redraw
   return `<details class="card adt" id="faq" ${open != null || keep.has("faq") ? "open" : ""}><summary>FAQ</summary>${FAQ.map(([g, qs]) => { const first = n + 1; const items = qs.map(q => { n++; return `<details class="faqi" id="faq-${n}" ${open === n || keep.has("faq-" + n) ? "open" : ""}><summary>${q[0]}</summary><p>${q[1]}${q[2] ? ` <button class="linkish" ${q[2]}>More ›</button>` : ""}</p></details>`; }).join("");
@@ -11298,6 +11338,10 @@ function relLinks(gid, tab, id){
   return REL_PAIRS.map(([a,b,ab,ba]) => a===id ? [b,ab] : b===id ? [a,ba] : null).filter(Boolean).map(([o,txt]) => { const e = findEntry(o), tb = e && tabOf(e.g, e.tab); if (!tb) return "";
     return `<button class="rellink relsame${e.g==="emerg"?" relem":""}" data-id="${e.id}" data-open="${esc(e.label)}" data-g="${e.g}" data-tab="${e.tab}">${e.g==="emerg"?"⚠ ":""}${txt ? esc(txt) : "Same topic"}: ${GNAME[e.g]} › ${tb.label} › ${esc(bareLabel(e.label))} ›</button>`; }).join(""); }
 const isWide = () => window.matchMedia("(min-width: 1100px)").matches;
+/* v2.365 desktop: on section pages the list, the open card and the patient box scroll on their own; the window does not. */
+const paneOf = el => isWide() && el && el.closest && el.closest(".gwrap") ? el.closest("details.acc") || el.closest(".gwrap.fw,.gside,.gmain") : null;
+const paneGo = (el, behavior) => { const p = paneOf(el); if (!p) return false; const sm = p.matches("details.acc") ? p.querySelector(":scope > summary") : null; p.scrollBy({top: el.getBoundingClientRect().top - p.getBoundingClientRect().top - (sm ? sm.offsetHeight : 0) - 8, behavior: behavior || "auto"}); return true; };   // bring el to the top of its pane, below the card's own title
+const paneBy = (el, dy, behavior) => { const p = paneOf(el); (p || window).scrollBy({top: dy, behavior: behavior || "auto"}); };
 /* Doses outside the drug tables (v2.72; v2.73: every dose, bold or not): each dose is drawn large, bold and unbroken.
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
@@ -11347,7 +11391,7 @@ function accordion(c, t, gid, label, tab, id){
   const mm = sum.match(/^([A-D]\d*[a-z]?|\d+[a-z]?)\.\s+(.*)$/s);   // v2.207: letter-only steps (B, C, D) get the badge too
   const dm = id && DOC[id] && gid === "premed";   // v2.272: Documentation rows show a case summary and a status
   const summ = mm ? `<span class="stepno">${mm[1]}</span>${dm ? `<span class="docsum"><span class="st">${mm[2]}</span>${docMetaHTML(id)}</span>${docPill(id)}` : `<span class="st">${mm[2]}</span>${scPill}`}` : `<span class="st">${sum}</span>${scPill}`;
-  return `<details class="card acc" ${isWide()?"":'name="acc"'} data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${dm ? `<button class="docback" data-docback="1">‹ All notes</button>` : ""}${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
+  return `<details class="card acc" name="acc" data-t="${esc(t)}" data-g="${gid}" data-tab="${tab||""}" data-id="${id||""}"><summary>${summ}${id ? favBtn("c|" + id, bareLabel(label || h.textContent)) : ""}</summary>${dm ? `<button class="docback" data-docback="1">‹ All notes</button>` : ""}${cl.innerHTML}${id ? `<button class="shlink" data-sharecard="${id}" aria-label="Share this card">${svg("share")}</button>` : ""}${relLinks(gid, tab, id)}</details>`;
 }
 function ptScale(W2, P){   // P (v2.181): optional [[label, kg], …] — paeds passes APLS + actual
   const pts = (P || [["LBW", W2.lbw], ["IBW", W2.ibwRaw], ["AdjBW", W2.adj], ["actual", W2.tbw]]).sort((a, b) => a[1] - b[1]);
@@ -11506,26 +11550,22 @@ function renderNow(){
   let anc = null; if (LASTEL && LASTEL.isConnected && location.hash === LASTHASH){ const d = LASTEL.closest("details.acc"), sd = LASTEL.closest(".gside");
     const sel = d && d.dataset.t ? `details.acc[data-t="${CSS.escape(d.dataset.t)}"]` : sd ? ".gside" : null; const el = sel && document.querySelector(sel); if (el) anc = {sel, top: el.getBoundingClientRect().top};
     const rb = d && resBottom(d); if (anc && rb && !LASTEL.closest("[data-scres]") && (d.querySelector(":scope > [data-scres]").compareDocumentPosition(LASTEL) & 4)) anc.res = rb.bottom; }   // v2.280: result now sits above the questions — keep the questions still when it changes size
+  const panes = isWide() && location.hash === LASTHASH ? {tab: (app.querySelector('.emtabs [aria-pressed="true"]') || {}).dataset?.val, list: [".gmain", ".gside", ".gwrap.fw"].map(q => (app.querySelector(q) || {}).scrollTop || 0), card: (o => o && {t: o.dataset.t, y: o.scrollTop})(app.querySelector("details.acc[open]"))} : null;
   LASTHASH = location.hash;
   app.dataset.group = h.startsWith("g-") ? h.slice(2) : "";
-  const navItems = [["home","Home","search","home"],["g-emerg","Emergencies","emerg","emerg"],["g-premed","Pre-op","premed","premed"],["g-ga","General","ga","ga"],["g-regional","Regional","regional","regional"],["g-paeds","Paediatric","paeds","paeds"],["g-obs","Obstetric","obs","obs"],["g-tx","Kidney Transplant","tx","tx"],["about","About","about","values"]];
-  const nav = `<nav class="sidenav" aria-label="Sections"><div class="snbrand">${svg("capno")} Induction Card</div>${navItems.map(([hh,l,ic,cls])=>`<button class="snitem sn-${cls} ${h===hh||(hh==="home"&&!h.startsWith("g-")&&h!=="values"&&h!=="about")?"on":""}" data-go="${hh}"><span class="snico">${svg(ic)}</span>${l}</button>`).join("")}
-    <div class="snkeys">Keys: <b>/</b> search · <b>Esc</b> back · <b>1–6</b> tabs</div></nav>`;
   document.documentElement.style.setProperty("--ph", -((performance.now() + PH_OFF) / 1000).toFixed(3) + "s");   // v2.310: shared clock for looping animations; v2.311: after a back swipe, resume from where Home was when you left — the frame the phone's swipe picture shows
-  app.innerHTML = `<div class="shell">${nav}<div class="content">${html}</div></div>`;
+  app.innerHTML = `<div class="shell"><div class="content">${html}</div></div>`;
   lsyAnimate(app); bromAnimate(app); scAnim(app);
-  if (isWide()){ const gs = app.querySelector(".gwrap:not(.fw) > .gside"), sn = app.querySelector(".sidenav");   // v2.160: desktop — patient panel moves under the menu
-    if (gs && sn && gs.innerHTML.trim()){ gs.classList.add("innav"); sn.classList.add("haspt"); const last = [...sn.querySelectorAll(".snitem")].pop(); last.after(gs); gs.parentElement && app.querySelector(".gwrap:not(.fw)").classList.add("noside"); } }
   app.querySelectorAll('.big').forEach(el => { el.innerHTML = el.innerHTML.replace(/(\d)\s+(mg|mcg|mL\/h|mL|g|kg|mmHg|wk|cm|mmol|units?|J)(?=\s|<|$)/g, '$1<span class="bu"> $2</span>').replace(/(\d)\s*[–-]\s*(?=\d)/g, '$1<span class="rgd">–</span>'); });
   seg1(app); qFit(app);
   tickerInit();
   restoredAt = performance.now();
-  if (isWide() && S.openSet) S.openSet.forEach(t => { const d = app.querySelector(`details[data-t="${CSS.escape(t)}"]`); if (d) d.open = true; });
   if (S.open && !app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`)){ const l = keyLabel(S.open); if (l) S.open = l; else { const g0 = app.dataset.group, oid = g0 && OLD_LABELS[g0 + "|" + S.open], oe = oid && findEntry(oid, g0); if (oe) S.open = oe.label; } }   // v2.263: an old card name still opens the renamed card   // v2.207: a link may name the card key
   if (S.open){ const d = app.querySelector(`details[data-t="${CSS.escape(S.open)}"]`); if (d){ d.open = true; if (S.scrollTo){ d.scrollIntoView({block:"start"}); }
     if (S.anchor){ const a = d.querySelector(`[data-anchor="${S.anchor}"]`); if (a) a.scrollIntoView({block:"start"}); } } }
   S.anchor = null;
-  if (!S.scrollTo){ window.scrollTo(0, y); if (anc){ const el = app.querySelector(anc.sel); if (el){ const dy = el.getBoundingClientRect().top - anc.top; if (Math.abs(dy) > 1) window.scrollBy(0, dy); if (anc.res != null){ const r2 = resBottom(el); if (r2){ const d2 = r2.bottom - anc.res; if (Math.abs(d2) > 1) window.scrollBy(0, d2); } } } } }
+  if (panes && ((app.querySelector('.emtabs [aria-pressed="true"]') || {}).dataset?.val) === panes.tab){ [".gmain", ".gside", ".gwrap.fw"].forEach((q, i) => { const e = app.querySelector(q); if (e) e.scrollTop = panes.list[i]; }); const o = app.querySelector("details.acc[open]"); if (o && panes.card && panes.card.t === o.dataset.t && !S.scrollTo) o.scrollTop = panes.card.y; }
+  if (!S.scrollTo){ window.scrollTo(0, y); if (anc){ const el = app.querySelector(anc.sel); if (el){ const dy = el.getBoundingClientRect().top - anc.top; if (Math.abs(dy) > 1 && !paneOf(el)) window.scrollBy(0, dy); if (anc.res != null){ const r2 = resBottom(el); if (r2){ const d2 = r2.bottom - anc.res; if (Math.abs(d2) > 1) paneBy(el, d2); } } } } }
   S.scrollTo = false;
   if (S.srchFocus){ S.srchFocus = false; const q = app.querySelector("#q"); if (q) q.focus(); }
   if (app.querySelector("#bfstage")) BF.mount();
@@ -11697,7 +11737,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => {
   const sm = e.target.closest && e.target.closest("details.acc > summary"); if (!sm) return;
   if (e.target.closest(".favbtn")){ e.preventDefault(); return; }   // the star in the header must not open or close the card
-  const d = sm.parentElement; if (reduceMotion() || d.dataset.g === "emerg") return;   // emergencies: instant
+  const d = sm.parentElement; if (reduceMotion() || isWide() || d.dataset.g === "emerg") return;   // emergencies, and cards in the desktop panes: instant
   e.preventDefault(); if (d._anim) return;
   if (d.open) collapseAcc(d); else expandAcc(d);
 }, true);
@@ -11717,11 +11757,11 @@ document.addEventListener("toggle", e => {
   if (d.open){ const user = d._userOpen || performance.now() - restoredAt > 80; d._userOpen = false;
     if (user && !reduceMotion()){ d.classList.add("anim"); setTimeout(()=>d.classList.remove("anim"), 260); const st = d.querySelector(".dstep"); if (st){ st.classList.add("pndraw"); setTimeout(() => st.classList.remove("pndraw"), 1100); } }
     S.open = d.dataset.t; S.openSet.add(d.dataset.t); remember(d.dataset.g, d.dataset.tab, d.dataset.id); if (d.querySelector("#bfstage")) BF.mount();
-    if (!isWide()) document.querySelectorAll("details.acc[open]").forEach(o => { if (o!==d){ if (user && !reduceMotion() && o.dataset.g !== "emerg") collapseAcc(o); else o.open = false; } }); }
+    document.querySelectorAll("details.acc[open]").forEach(o => { if (o!==d){ if (user && !isWide() && !reduceMotion() && o.dataset.g !== "emerg") collapseAcc(o); else o.open = false; } }); }
   else { S.openSet.delete(d.dataset.t); if (S.open === d.dataset.t) S.open = null; if (d.dataset.id === "regional-finder-block-finder") S.autoShut = true; }
 }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.catgrp")) return; S.catOpen = S.catOpen || new Set();
-  if (d.open) S.catOpen.add(d.dataset.cat); else { S.catOpen.delete(d.dataset.cat); if (d.querySelector("details.acc[open]")) S.open = null; } }, true);
+  if (d.open) S.catOpen.add(d.dataset.cat); else { S.catOpen.delete(d.dataset.cat); const oc = d.querySelector("details.acc[open]"); if (oc){ S.open = null; if (isWide()) oc.open = false; } } }, true);
 (() => { let drag = null;   // v2.161 LSCS height ruler: drag / tap along the bands, commit on release
   const hAt = (el, cx) => { const r = el.getBoundingClientRect(), f = Math.max(0, Math.min(0.9999, (cx - r.left) / r.width)), i = Math.floor(f*4), fr = f*4 - i, [a, z] = LSCS_SPAN[i]; return Math.round(a + fr*(z - a)); };
   const show = (el, h) => { const m = el.querySelector(".lmark"), i = LSCS.findIndex(r => h <= r[0]), [a, z] = LSCS_SPAN[i]; if (m){ m.style.left = ((i + (Math.min(h, z) - a)/Math.max(1, z - a))/4*100) + "%"; m.firstChild.textContent = h; }
@@ -11909,7 +11949,7 @@ document.addEventListener("click", e => {
   if (d.open === "1. Block finder") S.bfView = d.bfview || "op";
   if (d.dmview) S.dmView = d.dmview;   // the Block finder always opens on Operation, unless the link asks for Nerves
   if (d.derm){ S.dermAnim = {prev: dermState().top}; S.derm = d.derm; if (!d.open){ render(); return; } }
-  if (d.jump){ const a = (b.closest("details") || document).querySelector(`[data-anchor="${d.jump}"]`); if (a){ const slim = document.querySelector(".gside.slim"), off = (slim && !isWide() ? slim.offsetHeight : 0) + 8;
+  if (d.jump){ const a = (b.closest("details") || document).querySelector(`[data-anchor="${d.jump}"]`); if (a && !paneGo(a, reduceMotion() ? "auto" : "smooth")){ const slim = document.querySelector(".gside.slim"), off = (slim && !isWide() ? slim.offsetHeight : 0) + 8;
     window.scrollTo({top: window.scrollY + a.getBoundingClientRect().top - off, behavior: reduceMotion() ? "auto" : "smooth"}); } return; }
   if (d.srch){ S.srch = !S.srch; S.srchFocus = S.srch; render(); if (S.srch) window.scrollTo(0,0); return; }
   if (d.catOpen){ const [gid, tid] = d.catOpen.split(":"), og = GROUPS.find(x=>x.id===gid); S.catOpen = S.catOpen || new Set(); S.catOpen.add(d.catOpen); if (og) S[og.tabKey] = tid; S.open = null; S.srch = false;
@@ -12071,6 +12111,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
       const b = document.createElement("button"); b.type = "button"; b.dataset.open = document.querySelector(`#app details[data-id="${it.id}"]`).dataset.t; b.dataset.g = g.id; b.dataset.tab = S[g.tabKey];
       const s = document.createElement("span"), n = document.createElement("b"), u = document.createElement("i"), r = document.createElement("small");
       s.textContent = it.label; n.textContent = m[1].replace(/\s*[–-]\s*/, "–"); u.textContent = " " + m[2]; n.append(u); r.textContent = it.r; b.append(s, n, r); box.append(b); }
+    if (isWide()){ const w = gm.closest(".gwrap"); w.before(box); return; }
     const first = gm.querySelector(":scope > details.acc, :scope > .acchead"); if (first) gm.insertBefore(box, first);
   }
   const fab = document.createElement("button"); fab.className = "nxfab"; fab.type = "button"; fab.setAttribute("aria-label", "Emergencies"); fab.innerHTML = svg("emerg");
@@ -12086,10 +12127,6 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   /* child version of an adult crisis card: same name, or one of the three whose child card is named differently */
   const KIDNAME = {"failed intubation / cico": "difficult airway / cico", "laryngospasm & stridor": "laryngospasm", "massive blood loss": "massive transfusion"};
   const kidCard = o => { const k = key(o), w = KIDNAME[k] || k; return GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === "paeds").cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === w) || null; };
-  /* red box (desktop, iPad sideways) with a child chosen: opens the child cards; a card with no child version stays, marked (adult) */
-  function kidBox(){ const c = where(); if (!c || c.g === "paeds" || c.g === "emerg" || !kidNow(c)) return; const box = document.querySelector("#app .card.emlinks"); if (!box) return;
-    const h = box.querySelector(".sub"); if (h) h.textContent += " · Child";
-    box.querySelectorAll("button.emlink").forEach(b => { if (b.dataset.tab === "paeds") return; const k = kidCard(b.dataset.open); if (k){ b.dataset.open = k; b.dataset.tab = "paeds"; b.textContent = "⚠ " + bare(k) + " ›"; } else b.textContent = b.textContent.replace(/\s*›\s*$/, " (adult) ›"); }); }
   function all(){ ctx = where(); shut(); S.emTab = kidNow(ctx) ? "paeds" : "adult"; S.open = null; S.srch = false; S.scrollTo = false; S.ret = ctx; S.navTop = true; navTo("#g-emerg"); window.scrollTo(0, 0); }
   const bare = x => (x || "").replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, "").replace(/^.*(?:→|:)\s+/, "").replace(/^paeds\s+/i, "").trim(), key = x => bare(x).toLowerCase();
   const isEm = b => b.dataset.g === "emerg" || /^emerg-/.test(b.dataset.id || "");
@@ -12110,7 +12147,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
     sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
   /* The floating button replaces the red box and the cards' stand-alone crisis links (owner, 22 Dec 2026). A link that is part of a sentence stays. */
-  function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg" || matchMedia("(min-width:1100px)").matches) return;   // desktop keeps the red box and the cards' links
+  function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
     document.querySelectorAll("#app .gmain > details.acc button").forEach(b => { if (!isEm(b)) return; const bar = b.closest(".lbar"), p = b.closest("p, li, td");
       const alone = p && [...p.childNodes].every(n => n === b || (n.nodeType === 3 ? !/[a-z0-9]/i.test(n.data) : n.matches && n.matches("button") && isEm(n)));
       if (bar || !p) b.classList.add("nxhide"); else if (alone) p.classList.add("nxhide");
@@ -12127,7 +12164,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   /* the button must never hide part of a number: if text with a digit is under it, it tucks to the screen edge (still tappable) */
   function tuck(){ if (fab.hidden || !fab.offsetWidth) return; const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
     for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
-      if (seen.has(e) || !e.closest("#app .gmain, #app .quick")) continue; seen.add(e);
+      if (seen.has(e) || !e.closest("#app .gmain, #app .gside, #app .quick")) continue; seen.add(e);
       for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
         if ([...q.getClientRects()].some(k => k.right > l && k.left < r && k.bottom > t && k.top < b)){ hit = true; break; } }
       if (hit) break; }
@@ -12137,10 +12174,25 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   function stuck(){ const s = document.querySelector("#app .gside.slim.nxedge"), h = document.querySelector("#app .content > header"); root.classList.toggle("nxstuck", !!s && !!h && h.getBoundingClientRect().bottom < s.getBoundingClientRect().top - .5); }
   addEventListener("scroll", stuck, {passive: true});
   /* phones: the name stays on one line; a long one shrinks, down to 16 px, then wraps */
-  function fitName(){ const h = document.querySelector("h1.hello"); if (!h) return; h.classList.remove("wrap"); h.style.removeProperty("--nm"); if (innerWidth > 699) return;
-    const w = h.clientWidth, sw = h.scrollWidth; if (!w || sw <= w) return; let px = Math.floor(28 * w / sw); if (px < 16){ px = 16; h.classList.add("wrap"); } h.style.setProperty("--nm", px + "px");
+  function fitName(){ const h = document.querySelector("h1.hello"); if (!h) return; h.classList.remove("wrap"); h.style.removeProperty("--nm"); if (innerWidth > 699 && !isWide()) return; const base = Math.round(parseFloat(getComputedStyle(h).fontSize));
+    const w = h.clientWidth, sw = h.scrollWidth; if (!w || sw <= w) return; let px = Math.floor(base * w / sw); if (px < 16){ px = 16; h.classList.add("wrap"); } h.style.setProperty("--nm", px + "px");
     if (px > 16 && h.scrollWidth > h.clientWidth) h.style.setProperty("--nm", (px - 1) + "px"); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  /* ---- v2.365 desktop and iPad sideways (owner chose Home B + section page 2, 23 Dec 2026) ---- */
+  const NAV = [["premed", "Pre-op"], ["ga", "General"], ["regional", "Regional"], ["paeds", "Paediatric"], ["obs", "Obstetric"], ["tx", "Kidney Transplant"]];
+  function secNav(hd, g){ if (!isWide() || hd.querySelector(".nxnav")) return; const n = document.createElement("nav"); n.className = "nxnav"; n.setAttribute("aria-label", "Sections");
+    if (g === "emerg") n.innerHTML = '<b aria-hidden="true">Emergencies</b>';
+    NAV.forEach(([id, l]) => { if (id === g){ const b = document.createElement("b"); b.setAttribute("aria-current", "page"); b.textContent = l; n.append(b); return; } const b = document.createElement("button"); b.type = "button"; b.dataset.go = "g-" + id; b.textContent = l; n.append(b); });
+    hd.append(n); }
+  /* the open card sits beside the list; this row marks its place in the list */
+  let lastMk = "";
+  function mark(){ document.querySelectorAll("#app .nxmk").forEach(x => x.remove()); if (!isWide() || document.querySelector("#app .gwrap.fw")) return; const d = document.querySelector("#app .gmain details.acc[open]"); if (!d){ lastMk = ""; return; }
+    const m = document.createElement("div"), no = d.querySelector(":scope > summary .stepno"), st = d.querySelector(":scope > summary .st"); m.className = "nxmk"; m.setAttribute("aria-hidden", "true");
+    if (no){ const a = document.createElement("span"); a.className = "ln"; a.textContent = no.textContent; m.append(a); } const t = document.createElement("span"); t.textContent = st ? [...st.childNodes].filter(x => x.nodeType === 3 || !/^(SMALL|BUTTON)$/.test(x.tagName)).map(x => x.textContent).join("").trim() : d.dataset.t; m.append(t); d.before(m); const k = [d.dataset.g, d.dataset.tab, d.dataset.t].join("|"); if (k === lastMk) return; lastMk = k;   // a redraw leaves the list where you scrolled it
+    const L = d.closest(".gmain"), r = m.getBoundingClientRect(), q = L.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) L.scrollTop += r.top - q.top - q.height/3; }   // opened from a link or search: bring its place in the list into view
+  document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details.acc")) mark(); }, true);
+  function lean(){ if (!isWide()) return;   // desktop Home: no "tap to…" hints or repeated words on the Quick tiles; doses, units and patient values stay
+    document.querySelectorAll("#app .quick .qbtn.qtxt").forEach(b => { b.querySelectorAll("small").forEach(x => { if (/^tap to /.test(x.textContent.trim())) x.remove(); }); b.querySelectorAll(".qin").forEach(x => { if (/^(shortcut|body map)$/.test(x.textContent.trim())) x.remove(); }); }); }
   function skin(){
     const app = document.getElementById("app"), g = app.dataset.group, c = app.querySelector(".content"); if (!c) return;
     const ak = app.querySelector("main.ack .ackh2"), nh = ak && !app.querySelector(".nxh"); root.classList.toggle("nxack", !!ak);
@@ -12151,15 +12203,16 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     tuckSoon();
     const pa = !!app.querySelector(".ptask"); root.classList.toggle("nxask", pa); fab.hidden = g === "emerg" || pa || !!app.querySelector(".ackbar");
     const pg = !home && !root.classList.contains("nxsec") && !app.querySelector(".ackbar") && !!c.querySelector(":scope > header"); root.classList.toggle("nxpage", pg);
-    if (home){ fitName(); return; }
+    if (home){ lean(); fitName(); return; }
     if (!root.classList.contains("nxsec")) return;
     const hd = c.querySelector(":scope > header"), on = c.querySelector('.seg.emtabs button[aria-pressed="true"]');
     if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t);
       if (g === "obs" && S.obTab === "lscs" && S.touched.spHt){ const h = document.createElement("button"); h.type = "button"; h.className = "nxgrp"; h.dataset.open = document.querySelector('#app details[data-id="obs-lscs-spinal-dose"]').dataset.t; h.dataset.g = "obs"; h.dataset.tab = "lscs"; h.innerHTML = "<span></span><u>Edit</u>"; h.firstChild.textContent = "Height " + Math.round(S.spHt) + " cm"; hd.append(h); } }
+    secNav(hd, g);
     const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
     const phone = !matchMedia("(min-width:700px)").matches; (full && phone ? side : hd).classList.add("nxedge");
     root.style.setProperty("--nxsm", (full && phone && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
-    answers(c.querySelector(".gmain")); stuck(); hideEm(); kidBox();
+    answers(c.querySelector(".gmain")); mark(); stuck(); hideEm();
     const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
   const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); }

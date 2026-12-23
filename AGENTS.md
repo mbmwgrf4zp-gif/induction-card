@@ -40,7 +40,7 @@ If a request conflicts with this file, stop and ask the owner.
   - gauge bar with 80 % / 100 % lines (LA calculator), step gauges (`stepGauge`: Apfel, STOP-BANG), opioid total bar,
   - stop/restart timeline (anticoagulants), fasting timeline to induction, MAC-by-age curve,
   - drug × patient matrix (intra-op analgesia), one-line patient bar with tap-open weight scale (`ptScale`).
-- **Layouts:** phone < 700 px (big touch tiles with − / +); iPad 700–1099 px (220 px right column, vertical rows, − / + kept on touch); desktop ≥ 1100 px (patient panel under the left menu; mouse = no − / +, ↑ ↓ keys step).
+- **Layouts:** phone < 700 px (big touch tiles with − / +); iPad 700–1099 px (220 px right column, vertical rows, − / + kept on touch); desktop ≥ 1100 px (three panes, see 3c; mouse = no − / +, ↑ ↓ keys step).
 - **No jumping:** the card being edited must stay still on screen (see `LASTEL` anchoring in `renderNow`); reserve space so text changes don't shift layout.
 - Every new visual: check iPhone 13, iPhone SE, iPad portrait/landscape, desktop 1366, light + dark, no horizontal overflow.
 
@@ -55,7 +55,7 @@ Design for the **10-second glance mid-case**. Pre-op / study material goes into 
 - **Keep qualifiers next to the number:** when a number moves to the top, its condition goes with it in small text ("FFP if bleeding with INR > 1.5×", "planning estimate; not valid in fast bleeding").
 - **Drug row order:** drug · dose for this patient · volume · route, then the rule in small text.
 - **Sources:** every card has them, one tap away: the card ends with a section-tinted footer strip — "Share this card" left, a dotted "Sources · N" button right (one source per line when opened). Customise › Sources can show them always. (Owner-changed 3 Dec 2026; sources next to a specific number, in warnings, tables or More, stay where they are.)
-- **Warning boxes:** yellow / red only for safety warnings, never for plain information. List any box you want to change and get approval first. The solid-red "If it goes wrong" box (white buttons) is the route to the crisis cards at ≥ 1100 px and counts as safety — keep it red (owner, 3 Dec 2026). **On phones and iPad upright the floating Emergency button replaces it (owner, 22–23 Dec 2026, see 3c).** The box stays in the page: the button's panel is built from it.
+- **Warning boxes:** yellow / red only for safety warnings, never for plain information. List any box you want to change and get approval first. **At every width the floating Emergency button replaces the red "If it goes wrong" box (owner, 22–23 Dec 2026, see 3c).** The box stays in the page: the button's panel is built from it.
 - **Emergency cards** stay as written (QRH-matched). Only check that step 1 and its dose show without opening anything.
 - **Writing style:** clipped instructions ("Give 0.5 mg/kg IV"), not "should be considered". Always a unit. Only abbreviations common in Malaysian practice.
 - **One card per release** when reworking cards, mocks first (3–5 options at iPhone width).
@@ -84,11 +84,11 @@ All widths. The code is one style block (`#nx-css`) and one script (`#nx-js`) at
 
 - **iPad and desktop (owner picked "B"):** same colours, selectors, tick lists and answers strip; slimmer header band with the trace. The patient box stays at the side, always visible, on the section colour, one row per value.
   - **iPad upright (700–1099 px):** floating Emergency button and panel as on phones; no red box or separate crisis links.
-  - **≥ 1100 px (desktop, iPad sideways):** black side menu, the open section in its colour, Emergencies in solid red; no floating button; the red "If it goes wrong" box and crisis links stay.
+  - **≥ 1100 px (desktop, iPad sideways; owner chose Home B + section page 2, 23 Dec 2026, v2.365):** follow the phone, and **show each thing once**: no side menu. Home: the phone's Home on the left, Emergencies and the six tiles full height on the right, no floating button. Section pages: the six sections in the header (`.nxnav`), then list · open card · patient box, each scrolling on its own (`paneOf`, `paneGo`, `paneBy`; the window does not scroll); one card open at a time; `.nxmk` marks the open card in the list. The answers strip needs a window at least 720 px high.
 - **Section colour fills the header**, one big title (the tab name), patient line, then a monitor trace as the edge: capnograph (default), pleth (Paeds), contractions (Obstetric), ECG (Emergencies). Red fields are for emergencies only.
-- **Floating Emergency button on every page** (below 1100 px) except Emergencies. On a section tab it opens a panel: Cardiac arrest and Anaphylaxis always first, then the open card's own crisis link, then the tab's fixed list (`links` in `GROUPS`), then All emergencies where the button was. Home goes straight to the full list. Paediatric tabs open the paeds cards. Back returns to the card.
+- **Floating Emergency button on every page** except Emergencies and desktop Home. On a section tab it opens a panel: Cardiac arrest and Anaphylaxis always first, then the open card's own crisis link, then the tab's fixed list (`links` in `GROUPS`), then All emergencies where the button was. Home goes straight to the full list. Paediatric tabs open the paeds cards. Back returns to the card.
 - **It must never cover a number:** it tucks to the screen edge when text with a digit is under it (`tuck()`).
-- **No red box and no separate crisis links on phones and iPad upright.** A crisis link that is part of a warning sentence or step stays.
+- **No red box and no separate crisis links at any width.** A crisis link that is part of a warning sentence or step stays.
 - **Patient boxes** sit straight on the section colour (no white panel): white numbers, dimmed while they are samples (owner, 22 Dec 2026).
 - **Selectors inside cards** (`.seg`, `.vpk`, `.vband`, `.bfchips`, `.mppills`): one black frame split by lines, the choice solid black; − / + have the same black outline. New pickers reuse these classes (owner, 22 Dec 2026).
 - **Tick lists and option rows** (`.txck`, `.qgrid`, `.scopts`, `.bmopts`): the same black frame. Pick one = solid black row; tick any = only the box fills (owner, 22 Dec 2026).
@@ -98,7 +98,7 @@ All widths. The code is one style block (`#nx-css`) and one script (`#nx-js`) at
 - **Anaesthesia timer (owner chose "yellow block", 23 Dec 2026):** solid yellow = running, black = stopped, everywhere it shows. Shows the start time.
 - **Name that trace** (`screens.trace`, `TR`): hidden capnography game — hold the trace on Home, or About. Always locked while the timer runs. Every shape and cause must trace to `TR_SRC`. Released on the owner's instruction without "Check and pass"; do not mark it as author-checked.
 
-- **Ask adult or child first** (`ptScreen`, `PT`; owner chose split-by-the-trace, two big words, no figures, 23 Dec 2026): optional, **off by default**. It only steers (which emergency list, section and search order): never hides a card, never fills an age or weight. Obstetric tabs always open adult emergencies, Paediatric tabs always child. With a child chosen, the red box and the Emergency panel on the other tabs open the child cards. Not asked while the timer is in use or a Today's list case is active. On Home the choice is a badge beside the icons, **full word** (letter only below 360 px); one tap switches; a hint shows once.
+- **Ask adult or child first** (`ptScreen`, `PT`; owner chose split-by-the-trace, two big words, no figures, 23 Dec 2026): optional, **off by default**. It only steers (which emergency list, section and search order): never hides a card, never fills an age or weight. Obstetric tabs always open adult emergencies, Paediatric tabs always child. With a child chosen, the Emergency panel on the other tabs opens the child cards. Not asked while the timer is in use or a Today's list case is active. On Home the choice is a badge beside the icons, **full word** (letter only below 360 px); one tap switches; a hint shows once.
 - **Home on phones (owner, 23 Dec 2026):** name on one line beside the timer; slim Emergencies band. Order and sizes below stay as they are (owner declined a compact Home and three-across sections).
 
 ## 4. Code map (search for these names)
