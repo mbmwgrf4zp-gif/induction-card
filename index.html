@@ -2032,7 +2032,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.372.0";
+const APP_VERSION = "2.374.1";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5201,6 +5201,8 @@ const plOn = k => scv("pl", k) === 1;   // v2.140: RSI is suggested (label), nev
 const plUI = () => PL_X.map(([k,l]) => { const on = plOn(k), sug = k === "rsi" && scv("pl",k) == null && awAsp();
   return `<button class="txci ${on?"on":""}" data-score="pl:${k}:${on?0:1}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span>${l}${sug ? ` <span class="sub">(suggested: aspiration risk)</span>` : ""}</span></button>`; }).join("");
 const planLine = () => [planTech(), ...PL_X.filter(([k]) => plOn(k)).map(x => x[1].replace(/^(Arterial|Central|Post-op)/, c => c.toLowerCase()))].filter(Boolean).join("; ");
+const PL_SENT = {ga:"general anaesthesia", sp:"spinal anaesthesia", epi:"epidural / CSE anaesthesia", pnb:"a peripheral nerve block", sed:"monitored anaesthesia care"}, PL_XS = {rsi:"rapid sequence induction", art:"an arterial line", cvc:"a central line", hdu:"postoperative HDU / ICU care", pca:"PCA"};
+const planSent = () => { const t = csMode() === "le" ? ["labour epidural analgesia"] : CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => PL_SENT[k]), x = PL_X.filter(([k]) => plOn(k)).map(([k]) => PL_XS[k]); return t.length ? `Planned technique: ${nAnd(t)}${x.length ? ", with " + nAnd(x) : ""}` : x.length ? "Planned: " + nAnd(x) : ""; };   // v2.373
 // free-text fields: [heading, quick ticks, multi-line]
 const PN_F = {allergy:["Allergy",[["nkda","NKDA"]]], dent:["Dentition",[["dint","Intact"],["dloose","Loose teeth"],["dden","Dentures"]]],
   dx:["Diagnosis",[]], op:["Op/procedure",[]], under:["Underlying problem",[],true], curr:["Current assessment",[],true], meds:["Medications",[],true],
@@ -5211,7 +5213,12 @@ const PN_ED = [["t","T","°C"],["bp","BP","mmHg"],["hr","HR",""],["spo2","SpO₂
 const pnOn = k => scv("pn", k) === 1;
 const pnRaw = f => ((S.pnF || {})[f] || "").trim();
 const pnVal = f => { const [, ticks] = PN_F[f], parts = ticks.filter(([k]) => pnOn(k)).map(x => x[1]), t = pnRaw(f); if (t) parts.push(t); return parts.join("; "); };
-const pnEd = keys => PN_ED.filter(([k]) => keys.includes(k) && pnRaw(k)).map(([k, l, u]) => `${l} ${pnRaw(k)}${u ? (u === "%" || u === "°C" ? u : " " + u) : ""}`).join(" · ");
+const pnEd = keys => PN_ED.filter(([k]) => keys.includes(k) && pnRaw(k)).map(([k, l, u]) => `${l} ${PN_LABS.includes(k) ? pnLab(k) : pnRaw(k)}${u ? (u === "%" || u === "°C" ? u : " " + u) : ""}`).join(" · ");
+/* v2.374: laboratory units. Added only when the number fits the app's own entry range for that unit; a typed unit is kept; Hb follows the g/dL or g/L switch */
+const PN_LU = {wbc: "×10⁹/L", plt: "×10⁹/L", rbs: "mmol/L", urea: "mmol/L", na: "mmol/L", k: "mmol/L", cr: "µmol/L"};
+const pnLab = k => { const v = pnRaw(k), n = +v; if (!/^\d+(\.\d+)?$/.test(v)) return v; const fit = r => n >= r[0] && n <= r[1];
+  if (k === "hb") return v + (n > WHL.hb[1] && fit(WHL.hbgl) ? " g/L" : n < WHL.hbgl[0] && fit(WHL.hb) ? " g/dL" : fit(hbU() === "gl" ? WHL.hbgl : WHL.hb) ? (hbU() === "gl" ? " g/L" : " g/dL") : "");
+  return v + (PN_LU[k] && fit(WHL[k]) ? " " + PN_LU[k] : ""); };
 const PN_VITALS = ["t","bp","hr","spo2"], PN_LABS = ["hb","wbc","plt","rbs","urea","na","k","cr"];
 const ASA_ROM = {1:"I",2:"II",3:"III",4:"IV",5:"V",6:"VI"};
 const sbBand = n => n <= 2 ? "Low" : n <= 4 ? "Intermediate" : "High";
@@ -5234,9 +5241,13 @@ function pnRiskMine(){ const p = [];
 function pnAirway(noSB){ const p = awSummary();
   if (sbTouched() && !noSB) p.push(sbDone() ? `STOP-BANG ${sbScore()}/8` : "STOP-BANG incomplete"); if (pnOn("airwayok") && !p.includes("no predictors of difficulty")) p.push("no predictors of difficulty");
   return p.join(" · "); }
+/* v2.373.1 (owner, 23 Dec 2026): the note keeps the findings and what they predict; the app's own advice (videolaryngoscope first, awake intubation, RSI) stays on screen only */
+const pnAirNote = noSB => pnAirway(noSB).replace(/predicted difficult airway: videolaryngoscope first, senior present/, "predicted difficult airway").replace(/consider awake tracheal intubation/, "predicted difficult airway").replace(/: RSI suggested/, "");
 const pnMode = () => { const t = CS_TECH.filter(([k]) => csOn(k, {}) && csChosen(k)).map(([k]) => ({ga:"GA", sp:"spinal", epi:"epidural / CSE", pnb:"nerve block", sed:"monitored anaesthesia care"})[k]);
   if (csMode() === "le") return "labour epidural"; return t.join(" + "); };
-const pnConsent = () => (csMode() === "le" ? lepText() : consentText()).replace(/^(Consent|Anaesthetic discussion):\s*/, "");
+/* v2.374: the pre-op note always takes the full discussion, whatever output is chosen on the consent card */
+const pnConsent = () => { if (csMode() === "le") return lepText(); const o = S.csOut; S.csOut = "full"; try { return consentText(); } finally { S.csOut = o; } };
+const csTalked = () => csMode() === "le" ? lepTalked() : !!S.csDec || DX.some(([k]) => dxOn(k)) || !!String(S.csNote || "").trim() || CS_ADD.some(([k]) => csOn(k, {}));   // more than a planned technique
 /* v2.241 (owner): more history in the pre-op note. Each row prints only when something is picked or typed. */
 const PN_H = {pnUrti:{N:"No",Y:"Yes"}, pnPrevGA:{ok:"Uneventful",prob:"Problems",never:"None before"}, pnFhx:{N:"No",Y:"Yes"}, pnSmoke:{N:"No",Y:"Yes"},
   pnPreg:{neg:"Not pregnant",pos:"Pregnant",unk:"Unsure"}, pnTxc:{Y:"Yes",N:"No"}};
@@ -5280,6 +5291,20 @@ const PN_NBM_DEF="6 h solids, 2 h clear fluids before induction";   // owner, 15
 const pnNbm=()=>{const v=(S.pnF||{}).nbm;return v===undefined?PN_NBM_DEF:String(v).trim();};
 const pnFast = () => [["NBM", pnNbm()], ["Last solids", pnRaw("fastS")], ["Last clear fluids", pnRaw("fastC")]].filter(x => x[1]);   // v2.342: NBM instruction line (pre-filled, editable)
 const pnBlood = () => [["Blood request", pnBloodReq()], ["Transfusion consent", pnH("pnTxc")]].filter(x => x[1]);
+/* ================= DOCUMENTATION STYLE (v2.373, owner's brief 23 Dec 2026) — rules in DOCUMENTATION_STYLE_GUIDE.md =================
+   Shared by every note generator. Full British English sentences for narrative; label + value only for drugs, fluids, scores and measurements.
+   Only entries are written: a blank writes nothing, a tick writes only what its label says, typed text is never reworded. */
+const DOCSTYLE_CHECKED = true;   // checked by author 23 Dec 2026;
+const DOCFIX_CHECKED = true;   // checked by author 23 Dec 2026;
+const nTyp = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean).map(nF).join(" ");   // typed text as typed, closed with a full stop
+const nNum = n => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][+n] || String(n);
+const nPar = (...a) => a.flat(3).map(x => String(x || "").trim()).filter(Boolean).join(" ");               // sentences -> one paragraph
+const nArt = x => (/^(8|11(?!\d)|18(?!\d))/.test(x) || /^[AEFHILMNORSX][A-Z]/.test(x) && !/^(RAE|SAP)/.test(x) || /^[aeiou]/i.test(x) && !/^[A-Z]{2}/.test(x) && !/^(uni|eu|one)/i.test(x) ? "an " : "a ") + x;
+const nAnd = a => { a = a.filter(Boolean); const l = a[a.length - 1] || ""; return a.length < 2 ? l : a.slice(0, -1).join(", ") + (a.some(x => / and | or |, /.test(x)) ? ", and " : " and ") + l; };
+/* "a, b, c or d" risk lists (constants) -> prose; frequency bands and every item kept */
+const nRisk = t => { const semi = /;/.test(t), p = (semi ? t.split(/;\s*/) : t.replace(/teeth, gums, lips/g, "teeth\u0001 gums\u0001 lips").replace(/(passing urine), (possibly)/g, "$1\u0001 $2").split(/,\s+/)).map(x => x.replace(/\u0001/g, ",").trim()); return semi ? p.slice(0, -1).join("; ") + (p.length > 1 ? "; and " : "") + p[p.length - 1] : nAnd(p); };
+let N_MID = null;   // capital letter dropped mid-sentence only for words in the app's own operation / diagnosis lists; anything else stays as typed
+const nMid = t => { t = String(t || "").trim().replace(/[.\s]+$/, ""); N_MID = N_MID || new Set([...PK_OPS, ...PK_DX].flatMap(x => x[1]).map(x => x.split(/\s/)[0]).concat("Laparoscopic", "Open").filter(x => /^[A-Z][a-z]/.test(x))); return N_MID.has(t.split(/\s/)[0]) ? t[0].toLowerCase() + t.slice(1) : t; };
 function premedText(){
   const W2 = wts(), has = k => S.touched[k], L = [], moh = S.pnLay === "moh";
   const line = (h, v) => L.push({h, v: v || ""}), gap = () => L.push("");   // v2.240: rows are aligned and empty ones dropped at the end
@@ -5293,40 +5318,57 @@ function premedText(){
     line("Name"); line("I/C"); line("R/N"); line("Age", age); line("Sex", sex);
     line("Height", has("height") ? `${(S.height/100).toFixed(2)} m` : ""); line("Weight", wt); line("BMI", bmi ? bmi + " kg/m²" : "");
     line("Pain score", pain); line("PONV history", ponv); gap();
-    line("Physical status", pnStatus()); line("Airway assessment", pnAirway()); line("Allergies", pnVal("allergy")); line("Dentition", pnVal("dent")); line("Others", [pnVal("back") ? `Back — ${pnVal("back")}` : "", ...[...pnHist(), ...pnFast(), ...pnBlood()].map(([h, v]) => `${h} — ${v}`)].filter(Boolean).join("; ")); gap();
+    line("Physical status", pnStatus()); line("Airway assessment", pnAirNote()); line("Allergies", pnVal("allergy")); line("Dentition", pnVal("dent")); line("Others", [pnVal("back") ? `Back — ${pnVal("back")}` : "", ...[...pnHist(), ...pnFast(), ...pnBlood()].map(([h, v]) => `${h} — ${v}`)].filter(Boolean).join("; ")); gap();
     line("Pre-op diagnosis", pnVal("dx")); line("Planned procedure", pnVal("op")); line("Emergency / Elective", urg); gap();
     line("Assessment", assess); line("Medications", pnVal("meds")); gap();
     line("Essential data", [pnEd(PN_VITALS), pnEd(PN_LABS)].filter(Boolean).join(" · "));
     line("Miscellaneous investigations", [pnVal("blood"), pnVal("other")].filter(Boolean).join("; ")); gap();
     line("Proposed mode of anaesthesia", planTech());
-    if (cs) L.push(`Consent explanation:\n${cs}`); else line("Consent explanation"); gap(); line("Plan", plan);
+    if (cs && csTalked()) L.push(`Consent explanation:\n${cs}`); else line("Consent explanation"); gap(); line("Plan", plan);
   } else {
-    const opt = (h, v) => { if (v) line(h, v); };
-    const aplan = plan;
     /* v2.343 (owner-approved audit, 15 Dec 2026): My template as clinical headings. No identifier lines; reminders stay in Review & copy.
        Underlying problems are numbered by line (each + Pick line is one item); typed text is kept as typed. */
-    const out = ["Pre-anaesthetic assessment"], sec = (h, lines) => { lines = lines.filter(Boolean); if (lines.length) out.push("", h + ":", ...lines); };
-    const demo = [age ? "Age " + age : "", sex === "M" ? "male" : sex === "F" ? "female" : "", wt ? "weight " + wt : "", has("height") ? "height " + S.height + " cm" : "", bmi ? "BMI " + bmi + " kg/m²" : ""].filter(Boolean).join(", ");
-    if (demo) out.push(demo.replace(/^./, c => c.toUpperCase()) + ".");
-    if (pnVal("dx")) out.push("Dx: " + pnVal("dx")); if (pnVal("op")) out.push("Op: " + pnVal("op") + (urg ? " (" + urg.toLowerCase() + ")" : ""));
-    const und = pnVal("under").split(/\n+/).map(x => x.trim()).filter(Boolean);
-    const hx = pnHist().map(([h, v]) => h === "Previous anaesthesia" ? "Previous anaesthesia: " + (S.pnPrevGA === "ok" && /uneventful/i.test(pnRaw("prevGA")) ? pnRaw("prevGA") : v)
-      : h === "Smoking / alcohol / substances" && S.pnSmoke === "N" && !pnRaw("smoke") ? "No smoking, alcohol or substances." : h + ": " + v);   // issue B: no repeated "Uneventful"
-    let ui = 0; const undL = und.map(x => /^[-–•]/.test(x) ? "   - " + x.replace(/^[-–•]\s*/, "") : `${++ui}. ${x}`);   /* v2.345: "-" lines are sub-points of the problem above */
-    sec("Underlying", [...undL, pnVal("meds") ? "Meds: " + pnVal("meds") : "", "Allergy: " + (pnVal("allergy") || "not recorded"), ponv ? "PONV history: " + (ponv === "Y" ? "yes" : "no") : "", ...hx]);
-    const fast = pnFast(), nbm = fast.find(x => x[0] === "NBM"), last = fast.filter(x => x[0] !== "NBM").map(([h, v]) => h.toLowerCase() + " " + v);
-    sec("Currently", [pnVal("curr"), pain ? "Pain score " + pain + "." : "", last.length ? last.join(", ").replace(/^./, c => c.toUpperCase()) + "." : ""]);   /* v2.345: confirmed last intake is status, not plan */
-    sec("O/E", [pnEd(PN_VITALS) ? pnEd(PN_VITALS).replace(/ · /g, ", ") + "." : "", pnVal("pe"), pnVal("back") ? "Back: " + pnVal("back") : ""]);
-    const aw = pnAirway(true).split(" · ").filter(x => !/incomplete/.test(x)).map(x => x.replace(/^./, c => c.toUpperCase())).join(". ");
-    sec("Airway", [[aw ? aw + "." : "", pnVal("dent") ? "Dentition " + pnVal("dent").toLowerCase() + "." : ""].filter(Boolean).join(" ")]);
-    sec("Ix", [pnEd(PN_LABS) ? pnEd(PN_LABS).replace(/ · /g, ", ") + "." : "", pnVal("blood"), pnVal("other"), ...pnBlood().map(([h, v]) => h + ": " + v)]);
-    sec("Assessment", [pnRiskMine() ? pnRiskMine() + "." : ""]);
-    /* v2.345 (owner-approved): Plan split into Ward (before OT) / OT / Post-op; consent after */
+    const out = [], para = (...a) => { const x = nPar(...a); if (x) out.push(x); }, sec = (h, a) => { a = a.filter(x => String(x || "").trim()); if (a.length) out.push(h + ":\n" + a.join("\n")); };
+    /* v2.374: the owner's own clinical headings (Underlying, Currently, O/E, Airway, Ix, Assessment, Plan), concise findings under each.
+       v2.373: who, for what — then history, status, examination, airway, investigations, risk, plan, consent */
+    const an = age.match(/^(\d+) (year|month|week|day)s?$/), sx = sex === "M" ? "male" : sex === "F" ? "female" : "", ms = [wt ? "weight " + wt : "", has("height") ? "height " + S.height + " cm" : "", bmi ? "BMI " + bmi + " kg/m²" : ""].filter(Boolean).join(", ");
+    const who = an ? nArt(`${an[1]}-${an[2]}-old ${sx || "patient"}`) : sx ? sx + (age ? (/^day/.test(age) ? ", " : ", aged ") + age : "") : age ? "aged " + age : "", dx = nMid(pnVal("dx")), op = nMid(pnVal("op")), u2 = urg.toLowerCase();
+    if (op) para(`The patient${who ? " is " + who : ""}${ms ? ` (${ms})` : ""}${who ? ", scheduled" : " is scheduled"} for ${u2 ? u2 + " " : ""}${op}${dx ? " for " + dx : ""}.`);
+    else { para(who ? `The patient is ${who}${ms ? ` (${ms})` : ""}.` : ms ? ms.replace(/^./, c => c.toUpperCase()) + "." : "", dx ? `The diagnosis is ${dx}.` : "", u2 ? `The surgery is ${u2}.` : ""); }
+    const und = pnVal("under").split(/\n+/).map(x => x.trim()).filter(Boolean), raw = pnRaw;
+    let ui = 0; const main = und.filter(x => !/^[-–•]/.test(x)).length;
+    const undL = [];
+    if (und.length === 1) undL.push(/^no known medical illness\.?$/i.test(und[0]) ? "There is no known medical illness." : nF(und[0].replace(/^[-–•]\s*/, "")));
+    else if (und.length) undL.push(und.map(x => /^[-–•]/.test(x) ? "   - " + x.replace(/^[-–•]\s*/, "") : main > 1 ? `${++ui}. ${x}` : x).join("\n"));   /* "-" lines stay sub-points of the problem above */
+    const hs = pnHist().map(([h, v]) => {
+      const d = {"Recent URTI": "urti", "Previous anaesthesia": "prevGA", "Family history (anaesthesia)": "fhx", "Smoking / alcohol / substances": "smoke"}[h], t = d ? raw(d) : "", c = t ? ": " + nTyp(t) : ".";
+      if (h === "Recent URTI") return S.pnUrti === "N" ? "There has been no recent URTI." + (t ? " " + nTyp(t) : "") : S.pnUrti === "Y" ? "There has been a recent URTI" + c : "Recent URTI" + c;
+      if (h === "Previous anaesthesia") return S.pnPrevGA === "ok" ? (t && /uneventful/i.test(t) ? "Previous anaesthesia" + c : "Previous anaesthesia was uneventful" + c) : S.pnPrevGA === "prob" ? "There were problems with previous anaesthesia" + c : S.pnPrevGA === "never" ? "The patient has not had an anaesthetic before." + (t ? " " + nTyp(t) : "") : "Previous anaesthesia" + c;
+      if (d === "fhx") return S.pnFhx === "N" ? "There is no family history of anaesthetic problems." + (t ? " " + nTyp(t) : "") : S.pnFhx === "Y" ? "There is a family history of anaesthetic problems" + c : "Family history (anaesthesia)" + c;
+      if (d === "smoke") return S.pnSmoke === "N" ? "The patient does not smoke, drink alcohol or use substances." + (t ? " " + nTyp(t) : "") : S.pnSmoke === "Y" ? "The patient reports smoking, alcohol or substance use" + c : "Smoking / alcohol / substances" + c;
+      if (h === "Pregnancy") return {neg: "The patient is not pregnant.", pos: "The patient is pregnant.", unk: "Pregnancy status is uncertain."}[S.pnPreg] || "";
+      return h + ": " + nTyp(v); });
+    const md = pnVal("meds"), al = pnVal("allergy");
+    sec("Underlying", [undL, nPar(!md ? "" : /^not on any medication\.?$/i.test(md) ? "The patient is not on any medication." : "Current medications: " + nTyp(md), !al ? "Allergy status has not been recorded." : /^NKDA\.?$/i.test(al) ? "There are no known drug allergies." : "Allergies: " + nTyp(al),
+      ponv ? (ponv === "Y" ? "There is a history of PONV." : "There is no history of PONV.") : ""), nPar(hs)].flat());
+    const fast = pnFast(), nbm = fast.find(x => x[0] === "NBM"), fS = raw("fastS"), fC = raw("fastC");
+    sec("Currently", [nPar(nTyp(pnVal("curr")), pain ? `The pain score is ${pain}${/\//.test(pain) ? "" : "/10"}.` : "", fS && fC ? `The last solid intake was at ${fS} and the last clear fluids were at ${fC}.` : fS ? `The last solid intake was at ${fS}.` : fC ? `The last clear fluids were at ${fC}.` : "")]);
+    const vt = pnEd(PN_VITALS), pe = nTyp(pnVal("pe")), bk = pnVal("back");
+    sec("O/E", [vt ? vt.replace(/ · /g, ", ") + "." : "", nPar(pe, !bk ? "" : bk === "Normal, no scoliosis or local infection" ? "Examination of the back was normal, with no scoliosis or local infection." : "Examination of the back: " + nTyp(bk))]);
+    const awL = pnAirNote(true).split(" · ").filter(x => x && !/incomplete/.test(x)), sug = {}, awF = awL.filter(x => /^predicted difficult airway/.test(x) ? (sug.d = 1, false) : /^consider awake/.test(x) ? (sug.a = 1, false) : /^aspiration risk/.test(x) ? (sug.r = x, false) : x === "no predictors of difficulty" ? (sug.n = 1, false) : true).map(x => x.replace(/^MP /, "Mallampati class ").replace(/^Neck ROM /, "neck range of movement "));
+    const dn = pnVal("dent");
+    sec("Airway", [nPar(awF.length ? cap1(awF.join(", ")) + "." : "", sug.n ? "There were no predictors of a difficult airway." : "", dn ? ({Intact: "Dentition is intact."}[dn] || "Dentition: " + nTyp(dn.toLowerCase() === dn ? dn : lc1(dn))) : "",
+      sug.d || sug.a ? "A difficult airway is predicted." : "", sug.r ? sug.r.replace(/^aspiration risk \((.*)\)$/, "There is a risk of aspiration ($1).") : "")]);
+    const lb = pnEd(PN_LABS), bl = pnBloodReq(), tc = pnH("pnTxc");
+    sec("Ix", [lb ? lb.replace(/ · /g, ", ") + "." : "", nTyp(pnVal("blood")), nTyp(pnVal("other")),
+      bl ? (bl === "Not needed" ? "A blood request is not needed." : `Blood request: ${bl}.`) : "", tc ? `Consent for transfusion: ${tc.toLowerCase()}.` : ""]);
+    const rk = pnRiskMine().split(" · ").filter(Boolean); sec("Assessment", rk.length ? [rk.map(x => x.replace(/\((Low|Intermediate|High)\)/, m => m.toLowerCase())).join(", ") + "."] : []);
+    /* Plan kept as numbered instructions by place (owner-approved v2.345) */
     const num = a => a.filter(Boolean).map((x, i) => `${i + 1}. ${/[.:]$/.test(x) ? x : x + "."}`);
-    const ward = num([nbm ? "Fasting instruction: NBM " + nbm[1] : "", ...pnRaw("wardPlan").split(/\n+/).map(x => x.trim())]), ot = num([planLine(), pnRaw("airPlan") ? "Airway plan: " + pnRaw("airPlan") : ""]), po = num(pnRaw("postPlan").split(/\n+/).map(x => x.trim()));
-    if (ward.length || ot.length || po.length) out.push("", "Plan:", ...(ward.length ? ["Ward:", ...ward] : []), ...(ot.length ? ["OT:", ...ot] : []), ...(po.length ? ["Post-op:", ...po] : []));
-    if (cs) out.push("", S.csDec ? "Consent:\n" + cs : "Consent: decision not yet recorded.");
-    return out.join("\n");
+    const ward = num([nbm ? "Fasting instructions: NBM " + nbm[1] : "", ...raw("wardPlan").split(/\n+/).map(x => x.trim())]), ot = num([planSent(), raw("airPlan") ? "Airway plan: " + raw("airPlan") : ""]), po = num(raw("postPlan").split(/\n+/).map(x => x.trim()));
+    if (ward.length || ot.length || po.length) out.push(["Plan:", ...(ward.length ? ["Ward (before theatre):", ...ward] : []), ...(ot.length ? ["Theatre:", ...ot] : []), ...(po.length ? ["Postoperative:", ...po] : [])].join("\n"));
+    if (cs) sec("Consent", csTalked() ? [cs] : ["The discussion and decision have not been recorded."]);
+    return "PRE-ANAESTHETIC ASSESSMENT\n\n" + out.join("\n\n");
   }
   return noteFmt(L, moh, ["Name", "NRIC / Passport", "Allergies"]); }
 /* v2.240 (owner): plain-text notes for Notepad. Colons line up within each block; an empty row is left out unless it is a label to fill by hand
@@ -5338,11 +5380,13 @@ function noteFmt(L, keepAll, keep){ const blocks = [[]]; L.forEach(x => x === ""
 /* v2.272 (Documentation 2.0, release 1 — owner-approved mocks 9 Dec 2026): journey groups, a summary and status on each note row,
    one bottom "Review & copy" bar, and a full-screen editable preview that protects manual edits. No clinical text or logic changes. */
 const DOC_ST = {none: ["Not started", ""], prog: ["In progress", "prog"], rev: ["Ready for review", "rev"], cop: ["Copied", "cop"]};
-const docCopied = k => !!(S.docCopied || {})[k];
+/* v2.374: "Copied" holds only while the note still reads exactly as it was copied */
+const docNow = k => { const d = Object.values(DOC).find(x => x.k === k); if (!d) return null; const e = (S.docEd || {})[k]; return k === "an" ? anText() : e ? e.text : d.gen(); };
+const docCopied = k => { const t = (S.docCopied || {})[k]; return typeof t === "string" && t === docNow(k); };
 const pnAny = () => Object.values(S.pnF || {}).some(v => String(v || "").trim()) || Object.keys(S.sc.pn || {}).length > 0 || ["pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc"].some(k => S[k]);
 const DOC = {
   "premed-plan-premed-note": {k: "pn", t: "Pre-op note", gen: () => premedText(), prog: () => { const a = pnSums(); return [a.filter(pnFilled).length, a.length]; },
-    sub: () => [(S.pnF || {}).dx, (S.pnF || {}).op, S.pnUrg === "E" ? "emergency" : S.pnUrg ? "elective" : ""].filter(x => String(x || "").trim()).join(" · ") || "Diagnosis, history, airway, investigations",
+    sub: () => [(S.pnF || {}).dx, (S.pnF || {}).op, S.pnUrg === "em" ? "emergency" : S.pnUrg ? "elective" : ""].filter(x => String(x || "").trim()).join(" · ") || "Diagnosis, history, airway, investigations",
     st: () => pnAny() ? "prog" : "none"},
   "premed-plan-anaesthetic-plan-and-consent": {k: "cs", t: "Plan & consent", gen: () => csMode() === "le" ? lepText() : consentText(),
     sub: () => csMode() === "le" ? "Labour epidural" : (planLine() || "Technique, risks, discussion and decision"),
@@ -5355,8 +5399,8 @@ const DOC = {
     prog: () => { const d = S.ponDest; if (!d) return null; const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), tm = ponTimes(), wl = wpLines(), ph = wl.filter(l => /____/.test(l)).length;
       const f = [r.any || ponTicked("ponr", PON_R).length > 0]; if (ponRegional()) f.push(!!(S.bmL || S.bmR)); if (d === "home") f.push(h.any || ponTicked("ponh", PON_H).length > 0); if (d === "ward") f.push(wl.length > 0 && !ph); if (d === "hdu" || d === "icu") f.push(!!String(S.ponHand || "").trim());
       f.push(!!(tm.as || tm.met || tm.auth || tm.act)); return [f.filter(Boolean).length, f.length]; },
-    sub: () => { const r = ponStage("ald", ALDRETE), d = S.ponDest; return [d ? "→ " + PON_DLBL[d] : "", r.any ? `Aldrete ${r.total}${r.done ? "" : " so far"}` : ""].filter(Boolean).join(" · ") || "Recovery, then ward, daycare or HDU / ICU"; },
-    st: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest; return d && (d === "hdu" || d === "icu" ? String(S.ponHand || "").trim() : r.done && (d !== "home" || h.done)) ? "rev" : d || r.any || h.any || Object.keys(S.sc.ponr || {}).length ? "prog" : "none"; }}};
+    sub: () => { const r = ponStage("ald", ALDRETE), d = S.ponDest; return [d ? "→ " + PON_DLBL[d] : "", r.any ? `Aldrete ${r.total}${r.full ? "" : " so far"}` : ""].filter(Boolean).join(" · ") || "Recovery, then ward, daycare or HDU / ICU"; },
+    st: () => { const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest; return d && (d === "hdu" || d === "icu" ? String(S.ponHand || "").trim() : r.full && (d !== "home" || h.full)) ? "rev" : d || r.any || h.any || Object.keys(S.sc.ponr || {}).length ? "prog" : "none"; }}};
 const docStatus = id => { const d = DOC[id]; return d ? DOC_ST[docCopied(d.k) ? "cop" : d.st()] : null; };
 const docMetaHTML = id => { const d = DOC[id], s = docStatus(id); return `<small class="docsub">${esc(d.sub())}</small>`; };
 const docPill = id => { const s = docStatus(id), pr = DOC[id].prog && DOC[id].prog(); return pr && s[1] === "prog" ? `<span class="dst prog">${pr[0]} / ${pr[1]}</span>` : `<span class="dst ${s[1]}">${s[0]}</span>`; };   // v2.332: "4 / 7" while in progress
@@ -5369,6 +5413,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
     return `<div class="docsheet" role="dialog" aria-modal="true" aria-label="Intra-op note preview"><div class="dshead"><button class="dsclose" data-docclose="1">Close</button></div>
      <h2 class="dstitle">Intra-op note</h2><p class="sub">${sxi(S.sex)} ${S.age} y · ${sig(S.aw)} kg</p>
      ${anWarns().length ? `<div class="warn"><b>Check:</b> ${anWarns().map(esc).join(" · ")}. You can still copy.</div>` : ""}
+     ${DOCFIX_CHECKED ? "" : `<div class="warn">DRAFT — documentation accuracy fixes. Not yet checked.</div>`}
      <textarea id="an-preview" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note">${esc(anText())}</textarea>
      <button class="iconbtn" data-anregen="1">Restore generated text</button><p id="an-stale" class="warn"${s.editStale ? "" : " hidden"}>Fields changed after you edited this note. Your edits are kept — tap Restore generated text to include the changes.</p>
      <p class="sub">If you edit this note and then change a field, your edits are kept until you restore. Unentered findings remain undocumented.</p>
@@ -5385,6 +5430,7 @@ function docSheet(){ const id = S.docSheet, d = DOC[id]; if (!d || !d.gen) retur
    ${id === "premed-plan-anaesthetic-plan-and-consent" && csMode() !== "le" ? `<div class="pnf"><span class="sub">Output</span>${seg("csOut",[["full","Notes block"],["ind","Individual risks only (form box)"]])}${S.csOut === "ind" ? "" : seg("csLen",[["brief","Brief (2–3 examples)"],["detailed","Detailed (full lists)"]])}</div><div class="warn"><b>Edit for this patient before filing.</b> Add anything that matters to them in particular (occupation, loose teeth, previous problems). An identical note for every patient is weak evidence of a real discussion.</div>` : ""}
    ${id === "premed-plan-premed-note" ? `<div class="pnf"><span class="sub">Layout</span>${seg("pnLay",[["mine","My template"],["moh","MOH form order"]])}</div><p class="sub">Age, sex, weight, height, BMI, physical status, STOP-BANG, mode of anaesthesia and the consent explanation fill in from the rest of the app. Empty headings stay in so you can finish on the hospital system. Nothing is saved.</p>` : ""}
    ${/__/.test(txt) ? `<div class="warn"><b>Fill in the blanks (__)</b> before copying.</div>` : ""}
+   ${DOCFIX_CHECKED ? "" : `<div class="warn">DRAFT — documentation accuracy fixes. Not yet checked.</div>`}
    <textarea id="docsheet-text" class="csnote dstext" rows="16" maxlength="12000" autocomplete="off" aria-label="Editable note" data-docedit="${id}">${esc(txt)}</textarea>
    <div class="warn">No names, IC or MRN in any box. A copied note is not an official signed anaesthesia record.</div>
    <p class="sub dsrev">Copy confirms you reviewed this note against the actual findings.</p>
@@ -5967,13 +6013,12 @@ const cs3Draft = () => CS3_CHECKED ? "" : `<div class="warn" style="margin-top:0
 const DX = [["cap","Capacity confirmed","Capacity confirmed."],["alt","Alternatives, incl. declining, discussed","Declining anaesthesia and its consequences also discussed."],
   ["time","Time to consider","Time given to consider."],["leaflet","Information leaflet given","Written information given."],["conc","Concerns addressed","Concerns addressed."],["qa","Questions answered","Questions answered."],["und","Understanding confirmed","Understanding confirmed."]];   // v2.343 issue 3
 const dxOn = k => scv("dx", k) === 1;
-function dxLines(){ return DX.filter(([k]) => dxOn(k)).map(([,,t]) => t); }
-function decisionLine(Who, thing){
-  const by = Who ? Who + " " : "", cap = t => t.replace(/^./, c => c.toUpperCase());
-  if (S.csDec === "agree") return cap(`${by}agreed to proceed${thing ? " with " + thing : ""}.`);
-  if (S.csDec === "decline") return cap(`${by}declined${thing ? " " + thing : " the proposed anaesthetic"}.`);
-  if (S.csDec === "defer") return cap(`${by}wants more time or discussion before deciding.`);
-  return "Decision: not yet recorded."; }
+/* v2.373: the ticked discussion items as sentences; an unticked item writes nothing */
+function dxOpen(){ return nPar(dxOn("cap") ? (S.csWho === "parent" && csMode() !== "le" ? "Capacity to provide informed consent was confirmed." : "The patient's capacity to provide informed consent was confirmed.") : "", dxOn("alt") ? "The option of declining anaesthesia and its consequences were also discussed." : "",
+  dxOn("time") ? "Time was given to consider the information." : "", dxOn("leaflet") ? "Written information was given." : ""); }
+function dxClose(who, thing){ const c = dxOn("conc"), q = dxOn("qa"), u = dxOn("und"), W = who.replace(/^./, x => x.toUpperCase()), own = who === "the patient" ? "The patient's concerns" : "Concerns";
+  const dec = {agree: `${who} elected to proceed${thing ? " with " + thing : ""}`, decline: `${who} declined ${thing || "the proposed anaesthetic"}`, defer: `${who} requested more time or further discussion before deciding`}[S.csDec];
+  return nPar(c && q ? own + " were addressed and questions were answered." : c ? own + " were addressed." : q ? "Questions were answered." : "", u && dec ? `Understanding was confirmed, and ${dec}.` : u ? "Understanding was confirmed." : dec ? W + dec.slice(who.length) + "." : "", dec ? "" : (who === "the patient" ? "The patient's" : "The") + " decision is pending (not yet recorded)."); }
 const langLine = (lang, interp) => lang && lang !== "English" && lang !== "other" ? ` in ${lang}${interp ? " through an interpreter" : ""}` : interp ? " through an interpreter" : "";
 
 /* v2.350 (owner-approved tap audit, 15 Dec 2026): bundles. One tap records exactly what the button lists; filled fields are not overwritten. */
@@ -5986,36 +6031,38 @@ const BUNDLE = {
 const bundleBtn = k => `<button type="button" class="chip bundle" data-bundle="${k}">＋ ${BUNDLE[k][0]}</button>`;
 const dxUI = () => `${bundleBtn("disc")}<div class="txck">${DX.map(([k,l]) => tog("dx",k,l)).join("")}</div><p class="sub" style="margin:8px 0 4px">Decision — the closing sentence prints only after you choose:</p>${seg("csDec",[["agree","Agreed"],["decline","Declined"],["defer","Wants more time"]])}`;
 const plainTxt = t => t.replace(/[\u2013\u2014\u2212]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u00A0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-const bands = (c, u, r) => `Common: ${c}.\nUncommon: ${u}.\nRare: ${r}.`;
+const riskSent = (c, u, r) => `Common risks include ${nRisk(c)}. Uncommon risks include ${nRisk(u)}. Rare risks include ${nRisk(r)}.`;   // same three frequency bands, in sentences
+const CS_NM = {ga:"general anaesthesia", sp:"spinal anaesthesia", epi:"epidural / combined spinal–epidural (CSE) anaesthesia", pnb:"a peripheral nerve block", sed:"monitored anaesthesia care (MAC)"};
+/* the same individual risks as CS_ADD, as sentences: same risks, same possible measures */
+const CS_ADDS = {
+  card: "In view of the high cardiac risk, the increased perioperative risk of heart attack, arrhythmia, heart failure, stroke or death was explained, together with the possible need for invasive monitoring, postoperative ventilation or HDU / ICU care.",
+  lung: "In view of the respiratory risk, the increased risk of low oxygen levels, breathing difficulties and postoperative respiratory complications was explained, together with the possible need for CPAP, ventilatory support or HDU / ICU care.",
+  airway: "As a difficult airway is anticipated, the possible need for awake intubation or an alternative airway technique was explained, together with the risks of airway or dental injury, failed intubation and, rarely, emergency front-of-neck airway access.",
+  obese: "In view of obesity, it was explained that airway management, vascular access and regional techniques are more difficult, and that the risk of low oxygen levels, chest infection and blood clots is higher.",
+  old: "In view of age / frailty, the increased risk of postoperative delirium, prolonged recovery, functional decline or loss of independence was explained.",
+  renal: "In view of kidney disease, the increased risk of worsening kidney function, potentially requiring dialysis, was explained.",
+  preg: "With regard to pregnancy, it was explained that current evidence has not shown that commonly used anaesthetic drugs cause birth defects at standard doses, and that surgery during pregnancy may be associated with miscarriage, preterm labour or fetal complications, depending on the condition, the procedure and the stage of pregnancy.",
+  lscs: "For caesarean section under regional anaesthesia, it was explained that pressure, pulling or movement may be felt, but significant pain should not occur. If the block is inadequate, additional anaesthesia or conversion to GA may be needed; GA in pregnancy carries higher airway and aspiration risks.",
+  emer: "In view of emergency surgery / a full stomach, the higher risk of aspiration of stomach contents was explained.",
+  blood: "The possible need for blood transfusion was discussed, including its benefits, risks and alternatives.",
+  lines: "The need for arterial or central venous access and its risks were discussed, as was possible postoperative ventilation or HDU / ICU care."};
 function consentText(){
-  const auto = csAuto(), tech = CS_TECH.filter(([k]) => csOn(k, {})), add = CS_ADD.filter(([k]) => csOn(k, {}));   // v2.274: suggested risks print only once confirmed
-  const note = (S.csNote || "").trim();
-  if (S.csOut === "ind"){ return plainTxt([...add.map(t => `- ${t[2]}`), note ? `\nConcerns: ${note}` : ""].filter(Boolean).join("\n")); }
+  const tech = CS_TECH.filter(([k]) => csOn(k, {})), add = CS_ADD.filter(([k]) => csOn(k, {}));   // v2.274: suggested risks print only once confirmed
+  const nt = (S.csNote || "").trim(), note = nt ? "The following concerns or questions were raised: " + nTyp(nt) : "", ind = add.map(([k]) => CS_ADDS[k]);
+  if (S.csOut === "ind") return plainTxt([...ind, note].filter(Boolean).join("\n"));
   if (!tech.length) return "";
-  const par = S.csWho === "parent", who = par ? "parent / guardian" : "patient", Who = par ? "Parent / guardian" : "";
-  const brief = S.csLen !== "detailed";
-  const chosen = tech.filter(([k]) => csChosen(k)), alt = tech.filter(([k]) => !csChosen(k));
-  const NM = {ga:"GA", sp:"spinal", epi:"epidural / CSE", pnb:"nerve block", sed:"MAC"};
-  const extra = t => t[0] === "sed" ? "\nMAC may be insufficient for the procedure; airway support, deeper anaesthesia or conversion to GA may be needed." : t[0] === "pnb" && scv("cs","pnbchest") === 1 ? "\nBlock near the chest or neck: possible breathing difficulty or collapsed lung (pneumothorax)." : "";
-  const several = tech.length > 1, rh = t => several ? `${NM[t[0]].replace(/^./, c => c.toUpperCase())} risks explained:` : "Risks explained:";
-  const one = t => { const r = CS_META[t[0]][2]; return `${rh(t)}\n${bands(r[0], r[1], r[2])}` + extra(t); };
-  const obs = add.some(([k]) => k === "lscs");
-  const nap = t => t[0] === "sp" || t[0] === "epi" ? "\n" + (obs
-    ? "NAP3 (UK national audit, 2009): permanent harm after obstetric spinal or epidural about 1 in 80,000 or fewer, with no cases of paralysis or death."
-    : t[0] === "sp" ? "NAP3 (UK national audit, 2009): permanent harm after spinal anaesthesia for surgery about 1 in 38,000 to 1 in 62,000."
-    : "NAP3 (UK national audit, 2009): permanent harm after epidural for surgery about 1 in 5,700 to 1 in 12,000; after CSE about 1 in 5,500 to 1 in 8,300.") : "";
-  const full = t => { const pp = CS_PP[t[0]]; return [pp[0], `Purpose: ${pp[1]}`, `Procedure: ${pp[2]}`, rh(t), bands(t[3], t[4], t[5])].join("\n") + extra(t) + nap(t); };
-  const isAlt = t => alt.includes(t) && chosen.length;
-  const line = t => { if (brief) return one(t); if (!isAlt(t)) return full(t); const r = CS_META[t[0]][2]; return `${CS_PP[t[0]][0]} (alternative)\nPurpose: ${CS_PP[t[0]][1]}\n${rh(t)}\n${bands(r[0], r[1], r[2])}` + extra(t); };
-  const open = `Discussed ${andJoin(tech.map(t => NM[t[0]]))} with ${who}${langLine(S.csLang, scv("cs","interp") === 1)}, including purpose, benefits and risks.`
-    + (chosen.length && alt.length ? `\nProposed: ${andJoin(chosen.map(t => NM[t[0]]))}. Alternative${alt.length > 1 ? "s" : ""} discussed: ${andJoin(alt.map(t => NM[t[0]]))}.` : "");
-  const dl = dxLines();
-  return plainTxt([[open, dl.filter(x => !/^(Concerns addressed|Questions|Understanding)/.test(x)).join(" ")].filter(Boolean).join("\n"),
-    ...[...chosen, ...alt, ...tech.filter(t => !chosen.includes(t) && !alt.includes(t))].map(line),
-    add.length ? "Individual risks:\n" + add.map(t => `- ${t[2]}`).join("\n") : "",
-    note ? `Concerns: ${note}` : "",
-    [alt.length && chosen.length && S.csDec === "agree" ? `Chose ${andJoin(chosen.map(t => NM[t[0]]))}.` : "",   /* v2.344 (P0): never beside a decline / defer */ dl.filter(x => /^(Concerns addressed|Questions|Understanding)/.test(x)).join(" "),
-     decisionLine(Who, alt.length && chosen.length ? "" : tech.length === 1 ? NM[tech[0][0]] : "")].filter(Boolean).join(" ")].filter(Boolean).join("\n\n"));
+  const who = S.csWho === "parent" ? "the parent / guardian" : "the patient", brief = S.csLen !== "detailed", obs = add.some(([k]) => k === "lscs");
+  const chosen = tech.filter(([k]) => csChosen(k)), alt = tech.filter(([k]) => !csChosen(k)), nm = a => nAnd(a.map(t => CS_NM[t[0]])), pl = (a, x) => x + (a.length > 1 ? "s" : ""), several = tech.length > 1;
+  const extra = t => t[0] === "sed" ? "It was explained that MAC may be insufficient for the procedure, and that airway support, deeper anaesthesia or conversion to GA may be needed." : t[0] === "pnb" && scv("cs","pnbchest") === 1 ? "For a block near the chest or neck, possible breathing difficulty or a collapsed lung (pneumothorax) was also explained." : "";
+  const risks = (t, r) => nPar(`The risks of ${CS_NM[t[0]].replace(/^a /, "a ")} were explained.`, riskSent(r[0], r[1], r[2]), extra(t));
+  const nap = t => t[0] !== "sp" && t[0] !== "epi" ? "" : "In a UK national audit (NAP3, 2009), " + (obs ? "permanent harm after obstetric spinal or epidural procedures occurred in about 1 in 80,000 or fewer, with no cases of paralysis or death."
+    : t[0] === "sp" ? "permanent harm after spinal anaesthesia for surgery occurred in about 1 in 38,000 to 1 in 62,000." : "permanent harm occurred in about 1 in 5,700 to 1 in 12,000 after epidural for surgery, and in about 1 in 5,500 to 1 in 8,300 after CSE.");
+  const isAlt = t => alt.includes(t) && chosen.length, low = x => x[0].toLowerCase() + x.slice(1);
+  const para = t => { if (brief) return risks(t, CS_META[t[0]][2]); const pp = CS_PP[t[0]], h = pp[0].replace(/ $/, "") + (isAlt(t) ? ", alternative" : "") + "\n";
+    return isAlt(t) ? h + nPar(`The purpose is ${low(pp[1])}`, risks(t, CS_META[t[0]][2])) : h + nPar(`The purpose is ${low(pp[1])} The procedure was explained as follows.`, pp[2]) + "\n" + nPar(risks(t, [t[3], t[4], t[5]]), nap(t)); };
+  const how = ` with ${who}${langLine(S.csLang, scv("cs","interp") === 1)}, including ${several ? "their respective purposes" : "its purpose"}, benefits and risks.`;
+  const open = chosen.length && alt.length ? `The proposed ${pl(chosen, "technique")} of ${nm(chosen)} and the ${pl(alt, "alternative")} of ${nm(alt)} were discussed${how}` : `${cap1(nm(tech))} ${several ? "were" : "was"} discussed${how}`;
+  return plainTxt([nPar(open, dxOpen()), ...[...chosen, ...alt].map(para), nPar(ind), note, dxClose(who, chosen.length && alt.length ? (S.csDec === "agree" ? nm(chosen) : "") : several ? "" : nm(tech))].filter(Boolean).join("\n\n"));
 }
 /* v2.274 (Documentation 2.0 part 3, owner-approved): Plan & consent in five sections (A–E), one open at a time; output settings in a fold.
    Suggested patient-specific risks are shown but no longer counted until the clinician ticks them. Consent wording, bands and references unchanged. */
@@ -6060,31 +6107,34 @@ const LE_TALK = [["csx","CS rate, backache and instrumental delivery discussed"]
 const LE_CHK = [["plt","Platelet count acceptable"],["ac","No anticoagulant within the safe interval"],["site","No infection at the site"],["iv","IV access in place"],["ctg","CTG reviewed"]];
 const leOn = k => scv("le", k) === 1;
 const cap1 = t => t.replace(/^./, c => c.toUpperCase());
+const LE_CHKS = {plt: "the platelet count was acceptable", ac: "there was no anticoagulant within the safe interval", site: "there was no infection at the site", iv: "IV access was in place", ctg: "the CTG was reviewed"};
+const lepTalked = () => !!S.csDec || DX.some(([k]) => dxOn(k)) || leOn("csx") || LE_WHO.some(([k]) => leOn(k)) || !!String(S.leNote || "").trim();
+const lepChecks = () => { const c = LE_CHK.filter(([k]) => leOn(k)).map(([k]) => LE_CHKS[k]); return c.length ? `The following were checked: ${nAnd(c)}.` : ""; };
 function lepText(){
+  if (!lepTalked()) return plainTxt(lepChecks());   /* v2.374: an untouched note never says that a discussion took place */
   const det = S.leLen === "detailed", pres = [leOn("husband") ? "husband" : "", leOn("family") ? "family member" : ""].filter(Boolean);
   const L = [];
-  L.push([`Discussed labour epidural with patient${langLine("", leOn("interp"))}${pres.length ? `, ${andJoin(pres)} present` : ""}, including purpose, benefits and risks.`, dxLines().filter(x => !/^(Concerns addressed|Questions|Understanding)/.test(x)).join(" ")].filter(Boolean).join("\n"));
-  const C = det ? "drop in blood pressure needing treatment (about 1 in 50), itching, shivering, heavy or weak legs, difficulty passing urine, inadequate pain relief needing extra medicine or re-siting of the catheter (about 1 in 10)"
-                : "drop in blood pressure (about 1 in 50), itching, heavy legs, inadequate pain relief needing extra medicine or re-siting (about 1 in 10)";
-  const U = det ? "severe headache after accidental dural puncture (about 1 in 100), which may need an epidural blood patch; temporary nerve damage such as a numb patch or weak leg (about 8 in 20,000)"
-                : "severe headache after dural puncture (about 1 in 100), temporary nerve damage (about 8 in 20,000)";
+  L.push(nPar(`Labour epidural analgesia was discussed with the patient${langLine("", leOn("interp"))}${pres.length ? `, with her ${nAnd(pres).replace("family member", pres.length > 1 ? "a family member" : "family member")} present` : ""}, including its purpose, benefits and risks.`, dxOpen()));
+  const C = det ? "a drop in blood pressure needing treatment (about 1 in 50), itching, shivering, heavy or weak legs, difficulty passing urine, inadequate pain relief needing extra medicine or re-siting of the catheter (about 1 in 10)"
+                : "a drop in blood pressure (about 1 in 50), itching, heavy legs, inadequate pain relief needing extra medicine or re-siting (about 1 in 10)";
+  const U = det ? "a severe headache after accidental dural puncture (about 1 in 100), which may need an epidural blood patch; temporary nerve damage such as a numb patch or weak leg (about 8 in 20,000)"
+                : "a severe headache after dural puncture (about 1 in 100), temporary nerve damage (about 8 in 20,000)";
   const R = det ? "permanent nerve damage (about 1 in 13,000); epidural abscess (about 1 in 50,000); meningitis (about 1 in 100,000); epidural haematoma (about 1 in 170,000); severe nerve injury including paralysis (about 1 in 250,000); very high block or local anaesthetic toxicity"
                 : "permanent nerve damage (about 1 in 13,000), epidural abscess (about 1 in 50,000), meningitis (about 1 in 100,000), epidural haematoma (about 1 in 170,000), paralysis (about 1 in 250,000)";
   if (det) {
-    L.push(["Labour epidural analgesia",
-      "Purpose: To provide effective pain relief during labour while the mother remains awake and able to push. The epidural can also be topped up to provide anaesthesia for a caesarean section if one is needed.",
-      "Procedure: The patient sits or lies on her side, and the lower back is cleaned before an injection is given to numb the skin. A needle is used to place a fine plastic tube (catheter) into the epidural space in the lower back; the needle is then removed and the catheter is taped in place. After a test dose, pain-relieving medicine (local anaesthetic with a small dose of opioid) is given through the catheter by infusion or a patient-controlled pump. Blood pressure and the baby's heart rate are monitored throughout.",
-      "Risks explained:", bands(C, U, R)].join("\n"));
-  } else L.push(`Risks explained:\n${bands(C, U, R)}`);
-  if (det) L.push("In a UK national audit of about 320,000 obstetric spinal and epidural procedures (NAP3, 2009), permanent harm occurred in about 1 in 80,000 or fewer, with no cases of paralysis or death.");
-  if (leOn("csx")) L.push("Also explained: a low-dose epidural does not increase the chance of caesarean section or cause long-term backache. Any effect on instrumental (forceps or vacuum) delivery is small and uncertain, and labour, especially the second stage, may be longer.");   // v2.343 issue A: only when ticked
-  const chk = LE_CHK.filter(([k]) => leOn(k)).map(x => /^[A-Z]{2}/.test(x[1]) ? x[1] : x[1][0].toLowerCase() + x[1].slice(1));
-  if (chk.length) L.push(`Checked: ${chk.join("; ")}.`);
+    L.push("The purpose is to provide effective pain relief during labour while the mother remains awake and able to push. The epidural can also be topped up to provide anaesthesia for a caesarean section if one is needed.",
+      "The procedure was explained as follows. The patient sits or lies on her side, and the lower back is cleaned before an injection is given to numb the skin. A needle is used to place a fine plastic tube (catheter) into the epidural space in the lower back; the needle is then removed and the catheter is taped in place. After a test dose, pain-relieving medicine (local anaesthetic with a small dose of opioid) is given through the catheter by infusion or a patient-controlled pump. Blood pressure and the baby's heart rate are monitored throughout.");
+  }
+  L.push(nPar("The risks were explained.", riskSent(C, U, R), det ? "In a UK national audit of about 320,000 obstetric spinal and epidural procedures (NAP3, 2009), permanent harm occurred in about 1 in 80,000 or fewer, with no cases of paralysis or death." : ""));
+  if (leOn("csx")) L.push("It was also explained that a low-dose epidural does not increase the chance of caesarean section or cause long-term backache. Any effect on instrumental (forceps or vacuum) delivery is small and uncertain, and labour, especially the second stage, may be longer.");   // v2.343 issue A: only when ticked
+  if (lepChecks()) L.push(lepChecks());
   const note = (S.leNote || "").trim();
-  if (note) L.push(`Concerns: ${note}`);
-  L.push([dxLines().filter(x => /^(Concerns addressed|Questions|Understanding)/.test(x)).join(" "), decisionLine("", "")].filter(Boolean).join(" "));
+  if (note) L.push("The following concerns or questions were raised: " + nTyp(note));
+  L.push(dxClose("the patient", "labour epidural analgesia"));
   return plainTxt(L.filter(Boolean).join("\n\n"));
 }
+/* v2.374 (P0): the decision and discussion ticks belong to one consent. Surgical anaesthesia and labour epidural each keep their own. */
+function csSwitch(to){ const from = csMode(); if (to === from) return; const k = S.csKeep = S.csKeep || {}; k[from] = {dec: S.csDec || "", dx: Object.assign({}, S.sc.dx)}; const n = k[to] || {}; S.csDec = n.dec || ""; S.sc.dx = Object.assign({}, n.dx); }
 const csMode = () => S.csMode || (store.get("consLast","cs")==="le" ? "le" : "ga");
 function lepBody(){ const txt = lepText();
   return `${lepDraft()}${lep2Draft()}${napDraft()}${cs2Draft()}${cs3Draft()}
@@ -6094,8 +6144,8 @@ function lepBody(){ const txt = lepText();
   <h3>Discussion and decision</h3>${dxUI()}
   <h3>4. This patient's concerns or questions</h3>
   <textarea id="leNote" class="csnote" rows="2" maxlength="300" placeholder="e.g. worried about the baby — explained minimal drug reaches baby. No names or IC.">${esc(S.leNote || "")}</textarea>${pkBtn("S|leNote")}
-  <div class="cstext" id="doc-le">${esc(txt).replace(/\n/g,"<br>")}</div>
-  <div class="psbtns"><button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy text"}</button><button class="iconbtn" data-leclear="1">Clear</button></div>
+  <div class="cstext" id="doc-le">${lepTalked() ? "" : `<span class="sub">Tick what was discussed, or record the decision, to build the note.</span>${txt ? "<br>" : ""}`}${esc(txt).replace(/\n/g,"<br>")}</div>
+  <div class="psbtns">${txt ? `<button class="iconbtn" data-copy="${esc(txt)}">${S.copied?"Copied ✓":"Copy text"}</button>` : ""}<button class="iconbtn" data-leclear="1">Clear</button></div>
   <div class="warn"><b>Edit for this patient before filing.</b> Add anything specific to her (previous back surgery, tattoo, low platelets, needle phobia).</div>
   <p class="sub">Frequencies are estimates from published data and may differ between units.</p>
   ${src("OAA labour epidural information card; NAP3 (RCoA 2009; Cook et al., BJA 2009); Ruppen et al., Anesthesiology 2006; Moen et al., Anesthesiology 2004; Ministry of Health Malaysia anaesthesia consent form.")}`; }
@@ -8787,7 +8837,7 @@ const PON_HS = [["sp","After spinal: full sensation, motor; walks","After spinal
   ["nb","After nerve block: limb protected, advice, oral analgesia first","After a peripheral nerve block: May go home with a numb limb if protected: sling (arm) or crutches / no weight-bearing (leg) · Written limb-care advice; start oral analgesia before the block wears off (usually 12–24 h)"]];
 const ponNow = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 function ponStage(id, items){ const st = S.sc[id] || {}, done = items.some(([k]) => st[k] !== undefined),   /* v2.303 live score */ total = items.reduce((a,[k]) => a + (st[k] ?? 0), 0),
-  zero = items.some(([k]) => st[k] === 0), any = items.some(([k]) => st[k] !== undefined); return {st, done, total, any, pass: done && total >= 9 && !zero}; }
+  zero = items.some(([k]) => st[k] === 0), any = items.some(([k]) => st[k] !== undefined); return {st, done, total, any, n: items.filter(([k]) => st[k] !== undefined).length, of: items.length, full: items.every(([k]) => st[k] !== undefined), pass: done && total >= 9 && !zero}; }
 const ponTicked = (id, list) => list.filter(([k]) => (S.sc[id] || {})[k] === 1);
 function ponStamp(){ S.ponT = S.ponT || {}; const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS);
   if (r.pass && !S.ponT.r) S.ponT.r = ponNow(); if (!r.pass) S.ponT.r = null; if (h.pass && !S.ponT.h) S.ponT.h = ponNow(); if (!h.pass) S.ponT.h = null; }
@@ -8800,55 +8850,49 @@ const WP_P = [["osa","OSA"],["dm","Diabetes"],["dai","Difficult airway"],["bl","
 const WP_SEL = {wpMon: [["loc","Local post-op protocol"],["aps","APS: hourly × 4 h, then 4-hourly"],["enh","Enhanced (write in)"]],
   wpO2: [["std","94–98%"],["hyp","88–92% (hypercapnia risk)"],["ind","Individual target"]], wpOral: [["safe","When safe"],["nbm","NBM"]], wpIV: [["ind","As indicated"],["sep","Separate prescription"]]};
 const wpSel = k => S[k] || WP_SEL[k][0][0];
-const wpFromAn = () => { const t = (anState().tech || []).map(String), itDr = ["SAB","CSE"].filter(x => t.includes(x)).map(x => String(anVal(x, "spDrugs") || "")).join(" ");   /* v2.347: from what was given / left in, not just what was ticked */
-  return {ga: t.includes("GA"), mac: t.includes("MAC"), sp: t.includes("SAB") || t.includes("CSE"), itm: /morphine/i.test(itDr), ep: ["EA","CSE"].some(x => t.includes(x) && String(anVal(x, "catheter") || "").trim() !== ""), pnb: t.includes("PNB")}; };
+/* v2.374: "no morphine", "without morphine", "morphine: nil / not given / omitted" are not intrathecal morphine */
+const itMorph = t => String(t || "").split(/[+;,\n.](?!\d)|\bbut\b/i).some(x => /morphine/i.test(x) && !/\b(no|not|non|nil|without|omit(ted)?|avoid(ed)?|none|never|withheld|w\/o)\b|\bmorphine\b\W*(0(?!\.\d*[1-9])\s*(mg|mcg|micrograms?)?\b|-\s*$|x\b)/i.test(x));
+const wpFromAn = () => { const t = (anState().tech || []).map(String), itDr = ["SAB","CSE"].filter(x => t.includes(x)).map(x => String(anVal(x, "spDrugs") || "")).join("; ");   /* v2.347: from what was given / left in, not just what was ticked */
+  return {ga: t.includes("GA"), mac: t.includes("MAC"), sp: t.includes("SAB") || t.includes("CSE"), itm: itMorph(itDr), ep: ["EA","CSE"].some(x => t.includes(x) && String(anVal(x, "catheter") || "").trim() !== ""), pnb: t.includes("PNB")}; };
 const wpSpConv = () => { const t = (anState().tech || []).map(String); const to = anVal("conv", "convTo") || (t.includes("GA") ? "GA" : ""); return t.includes("SAB") && anVal("SAB", "adequacy") === "Inadequate" ? (t.length > 1 && anVal("conv", "rel") === "Converted" && to && to !== "SAB" ? ` (inadequate, converted to ${to})` : " (inadequate)") : ""; };   // v2.343 issue 5: intrathecal drug was still given
 const wpOn = k => { const v = (S.sc.wpt || {})[k]; return v === undefined ? !!wpFromAn()[k] : v === 1; };
-function wpLines(){ const L = [], on = wpOn, a = ponStage("ald", ALDRETE), bm = v => v === "" || v == null ? "–" : v;
-  L.push("Transfer to ward once PACU discharge criteria met and transfer authorised.");   /* v2.343 issue 13: an instruction, not an observation */
-  const mon = wpSel("wpMon");
-  L.push(mon === "aps" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score; pain score, sedation score, RR, BP and pulse rate hourly for the first 4 h, then 4-hourly (APS)."
-    : mon === "enh" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score — enhanced monitoring: ____."
-    : "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score per local post-op protocol.");
-  const o2 = wpSel("wpO2");
-  L.push(o2 === "hyp" ? "O₂ if indicated, target SpO₂ 88–92% (risk of hypercapnic respiratory failure)." : o2 === "ind" ? "O₂ if indicated, target SpO₂ ____." : "O₂ if indicated, target SpO₂ 94–98%.");
-  /* v2.347 (owner-approved sample, 15 Dec 2026): one combined plan by topic. Every technique instruction, frequency, duration and target is kept,
-     merged where techniques repeat the same instruction. New (owner-approved): difficult-airway handover line; fall precautions with Bromage ≥ 1. */
-  const ga = on("ga"), sp = on("sp"), itm = on("itm"), ep = on("ep"), pnb = on("pnb"), mac = on("mac"), pca = on("pca"), J = a => a.filter(Boolean).join(" ");
-  // observations
-  L[1] = J([L[1], itm ? "Sedation score and RR for at least 24 h after IT morphine." : "", pca ? "PCA: pain, sedation score, RR and SpO₂ (2-hourly oximetry)." : "",
-    ep ? "Epidural: BP, pulse, sensory level, motor block (Bromage), pain and sedation." : "", mac ? "After MAC / sedation: airway patency, respiration and conscious level." : ""]);
-  // breathing
-  const obs = [...(ga ? ["airway obstruction", "hypoventilation", "excessive sedation", "residual neuromuscular weakness"] : []), ...(itm ? ["delayed respiratory depression"] : []), ...(mac ? ["recurrent sedation after reversal agents"] : [])];
-  L[2] = J([L[2], obs.length ? "Observe for " + (obs.length > 1 ? obs.slice(0, -1).join(", ") + " and " + obs.slice(-1) : obs[0]) + "." : "", ga ? "Encourage deep breathing and coughing." : ""]);
-  // sedatives and opioids
-  if (itm || pca) L.push(itm && pca ? "No additional sedatives or opioids without review (IT morphine); none without APS approval while on PCA. Only the patient presses the PCA button."
-    : itm ? "No additional sedatives or opioids without review." : "No other opioids or sedatives without APS approval. Only the patient presses the PCA button.");
-  // block
+function wpLines(comb){ const L = [], on = wpOn, a = ponStage("ald", ALDRETE), bm = v => v === "" || v == null ? "–" : v;
+  const tr = (S.ponTimes || {}).act && comb ? "" : "Transfer to the ward once PACU discharge criteria are met and transfer is authorised.";   /* v2.343 issue 13: an instruction, not an observation; v2.373: left out of the combined note once the time of leaving PACU is entered */
+  const mon = wpSel("wpMon"), ga = on("ga"), sp = on("sp"), itm = on("itm"), ep = on("ep"), pnb = on("pnb"), mac = on("mac"), pca = on("pca"), J = a => a.filter(Boolean).join(" ");
+  /* v2.347 (owner-approved sample): one combined plan by topic. v2.373: same instructions, frequencies, durations and targets as full instructions. */
+  L.push(J([mon === "aps" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score. Record pain score, sedation score, RR, BP and pulse rate hourly for the first 4 h, then 4-hourly (APS)."
+    : mon === "enh" ? "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score, with enhanced monitoring: ____."
+    : "Monitor BP, HR, RR, SpO₂, temperature, conscious level and pain score according to the local postoperative protocol.",
+    itm ? "Monitor sedation score and RR for at least 24 h after intrathecal morphine." : "", pca ? "For PCA, monitor pain, sedation score, RR and SpO₂ (2-hourly oximetry)." : "",
+    ep ? "For the epidural, monitor BP, pulse, sensory level, motor block (Bromage), pain and sedation." : "", mac ? "After MAC / sedation, monitor airway patency, respiration and conscious level." : ""]));
+  const o2 = wpSel("wpO2"), obs = [...(ga ? ["airway obstruction", "hypoventilation", "excessive sedation", "residual neuromuscular weakness"] : []), ...(itm ? ["delayed respiratory depression"] : []), ...(mac ? ["recurrent sedation after reversal agents"] : [])];
+  L.push(J([o2 === "hyp" ? "Give oxygen if indicated, with a target SpO₂ of 88–92% (risk of hypercapnic respiratory failure)." : o2 === "ind" ? "Give oxygen if indicated, with a target SpO₂ of ____." : "Give oxygen if indicated, with a target SpO₂ of 94–98%.",
+    obs.length ? "Observe for " + andJoin(obs) + "." : "", ga ? "Encourage deep breathing and coughing." : ""]));
+  if (itm || pca) L.push(itm && pca ? "Do not give additional sedatives or opioids without review (intrathecal morphine), or without APS approval while on PCA. Only the patient may press the PCA button."
+    : itm ? "Do not give additional sedatives or opioids without review." : "Do not give other opioids or sedatives without APS approval. Only the patient may press the PCA button.");
   const bmN = v => v === "" || v == null ? 0 : +v, fall = (sp || ep || pnb) && (bmN(S.bmL) >= 1 || bmN(S.bmR) >= 1);
-  const blk = J([sp ? `Monitor regression of spinal${wpSpConv()} sensory and motor block${S.bmL || S.bmR ? ` (Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)})` : ""}.` : "",
-    pnb ? "Monitor nerve block sensory and motor recovery. Protect the insensate limb from pressure, injury and heat." : "",
-    ep ? "Document epidural catheter site and infusion settings. Coordinate anticoagulation and catheter removal." : "",
-    fall ? "Fall precautions until motor block resolves." : "",
-    sp ? "Inform anaesthetist if block regression is delayed or new neurological symptoms develop." : "", ep ? "Report new neurological deficit immediately." : ""]);
-  if (blk) L.push("Block: " + blk[0].toLowerCase() + blk.slice(1));
-  // mobilisation
-  L.push("Early mobilisation with assistance" + (sp ? " until adequate motor and sensory recovery" : "") + (pnb && !sp ? ", and while motor block present" : "") + ", subject to surgical and anaesthetic restrictions." + (mac ? " Assist initial mobilisation after sedation." : ""));
-  // analgesia, antiemetics
-  L.push(J(["Regular multimodal analgesia with rescue analgesia as prescribed.", pnb ? "Start analgesia before the nerve block wears off." : "", ep || pca ? "Refer to APS." : ""]));
-  L.push(J(["Antiemetics PRN.", itm ? "Observe for pruritus and PONV." : ""]));
-  L.push(wpSel("wpOral") === "nbm" ? "Nil by mouth: ____." : "Orally once fully awake and safe to swallow, subject to surgical restrictions.");
-  L.push(J([wpSel("wpIV") === "sep" ? "IV fluids as per separate fluid prescription." : "IV fluids as clinically indicated until adequate oral intake.", "Monitor fluid balance and UO as indicated.", sp || itm ? "Observe for urinary retention." : ""]));
-  L.push("DVT prophylaxis per surgical team, with precautions after regional anaesthesia.", "Resume regular medications as clinically appropriate.");
+  const blk = J([sp ? `Monitor regression of the spinal${wpSpConv()} sensory and motor block${(S.bmL || S.bmR) && !comb ? ` (Bromage left ${bm(S.bmL)}, right ${bm(S.bmR)})` : ""}.` : "",   /* v2.373: the Bromage score is already in the review above when combined */
+    pnb ? "Monitor sensory and motor recovery after the nerve block. Protect the insensate limb from pressure, injury and heat." : "",
+    ep ? "Document the epidural catheter site and infusion settings. Coordinate anticoagulation and catheter removal." : "",
+    fall ? "Maintain fall precautions until the motor block resolves." : "",
+    sp ? "Inform the anaesthetist if block regression is delayed or new neurological symptoms develop." : "", ep ? "Report any new neurological deficit immediately." : ""]);
+  if (blk) L.push(blk);
+  L.push("Mobilise early with assistance" + (sp ? " until there is adequate motor and sensory recovery" : "") + (pnb && !sp ? ", including while motor block is present" : "") + ", subject to surgical and anaesthetic restrictions." + (mac ? " Assist initial mobilisation after sedation." : ""));
+  L.push(J(["Give regular multimodal analgesia, with rescue analgesia as prescribed.", pnb ? "Start analgesia before the nerve block wears off." : "", ep || pca ? "Refer to APS." : ""]));
+  L.push(J(["Give antiemetics PRN.", itm ? "Observe for pruritus and PONV." : ""]));
+  L.push(wpSel("wpOral") === "nbm" ? "Keep nil by mouth: ____." : "Allow oral intake once fully awake and safe to swallow, subject to surgical restrictions.");
+  L.push(J([wpSel("wpIV") === "sep" ? "Give IV fluids as per the separate fluid prescription." : "Give IV fluids as clinically indicated until oral intake is adequate.", "Monitor fluid balance and urine output as indicated.", sp || itm ? "Observe for urinary retention." : ""]));
+  L.push("Follow the surgical team's plan for DVT prophylaxis, with precautions after regional anaesthesia.", "Resume regular medications as clinically appropriate.");
   if (pnb) L.push("Observe for local anaesthetic systemic toxicity.");
   const s0 = anState(), da = (s0.tech || []).includes("GA") && (anVal("GA", "difficult") === "Difficult" || ["Difficult", "Impossible"].includes(anVal("GA", "maskv")) || ["Failed", "Abandoned"].includes(anVal("GA", "placed")));
-  if (da) L.push("Difficult airway this anaesthetic: documented in the anaesthetic note; hand over to the ward team.");
+  if (da) L.push("The airway was difficult during this anaesthetic, as documented in the anaesthetic note. Hand this over to the ward team.");
   WP_P.forEach(([k, l]) => { if ((S.sc.wpp || {})[k] === 1) L.push(`${l}: ____.`); });
-  const note = (S.wpNote || "").trim(); if (note) L.push(note);
-  L.push("Inform anaesthetic or surgical team of any deterioration or anaesthesia-related complication.");
+  if (tr) L.unshift(tr);
+  const note = (S.wpNote || "").trim(); if (note) L.push(nTyp(note));
+  L.push("Inform the anaesthetic or surgical team of any deterioration or anaesthesia-related complication.");
   if (S.wpMoh) L.push("Call the APS doctor / anaesthetist on call (MOH Pain Management Handbook) if: sedation score = 2, respiratory rate < 8; sedation score = 3, irrespective of RR; the pain score is ≥ 4; vomiting is persistent despite anti-emetics; hypotension (systolic < 90 mmHg); Bromage score ≥ 2.");   /* optional, word for word from the MOH list on this card */
   return L; }
-const wpText = () => "Ward plan\n" + wpLines().map((l, i) => `${i + 1}. ${l}`).join("\n");
+const wpText = comb => "WARD MANAGEMENT PLAN\n" + wpLines(comb).map((l, i) => `${i + 1}. ${l}`).join("\n");
 const wpTechLabel = () => WP_T.filter(([k]) => wpOn(k)).map(x => x[1]).join(" + ") || "No technique";
 /* v2.275 (Documentation 2.0 part 4, owner-approved 9 Dec 2026): Post-op note and Ward plan combined into one card, "4. Post-op note & plan".
    Destination first (ward, home / daycare, HDU, ICU) — only that pathway shows and prints. Times kept apart: assessed, criteria met, transfer authorised,
@@ -8863,40 +8907,46 @@ const ponRegional = () => ponNeuraxial() || wpOn("pnb") || ponTicked("ponh", PON
    No inference from Aldrete activity after a block (issue 11). Techniques carry their outcome, e.g. a converted spinal (issue 5).
    Only times you enter are printed: the moment a score first passes is not a clinical time. */
 function ponTechLine(){ const s = anState(), t = (s.tech || []).map(String); if (!t.length) return "";
-  const conv = t.length > 1 && anVal("conv", "rel") === "Converted", cTo = anVal("conv", "convTo") || (t.includes("GA") ? "GA" : ""), cNm = {GA: "GA", MAC: "MAC", SAB: "SAB", CSE: "CSE", EA: "epidural", PNB: "nerve block"}[cTo] || cTo;
-  return t.map(x => { const nm = {GA: "GA", MAC: "MAC", SAB: "SAB", CSE: "CSE", EA: "epidural", PNB: "nerve block"}[x] || x;
+  const conv = t.length > 1 && anVal("conv", "rel") === "Converted", cTo = anVal("conv", "convTo") || (t.includes("GA") ? "GA" : ""), cNm = AN_LONG[cTo] || cTo;
+  return t.map(x => { const nm = (AN_LONG[x] || x).replace(/^a /, "");
     if (["SAB","CSE","EA"].includes(x) && anVal(x, "adequacy") === "Inadequate") return nm + (conv && cTo && cTo !== x ? ` (inadequate, converted to ${cNm})` : " (inadequate)");
-    if (conv && anVal("conv", "convFrom") === x && cTo && cTo !== x && !/inadequate/.test(nm)) return nm + ` (converted to ${cNm})`; if (x === "MAC" && conv && !anVal("conv", "convFrom") && t.includes("GA")) return "MAC (converted to GA)";
-    if (x === "GA" && ["Failed","Abandoned"].includes(anVal("GA", "placed"))) return "GA (airway placement " + anVal("GA", "placed").toLowerCase() + ")";
+    if (conv && anVal("conv", "convFrom") === x && cTo && cTo !== x && !/inadequate/.test(nm)) return nm + ` (converted to ${cNm})`; if (x === "MAC" && conv && !anVal("conv", "convFrom") && t.includes("GA")) return "monitored anaesthesia care (converted to general anaesthesia)";
+    if (x === "GA" && ["Failed","Abandoned"].includes(anVal("GA", "placed"))) return "general anaesthesia (airway placement " + anVal("GA", "placed").toLowerCase() + ")";
     return nm; }).join(", ").replace(/^./, c => c.toUpperCase()) + "."; }
+const PON_SENT = {air: "The airway was clear and protective reflexes had returned.", pp: "Pain and PONV were controlled.", op: "The patient was observed for at least 30 minutes after the last IV opioid and at least 15 minutes after the last antiemetic / sedative.",
+  tmp: "The temperature was above 36 °C.", bl: "There was no active bleeding, and drains and urine output were checked.", ins: "Postoperative instructions were written (analgesia, O₂, fluids and monitoring).",
+  blk: "The block was regressing, with a falling sensory level and some leg movement.", hyp: "Hypotension had resolved.",
+  esc: "A responsible adult is available to escort the patient home, with an adult at home for 24 h.", adv: "The patient was advised not to drive, operate machinery, drink alcohol, cook alone or make legal / financial decisions for 24 h.",
+  wr: "Written instructions, analgesia with dosing instructions and wound care advice were provided.", con: "A 24-h contact number and a follow-up plan were provided.",
+  sp: "After spinal anaesthesia, full sensation and motor function had returned and the patient walked unaided.",
+  nb: "After the peripheral nerve block, the patient may go home with a numb limb if it is protected with a sling (arm) or crutches / no weight-bearing (leg). Written limb-care advice was given, and oral analgesia is to be started before the block wears off (usually 12–24 h)."};   // v2.373: one sentence per tick, same content as the tick
 function ponText(){ ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest || "", bm = v => v === "" || v == null ? "–" : v, tm = S.ponTimes || {};
-  const L = ["Post-op review" + (S.ponLoc ? ", " + S.ponLoc : "") + (tm.as ? ", " + tm.as : "") + "."];   /* v2.344 (P0): where it was assessed, not always PACU */
-  const tl = ponTechLine(); if (tl) L.push("Anaesthesia: " + tl);
-  /* v2.346 (owner-approved): Post-op assessment 2.0 — the clinical findings first, entered only; scores are supporting evidence */
-  const V = S.ponV || {}, cl = [{Alert: "Alert.", "Drowsy, rousable": "Drowsy but rousable.", "Responds to voice": "Responds to voice.", "Responds to pain": "Responds to pain only.", Unresponsive: "UNRESPONSIVE."}[S.ponCons],
-    {Patent: "Airway patent.", "Needs support": "AIRWAY NEEDS SUPPORT.", "Adjunct in situ": "Airway adjunct in situ.", "ETT / SGA in situ": "ETT / SGA in situ."}[S.ponAir],
-    {"Spontaneous, room air": "Breathing spontaneously on room air.", "Spontaneous, O₂": "Breathing spontaneously on O₂.", Assisted: "Assisted ventilation.", Ventilated: "Ventilated."}[S.ponBr],
-    {Stable: "Haemodynamically stable.", Unstable: "HAEMODYNAMICALLY UNSTABLE."}[S.ponCirc]].filter(Boolean);
-  if (cl.length) L.push(cl.join(" "));
-  const vs = [V.bp ? "BP " + V.bp + " mmHg" : "", V.hr ? "HR " + V.hr : "", V.spo2 ? "SpO₂ " + V.spo2 + "%" : "", V.rr ? "RR " + V.rr : "", V.t ? "T " + V.t + " °C" : ""].filter(Boolean); if (vs.length) L.push(vs.join(", ") + ".");
-  const pp = [V.pain !== undefined && V.pain !== "" ? "Pain score " + V.pain + "/10." : "", {None: "No PONV.", Nausea: "Nausea.", Vomiting: "Vomiting."}[S.ponPonv] || ""].filter(Boolean); if (pp.length) L.push(pp.join(" "));
+  const loc = {PACU: "the PACU", OT: "the operating theatre", ward: "the ward", ICU: "the ICU"}[S.ponLoc] || S.ponLoc || "", L = [];
+  const first = `The patient was reviewed${loc ? " in " + loc : ""}${tm.as ? " at " + tm.as : ""}.`, tl = ponTechLine();
+  L.push(nPar(first, tl ? "Anaesthetic technique: " + tl : ""));   /* v2.344 (P0): where it was assessed, not always PACU */
+  /* v2.346 findings first, entered only; v2.373: abnormal findings come first, each in its own sentence */
+  const V = S.ponV || {}, C = S.ponCons, A = S.ponAir, B = S.ponBr, H = S.ponCirc, W = "The patient ";
+  const bad = [C === "Unresponsive" ? W + "was unresponsive." : "", A === "Needs support" ? "The airway required support." : "", H === "Unstable" ? W + "was haemodynamically unstable." : ""].filter(Boolean);
+  const co = {Alert: "alert", "Drowsy, rousable": "drowsy but rousable", "Responds to voice": "responsive to voice", "Responds to pain": "responsive to pain only"}[C];
+  const air = {Patent: "a patent airway", "Adjunct in situ": "an airway adjunct in situ", "ETT / SGA in situ": "an ETT / SGA in situ"}[A], brt = {"Spontaneous, room air": "spontaneous ventilation on room air", "Spontaneous, O₂": "spontaneous ventilation on O₂", Assisted: "assisted ventilation"}[B];
+  const good = [co || air || brt ? W + (co ? "was " + co + (air || brt ? ", with " : "") : "had ") + [air, brt].filter(Boolean).join(" and ") + "." : "", B === "Ventilated" ? W + "was ventilated." : "", H === "Stable" ? W + "was haemodynamically stable." : ""];
+  const vs = [V.bp ? "BP " + V.bp + " mmHg" : "", V.hr ? "HR " + V.hr : "", V.spo2 ? "SpO₂ " + V.spo2 + "%" : "", V.rr ? "RR " + V.rr : "", V.t ? "T " + V.t + " °C" : ""].filter(Boolean);
+  L.push(nPar(bad, good, vs.length ? "Vital signs: " + vs.join(", ") + "." : "", V.pain !== undefined && V.pain !== "" ? `The pain score was ${V.pain}/10.` : "", {None: "There was no PONV.", Nausea: "The patient had nausea.", Vomiting: "The patient was vomiting."}[S.ponPonv] || ""));
   const items = (st, list) => list.filter(([k]) => st[k] != null).map(([k, l]) => `${l.replace(/ \(.*\)$/, "").toLowerCase().replace("spo₂", "SpO₂")} ${st[k]}`).join(", ");
-  const rT = ponTicked("ponr", PON_R), rS = ponTicked("ponr", PON_RS), hT = ponTicked("ponh", PON_H), hS = ponTicked("ponh", PON_HS);
-  const PRINT = {blk: "Block regressing: sensory level falling, some leg movement"};   // the tick no longer claims a level that was not entered
-  if (rT.length) L.push(rT.map(x => x[2]).join(". ") + ".");
-  const sen = V.senL || V.senR ? "Sensory level " + (V.senL && V.senR && V.senL === V.senR ? V.senL + " bilaterally" : [V.senL ? V.senL + " left" : "", V.senR ? V.senR + " right" : ""].filter(Boolean).join(", ")) : "";
-  const nx = [...rS.map(x => PRINT[x[0]] || x[2]), sen, (S.bmL || S.bmR) ? `Bromage L ${bm(S.bmL)}, R ${bm(S.bmR)}` : ""].filter(Boolean); if (nx.length) L.push(nx.join(". ") + (V.tReg ? ` (at ${V.tReg})` : "") + ".");
-  if (r.any) L.push(`Modified Aldrete ${r.total}/10${r.done ? "" : " (not all rows scored)"} (${items(r.st, ALDRETE)}).`);
-  if (d === "home"){ if (h.any) L.push(`PADSS ${h.total}/10${h.done ? "" : " (not all rows scored)"} (${items(h.st, PADSS)}).`);
-    if (hT.length) L.push(hT.map(x => x[2]).join(". ") + "."); if (hS.length) L.push(hS.map(x => x[2]).join(". ") + ".");
-    if ((S.sc.ponh || {}).rf === 1) L.push("No red flags (do-not-discharge list checked)."); }
-  if (d) L.push(d === "pacu" ? "Remains in PACU." : `For ${PON_DLBL[d]}.`);
+  const scoreTxt = (n, x, l) => x.full ? `${n} ${x.total}/10 (${items(x.st, l)}).` : `${n} incomplete: ${x.n} of ${x.of} items scored (${items(x.st, l)}).`;   /* v2.374: a part score is never written as x/10 */
+  const say = a => a.map(x => PON_SENT[x[0]]), rT = ponTicked("ponr", PON_R), rS = ponTicked("ponr", PON_RS), hT = ponTicked("ponh", PON_H), hS = ponTicked("ponh", PON_HS), sayR = say(rT);
+  const sl = V.senL, sr = V.senR, sen = sl || sr ? `The sensory level was ${sl && sr && sl === sr ? sl + " bilaterally" : [sl ? sl + " on the left" : "", sr ? sr + " on the right" : ""].filter(Boolean).join(" and ")}` : "", bl = S.bmL || S.bmR, bmS = !bl ? "" : S.bmL && S.bmL === S.bmR ? `Bromage score of ${S.bmL} bilaterally` : `Bromage score of ${bm(S.bmL)} on the left and ${bm(S.bmR)} on the right`;
+  if (A === "Patent" && rT.length && rT[0][0] === "air") sayR[0] = "Protective airway reflexes had returned.";   /* patent is already written above */
+  L.push(nPar(sayR, say(rS), sen ? sen + (bmS ? ", with a " + bmS : "") + (V.tReg ? ` (assessed at ${V.tReg})` : "") + "." : bmS ? "Motor block: " + bmS + (V.tReg ? ` (assessed at ${V.tReg})` : "") + "." : ""));
+  const sc = []; if (r.any) sc.push(scoreTxt("Modified Aldrete score", r, ALDRETE));
+  if (d === "home" && h.any) sc.push(scoreTxt("PADSS", h, PADSS)); if (sc.length) L.push(sc.join("\n"));
+  if (d === "home") L.push(nPar(say(hT), say(hS), (S.sc.ponh || {}).rf === 1 ? "The do-not-discharge list was checked and there were no red flags." : ""));
   if ((d === "hdu" || d === "icu") && String(S.ponHand || "").trim()) L.push("Handover points:\n" + S.ponHand.trim());
-  const T = [tm.met ? `Discharge criteria met ${tm.met}.` : "", tm.auth ? `Transfer authorised ${tm.auth}.` : "", tm.act ? `${d === "home" ? "Discharged" : "Left PACU"} ${tm.act}.` : ""].filter(Boolean);
-  if (T.length) L.push(T.join(" "));
-  return L.join("\n"); }
+  L.push(nPar(tm.met ? `Discharge criteria were met at ${tm.met}.` : "", tm.auth ? `${d === "home" ? "Discharge" : "Transfer"} was authorised at ${tm.auth}.` : "",
+    !d ? (tm.act ? `The patient left the PACU at ${tm.act}.` : "") : d === "pacu" ? "The patient remains in the PACU." : tm.act ? (d === "home" ? `The patient was discharged home at ${tm.act}.` : `The patient left the PACU for the ${PON_DLBL[d]} at ${tm.act}.`) : d === "home" ? "The patient is for discharge home (daycare)." : d.toLowerCase() === String(S.ponLoc || "").toLowerCase() ? `The patient is for continued care in the ${PON_DLBL[d]}.` : `The patient is for transfer to the ${PON_DLBL[d]}.`));
+  return "POSTOPERATIVE REVIEW\n\n" + L.filter(Boolean).join("\n\n"); }
 const ponOut = () => S.ponDest === "ward" ? (S.ponOut || "all") : "rec";
-const ponDocText = () => { const o = ponOut(); return o === "wp" ? wpText() : o === "all" ? ponText() + "\n\n" + wpText() : ponText(); };
+const ponDocText = () => { const o = ponOut(); return o === "wp" ? wpText() : o === "all" ? ponText() + "\n\n" + wpText(true) : ponText(); };
 const ponTimeIn = (k, l) => `<label class="pned"><span>${l}</span><span class="an-time"><input class="search pnin" type="time" autocomplete="off" data-pontime="${k}" value="${esc((S.ponTimes || {})[k] || "")}"><button type="button" class="chip" data-pontnow="${k}">Now</button></span></label>`;
 gaCards.ponote = () => { for (const k of ["bmL","bmR"]) if (typeof S[k] === "number") S[k] = String(S[k]); ponStamp(); const r = ponStage("ald", ALDRETE), h = ponStage("pad", PADSS), d = S.ponDest || "";
   const ans = (s, name, okt) => `<div class="ponans"><b class="ba">${name} ${s.any ? s.total : "–"} / 10</b> <span class="${s.pass ? "ponok" : s.done ? "ponno" : "sub"}">${s.pass ? `✓ ${okt}` : s.done ? "Not yet — needs ≥ 9, no zero" : s.any ? "Tap every row" : "Not scored"}</span></div>`;
@@ -8918,7 +8968,7 @@ gaCards.ponote = () => { for (const k of ["bmL","bmR"]) if (typeof S[k] === "num
    <div class="tlab">Breathing</div>${seg("ponBr", [["Spontaneous, room air","Room air"],["Spontaneous, O₂","On O₂"],["Assisted","Assisted"],["Ventilated","Ventilated"]])}
    <div class="tlab">Circulation</div>${seg("ponCirc", [["Stable","Stable"],["Unstable","Unstable"]])}
    <div class="tlab">PONV</div>${seg("ponPonv", [["None","None"],["Nausea","Nausea"],["Vomiting","Vomiting"]])}`, !!(S.ponCons || (S.ponV || {}).bp))}
-  ${sec("rec", "Recovery assessment", [r.any ? `Aldrete ${r.total}${r.done ? "" : " so far"}` : "", rT ? `checks ${rT} of ${PON_R.length}` : ""].filter(Boolean).join(" · ") || (d === "hdu" || d === "icu" ? "Optional for direct transfer" : ""),
+  ${sec("rec", "Recovery assessment", [r.any ? `Aldrete ${r.total}${r.full ? "" : " so far"}` : "", rT ? `checks ${rT} of ${PON_R.length}` : ""].filter(Boolean).join(" · ") || (d === "hdu" || d === "icu" ? "Optional for direct transfer" : ""),
    `${r.any ? "" : bundleBtn("ald")}${ans(r, "Aldrete", "≥ 9, no zero")}
    ${r.any && !r.done ? `<div class="warn">Incomplete: ${ALDRETE.filter(([k]) => r.st[k] === undefined).map(x => x[1].replace(/ \(.*\)$/, "")).join(", ")} not scored.</div>` : ""}
    <p class="sub">A passing score alone does not mean fit for transfer.</p>
@@ -8973,7 +9023,8 @@ pCards.disch = () => { const w = W();
   ${REDFLAGS}${src("Aldrete 1995; APA / RCoA day-case paediatric guidance; my paeds notes.")}</div>`; };
 
 /* ---------- VALUES SHEET ---------- */
-const VGROUPS = [["Emergencies",[["Crisis cards","",["High spinal: phenylephrine 50–100 mcg, ephedrine 6–9 mg, adrenaline 10–100 mcg, atropine 0.5 mg (max 3), glyco 200–400 mcg; RSI if failing","LAST (adult + paeds): intralipid 20% 1.5 mL/kg bolus, 15 mL/kg/h, repeat ×2 + 30 mL/kg/h, max 12 mL/kg; midazolam 1–2 mg adult / 0.05–0.1 mg/kg paeds","Anaphylaxis adult: IV adrenaline 50 mcg, IM 0.5 mg; fluid 20 mL/kg; infusion 0.05–0.1 mcg/kg/min; chlorphenamine 10 mg, hydrocortisone 200 mg","Anaphylaxis paeds: IV adrenaline 1 mcg/kg (0.01 mL/kg 1:10 000); IM 10 mcg/kg (0.01 mL/kg 1:1000, max 0.5 mL); fluid 10 mL/kg; hydrocortisone 4 mg/kg","Spinal hypotension: phenylephrine 50–100 mcg bolus or 25–50 mcg/min (30–60 mL/h of 50 mcg/mL); ephedrine 6–9 mg / glyco 200 mcg if HR <60","Adult ALS: atropine 500 mcg to 3 mg; adrenaline 1 mg q3–5 min; amiodarone 300 then 150 mg; 150–200 J","Bronchospasm adult: salbutamol 6–10 puffs / neb 5 mg / IV 250 mcg; Mg 2 g; ketamine 0.5–1 mg/kg; hydrocortisone 200 mg","Bronchospasm paeds: IV salbutamol 15 mcg/kg (max 250); Mg 40 mg/kg (max 2 g); ketamine 1–2 mg/kg; adrenaline 1 mcg/kg","MH (adult + paeds): dantrolene 2.5 mg/kg, repeat 1 mg/kg to max 10 mg/kg; 20 mg vials in 60 mL; stop cooling 38.5 °C; paeds CaCl 0.2 mL/kg, insulin 0.1 U/kg + D10 5 mL/kg","CICO: DAS plans A–D; sugammadex 16 mg/kg; scalpel–bougie–6.0 tube","PPH: oxytocin 5 IU then 40 IU/500 mL at 125 mL/h; ergometrine 500 mcg IM; carboprost 250 mcg IM q15 min max 8; misoprostol 800 mcg; TXA 1 g, repeat once","Eclampsia: MgSO4 4 g over 10–15 min then 1 g/h × 24 h; recurrent 2 g; toxicity Ca gluconate 10% 10 mL; labetalol 20/40/80 mg, hydralazine 5 mg","Paeds arrest: adrenaline 0.1 mL/kg 1:10 000; 4 J/kg; amiodarone 5 mg/kg (max 300); fluid 10 mL/kg; D10 2 mL/kg; CaCl 0.2 mL/kg"]],
+const VGROUPS = [["Documentation",[["Note accuracy fixes","23 Dec 2026",["Total local anaesthetic for several blocks: adds doses typed in mg, % × mL and mg/mL × mL; adjuncts ignored; if any block cannot be worked out, no total is given","Surgical consent and labour epidural keep separate decisions and discussion ticks; an untouched epidural note stays empty","Aldrete / PADSS with unscored items: written as incomplete, no x/10","\"No morphine\" no longer starts the intrathecal morphine ward plan","Lab units: Hb g/dL or g/L; WBC, Plt ×10⁹/L; RBS, urea, Na, K mmol/L; creatinine µmol/L — only when the number fits that unit"]],["Note wording in full sentences","23 Dec 2026",["Pre-op, consent, labour epidural, intra-op, procedures, post-op and ward plan: rewritten as sentences. Same risks, common / uncommon / rare bands, NAP3 and labour epidural figures, frequencies, durations, SpO₂ targets and ticks","Individual risks (cardiac, respiratory, difficult airway, obesity, frailty, kidney, pregnancy, caesarean, full stomach, transfusion, lines) as sentences","DIFFICULT / FAILED / UNRESPONSIVE no longer in capitals: written first in their own sentence","Pre-op airway: findings, predicted difficult airway and aspiration risk only; the app's advice (videolaryngoscope first, awake intubation, RSI) is no longer copied into the note"]]]],
+ ["Emergencies",[["Crisis cards","",["High spinal: phenylephrine 50–100 mcg, ephedrine 6–9 mg, adrenaline 10–100 mcg, atropine 0.5 mg (max 3), glyco 200–400 mcg; RSI if failing","LAST (adult + paeds): intralipid 20% 1.5 mL/kg bolus, 15 mL/kg/h, repeat ×2 + 30 mL/kg/h, max 12 mL/kg; midazolam 1–2 mg adult / 0.05–0.1 mg/kg paeds","Anaphylaxis adult: IV adrenaline 50 mcg, IM 0.5 mg; fluid 20 mL/kg; infusion 0.05–0.1 mcg/kg/min; chlorphenamine 10 mg, hydrocortisone 200 mg","Anaphylaxis paeds: IV adrenaline 1 mcg/kg (0.01 mL/kg 1:10 000); IM 10 mcg/kg (0.01 mL/kg 1:1000, max 0.5 mL); fluid 10 mL/kg; hydrocortisone 4 mg/kg","Spinal hypotension: phenylephrine 50–100 mcg bolus or 25–50 mcg/min (30–60 mL/h of 50 mcg/mL); ephedrine 6–9 mg / glyco 200 mcg if HR <60","Adult ALS: atropine 500 mcg to 3 mg; adrenaline 1 mg q3–5 min; amiodarone 300 then 150 mg; 150–200 J","Bronchospasm adult: salbutamol 6–10 puffs / neb 5 mg / IV 250 mcg; Mg 2 g; ketamine 0.5–1 mg/kg; hydrocortisone 200 mg","Bronchospasm paeds: IV salbutamol 15 mcg/kg (max 250); Mg 40 mg/kg (max 2 g); ketamine 1–2 mg/kg; adrenaline 1 mcg/kg","MH (adult + paeds): dantrolene 2.5 mg/kg, repeat 1 mg/kg to max 10 mg/kg; 20 mg vials in 60 mL; stop cooling 38.5 °C; paeds CaCl 0.2 mL/kg, insulin 0.1 U/kg + D10 5 mL/kg","CICO: DAS plans A–D; sugammadex 16 mg/kg; scalpel–bougie–6.0 tube","PPH: oxytocin 5 IU then 40 IU/500 mL at 125 mL/h; ergometrine 500 mcg IM; carboprost 250 mcg IM q15 min max 8; misoprostol 800 mcg; TXA 1 g, repeat once","Eclampsia: MgSO4 4 g over 10–15 min then 1 g/h × 24 h; recurrent 2 g; toxicity Ca gluconate 10% 10 mL; labetalol 20/40/80 mg, hydralazine 5 mg","Paeds arrest: adrenaline 0.1 mL/kg 1:10 000; 4 J/kg; amiodarone 5 mg/kg (max 300); fluid 10 mL/kg; D10 2 mL/kg; CaCl 0.2 mL/kg"]],
  ["Hyperkalaemia","15 Nov 2026",["Hyperkalaemia (UKKA): ≥ 6.5 or ECG → CaCl 10% 10 mL / Ca gluconate 10% 30 mL; insulin 10 u + glucose 25 g (10% glucose 50 mL/h × 5 h if glucose < 7); salbutamol 10–20 mg neb; bicarbonate only if acidotic; dialysis"]],
  ["Guideline updates Nov 2026","14 Nov 2026",["CICO: VL first-line; routine NMB; peroxygenation; 3 + 1 attempts; 2nd-gen SGA max 3, no blind intubation; prepare FONA if SGA difficult","MH: dantrolene 2–2.5 mg/kg actual weight, max 300 mg per dose, repeat every 10 min; max 10 mg/kg may be exceeded; charcoal filters; chilled crystalloid 2–3 L; stop cooling < 38.5 °C","Adult ALS (RCUK 2025): first shock ≥ 150 J; lignocaine 100 mg alternative; isoprenaline 5 mcg/min for bradycardia"]]]],
  ["General",[["IV compatibility","17 Dec 2026",["Never together: pantoprazole + most OT drugs (own line or flush before/after); ceftriaxone + Hartmann's/any calcium (any age; neonate ≤ 28 d on IV calcium contraindicated); ketamine + thiopentone/diazepam; sugammadex + ondansetron/verapamil/ranitidine; propofol + Hartmann's conflicting. Checker: 33 items, only sourced pairs; everything else \"No data — give separately\". Sources: UK SmPCs, US labels, Stabilis, Vallée 2019, Sriram 2020."]],["Clinical Frailty Scale 9 wording","14 Dec 2026",["CFS 9: \"Terminally ill (life expectancy < 6 months)\" — not labelled \"living with frailty\"; same perioperative advice as CFS ≥ 5 (Rockwood CFS v2.0)"]],
@@ -9525,7 +9576,7 @@ function sampleWarnTxt(k, mh){
   const names = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["wpMoh","blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["wpMoh","csKeep","blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -9689,20 +9740,20 @@ function anRows(scope,skip=[]){return anFields(scope).filter(f=>!skip.includes(f
    typed text is copied as typed. Intra-op note in the order things happened: case, monitoring, techniques in order performed,
    timed events, drugs and fluids, reversal and emergence, transfer. */
 const anPnbScopes=()=>{const n=Math.max(1,Math.min(4,+(anState().pnbN||1)));return ["PNB",...Array.from({length:n-1},(_,i)=>"PNB"+(i+2))];};
-const AN_SHORTN={GA:"GA",MAC:"MAC",SAB:"SAB",CSE:"CSE",EA:"epidural",PNB:"nerve block"};
 const nF=t=>{t=String(t||"").trim();return !t?"":/[.!?:;]$/.test(t)?t:t+".";};   // full stop between sentences; text otherwise untouched
 const lc1=t=>/^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t;               // "Adductor canal" -> "adductor canal"; acronyms kept
 const anV=(scope,k)=>{const f=anFields(scope).find(x=>x.key===k),x=anVal(scope,k);return f&&anVisible(scope,f)&&x!==""&&x!=null&&anValid(f,x)?(Array.isArray(x)?x:String(x).trim()):"";};
-const anAtt=n=>!n?"":Number(n)===1?"first attempt":n+" attempts";
+const anTries=n=>!n?"":Number(n)===1?"on the first attempt":"after "+nNum(n)+" attempts";
+const AN_LONG={GA:"general anaesthesia",MAC:"monitored anaesthesia care",SAB:"spinal anaesthesia",CSE:"combined spinal–epidural anaesthesia",EA:"epidural anaesthesia",PNB:"a peripheral nerve block"};
 function anTimesLine(){const v=k=>anV("times",k),o=[];
- if(v("tIn"))o.push("In theatre "+v("tIn")+".");if(v("tAn"))o.push("Anaesthesia start "+v("tAn")+".");
- if(v("tOp")&&v("tDone"))o.push("Surgery "+v("tOp")+" to "+v("tDone")+".");else if(v("tOp"))o.push("Surgery start "+v("tOp")+".");else if(v("tDone"))o.push("Surgery completed "+v("tDone")+".");
- if(v("tOut"))o.push("Out of theatre "+v("tOut")+".");return o.join(" ");}
+ if(v("tIn"))o.push("The patient entered theatre at "+v("tIn")+".");if(v("tAn"))o.push("Anaesthesia commenced at "+v("tAn")+".");
+ if(v("tOp")&&v("tDone"))o.push("Surgery commenced at "+v("tOp")+" and was completed at "+v("tDone")+".");else if(v("tOp"))o.push("Surgery commenced at "+v("tOp")+".");else if(v("tDone"))o.push("Surgery was completed at "+v("tDone")+".");
+ if(v("tOut"))o.push("The patient left theatre at "+v("tOut")+".");return o.join(" ");}
 
 /* v2.348 (owner-approved samples, 15 Dec 2026): mass added only when one drug part holds exactly one % and one mL (not mL/h or /mL) and no mg typed.
    % × 10 mg/mL × mL. Your text is never reordered; the mass goes after it. */
 function laMass(text){const t=String(text||"").trim();if(!t)return {parts:[],sfx:""};const segs=t.split(/\s*(?:\+|;|\n)\s*/).filter(Boolean),parts=[];
- for(const g of segs){if(/\bmg\b|mL\/h|\/\s*mL/i.test(g))continue;const pc=g.match(/(\d+(?:\.\d+)?)\s*%/g)||[],ml=g.match(/(\d+(?:\.\d+)?)\s*mL\b/gi)||[];if(pc.length!==1||ml.length!==1)continue;
+ for(const g of segs){if(/\bmg\b|mL\/h|\/\s*mL/i.test(g)||LA_VAGUE.test(g))continue;const pc=g.match(/(\d+(?:\.\d+)?)\s*%/g)||[],ml=g.match(/(\d+(?:\.\d+)?)\s*mL\b/gi)||[];if(pc.length!==1||ml.length!==1)continue;
   const P=parseFloat(pc[0]),V=parseFloat(ml[0]);if(!(P>0&&V>0))continue;const mg=Math.round(P*10*V*10)/10;
   const after=g.split(pc[0])[1]||"",before=g.split(pc[0])[0]||"",skip=x=>/^(heavy|plain|hyperbaric|isobaric|with|mL|no|and|of|in)$/i.test(x),w=(before.match(/[A-Za-z][A-Za-z-]{2,}/g)||[]).filter(x=>!skip(x)).slice(-1)[0]||(after.match(/[A-Za-z][A-Za-z-]{2,}/g)||[]).filter(x=>!skip(x))[0]||"";   /* the drug word before the %, else the first after it */
   parts.push({name:w.toLowerCase(),mg,seg:g});}
@@ -9710,154 +9761,163 @@ function laMass(text){const t=String(text||"").trim();if(!t)return {parts:[],sfx
  const bare=segs.length===1&&parts.length===1&&/mL\s*\.?$/i.test(segs[0]);
  return {parts,sfx:" ("+(bare?parts[0].mg+" mg":parts.map(x=>x.name+" "+x.mg+" mg").join(", "))+")"};}
 const laTxt=t=>{const m=laMass(t);return nF(String(t).trim().replace(/\.$/,"")+m.sfx);};
+/* v2.374 (P0): mg of local anaesthetic in one block, for the total only. Reads "40 mg", "0.2%, 20 mL" and "2 mg/mL 20 mL"; adjuncts are ignored.
+   Anything it cannot work out is "unknown", and then no total is written: a part of the dose is never called the total. */
+const LA_VAGUE=/\d\s*(?:-|–|to)\s*\d+(?:\.\d+)?\s*(?:mL|mg)\b|\beach\b|\bper side\b|\bboth\b|[x×]\s*\d\b|\b\d\s*[x×]/i;   /* a range, or a dose per side: the amount given is not certain */
+const LA_RX="levobupivacaine|bupivacaine|ropivacaine|lignocaine|lidocaine|prilocaine|chloroprocaine|mepivacaine|articaine",ADJ_RX="dexamethasone|clonidine|dexmedetomidine|adrenaline|epinephrine|fentanyl|morphine|ketamine|magnesium(?: sulphate)?|sodium bicarbonate|bicarbonate|hyaluronidase|saline|dextrose|water";
+function laDose(text){const out={mg:{},unknown:false},t=String(text||"").trim();if(!t){out.unknown=true;return out;}
+ const segs=t.split(/\s*(?:\+|;|\n)\s*/).filter(Boolean);
+ for(const g0 of segs){const U="(?:mg|mcg|micrograms?|µg|g|mL|units?)",
+   g=g0.replace(new RegExp("[\\d.,:]+\\s*"+U+"(?:\\s*\\/\\s*mL)?\\s*(?:of\\s+)?(?:"+ADJ_RX+")\\b","gi")," ").replace(new RegExp("(?:"+ADJ_RX+")\\b(?:\\s*1\\s*(?::|in)\\s*[\\d,]+)?(?:\\s*[\\d.]+\\s*"+U+"(?:\\s*\\/\\s*(?:mL|kg))?)?","gi")," ");
+  const la=[...new Set((g.match(new RegExp("\\b(?:"+LA_RX+")\\b","gi"))||[]).map(x=>x.toLowerCase()))],pc=g.match(/\d+(?:\.\d+)?\s*%/g)||[],conc=g.match(/\d+(?:\.\d+)?\s*mg\s*\/\s*mL/gi)||[];
+  if(!la.length&&!pc.length&&!conc.length&&!/\d\s*mg\b/i.test(g))continue;   /* adjunct or remark only */
+  const mg=g.match(/\d+(?:\.\d+)?\s*mg\b(?!\s*\/)/gi)||[],ml=g.match(/(?<!\/\s*)\b\d+(?:\.\d+)?\s*mL\b(?!\s*\/)/gi)||[],rate=/mL\s*\/\s*h|mg\s*\/\s*(kg|h)/i.test(g);
+  const calc=ml.length===1&&pc.length+conc.length===1?(pc.length?parseFloat(pc[0])*10:parseFloat(conc[0]))*parseFloat(ml[0]):null;
+  let v=la.length!==1||rate||LA_VAGUE.test(g)||mg.length>1?null:mg.length===1?(calc!=null&&Math.abs(calc-parseFloat(mg[0]))>.05*parseFloat(mg[0])?null:parseFloat(mg[0])):calc;
+  if(v==null||!(v>0)){out.unknown=true;continue;}
+  const n=la[0]==="lidocaine"?"lignocaine":la[0];out.mg[n]=(out.mg[n]||0)+v;}
+ if(!Object.keys(out.mg).length)out.unknown=true;return out;}
+function laTotalLine(scs){const d=scs.map(sc=>{const x=laDose(anV(sc,"pnbDrugs"));if(anV(sc,"pnbSide")==="Bilateral"&&!/\btotal\b/i.test(anV(sc,"pnbDrugs")))x.unknown=x.bi=true;return x;});if(!scs.some(sc=>anV(sc,"pnbDrugs")))return "";
+ const bad=d.map((x,i)=>x.unknown?i+1:0).filter(Boolean);
+ if(bad.length)return "Total local anaesthetic for these blocks: not calculated, as the dose in mg cannot be worked out for block"+(bad.length>1?"s ":" ")+nAnd(bad.map(i=>i+(d[i-1].bi?" (bilateral: not stated whether the dose is per side or in total)":"")))+".";
+ const tot={};d.forEach(x=>{for(const k in x.mg)tot[k]=(tot[k]||0)+x.mg[k];});return "Total local anaesthetic for these blocks: "+Object.keys(tot).map(k=>k+" "+Math.round(tot[k]*10)/10+" mg").join(", ")+".";}
 function anPnbName(sc){const b=anV(sc,"pnbBlocks"),nm=b==="Other"?anV(sc,"pnbOther"):b;if(!nm)return "";const sd=anV(sc,"pnbSide");
  return ((sd&&sd!=="Midline"?sd+" ":sd==="Midline"?"Midline ":"")+(sd?lc1(nm):nm)+(/block$/i.test(nm)?"":" block"));}
-function anPnbWhen(sc){const w=anV(sc,"pnbWhen");return !w?"":w==="Awake, no GA"?" awake, no GA":" "+w.toLowerCase();}
-const anSbyb=v=>v==="Done"?"Stop Before You Block completed.":v?"Stop Before You Block "+v.toLowerCase()+".":"";
-const anAsep=v=>v==="Performed"?"Aseptic technique.":v?"Aseptic technique "+v.toLowerCase()+".":"";
-function anPnbGuide(sc){const v=k=>anV(sc,k),g=(v("pnbGuide")||[]).map(x=>x==="Ultrasound"?"US-guided":x==="Nerve stimulator"?"nerve stimulator":"landmark technique").join(" + ");
- const l=[g,v("pnbPlane")?v("pnbPlane").toLowerCase()+" approach":""].filter(Boolean).join(", ")+(v("pnbNeedle")?(g||v("pnbPlane")?" using ":"")+v("pnbNeedle")+" needle":"");
- return l?nF(l.replace(/^./,c=>c.toUpperCase())):"";}
+function anPnbWhen(sc){const w=anV(sc,"pnbWhen");return !w?"":w==="Awake, no GA"?" with the patient awake and without GA":w==="At end of surgery"?" at the end of surgery":" "+w.toLowerCase();}
+const anPurp=x=>({"Surgical anaesthesia":" for surgical anaesthesia","Analgesia":" for analgesia","Rescue / supplement":" as a rescue / supplementary block"}[x]||"");
+const anSbyb=v=>v==="Done"?"Stop Before You Block was completed.":v?"Stop Before You Block was not done.":"";
+const anAsep=v=>v==="Performed"?"Aseptic technique was used.":v==="Not performed"?"Aseptic technique was not used.":v?"Aseptic technique was not documented.":"";
+function anPnbGuide(sc){const v=k=>anV(sc,k),g=(v("pnbGuide")||[]).map(x=>x==="Ultrasound"?"ultrasound guidance":x==="Nerve stimulator"?"a nerve stimulator":"a landmark technique");
+ return nAnd([...g,v("pnbPlane")?"an "+v("pnbPlane").toLowerCase()+" approach":"",v("pnbNeedle")?nArt(v("pnbNeedle").replace(/\s*needle$/i,"")+" needle"):""]);}
+function anPnbRest(sc){const v=k=>anV(sc,k);return {drug:v("pnbDrugs")?"Injected: "+laTxt(v("pnbDrugs")):"",obs:nPar(v("pnbCath")==="Yes"?"A catheter was left in situ.":"",v("pnbFind")?"Findings: "+nTyp(v("pnbFind")):"",v("pnbSens")?"Sensory assessment: "+nTyp(v("pnbSens")):"",v("pnbMotor")?"Motor assessment: "+nTyp(v("pnbMotor")):"",anBlockEv(sc))};}
 function anPnbLines(scs){const L=[];if(!scs.length)return L;
- if(scs.length===1){const sc=scs[0],v=k=>anV(sc,k),nm=anPnbName(sc);
-  L.push(nF((nm||"Nerve block")+" performed"+anPnbWhen(sc)+(v("pnbPurpose")?", for "+v("pnbPurpose").toLowerCase():"")));
-  const c=[anSbyb(v("sbyb")),anAsep(v("asepsis"))].filter(Boolean).join(" ");if(c)L.push(c);
-  const g=anPnbGuide(sc);if(g)L.push(g);
-  if(v("pnbDrugs"))L.push(laTxt(v("pnbDrugs")));if(v("pnbCath")==="Yes")L.push("Catheter retained.");
-  if(v("pnbFind"))L.push(v("pnbFind"));if(v("pnbSens"))L.push("Sensory: "+v("pnbSens"));if(v("pnbMotor"))L.push("Motor: "+v("pnbMotor"));
-  L.push(...anBlockEv(sc));return L;}
+ if(scs.length===1){const sc=scs[0],v=k=>anV(sc,k),nm=anPnbName(sc),g=anPnbGuide(sc),x=anPnbRest(sc);
+  L.push(nPar((nm?cap1(nArt(lc1(nm))):"A peripheral nerve block")+" was performed"+anPurp(v("pnbPurpose"))+anPnbWhen(sc)+(g?", using "+g:"")+".",anSbyb(v("sbyb")),anAsep(v("asepsis"))));
+  if(x.drug)L.push(x.drug);if(x.obs)L.push(x.obs);return L;}
  const same=k=>{const a=scs.map(sc=>anV(sc,k));return a.every(x=>x&&x===a[0])?a[0]:"";};
  const w=same("pnbWhen"),pu=same("pnbPurpose"),sb=same("sbyb"),as=same("asepsis");
- const hd=[(w?(w==="Awake, no GA"?"Awake":w)+(pu?", for "+pu.toLowerCase():"")+".":pu?"For "+pu.toLowerCase()+".":""),sb==="Done"?"Stop Before You Block completed for each block.":sb?"Stop Before You Block "+sb.toLowerCase()+" for each block.":"",as?anAsep(as):""].filter(Boolean).join(" ");
- if(hd)L.push(hd,"");
- const tot={};
- scs.forEach((sc,i)=>{const v=k=>anV(sc,k),nm=anPnbName(sc)||"Nerve block";
-  const a=[nF(nm+(w?"":anPnbWhen(sc))+(pu||!v("pnbPurpose")?"":", for "+v("pnbPurpose").toLowerCase())),sb?"":anSbyb(v("sbyb")),as?"":anAsep(v("asepsis")),anPnbGuide(sc)].filter(Boolean).join(" ");
-  const b=[v("pnbDrugs")?laTxt(v("pnbDrugs")):"",v("pnbCath")==="Yes"?"Catheter retained.":"",v("pnbFind")?nF(v("pnbFind")):"",v("pnbSens")?"Sensory: "+nF(v("pnbSens")):"",v("pnbMotor")?"Motor: "+nF(v("pnbMotor")):"",...anBlockEv(sc)].filter(Boolean).join(" ");
-  L.push((i+1)+". "+a+(b?"\n   "+b:""));for(const x of laMass(v("pnbDrugs")).parts)tot[x.name]=Math.round(((tot[x.name]||0)+x.mg)*10)/10;});
- const tk=Object.keys(tot);if(tk.length)L.push("","Total local anaesthetic: "+tk.map(k=>k+" "+tot[k]+" mg").join(", ")+".");
+ L.push(nPar("The following nerve blocks were performed"+(pu?anPurp(pu).replace("a rescue / supplementary block","rescue / supplementary blocks"):"")+(w?anPnbWhen(scs[0]):"")+".",sb==="Done"?"Stop Before You Block was completed for each block.":sb?"Stop Before You Block was not done for any block.":"",as?anAsep(as):""));
+ scs.forEach((sc,i)=>{const v=k=>anV(sc,k),g=anPnbGuide(sc),x=anPnbRest(sc);
+  const wh=(pu?"":anPurp(v("pnbPurpose")))+(w?"":anPnbWhen(sc));
+  L.push((i+1)+". "+nPar(cap1(anPnbName(sc)||"Peripheral nerve block")+(wh?", performed"+wh:"")+(g?", using "+g:"")+".",sb?"":anSbyb(v("sbyb")),as?"":anAsep(v("asepsis")))+(x.drug?"\n   "+x.drug:"")+(x.obs?"\n   "+x.obs:""));
+  });
+ const tl=laTotalLine(scs);if(tl)L.push(tl);
  return L;}
-function anBlockEv(sc){const v=k=>anV(sc,k),o=[];
- if(v("blockEvents")==="None observed")o.push("No block difficulties observed.");else if(v("blockEvents")==="Not assessed")o.push("Block complications not assessed.");
- else if(v("blockEvents")==="Present")o.push("Block difficulties / complications:"+(v("blockDetails")?" "+v("blockDetails"):""));
- if(v("blockDetails")&&v("blockEvents")!=="Present")o.push(v("blockDetails"));return o;}
+function anBlockEv(sc){const v=k=>anV(sc,k),d=v("blockDetails")?nTyp(v("blockDetails")):"",e=v("blockEvents");
+ return e==="Present"?["Block difficulties / complications were present"+(d?": "+d:".")]:[e==="None observed"?"No block difficulties or complications were observed.":e==="Not assessed"?"Block difficulties / complications were not assessed.":"",d].filter(Boolean);}
 function anNeurLines(sc){const v=k=>anV(sc,k),L=[],low=x=>String(x).toLowerCase();
- /* v2.348 (owner-approved samples): position and asepsis, level and approach, needle and identification, CSF, drug, catheter, block — short sentences in that order */
- const nm=sc==="SAB"?"SAB performed":sc==="EA"?"Epidural inserted":"CSE performed",pos=v("position")&&v("position")!=="Other"?v("position"):"";
- const idf=(v("identification")||[]).filter(x=>x!=="Other").map(x=>x==="Ultrasound"?"ultrasound":"landmarks");
- const spn=[v("spGauge")&&v("spGauge")!=="Other"?v("spGauge"):"",v("spType")&&v("spType")!=="Other"?v("spType"):""].filter(Boolean).join(" ")||v("spNeedle");
- const sep=sc==="CSE"&&v("method")==="Separate spaces",lev=sep?"":v("level");
- const att=v("attempts")?anAtt(v("attempts")):"";
- const l1=nm+(pos?" in "+low(pos)+" position":"")+(v("asepsis")==="Performed"?" under aseptic technique":v("asepsis")?", aseptic technique "+low(v("asepsis"))+",":"")+(lev?" at "+lev:"")+(sep&&(v("spLevel")||v("epiLevel"))?" (separate spaces: "+[v("spLevel")?"spinal "+v("spLevel"):"",v("epiLevel")?"epidural "+v("epiLevel"):""].filter(Boolean).join(", ")+")":"")+(v("approach")&&v("approach")!=="Other"?" via "+low(v("approach"))+" approach":"")+(idf.length?" using "+idf.join(" and "):"");
- const csf=()=>[v("csf")==="Free flow confirmed"?"Free flow of CSF obtained.":v("csf")==="Other finding"?"CSF: other finding.":v("csf")==="Not confirmed"?"Free flow of CSF not confirmed.":"",v("spBlood")==="No blood aspirated"?"No blood aspirated.":v("spBlood")==="Blood aspirated"?"Blood aspirated.":""].filter(Boolean).join(" ");
- const lorT=v("lor")==="Not performed"?"LOR not performed":v("lor")&&v("lor")!=="Other"?"LOR to "+low(v("lor"))+(v("space")?" at "+v("space")+" cm":""):v("space")?(v("tuohy")?"at "+v("space")+" cm":"Epidural space at "+v("space")+" cm"):"";
- const tuo=v("tuohy")?v("tuohy")+(/needle$/i.test(v("tuohy"))?"":" needle"):"";
- const idl=()=>{const x=tuo?"Epidural space identified using "+tuo+(lorT?", "+lorT:""):lorT?lorT.replace(/^./,c=>c.toUpperCase()):"";return x;};
- if(sc==="SAB"){L.push(nF(l1+(!spn&&att?", "+att:"")));const n2=[spn?nF(spn+(att?", "+att:"")):"",csf()].filter(Boolean).join(" ");if(n2)L.push(n2);}
- else if(sc==="EA"){L.push(nF(l1));const x=idl();if(x||att)L.push(nF([x,att].filter(Boolean).join(", ")));}
- else {L.push(nF(l1));const x=idl();if(x||att)L.push(nF([x,att].filter(Boolean).join(", ")));
-  const nn=v("method")==="Needle-through-needle"?(spn?"Needle-through-needle technique using "+spn+".":"Needle-through-needle technique."):spn?"Spinal needle "+spn+".":"";const n3=[nn,csf()].filter(Boolean).join(" ");if(n3)L.push(n3);}
- if(sc!=="EA"&&v("spDrugs"))L.push("IT: "+laTxt(v("spDrugs")));
- if(sc==="SAB"&&v("spNeedle")&&spn!==v("spNeedle"))L.push("Spinal needle: "+v("spNeedle"));
- if(sc!=="SAB"){const ct={"Closed-end multi-orifice":"Closed-end multi-orifice epidural catheter","Open-ended":"Open-ended epidural catheter"}[v("catType")]||"Epidural catheter";
-  const asr=!v("aspiration")?"":v("aspiration")==="Negative"?"Negative aspiration.":v("aspiration")==="Not performed"?"Aspiration not performed.":"Aspiration: "+low(v("aspiration"))+".";
-  const c=[v("catheter")?ct+" at "+v("catheter")+" cm at skin"+(anDepth(sc)!==null?", "+anDepth(sc)+" cm in epidural space":"")+".":v("catType")?ct+".":"",asr].filter(Boolean).join(" ");if(c)L.push(c);
-  if(v("testDose"))L.push("Test dose: "+laTxt(v("testDose")));if(v("epiDrugs"))L.push("Epidural: "+v("epiDrugs"));}
- const lv=v("sensoryLeft"),rv=v("sensoryRight"),lvl=lv&&rv&&low(lv)===low(rv)?lv+" bilaterally":[lv?lv+" left":"",rv?rv+" right":""].filter(Boolean).join(", "),mod=(v("modality")||[]).filter(x=>x!=="Other").map(low).join(" / ");
- const b=[lvl?"Block to "+lvl+(mod?" ("+mod+")":"")+(v("assessmentTime")?" at "+v("assessmentTime"):"")+".":"",v("motor")?nF(/^bromage/i.test(v("motor"))?v("motor"):"Motor: "+v("motor")):"",
-  v("adequacy")==="Adequate"?"Block adequacy confirmed before incision.":v("adequacy")==="Inadequate"?"Block inadequate before incision.":v("adequacy")==="Not assessed"?"Block adequacy before incision not assessed.":""].filter(Boolean).join(" ");
- if(b)L.push(b);
- L.push(...anBlockEv(sc));return L;}
-function anGaStart(){const v=k=>anV("GA",k),L=[];
- const ind=v("induction")==="IV"?"IV induction.":v("induction")==="Inhalational"?"Inhalational induction.":v("induction")==="RSI"?"RSI.":v("induction")==="Awake airway"?"Awake airway technique.":v("induction")==="Other"?"Other induction technique.":"";
- const mv={"Easy":"Mask ventilation easy.","Difficult":"DIFFICULT MASK VENTILATION.","Impossible":"IMPOSSIBLE MASK VENTILATION.","Not attempted":"Mask ventilation not attempted."}[v("maskv")]||"";
- const l1=[v("preox")?"Preoxygenated ("+v("preox")+").":"",ind,mv].filter(Boolean).join(" ");if(l1)L.push(l1);
- const a=v("airway"),pl=v("placed"),n=v("attempts"),lar={"Direct laryngoscopy":"direct laryngoscope","Video laryngoscopy":"video laryngoscope","Flexible scope awake":"awake flexible scope","Flexible scope asleep":"flexible scope (asleep)"}[v("laryngoscopy")]||"";
- const dev=[v("lscope"),lar].filter(Boolean).join(" "),cl=v("cl")&&v("cl")!=="Not assessed"?"CL grade "+v("cl"):v("cl")==="Not assessed"?"CL grade not assessed":"";
- const capOk=pl==="Placed"&&v("capno")==="Confirmed",ec=pl==="Placed"&&a==="ETT"?(v("ettConf")||[]).map(x=>({"5-point auscultation":"5-point auscultation","Misting in tube":"misting","Bilateral chest rise":"bilateral chest rise"}[x]||x.toLowerCase())):[],cw=[capOk?"waveform capnography":"",...ec].filter(Boolean);
- const capTxt=[cw.length?"Placement confirmed by "+(cw.length>1?cw.slice(0,-1).join(", ")+" and "+cw.slice(-1):cw[0])+".":"",v("capno")==="Not confirmed"?"Capnography not confirmed.":v("capno")==="Not assessed"?"Capnography not assessed.":""].filter(Boolean).join(" ");
- if(a==="ETT"){const nas=v("route")==="Nasal",tube=[v("cuff"),["RAE","Armoured"].includes(v("tubeType"))?v("tubeType"):""].filter(Boolean).join(" ");
-  const tubeL=v("tubeSize")||tube?nF((tube?tube+" ":"")+(nas?"nasal ":"")+"ETT"+(v("tubeSize")?" "+v("tubeSize")+" mm":"")+(pl==="Placed"&&v("tubeDepth")?" secured at "+v("tubeDepth")+" cm"+(v("tubeRef")?" at "+v("tubeRef").toLowerCase():""):"")).replace(/^./,c=>c.toUpperCase()):"";
-  const tail=[dev?" using "+dev:"",cl?", "+cl:""].join(""),k=n?(Number(n)===1?" 1 attempt":" "+n+" attempts"):"";
-  let l="";
-  const at=n?(Number(n)===1?" on first attempt":" after "+n+" attempts"):"";
-  if(pl==="Placed")l=v("difficult")==="Easy"?"Easy "+(nas?"nasal ":"")+"intubation"+at+tail+".":(v("difficult")==="Difficult"?"DIFFICULT INTUBATION. ":"")+(nas?"Nasally intubated":"Intubated")+at+tail+".";
-  else if(pl==="Failed")l=(v("difficult")==="Difficult"?"DIFFICULT INTUBATION. ":"")+"INTUBATION FAILED"+(n?" after"+k:"")+tail+".";
-  else if(pl==="Abandoned")l=(v("difficult")==="Difficult"?"DIFFICULT INTUBATION. ":"")+"Intubation abandoned"+(n?" after"+k:"")+tail+".";
-  else l=[v("difficult")==="Difficult"?"DIFFICULT INTUBATION.":"",dev?nF("Laryngoscopy: "+dev+(cl?", "+cl:"")):cl?nF(cl):"",n?"Airway attempts: "+n+".":""].filter(Boolean).join(" ");   /* a difficult airway prints whether or not placement was chosen */
-  const t2=[tubeL,pl==="Failed"||pl==="Abandoned"?"":capTxt,v("cuffPressure")?"Cuff pressure "+v("cuffPressure")+" cmH₂O.":"",v("pogo")?"POGO "+v("pogo")+"%.":""].filter(Boolean).join(" ");
-  if(pl==="Placed")L.push(...[l,t2].filter(Boolean));else L.push([l,t2].filter(Boolean).join(" "));}
- else if(a==="SGA"){const ty=v("sgatype"),t=!ty?"SGA":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(ty)?ty:"SGA "+(/^\s*(size|no\.?|#)/i.test(ty)?ty:"size "+ty),k=n?(Number(n)===1?"1 attempt":n+" attempts"):"";
-  const l=pl==="Placed"?t+" inserted"+(n?(Number(n)===1?" on first attempt":" after "+n+" attempts"):"")+".":pl==="Failed"?t+" insertion FAILED"+(k?" after "+k:"")+".":pl==="Abandoned"?t+" insertion abandoned"+(k?" after "+k:"")+".":nF(t)+(n?" Airway attempts: "+n+".":"");
-  L.push([l,pl==="Failed"||pl==="Abandoned"?"":capTxt].filter(Boolean).join(" "));}
- else if(a==="Face mask")L.push("Face mask airway.");
- else if(a==="Tracheostomy")L.push("Via tracheostomy"+(v("tubeSize")?", "+v("tubeSize")+" mm":"")+(v("cuff")?", "+v("cuff").toLowerCase():"")+".");
- else if(a==="Other")L.push("Other airway device.");
- if(v("airwayComments"))L.push(v("airwayComments"));
- if(v("packIn")||v("packOut"))L.push("Throat pack"+(v("packIn")?" in "+v("packIn"):"")+(v("packOut")?(v("packIn")?",":"")+" out "+v("packOut"):"")+".");
- const vent=v("vent")?v("vent")+" ventilation"+(v("circuit")&&v("circuit")!=="Other"?" via "+(v("circuit")==="Circle"?"circle system":v("circuit")):"")+".":v("circuit")&&v("circuit")!=="Other"?"Breathing system: "+v("circuit")+".":"";
- const m=v("maintenance"),md=v("maintDetails");
- const mt=md?nF("Anaesthesia maintained with "+lc1(md)):m==="Volatile"?"Anaesthesia maintained with volatile.":m==="TIVA"?"Anaesthesia maintained with TIVA.":m==="Combined"?"Anaesthesia maintained with volatile and TIVA.":"";
- const l3=[vent,v("ventSettings")?nF("Ventilator: "+v("ventSettings")):"",mt].filter(Boolean).join(" ");if(l3)L.push(l3);
- return L;}
-function anGaEnd(){const v=k=>anV("GA",k),L=[],ra=v("revAgent");
- const tof=v("tofr")?(v("tofU")==="Ratio"?"TOF ratio "+v("tofr")+".":v("tofU")==="%"?"TOF ratio "+v("tofr")+"%.":v("tofU")==="Count"?"TOF count "+v("tofr")+".":"TOF "+v("tofr")+"."):"";
- const rv=ra==="Not given"?"No reversal given.":ra?"Reversed with "+(ra==="Other"?"other agent":ra.toLowerCase())+(v("revDose")?" "+v("revDose"):"")+(v("revTime")?" at "+v("revTime"):"")+".":"";
- const l=[rv,tof,v("reversal")?nF(v("reversal")):""].filter(Boolean).join(" ");if(l)L.push(l);
- const em=v("emergence")==="Extubated"?(v("extub")?"Extubated "+v("extub").toLowerCase()+".":"Extubated."):({"Remained intubated":"Remained intubated.","SGA removed":"SGA removed."}[v("emergence")]||"");
- return {L,em};}
-function anMacLines(){const v=k=>anV("MAC",k),o=[];
- const sd=v("sedation")==="No sedation"?"MAC, no sedation.":v("sedation")==="Not assessed"?"MAC, sedation depth not assessed.":v("sedation")?v("sedation")+" sedation.":"MAC.";
- const ox=v("oxygen")==="Room air"?"Room air.":v("oxygen")==="Other"?"":v("oxygen")?"O₂"+(v("oxygenFlow")?" "+v("oxygenFlow")+" L/min":"")+" via "+(v("oxygen")==="HFNO"?"HFNO":v("oxygen").toLowerCase())+".":"";
- const l=[sd,ox,v("ventilation")&&v("ventilation")!=="Other"?v("ventilation")+" ventilation.":"",v("airwayIntervention")].filter(Boolean).join(" ");o.push(l);
- if(v("tolerance"))o.push(v("tolerance"));return o;}
-function anTimed(){const s=anState(),ev=(s.ev||[]).filter(e=>[e.t,e.e,e.a,e.r].some(x=>String(x||"").trim())).map(e=>({t:String(e.t||"").trim(),txt:[e.e,e.a,e.r].map(x=>String(x||"").trim()).filter(Boolean).map(nF).join(" ")}));
- const by=anV("times","tBaby");if(by)ev.push({t:by,txt:"Baby delivered."});
+ /* v2.373: technique, needle and CSF (or epidural space); drugs on their own line; catheter; block; difficulties */
+ const pos=v("position")&&v("position")!=="Other"?v("position"):"",asp=v("asepsis"),sep=sc==="CSE"&&v("method")==="Separate spaces",lev=sep?"":v("level");
+ const idf=(v("identification")||[]).filter(x=>x!=="Other").map(low),ap=v("approach")&&v("approach")!=="Other"?nArt(low(v("approach"))+" approach"):"";
+ const spn=[v("spGauge")&&v("spGauge")!=="Other"?v("spGauge"):"",v("spType")&&v("spType")!=="Other"?v("spType"):""].filter(Boolean).join(" ")||String(v("spNeedle")).replace(/\s*needle$/i,"");
+ const n=v("attempts"),att=!n?"":Number(n)===1?"One attempt was made.":cap1(nNum(n))+" attempts were made.";
+ const nm={SAB:"Spinal anaesthesia was performed",EA:"An epidural was inserted",CSE:"Combined spinal–epidural (CSE) anaesthesia was performed"}[sc];
+ const s1=nm+(lev?" at "+lev:"")+(ap?" via "+ap.replace(/^an? /,"the "):"")+(pos?" in the "+low(pos)+" position":"")+(asp==="Performed"?" under aseptic technique":"")+(idf.length?", using "+nAnd(idf.map(x=>x==="landmarks"?"anatomical landmarks":x)):"")+".";
+ const tr=n?anTries(n):"",eOn=sc!=="SAB"&&tr&&(v("tuohy")||v("space")||(v("lor")&&!["Other","Not performed"].includes(v("lor")))),cOn=sc==="SAB"&&tr&&v("csf")==="Free flow confirmed";   /* attempts go with what was found: the epidural space, or CSF */
+ const sp2=sep?(v("spLevel")||v("epiLevel")?"Separate spaces were used ("+[v("spLevel")?"spinal "+v("spLevel"):"",v("epiLevel")?"epidural "+v("epiLevel"):""].filter(Boolean).join(", ")+").":"Separate spaces were used."):"";
+ const tu=v("tuohy")?nArt(String(v("tuohy")).replace(/\s*needle$/i,"")+" needle"):"",lor=v("lor"),lr=lor&&lor!=="Other"&&lor!=="Not performed"?"loss of resistance to "+low(lor):"",cm=v("space")?" at "+v("space")+" cm from the skin":"";
+ const s2=sc==="SAB"?"":nPar(tu||lr||cm?"The epidural space was identified"+(eOn?" "+tr:"")+(tu?" using "+tu:"")+(lr?(tu?", with ":" by ")+lr+cm:cm)+".":"",lor==="Not performed"?"Loss of resistance was not performed.":"");
+ const ntn=v("method")==="Needle-through-needle",s3=sc==="EA"?"":ntn?(spn?cap1(nArt(spn+" spinal needle"))+" was used via the needle-through-needle technique.":"The needle-through-needle technique was used."):spn?cap1(nArt(spn+" spinal needle"))+" was used.":"";
+ const ex=sc==="SAB"&&v("spNeedle")&&spn!==String(v("spNeedle")).replace(/\s*needle$/i,"")?"Spinal needle: "+nTyp(v("spNeedle")):"";
+ const cf=v("csf"),sb=v("spBlood"),csf=sc==="EA"?"":cf==="Free flow confirmed"?(sb==="No blood aspirated"?"Free flow of CSF was obtained"+(cOn?" "+tr:"")+" and no blood was aspirated.":nPar("Free flow of CSF was obtained"+(cOn?" "+tr:"")+".",sb?"Blood was aspirated.":"")):nPar(cf==="Other finding"?"There was another CSF finding.":cf?"Free flow of CSF was not confirmed.":"",sb==="No blood aspirated"?"No blood was aspirated.":sb?"Blood was aspirated.":"");
+ L.push(nPar(s1,asp&&asp!=="Performed"?anAsep(asp):"",sp2,s2,s3,ex,eOn||cOn?"":att,csf));
+ if(sc!=="EA"&&v("spDrugs"))L.push("Intrathecal injection: "+laTxt(v("spDrugs")));
+ if(sc!=="SAB"){const ct={"Closed-end multi-orifice":"closed-end multi-orifice epidural catheter","Open-ended":"open-ended epidural catheter"}[v("catType")]||"epidural catheter",dp=anDepth(sc);
+  const asr={"Negative":"Aspiration was negative.","Not performed":"Aspiration was not performed.","Blood":"Blood was aspirated.","CSF":"CSF was aspirated."}[v("aspiration")]||"";
+  const c=nPar(v("catheter")?cap1(nArt(ct))+" was placed, marked "+v("catheter")+" cm at the skin"+(dp!==null?" with "+dp+" cm in the epidural space":"")+".":v("catType")?cap1(nArt(ct))+" was used.":"",asr&&sc==="CSE"?asr.replace(/^Aspiration/,"Catheter aspiration").replace(/^(Blood|CSF) was aspirated/,"$1 was aspirated from the catheter"):asr);if(c)L.push(c);
+  if(v("testDose"))L.push("Test dose: "+laTxt(v("testDose")));if(v("epiDrugs"))L.push("Epidural drugs: "+nTyp(v("epiDrugs")));}
+ const lv=v("sensoryLeft"),rv=v("sensoryRight"),lvl=lv&&rv&&low(lv)===low(rv)?lv+" bilaterally":[lv?lv+" on the left":"",rv?rv+" on the right":""].filter(Boolean).join(" and "),mod=nAnd((v("modality")||[]).filter(x=>x!=="Other").map(low)),mt=v("motor"),tA=v("assessmentTime");
+ const b=nPar(lvl?"The sensory level was "+lvl+(mod?", assessed by "+mod:"")+(tA?" at "+tA:"")+".":"",mt?(/^bromage\s*\d$/i.test(mt)?"The motor block was "+mt+".":"Motor findings: "+nTyp(mt)):"",
+  {"Adequate":"The block was adequate before incision.","Inadequate":"The block was inadequate before incision.","Not assessed":"Block adequacy before incision was not assessed."}[v("adequacy")]||"",anBlockEv(sc));
+ if(b)L.push(b);return L;}
+/* v2.373: induction and airway, then ventilation and maintenance, as paragraphs. A difficult or failed airway is always the first airway sentence. */
+function anGaStart(){const v=k=>anV("GA",k),L=[],px=v("preox")?" ("+v("preox").replace(/\.$/,"")+")":"";
+ const ind={IV:"general anaesthesia was induced intravenously",Inhalational:"general anaesthesia was induced by inhalation",RSI:"a rapid sequence induction was performed","Awake airway":"an awake airway technique was used",Other:"another induction technique was used"}[v("induction")]||"";
+ const s1=v("preox")?(ind?"Following preoxygenation"+px+", "+ind+".":"The patient was preoxygenated"+px+"."):ind?cap1(ind)+".":"";
+ const mv={"Easy":"Mask ventilation was easy.","Difficult":"Mask ventilation was difficult.","Impossible":"Mask ventilation was impossible.","Not attempted":"Mask ventilation was not attempted."}[v("maskv")]||"";
+ const a=v("airway"),pl=v("placed"),n=v("attempts"),lar={"Direct laryngoscopy":"direct laryngoscope","Video laryngoscopy":"video laryngoscope","Flexible scope awake":"flexible scope (awake)","Flexible scope asleep":"flexible scope (asleep)"}[v("laryngoscopy")]||"";
+ const ls=v("lscope"),dev=[ls,lar&&!(ls&&/laryngoscope$/i.test(ls))?lar:""].filter(Boolean).join(" "),us=dev?" using "+nArt(dev):"",cl=v("cl")==="Not assessed"?"The CL grade was not assessed.":v("cl")?"The observed CL grade was "+v("cl")+".":"";
+ const ec=pl==="Placed"&&a==="ETT"?(v("ettConf")||[]).map(x=>({"5-point auscultation":"5-point auscultation","Misting in tube":"misting in the tube","Bilateral chest rise":"bilateral chest rise"}[x]||x.toLowerCase())):[],cw=[pl==="Placed"&&v("capno")==="Confirmed"?"waveform capnography":"",...ec].filter(Boolean);
+ const cap=nPar(cw.length?"Placement was confirmed by "+nAnd(cw)+".":"",v("capno")==="Not confirmed"?"Waveform capnography was not confirmed.":v("capno")==="Not assessed"?"Waveform capnography was not assessed.":"");
+ const end=pl==="Failed"?" failed":pl==="Abandoned"?" was abandoned":"",bad=!!end,aft=n?(Number(n)===1?" after one attempt":" after "+nNum(n)+" attempts"):"",cnt=n?(Number(n)===1?"One airway attempt was recorded.":cap1(nNum(n))+" airway attempts were recorded."):"";
+ let air="";
+ if(a==="ETT"){const nas=v("route")==="Nasal",tube=nArt([v("tubeSize")?v("tubeSize")+" mm":"",v("cuff").toLowerCase?v("cuff").toLowerCase():"",v("tubeType")==="RAE"?"RAE":v("tubeType")==="Armoured"?"armoured":"",nas?"nasal":"","ETT"].filter(Boolean).join(" ")),known=v("tubeSize")||v("cuff")||["RAE","Armoured"].includes(v("tubeType"))||nas;
+  const df=v("difficult")==="Difficult"?"Intubation was difficult.":v("difficult")==="Easy"&&pl==="Placed"?"Intubation was easy.":v("difficult")==="Not assessed"?"Ease of intubation was not assessed.":"";
+  const sec=pl==="Placed"&&v("tubeDepth")?" The tube was secured at "+v("tubeDepth")+" cm"+(v("tubeRef")?" at the "+v("tubeRef").toLowerCase():"")+".":"";
+  const main=pl==="Placed"?"The trachea was intubated"+(known?" with "+tube:"")+(n?" "+anTries(n):"")+us+"."+sec:bad?"Tracheal intubation"+(known?" with "+tube:"")+end+aft+us+".":nPar(dev?"Laryngoscopy was performed"+us+".":"",(known?cap1(tube)+" was selected":"An ETT was selected")+"; the outcome of placement was not recorded.",cnt);
+  const last=nPar(cl,v("pogo")?"The POGO score was "+v("pogo")+"%.":"",bad?"":cap,v("cuffPressure")?"The initial cuff pressure was "+v("cuffPressure")+" cmH₂O.":"");
+  air=v("difficult")==="Difficult"||bad?nPar(df,main,last):nPar(main,df,last);}
+ else if(a==="SGA"){const ty=v("sgatype"),t=nArt(!ty?"SGA":/lma|i-?gel|supreme|proseal|classic|sga|ambu|air-?q|aura/i.test(ty)?ty:/^\s*(size|no\.?|#)/i.test(ty)?"SGA ("+ty+")":"size "+ty+" SGA");
+  air=pl==="Placed"?nPar(cap1(t)+" was inserted"+(n?" "+anTries(n):"")+".",cap):bad?"Insertion of "+t+end+aft+".":nPar(cap1(t)+" was selected; the outcome of placement was not recorded.",cnt,cap);}
+ else if(a==="Face mask")air=nPar("The airway was managed with a face mask.",cnt,cap);
+ else if(a==="Tracheostomy")air=nPar("The airway was managed via "+nArt([v("tubeSize")?v("tubeSize")+" mm":"",v("cuff")?v("cuff").toLowerCase():"","tracheostomy tube"].filter(Boolean).join(" "))+".",v("cuffPressure")?"The initial cuff pressure was "+v("cuffPressure")+" cmH₂O.":"",cap);
+ else if(a==="Other")air=nPar("Another airway device was used.",cnt,cap);
+ const p1=nPar(s1,mv,air,v("airwayComments")?nTyp(v("airwayComments")):"");if(p1)L.push(p1);
+ const ci=v("circuit"),cN={"Circle":"a circle system","Ayre T-piece / Jackson Rees":"an Ayre T-piece / Jackson Rees system","Co-axial / Bain":"a co-axial / Bain system"}[ci]||"",m=v("maintenance"),md=v("maintDetails"),tin=v("packIn"),to=v("packOut");
+ const p2=nPar(v("vent")?"Ventilation was "+v("vent").toLowerCase()+(cN?" via "+cN:"")+".":cN?"The breathing system was "+cN+".":"",v("ventSettings")?"Ventilator settings: "+nTyp(v("ventSettings")):"",
+  md?nF("Anaesthesia was maintained with "+lc1(md)):{Volatile:"Anaesthesia was maintained with a volatile agent.",TIVA:"Anaesthesia was maintained with TIVA.",Combined:"Anaesthesia was maintained with a volatile agent and TIVA."}[m]||"",
+  tin&&to?"A throat pack was inserted at "+tin+" and removed at "+to+".":tin?"A throat pack was inserted at "+tin+".":to?"The throat pack was removed at "+to+".":"");
+ if(p2)L.push(p2);return L;}
+function anGaEnd(){const v=k=>anV("GA",k),ra=v("revAgent"),u=v("tofU"),t=v("tofr");
+ const tof=!t?"":u==="Ratio"?"The TOF ratio was "+t+".":u==="%"?"The TOF ratio was "+t+"%.":u==="Count"?"The TOF count was "+t+".":"The measured TOF was "+t+".";
+ const nm=ra==="Other"?"another agent":ra.toLowerCase?ra.toLowerCase().replace(" + "," and "):"",ds=v("revDose")?(/\+/.test(v("revDose"))?" ("+v("revDose")+")":" "+v("revDose")):"";
+ const rv=ra==="Not given"?"No reversal agent was given.":ra?"Neuromuscular blockade was reversed with "+nm+ds+(v("revTime")?" at "+v("revTime"):"")+".":"",l=nPar(rv,tof,v("reversal")?nTyp(v("reversal")):"");
+ const em={"Extubated":"The patient was extubated"+(v("extub")==="Awake"?" awake":v("extub")==="Deep"?" while deeply anaesthetised":""),"Remained intubated":"The patient remained intubated","SGA removed":"The SGA was removed"}[v("emergence")]||"";
+ return {L:l?[l]:[],em};}
+function anMacLines(){const v=k=>anV("MAC",k),sd=v("sedation"),ox=v("oxygen"),fl=v("oxygenFlow");
+ return [nPar(sd==="No sedation"?"Monitored anaesthesia care (MAC) was provided without sedation.":sd&&sd!=="Not assessed"?"Monitored anaesthesia care (MAC) was provided, with "+sd.toLowerCase()+" sedation observed.":"Monitored anaesthesia care (MAC) was provided.",sd==="Not assessed"?"Sedation depth was not assessed.":"",
+  ox==="Room air"?"The patient breathed room air.":ox==="Other"||!ox?(fl?"Oxygen was given at "+fl+" L/min.":""):"Oxygen was given"+(fl?" at "+fl+" L/min":"")+" via "+(ox==="HFNO"?"HFNO":ox==="Face mask"?"a face mask":"nasal cannula")+".",
+  v("ventilation")&&v("ventilation")!=="Other"?"Ventilation was "+v("ventilation").toLowerCase()+".":"",v("airwayIntervention")?"Airway intervention: "+nTyp(v("airwayIntervention")):"",v("tolerance")?nTyp(v("tolerance")):"")];}
+function anTimed(){const s=anState(),ev=(s.ev||[]).filter(e=>[e.t,e.e,e.a,e.r].some(x=>String(x||"").trim())).map(e=>({t:String(e.t||"").trim(),txt:[[e.e,""],[e.a,"Action: "],[e.r,"Response: "]].map(([x,l])=>{x=String(x||"").trim();return x?(l||"")+nTyp(x):"";}).filter(Boolean).join(" ")}));
+ const by=anV("times","tBaby");if(by)ev.push({t:by,txt:"The baby was delivered."});
  const st=anV("times","tIn")||anV("times","tAn"),key=x=>!x?"99:99":st&&x<st?"3"+x:x;   /* v2.344 (P0): crossing midnight */
- return ev.sort((a,b)=>key(a.t).localeCompare(key(b.t))).map(e=>(e.t?e.t+" ":"")+e.txt);}
+ return ev.sort((a,b)=>key(a.t).localeCompare(key(b.t))).map(e=>(e.t?e.t+": ":"")+e.txt);}
 function anGenerated(){
  const s=anState();if(!s.tech.length)return "";
  const v=(sc,k)=>anV(sc,k),P=[],t=s.tech,conv=t.length>1?v("conv","rel"):"",pnbs=t.includes("PNB")?anPnbScopes():[];
  // header
- const op=v("case","op"),dx=v("case","dx"),h=[op?nF("Op: "+op):"",dx?nF("Dx: "+dx):""].filter(Boolean).join(" "),tl=anTimesLine();
+ const op=v("case","op"),dx=v("case","dx"),h=[op?nF("Operation: "+op):"",dx?nF("Diagnosis: "+dx):""].filter(Boolean).join(" "),tl=anTimesLine();
  const st=[["surgeon","Surgeon"],["anaes","Anaesthetist"],["nurse","Nurse"]].filter(([k])=>{const x=String(v("staff",k)||"").trim();return x&&!/__/.test(x)&&!/^(dr|mr|mrs|ms|miss|prof|sn|sister|staff nurse|nurse)\.?$/i.test(x)&&x.replace(/[^A-Za-z]/g,"").length>=2;})   /* v2.348: no title-only or placeholder names */.map(([k,l])=>l+": "+nF(v("staff",k))).join(" ");
- P.push([h,tl,st].filter(Boolean).join("\n"));
+ P.push([h,st,tl].filter(Boolean).join("\n"));
  // monitoring, access, position
  const mon=(v("common","monitor")||[]).filter(x=>x!=="Other").map(x=>x==="ECG"&&v("common","ecg")&&v("common","ecg")!=="Other"?"ECG ("+v("common","ecg")+")":["Capnography","Temperature"].includes(x)?x.toLowerCase():x);
  const acc=(v("common","accessories")||[]).filter(x=>x!=="Other").map(x=>["HME","DVT"].some(y=>x.startsWith(y))?x:lc1(x));
- const m=[mon.length?(mon.length>1?mon.slice(0,-1).join(", ")+" and "+mon.slice(-1):mon[0])+" monitoring.":"",v("common","access")?nF("IV access "+v("common","access")):"",
-  acc.length?nF(acc.join(", ").replace(/^./,c=>c.toUpperCase())):"",v("common","care")?nF(v("common","care")):""].filter(Boolean).join(" ");
+ const m=nPar(mon.length?"The patient was monitored with "+nAnd(mon)+".":"",v("common","access")?"Vascular access: "+nTyp(v("common","access")):"",   /* v2.373: the field also takes arterial and central lines, so not "IV access" */
+  acc.length?cap1(nAnd(acc))+(acc.length>1||/prophylaxis$/.test(acc[0])===false&&/s$/.test(acc[0])?" were":" was")+" used.":"",v("common","care")?nTyp(v("common","care")):"");
  if(m)P.push(m);
  // planned combination
- const nameOf=x=>x==="PNB"?(pnbs.length===1&&anPnbName("PNB")?lc1(anPnbName("PNB")):"nerve block"):AN_SHORTN[x];
- if(conv==="Combined (planned)")P.push(nF((t[0]==="PNB"&&t.length>1?[...t.slice(1),"PNB"]:t).map(nameOf).join(" with ").replace(/^./,c=>c.toUpperCase())+" (planned)"));
+ const nameOf=x=>x==="PNB"?(pnbs.length===1&&anPnbName("PNB")?nArt(lc1(anPnbName("PNB"))):pnbs.length>1?"peripheral nerve blocks":"a peripheral nerve block"):AN_LONG[x];
+ if(conv==="Combined (planned)")P.push("A planned combined technique of "+nAnd((t[0]==="PNB"&&t.length>1?[...t.slice(1),"PNB"]:t).map(nameOf))+" was used.");
  // techniques in the order performed; with a conversion, the "to" technique follows the conversion line (v2.344 P0)
  const pre=pnbs.filter(sc=>["Awake, no GA","Before induction"].includes(v(sc,"pnbWhen"))),post=pnbs.filter(sc=>!pre.includes(sc));
  const B={PREPNB:pre.length?anPnbLines(pre).join("\n"):"",MAC:t.includes("MAC")?anMacLines().join("\n"):"",SAB:t.includes("SAB")?anNeurLines("SAB").join("\n"):"",CSE:t.includes("CSE")?anNeurLines("CSE").join("\n"):"",EA:t.includes("EA")?anNeurLines("EA").join("\n"):"",GA:t.includes("GA")?anGaStart().join("\n"):"",PNB:post.length?anPnbLines(post).join("\n"):""};
  let seq=["PREPNB","MAC","SAB","CSE","EA","GA","PNB"];
  if(conv==="Converted"){const cf=v("conv","convFrom"),ct0=v("conv","convTo"),ct=v("conv","convTime"),y=String(anVal("conv","convWhy")||"").trim(),w=String(anVal("conv","convWhat")||"").trim();
   const to=ct0||(!cf&&t.includes("GA")?"GA":""),from=cf==="PNB"?"PNB":cf;
-  const line="Converted"+(to?" to "+nameOf(to):"")+(!to&&w?" ("+w+")":"")+(ct?" at "+ct:"")+(y?": "+y:".");
+  const line=(from&&to?cap1(nameOf(from)):"The technique")+" was converted"+(to?" to "+nameOf(to):"")+(!to&&w?" ("+w+")":"")+(ct?" at "+ct:"")+"."+(y?" Reason: "+nTyp(y):"");
   const key=x=>x==="PNB"?(pre.length?"PREPNB":"PNB"):x;
   if(to){seq=seq.filter(x=>x!==key(to));const at=from?seq.indexOf(key(from)):-1;seq.splice(at>=0?at+1:seq.indexOf("GA")>=0?seq.indexOf("GA"):seq.length,0,"CONV",key(to));B.CONV=line;}
   else {seq.splice(seq.indexOf("GA")>=0?seq.indexOf("GA"):seq.length,0,"CONV");B.CONV=line;}}
  for(const k of seq)if(B[k])P.push(B[k]);
- const sp=v("common","position")&&v("common","position")!=="Other"?"Positioned "+v("common","position").toLowerCase()+" for surgery.":"";   /* v2.348: surgical position apart from block / spinal position */
+ const sp=v("common","position")&&v("common","position")!=="Other"?"The patient was placed "+({Supine:"supine",Prone:"prone",Trendelenburg:"in the Trendelenburg position"}[v("common","position")]||"in the "+v("common","position").toLowerCase()+" position")+" for surgery.":"";   /* v2.348: surgical position apart from block / spinal position */
  if(sp){if(P.length>1)P[P.length-1]+="\n"+sp;else P.push(sp);}
  // timed events (before emergence)
  const tm=anTimed(),ev=v("end","events"),det=v("end","eventDetails");
- const evL=[...tm];if(ev==="No significant events"&&!tm.length)evL.push("No significant intraoperative events observed.");else if(ev==="Not assessed")evL.push("Intraoperative events not assessed.");
- if(det)evL.push(ev==="Present"&&!tm.length?"Event: "+det:det);
+ const evL=[...tm];if(ev==="No significant events"&&!tm.length)evL.push("No significant intraoperative events were observed.");else if(ev==="Not assessed")evL.push("Intraoperative events were not assessed.");
+ /* v2.373: details that only repeat the timed events word for word are not printed twice */
+ const seen=tm.join(" ").toLowerCase(),dt=String(det||"").split(/\s*[;\n]\s*/).map(x=>x.trim()).filter(Boolean);
+ if(dt.length&&!(tm.length&&dt.every(x=>seen.includes(x.toLowerCase().replace(/\.$/,"")))))evL.push((ev==="Present"&&!tm.length?"Intraoperative events: ":tm.length?"Further details: ":"")+nTyp(det));
+ else if(ev==="Present"&&!dt.length&&!tm.length)evL.push("Intraoperative events were present; no details were recorded.");
  if(evL.length)P.push(evL.join("\n"));
  // drugs and fluids
- const fl=v("meds","fluids"),df=[v("meds","drugs")?"Drugs: "+v("meds","drugs"):"",fl?(/packed|prbc|ffp|platelet|cryo|blood/i.test(fl)?"IV fluids and blood: ":"IV fluids: ")+fl:"",
-  v("meds","ebl")!==""?"EBL: "+v("meds","ebl")+" mL.":"",v("meds","urine")!==""?"UO: "+v("meds","urine")+" mL.":"",v("common","balance")?"Fluid balance: "+v("common","balance"):""].filter(Boolean);
+ const fl=v("meds","fluids"),df=[v("meds","drugs")?"Drugs given: "+nF(v("meds","drugs")):"",fl?(/packed|prbc|ffp|platelet|cryo|blood/i.test(fl)?"IV fluids and blood: ":"IV fluids: ")+nF(fl):"",
+  v("meds","ebl")!==""?"EBL: "+v("meds","ebl")+" mL.":"",v("meds","urine")!==""?"UO: "+v("meds","urine")+" mL.":"",v("common","balance")?"Fluid balance: "+nF(v("common","balance")):""].filter(Boolean);
  if(df.length)P.push(df.join("\n"));
  // reversal, emergence, transfer
- const ge=t.includes("GA")?anGaEnd():{L:[],em:""},d=v("end","destination"),c0=v("end","condition"),c=/^Extubated/.test(ge.em)?String(c0).replace(/^extubated\s*[,;.]?\s*/i,""):c0;   /* no repeated "extubated" */
- const tr=d&&d!=="Other"?"Transferred to "+(d==="Ward"?"ward":d)+(c?": "+c:"."):d==="Other"?(c?"Transferred: "+c:""):c?"Condition: "+c:"";
- const e=[...ge.L,[ge.em,tr].filter(Boolean).join(" ")].filter(Boolean);if(e.length)P.push(e.join("\n"));
- if(v("end","comments"))P.push(v("end","comments"));
+ const ge=t.includes("GA")?anGaEnd():{L:[],em:""},d=v("end","destination"),c0=v("end","condition"),c=/extubated/.test(ge.em)?String(c0).replace(/^extubated\s*[,;.]?\s*/i,""):c0;   /* no repeated "extubated" */
+ const to=d&&d!=="Other"?"transferred to the "+(d==="Ward"?"ward":d):"",cT=c?"Condition on transfer: "+nTyp(c):"";
+ const e=[...ge.L,nPar(ge.em&&to?ge.em+(/^The SGA/.test(ge.em)?" and the patient was ":/remained/.test(ge.em)?" and was ":" and ")+to+".":ge.em?ge.em+".":to?"The patient was "+to+".":"",cT)].filter(Boolean);if(e.length)P.push(e.join("\n"));
+ if(v("end","comments"))P.push(nTyp(v("end","comments")));
  return "ANAESTHETIC NOTE\n\n"+P.filter(Boolean).join("\n\n");
 }
 /* Missing findings warn but never block Copy (issue 9). Only impossible values, unfilled "__" blanks and contradictions block. */
@@ -10119,7 +10179,7 @@ document.addEventListener("click",e=>{
  if(d.anmode){s.mode=d.anmode;anResetReview();render();return;}
  if(d.anregen){const s=anState();s.review=false;s.edit=null;s.editStale=false;render();return;}
  if(d.anclear){if(window.confirm("Clear all anaesthetic note entries?")){S.an=null;render();}return;}
- if(d.ancopy){if(!s.review||!s.tech.length||!anText().trim()||anIssues().length)return;const done=()=>{b.textContent="Copied ✓";};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(anText()).then(done,()=>{b.textContent="Copy failed; select text manually";});else{const t=document.getElementById("an-preview");if(t){t.focus();t.select();if(document.execCommand("copy"))done();}}return;}
+ if(d.ancopy){if(!s.review||!s.tech.length||!anText().trim()||anIssues().length)return;const done=()=>{(S.docCopied=S.docCopied||{}).an=anText();b.textContent="Copied ✓";};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(anText()).then(done,()=>{b.textContent="Copy failed; select text manually";});else{const t=document.getElementById("an-preview");if(t){t.focus();t.select();if(document.execCommand("copy"))done();}}return;}
 });
 
 const vkey = t => { let h = 5381; for (const c of t) h = ((h<<5) + h + c.charCodeAt(0)) | 0; return "t" + (h>>>0).toString(36); };
@@ -10130,6 +10190,8 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.374","Documentation accuracy: the total local anaesthetic for several blocks now counts doses typed in mg, and is left out if any block cannot be worked out. Surgical consent and labour epidural no longer share decisions. An untouched epidural note stays empty. Part-filled Aldrete and PADSS scores are marked incomplete. \"No morphine\" is understood. Lab results carry units. Emergency cases say emergency. The pre-op note keeps the full consent discussion while the decision is pending. \"Copied\" clears when the note changes. Pre-op headings kept (checked)."],
+  ["2.373.1","Documentation: all notes (pre-op, plan and consent, labour epidural, intra-op, procedures, post-op, ward plan) are written in full sentences to one style. Drugs, fluids, scores and measurements stay as short lines. Same entries, risks, figures, frequencies and ticks. The app's own airway advice is no longer copied into the pre-op note; it stays on screen (checked)."],
   ["2.372","New on computers: Capno Runner, an arcade game. Hold the trace on Home to choose a game, or About › More tools. Space or click jumps, hold for higher, Esc leaves. Locked while the anaesthesia timer runs. Sound is off until switched on; the best five scores stay on that computer. No clinical content."],
   ["2.371.1","Report an Issue: the unfinished contact line is replaced with \"Tell whoever shared the app with you\", as in the FAQ."],
   ["2.371","About page: new look, about half as long. Your story first, then Install (with a Computer tab), Share, What's inside and Details as plain rows. The body picture opens the Block finder. Cut: the three sample readings and the six feature boxes that repeated What's inside. Story, clinical governance, terms and privacy: same words."],
@@ -12065,6 +12127,8 @@ document.addEventListener("click", e => {
     S[k + "Sp"] = i; S[k + "Q"] = ""; S[k + "Open"] = `${i}:${j}`; if (!e2) return; S.open = e2.label; const og = GROUPS.find(x => x.id === e2.g); if (og && og.tabs) S[og.tabKey] = e2.tab; S.scrollTo = true; S.srch = false;
     if (location.hash === "#g-" + e2.g) render(); else navTo("#g-" + e2.g); return; }
   if (d.seg==="leLen") store.set("consLast","le");
+  if (d.seg==="csMode") csSwitch(d.val);
+  if (d.csmode) csSwitch(d.csmode);
   if (d.seg==="csMode"){ store.set("consLast", d.val==="le" ? "le" : "cs"); }
   if (d.csmode){ S.csMode = d.csmode; store.set("consLast", d.csmode==="le" ? "le" : "cs"); }
   if (d.score && /^(le|cs|csc):/.test(d.score)){ store.set("consLast", d.score.startsWith("le") ? "le" : "cs"); }
@@ -12101,7 +12165,7 @@ document.addEventListener("click", e => {
   if (d.anpka && S.anPk){ anPkApply(); return; }
   if (d.anpkms && S.anPk){ const t = String(S.anPk.mi || "").trim().slice(0, 60), key = pkT(S.anPk.f).mk; if (t){ const m = anMine(); m[key] = [...new Set((m[key] || []).concat(t))]; try { localStorage.setItem("ic.anMine", JSON.stringify(m)); } catch(e){} S.anPk.mi = ""; (S.anPk.sel.m = S.anPk.sel.m || []).push(t); } render(); return; }
   if (d.docrestore){ const dd = DOC[d.docrestore]; if (dd && S.docEd) delete S.docEd[dd.k]; renderNow(); return; }
-  if (d.doccopy){ S.docRev = d.doccopy;   /* v2.350: one button, "Reviewed — copy" (owner-approved audit) */ const dd = DOC[d.doccopy], ta = document.getElementById("docsheet-text"), t = ta ? ta.value : dd.gen(); if (/__/.test(t)){ const w = document.querySelector(".docsheet .dsblank"); if (!w && ta) ta.insertAdjacentHTML("beforebegin", `<div class="warn dsblank"><b>Fill in the blanks (__)</b> before copying.</div>`); return; }   /* v2.338 */ const done = () => { (S.docCopied = S.docCopied || {})[dd.k] = true; S.docJustCopied = d.doccopy; renderNow(); setTimeout(() => { S.docJustCopied = null; if (S.docSheet) renderNow(); }, 1500); };
+  if (d.doccopy){ S.docRev = d.doccopy;   /* v2.350: one button, "Reviewed — copy" (owner-approved audit) */ const dd = DOC[d.doccopy], ta = document.getElementById("docsheet-text"), t = ta ? ta.value : dd.gen(); if (/__/.test(t)){ const w = document.querySelector(".docsheet .dsblank"); if (!w && ta) ta.insertAdjacentHTML("beforebegin", `<div class="warn dsblank"><b>Fill in the blanks (__)</b> before copying.</div>`); return; }   /* v2.338 */ const done = () => { (S.docCopied = S.docCopied || {})[dd.k] = t; S.docJustCopied = d.doccopy; renderNow(); setTimeout(() => { S.docJustCopied = null; if (S.docSheet) renderNow(); }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
   if (d.wpcopy){ const t = wpText(); const done = () => { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy ward plan"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
