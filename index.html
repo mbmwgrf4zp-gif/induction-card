@@ -1946,6 +1946,9 @@ html.nx.nxsec .content:has(.docbar2){padding-bottom:70px}#app:has(.docbar2) .gma
 @media screen and (min-width:1100px){html.nx.nxsec .content>*{order:0!important}html.nx.nxsec .gwrap:not(.fw) .gside.gside{max-height:calc(100% - 64px)}}
 @media screen and (min-width:1100px) and (max-height:719px){html.nx.nxsec .nxans{display:none}}
 @media screen and (min-width:1100px){html.nx.nxsec .gmain .step .unit{width:auto;min-width:30px;flex:none;white-space:nowrap}}
+/* v2.365.1 Today's list: the case in use is solid; the words stay on iPad and desktop */
+html.nx.nxhome .casestrip .cschip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media (max-width:699px){.cslab .cswide{display:none}}
 </style>
 </head>
 <body>
@@ -1963,7 +1966,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.365.0";
+const APP_VERSION = "2.365.1";
 const APP_DATE = "23 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -9410,7 +9413,7 @@ function activeBar(){ const c = activeCase(); return c ? `<button class="activeb
 ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>';
 function caseStrip(){
   const cs = getCases(), act = store.get("active", null);
-  return `<section class="casestrip" aria-label="Today's list"><span class="cslab"><span class="csico">${svg("list")}</span>${cs.length ? "" : `<b>Today's list</b><span class="csnone"> · no cases</span>`}</span>
+  return `<section class="casestrip" aria-label="Today's list"><span class="cslab"><span class="csico">${svg("list")}</span><b${cs.length ? ' class="cswide"' : ""}>Today's list</b>${cs.length ? "" : `<span class="csnone"> · no cases</span>`}</span>
     <div class="cschips">${cs.map(c => `<button class="cschip ${c.id===act?"on":""}" data-case="${c.id}" aria-pressed="${c.id===act}">${caseName(c)} · ${sxi(c.sex)} ${sig(c.w)} kg</button>`).join("")}
     ${cs.length < CASE_MAX ? `<button class="cschip add" data-go="cases">+ Add</button>` : ""}${cs.length ? `<button class="cschip ghost" data-go="cases">Edit</button>` : ""}</div></section>`;
 }
@@ -10000,6 +10003,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.365.1","Today's list on Home: the case in use is solid again, so you can see whose weight and height are loaded (it had looked the same as the others since v2.357). iPad and desktop keep the words Today's list when cases are saved."],
   ["2.365","Desktop and iPad sideways redone to match the phone. No side menu. Home: search, Recent and Quick on the left, Emergencies and the six sections full height on the right. Section pages: sections in the header, the list on the left, the open card beside it and the patient box on the right; one card open at a time. The floating Emergency button replaces the red \"If it goes wrong\" box and the separate crisis links. Keyboard shortcuts are listed in About, FAQ. No dose or card advice changed."],
   ["2.364.1","Home: quotes in the moving line were almost invisible in light mode. They now read clearly. Colour only."],
   ["2.364","Phones: a shorter Home header, with the name on one line, and a slimmer Emergencies band. If you turned on Ask adult or child first, the choice is now a small badge beside the icons: one tap switches between Adult and Child."],
