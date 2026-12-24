@@ -1347,6 +1347,18 @@ details.acc[open]>summary .scpill{display:none}
 .sch{margin:14px 0 2px}.schtrk{position:relative;height:14px;border-radius:7px}.sch.pend .schtrk{filter:grayscale(1);opacity:.3}
 .schpin{position:absolute;top:-6px;width:6px;height:26px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--card);transform:translateX(-50%);transition:left .7s cubic-bezier(.3,1.6,.5,1)}
 .schlb{display:grid;font-size:var(--fs-xs);margin-top:5px;color:var(--muted)}.schlb span{text-align:center;padding:0 2px}
+/* v2.386 (owner chose H "filling panel", 25 Dec 2026): the score panel fills with the risk colour up to the patient's band */
+.content details.acc .scf[data-scres]{padding:0;margin:0;border:0;border-radius:0;background:none;color:var(--ink)}
+.content details.acc>summary+.scf[data-scres]{margin-top:-12px}.scfc .scgh>i{font-weight:400}
+.scfp{position:relative;height:252px;background:#0d1518;overflow:hidden;border-bottom:4px solid var(--nxr,#0b1517)}
+.scfw{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scft{position:absolute;inset:0;color:#fff}.scft.dup{color:#0d1518}
+.scft>*{position:absolute;left:20px;display:block;white-space:nowrap}.scft .scfn{top:14px;font-size:148px;line-height:120px;font-weight:700;letter-spacing:-6px}.scft .scfu{top:148px;font-size:16px;line-height:20px;font-weight:600}.scft .scfr{top:195px;font-size:44px;line-height:46px;font-weight:700;letter-spacing:-1.5px}
+.scft .scfs{left:auto;right:0;top:0;bottom:0;width:110px}.scfs i{position:absolute;right:46px;font-style:normal;font-weight:700;font-size:18px;line-height:36px;height:36px;margin-top:-18px}.scfs i.on{font-size:34px}.scfs u{position:absolute;right:0;width:34px;height:3px;margin-top:-1.5px;background:currentColor}
+.scft.dup [data-t]::before{content:attr(data-t)}.scfz{position:absolute;right:0;width:8px}
+.scfc{padding:14px 20px 0;font-size:16px;line-height:1.4}.scfc .sub{display:block}.scfp.pend .scfs{opacity:.7}
+.scfbar{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;z-index:30;display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;background:#0d1518;color:#fff;border-bottom:5px solid var(--scfk,#94a3b8);font:700 18px/1 var(--font-sans)}.scfbar[hidden]{display:none}.scfbar span{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scfbar:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
+@media print{.scfbar{display:none}}
 .scdl{display:grid;grid-template-columns:1fr minmax(120px,150px);column-gap:12px;align-items:center}.scdl .sctx{grid-column:1/-1;margin-top:4px}
 .scdial{width:100%;height:auto;overflow:visible;display:block}.scdial text{font-size:11px;fill:var(--muted);font-family:var(--font-sans)}
 .scdial .scnd{transform-box:view-box;transform-origin:80px 84px;transition:transform .9s cubic-bezier(.3,1.7,.5,1)}.scdial .scnd line{stroke:var(--ink)}.scdial .scnd circle{fill:var(--ink)}
@@ -2073,7 +2085,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.385.1";
+const APP_VERSION = "2.386.0";
 const APP_DATE = "25 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -5778,14 +5790,13 @@ gaCards.mets = () => { const d = dasiScore(), vo2 = 0.43*d + 9.6, m = vo2/3.5;
   <p class="sub">VO₂ = 0.43 × DASI + 9.6.</p>
   ${src("Hlatky et al. 1989 (DASI); Wijeysundera et al. METS study, Lancet 2018 / BJA 2020; ESC 2022.")}</div>`; };
 const RCRI = [["surg","High-risk surgery (intraperitoneal, intrathoracic, suprainguinal vascular)"],["ihd","Ischaemic heart disease (MI, angina, positive stress test, nitrates, Q waves)"],["hf","Heart failure (history, pulmonary oedema, S3, CXR congestion)"],["cva","Stroke or TIA"],["ins","Diabetes on insulin"],["cr","Creatinine &gt; 177 µmol/L (2 mg/dL)"]];
-const RCRI_GH = "RCRI points · risk of MI, cardiac arrest or death at 30 days ≈ 10.1% (pooled 2017 data; original 1999 estimate 6.6%)";   // v2.305 longest result text — reserves the box height
+const RCRI_GH = ["Risk of MI, cardiac arrest or death at 30 days", "(pooled 2017 data; original 1999 estimate 6.6%)"];   // v2.305 longest result text — reserves the box height
 const RCRI_RISK = [["3.9%","0.4%"],["6.0%","0.9%"],["10.1%","6.6%"],["15%","11%"]];
 gaCards.rcri = () => { const n = cnt("rcri", RCRI.map(x=>x[0])), r = RCRI_RISK[Math.min(n,3)], fin = rcriDone();   // v2.303: live — unticked = No
   return `<div class="card"><h2>Cardiac risk (RCRI)</h2>${preDraft()}
   <div class="txck">${RCRI.map(([k,l])=>tog("rcri",k,l)).join("")}</div>
-  ${(() => { const dial = scDial("rcri", Math.min(n, 3), [[0,0,"ok"],[1,1,"nil"],[2,3,"mid"]], fin, `RCRI ${fin ? n : "incomplete"}`, v => v === 3 ? "≥ 3" : v);   // zones = the card's box colours: 0 green, 1 plain, ≥ 2 amber
-    return fin ? `<div class="${n>=2?"warn":"result"+(n===0?" ok":"")}"${scR(`${n} · ≈ ${r[0]}`, n>=2?"warn":n===0?"ok":"")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">${scV(`RCRI points · risk of MI, cardiac arrest or death at 30 days ≈ <b>${r[0]}</b> <span class="sub">(pooled 2017 data; original 1999 estimate ${r[1]})</span>`, [RCRI_GH])}</div></div></div>`
-    : `<div class="result"${scR("")} style="margin-top:var(--s2)"><div class="scdl"><div class="big">${n}</div>${dial}<div class="sctx">${scV("", [RCRI_GH])}</div></div></div>`; })()}${reset("rcri")}
+  <div class="result scf"${scR(fin ? `${n} · ≈ ${r[0]}` : "", !fin?"":n>=2?"warn":n===0?"ok":"")}>${scFill("rcri", Math.min(n, 3), [[0,0,"ok"],[1,1,"nil"],[2,3,"mid"]], fin, {big: n, unit: "RCRI points", risk: fin ? `≈ ${r[0]}` : "", fmt: v => v === 3 ? "≥ 3" : String(v), bar: `RCRI ${n}|≈ ${r[0]}`, aria: `RCRI ${fin ? n : "incomplete"}`})}
+  <div class="scfc">${scV(fin ? "Risk of MI, cardiac arrest or death at 30 days" : "", [RCRI_GH[0]])} <span class="sub">${scV(fin ? `(pooled 2017 data; original 1999 estimate ${r[1]})` : "", [RCRI_GH[1]])}</span></div></div>${reset("rcri")}
   <table><tr><th>Points</th><th>2017 pooled</th><th>1999 original</th></tr>${RCRI_RISK.map((x,i)=>`<tr class="${fin && Math.min(n,3)===i?"hl":""}"><td>${i===3?"≥ 3":i}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table>
   <ul><li><b>RCRI ≥ 1, age ≥ 65, or known cardiovascular disease</b> before intermediate / high-risk surgery: 12-lead ECG; consider NT-proBNP / troponin baseline</li>
   <li><b>Poor functional capacity, raised NT-proBNP, new murmur or symptoms:</b> echo</li><li>RCRI ≥ 2 with &lt; 4 METs: senior / cardiology discussion; no routine stress test or angiography just for surgery</li></ul>
@@ -7445,6 +7456,38 @@ function scDial(id, n, bands, fin, aria, fmt){
   return `<svg class="scdial" data-scg="${id}" data-v="${ang}" data-top="${fin && idx >= 0 && cells[idx].z === top && top !== "ok" ? 1 : 0}" viewBox="0 -14 160 104" role="img" aria-label="${aria}">${arcs}
   ${ang === "" ? "" : `<g class="scnd" style="transform:rotate(${ang}deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 52}" stroke-width="4.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7"/></g>`}</svg>`;
 }
+/* v2.386 filling panel (owner chose H, 25 Dec 2026). bands = the card's own cut-offs, as for scHeat / scDial. The numbers change at once; only the liquid moves.
+   The words are drawn twice, white above the surface and black below it; the second copy is drawn by CSS from data-t, so it is never copied, shared or read aloud. */
+function scFill(id, n, bands, fin, o){
+  const cells = scCells(bands), k = cells.length, idx = fin ? cells.findIndex(c => c.v === n) : -1, H = 252 - 4, B = (H - 14) / k, f = o.fmt || String, y = i => H - B * i;
+  const words = dup => { const t = (cls, x) => dup ? `<b class="${cls}" data-t="${x}"></b>` : `<b class="${cls}">${x}</b> `; return `<div class="scft${dup ? " dup" : ""}"${dup ? ' aria-hidden="true"' : ""}>${t("scfn", o.big)}${t("scfu", o.unit)}${o.risk ? t("scfr", o.risk) : ""}<div class="scfs" aria-hidden="true">${cells.map((c, i) => `<i${i === idx ? ' class="on"' : ""} style="top:${(y(i) - B / 2).toFixed(1)}px" ${dup ? `data-t="${f(c.v)}">` : `>${f(c.v)}`}</i> ${i ? `<u style="top:${y(i).toFixed(1)}px"></u>` : ""}`).join("")}</div></div>`; };
+  return `<div class="scfp${idx < 0 ? " pend" : ""}" data-scf="${id}" data-i="${idx < 0 ? "" : idx}" data-y="${idx < 0 ? 0 : (B * (idx + 1)).toFixed(1)}" data-c="${idx < 0 ? "" : SCZ[cells[idx].z]}" data-bar="${o.bar || ""}" role="group" aria-label="${o.aria}">${words(0)}<svg class="scfw" aria-hidden="true"></svg>${words(1)}${cells.map((c, i) => `<i class="scfz" style="top:${y(i + 1).toFixed(1)}px;height:${B.toFixed(1)}px;background:${SCZ[c.z]}"></i>`).join("")}</div>`;
+}
+/* the liquid: rises or falls to the new level, sloshes, then goes still and the loop stops. Reduce motion = a still picture. One strip repeats the result while the panel is scrolled away. */
+const SCF = (() => { const ST = {}; let raf = 0, last = 0, el = null, id = "", bar = null; const H = 248;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), R = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  function draw(s){ const w = el.clientWidth || 390, a = s.y < 1 ? 0 : 3 + 7 * s.e, h = H - s.y, sf = (p, A) => Array.from({length: 33}, (_, i) => { const u = i / 32; return [u * w, h + (Math.sin(u * 6.3 + s.p + p) * .7 + Math.sin(u * 11 - s.p * 1.4 + p) * .3) * A + (u - .5) * s.sl]; });
+    const front = sf(0, a), back = sf(2.2, a * 1.2), P = q => "M" + q.map(c => c[0].toFixed(1) + " " + c[1].toFixed(1)).join("L") + `L${w} 260L0 260Z`, c = `rgb(${s.c.map(Math.round).join()})`; let b = "";
+    if (s.e > .02 && s.y > 40) for (let i = 0; i < 10; i++){ const q = (s.p * (.05 + R(i, 9) * .06) + R(i, 10)) % 1, yy = H - 6 - (s.y - 20) * q; b += `<circle cx="${(212 + Math.max(12, w - 330) * R(i, 11)).toFixed(1)}" cy="${yy.toFixed(1)}" r="${(2.5 + R(i, 12) * 5).toFixed(1)}" fill="none" stroke="#0d1518" stroke-width="2.5" opacity="${(Math.min(1, q * 6) * Math.min(1, (1 - q) * 6) * .4 * Math.min(1, s.e * 3)).toFixed(2)}"/>`; }
+    el.querySelector(".scfw").innerHTML = s.y < 1 ? "" : `<path d="${P(back)}" fill="${c}" opacity=".45"/><path d="${P(front)}" fill="${c}"/>${b}`;
+    el.querySelector(".scft.dup").style.clipPath = s.y < 1 ? "inset(100% 0 0 0)" : `polygon(${front.map(c => c[0].toFixed(1) + "px " + c[1].toFixed(1) + "px").join(",")},${w}px 260px,0 260px)`; }
+  function goal(s){ const y = +el.dataset.y, c = el.dataset.c ? rgb(el.dataset.c) : s.g; if (y !== s.gy){ if (s.gy !== null){ s.e = 1; s.vs += (y - s.gy) * 1.1; } s.gy = y; } s.g = c || s.g; if (!s.c) s.c = (s.g || [148, 163, 184]).slice(); }
+  function step(now){ raf = 0; if (!el || !el.isConnected || !el.offsetParent) return; const s = ST[id], dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
+    s.v += ((s.gy - s.y) * 60 - s.v * 11) * dt; s.y = Math.max(0, Math.min(H + 14, s.y + s.v * dt)); s.vs += (-s.sl * 60 - s.vs * 4) * dt; s.sl = Math.max(-26, Math.min(26, s.sl + s.vs * dt)); s.e = Math.max(0, s.e - dt / 4.5); s.p += dt * 2.2 * Math.min(1, s.e * 2.5); s.g && s.c.forEach((x, i) => { s.c[i] += (s.g[i] - x) * Math.min(1, dt * 9); });
+    if (s.e <= 0){ s.y = s.gy; s.v = s.vs = s.sl = 0; if (s.g) s.c = s.g.slice(); draw(s); return; } draw(s); raf = requestAnimationFrame(step); }
+  function mount(root){ el = null; for (const e of root.querySelectorAll(".scfp")) if (e.closest("details.acc[open]")){ el = e; break; } root.querySelectorAll(".scfp").forEach(e => { if (e !== el) delete ST[e.dataset.scf]; }); if (!el){ Object.keys(ST).forEach(k => delete ST[k]); strip(); return; }
+    id = el.dataset.scf; const fresh = !ST[id], s = ST[id] = ST[id] || {y: 0, v: 0, sl: 0, vs: 0, e: 0, p: .6, gy: null, g: null, c: null}; goal(s);
+    if (reduceMotion() || fresh){ s.y = s.gy; s.v = s.vs = s.sl = s.e = 0; if (s.g) s.c = s.g.slice(); } draw(s); if (s.e > 0 && !raf){ last = performance.now(); raf = requestAnimationFrame(step); } strip(); }
+  function strip(){ const on = el && el.isConnected && el.offsetParent && el.dataset.i !== "" && !document.querySelector(".bffx"); let show = false, box = null;
+    if (on){ const d = el.closest("details.acc"), p = paneOf(d), r = el.getBoundingClientRect(), dr = d.getBoundingClientRect(), sm = d.querySelector(":scope > summary"); const side = document.querySelector("#app .gside"), sr = side && innerWidth < 700 ? side.getBoundingClientRect() : null, stk = sr && getComputedStyle(side).position === "sticky" ? Math.max(0, sr.bottom) : 0;
+      const top = p ? dr.top + sm.offsetHeight : stk; show = r.bottom < top + 8 && dr.bottom > top + 120; box = {top, left: dr.left, width: p ? d.clientWidth : dr.width}; }
+    if (!show){ if (bar) bar.hidden = true; return; }
+    if (!bar){ bar = document.createElement("button"); bar.className = "scfbar"; bar.type = "button"; bar.onclick = () => { const c = el.closest("details.acc"); if (!paneGo(el, reduceMotion() ? "auto" : "smooth")) c.scrollIntoView({block: "start", behavior: reduceMotion() ? "auto" : "smooth"}); }; document.body.append(bar); }
+    const [a, b] = el.dataset.bar.split("|"), h = `<span></span><b></b>`; if (bar.innerHTML === "") bar.innerHTML = h; bar.firstChild.textContent = a; bar.lastChild.textContent = b; bar.setAttribute("aria-label", `${a}: ${b}. Show the result`); bar.style.setProperty("--scfk", el.dataset.c); bar.style.top = box.top + "px"; bar.style.left = box.left + "px"; bar.style.width = box.width + "px"; bar.hidden = false; }
+  document.addEventListener("scroll", () => { if (el || (bar && !bar.hidden)) strip(); }, {capture: true, passive: true}); addEventListener("resize", () => { if (el && el.isConnected && el.offsetParent){ draw(ST[id]); } strip(); });
+  document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details.acc") && e.target.querySelector(".scfp")) mount(document.getElementById("app")); }, true);
+  addEventListener("hashchange", () => setTimeout(strip, 0));
+  return {mount}; })();
 /* v2.305 no jumping (owner, 11 Dec 2026): the result text sits in a cell that also holds every other possible result text, invisible
    (CSS-drawn from data-t, so it is never copied, shared or read aloud) — the box is always as tall as its tallest answer and nothing below moves. */
 const scV = (cur, alts) => `<span class="scv"><span class="scvr">${cur}</span><span class="scgh" aria-hidden="true">${alts.map(t => `<i data-t="${String(t).replace(/<[^>]+>/g, "").replace(/"/g, "&quot;")}"></i>`).join("")}</span></span>`;
@@ -10638,6 +10681,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.386","Cardiac risk (RCRI): new look. The panel fills with the risk colour up to this patient's score, with the score and the 30-day risk in big numbers. When you scroll past it, a slim strip keeps both on screen. Scores, risks and cut-offs are unchanged."],
   ["2.385","Today's list: every case now has Edit. It opens the bottle with that case's numbers and changes that case; it no longer takes a new case to correct one. Children and neonates: height is optional. Without one, the patient line leaves it out and the double-lumen CVC length asks for it, instead of using the sample 75 cm (checked)."],
   ["2.384","Phones and iPad upright: the pencil on the patient box now opens the propofol bottle with this patient's numbers in it. It shows the old weight beside the new one, updates BMI, IBW, LBW and AdjBW as you slide, and changes the case in Today's list too. Cancel puts everything back. With no patient entered, Enter opens it empty. Computers keep the box at the side (checked)."],
   ["2.383","Today's list: Add case is now its own screen with a moving propofol bottle that fills with the weight. Tap an estimate, slide on the bottle, or tap the number to type. It opens empty, says what is missing, and asks you to check an adult weight below 35 or above 150 kg. Today's list shows only your cases. The Emergency button no longer covers a unit there (checked)."],
@@ -12316,7 +12360,7 @@ function renderNow(){
   S.scrollTo = false;
   if (S.srchFocus){ S.srchFocus = false; const q = app.querySelector("#q"); if (q) q.focus(); }
   if (app.querySelector(".bfstage")) BF.mount();
-  ACP.mount();
+  ACP.mount(); SCF.mount(app);
   app.querySelectorAll('.nagtabs [aria-selected="true"]').forEach(t => { const r = t.parentElement, rr = r.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (tr.left < rr.left || tr.right > rr.right) r.scrollLeft += (tr.left - rr.left) - (rr.width - tr.width)/2; });   // v2.149: scroll only if the chosen tab is off-screen   // keep the chosen specialty tab in view
   if (S.cJump && location.hash === "#settings"){ const el = document.querySelector(`details.crow[data-crow="${S.cJump}"]`); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.cJump = null; }
   if (S.faqOpen != null && location.hash === "#about"){ const el = document.getElementById("faq-" + S.faqOpen); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.faqOpen = null; }
