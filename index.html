@@ -1449,6 +1449,8 @@ details.ptx .pbs{margin-top:2px}
 @keyframes emsw{0%{left:-50%}45%,100%{left:110%}}
 @keyframes embt{0%,40%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.35)}10%{transform:scale(1.1)}20%{transform:scale(1)}30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion: reduce){.tr-emerg .t-emerg::after,.tr-emerg .t-emerg .ico{animation:none!important}.tr-emerg .t-emerg::after{display:none}}
+/* v2.379 transplant: optional values under the patient box */
+.txopt{border-top:1px solid rgba(255,255,255,.45)}.txopt>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-size:15px;color:inherit}.txopt>summary::-webkit-details-marker{display:none}.txopt>summary::after{content:"+";font-size:20px;font-weight:600}.txopt[open]>summary::after{content:"−"}.txopt>summary:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
 /* v2.378 central line section of the Intra-op note */
 .ancvc h3{margin:14px 0 6px}.ancvc .txck{margin:8px 0 12px}.ancvc .ancp{margin:0 0 10px}.ancvc .ancp button{font-size:14px!important;font-weight:600!important;min-height:48px}.ancv2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 /* v2.376 Central line (CVC) card */
@@ -2039,7 +2041,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.378.1";
+const APP_VERSION = "2.379.0";
 const APP_DATE = "24 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6407,10 +6409,13 @@ const TXI_SRC = {ASA:"ASA Committee on Transplant Anesthesia, fluid consensus (T
 const txIntl = rows => `<details class="ndet txi"><summary>Local vs international · ${rows.length}</summary><table class="txit"><thead><tr><th></th><th>Local</th><th>International</th></tr></thead>${rows.map(([k, lo, intl, srcs]) => `<tr><td>${k}</td><td>${lo}</td><td class="in">${intl}<span class="sub">${srcs}</span></td></tr>`).join("")}</table><p class="sub">Local protocol stays the plan.</p></details>`;
 const mann = w => `${dz(0.5*w,"g")} g = <b>${dz(2.5*w,"mL")} mL</b> of 20%`;
 const txCards = {};
+/* v2.379: only entered values are shown; sample figures never appear in the summary or the collapsed bar */
+const txLabs = () => [isSample("k") ? "" : `K⁺ ${S.k}`, isSample("hb") ? "" : `Hb ${S.hb}`].filter(Boolean).join(" · ");
+const txOptTxt = pre => { const v = [txLabs(), pre && S.touched.todayWt ? `today ${sig(S.todayWt)} kg` : "", pre && S.touched.hdH ? `HD ${S.hdH} h ago` : ""].filter(Boolean).join(" · "); return v ? `<b>${v}</b>` : `<span>Optional: K⁺, Hb${pre ? ", today's weight, last HD" : ""}</span>`; };
 function txInputs(pre){
   const W2 = wts();
-  return sexMini("Kidney recipient") + ptiles([ptile("height","Height","cm",130,210,1), ptile("aw","Dry wt","kg",30,200,awStep()), ptile("age","Age","y",16,100,1),
-      ptile("k","K⁺","mmol/L",2.5,8,0.1), ptile("hb","Hb","g/dL",4,18,0.1), ...(pre ? [ptile("todayWt","Today wt","kg",30,220,0.5), ptile("hdH","Since HD","h",0,120,1)] : [])])
+  return sexMini("Kidney recipient") + ptiles([ptile("height","Height","cm",130,210,1), ptile("aw","Dry wt","kg",30,200,awStep()), ptile("age","Age","y",16,100,1)])
+    + `<details class="txopt"${S.txOpt ? " open" : ""}><summary>${txOptTxt(pre)}</summary>${ptiles([ptile("k","K⁺","mmol/L",2.5,8,0.1), ptile("hb","Hb","g/dL",4,18,0.1), ...(pre ? [ptile("todayWt","Today wt","kg",30,220,0.5), ptile("hdH","Since HD","h",0,120,1)] : [])])}</details>`
     + dLine(W2)
     + (!isSample("k") && S.k >= 5.5 ? `<div class="danger" style="margin:var(--s2) 0 0"><b>K⁺ ${S.k} ≥ 5.5:</b> no suxamethonium · 0.9% saline · discuss dialysis.</div>` : "")
     + (!isSample("hb") && S.hb < 7 ? `<div class="danger" style="margin:var(--s2) 0 0"><b>Hb ${S.hb} &lt; 7:</b> discuss transfusion with nephrology (leucocyte filter).</div>` : "");
@@ -9648,7 +9653,7 @@ const ptChip = () => { if (!ptOn()) return ""; const c = activeCase(), k = ptKin
 document.addEventListener("click", () => { const h = document.querySelector(".ptht"); if (h){ store.set("ptHint", true); h.remove(); } }, true);   // the hint shows once; any tap clears it
 document.addEventListener("visibilitychange", () => { if (document.hidden) { ptSave(); return; } const n = PT.need; ptWake(PT_AWAY); if (PT.need && !n) render(); });
 addEventListener("pagehide", ptSave);
-const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age","k","hb"], ind:["sex","aw","height","k"], intra:["aw","k","hb"], post:["sex","aw","height"], don:["aw"]}};
+const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
 // it keeps its tallest height for the editing session and turns green when everything is entered; it goes on Done.
 function sampleWarn(keys){ const k = keys.filter(isSample), mh = S.swH ? ` style="min-height:${S.swH}px"` : "";
@@ -10341,6 +10346,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.379","Kidney Transplant: the patient box now closes once sex, height, weight and age are in, and stays closed when you come back from another section. K⁺, Hb, today's weight and last HD are optional, under one line. K⁺ not entered still counts as high."],
   ["2.378","Intra-op note: new optional Central line section in three steps (Scan, Insert, Check): site, scan findings, set, wire check, anchor, attempts, CXR and problems. You can add up to three lines. Left empty, nothing is added to the note (checked)."],
   ["2.377","Regional › Neuraxial › CSE: needle and catheter sizes of the set in stock (checked)."],
   ["2.376","General › Induction: new card 5, Central line (CVC). Tap the site on the body (right or left IJV, subclavian, femoral) for the anchor depth by height, with the UK 2025 range for IJV, the catheter sets in stock and the wire check before dilating (checked)."],
@@ -11859,7 +11865,7 @@ function ptBar(gid, tab, samp){
   else {   // v2.169: one line + BMI badge; tap opens the weight scale (LBW · IBW/PBW · AdjBW · actual)
     const line = `${sxi(S.sex)} ${n(S.age)} y · ${n(S.height)} cm · ${n(sig(S.aw))} kg`;
     return `<div class="ptwrap"><details class="ptbar ptx"${S.ptOpen ? " open" : ""}><summary>${pbcBtn(acx)}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${line}</span><span class="pbbmi">BMI ${sig(W2.bmi)} <span class="pbcar" aria-hidden="true"></span></span></summary>
-      ${ptScale(W2)}<div class="pbs">All weights in kg · IBW = PBW${gid==="tx" ? ` · K⁺ ${S.k} · Hb ${S.hb}` : ""}</div></details><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
+      ${ptScale(W2)}<div class="pbs">All weights in kg · IBW = PBW${gid==="tx" ? ` · ${txLabs() || "K⁺, Hb not entered"}` : ""}</div></details><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
   return `<button class="ptbar" data-ptedit="1"><span>${acx ? `<span class="pbc">${caseName(acx)}</span>` : ""}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${t}</span>${sub ? `<span class="pbs">${sub}</span>` : ""}</span><span class="sub">edit ✎</span></button>`;
 }
 const isHead = it => typeof it==="string" && it[0]==="§";
@@ -12231,7 +12237,7 @@ document.addEventListener("change", e => { const t = e.target; if (!t.dataset ||
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-indtclr]"); if (!t) return; S.indT = ""; render(); });
 document.addEventListener("change", e => { const t = e.target; if (t.tagName !== "SELECT" || !t.dataset.stc) return; (S.stc = S.stc || {}).d = t.value; const r = document.getElementById("stcres"); if (r){ r.innerHTML = stcRes(); seg1(r); } });
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-ocreset]"); if (!t) return; S.oc = {}; render(); });
-document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.ptx")) S.ptOpen = d.open; }, true);
+document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.ptx")) S.ptOpen = d.open; if (d.matches && d.matches("details.txopt")) S.txOpt = d.open; }, true);
 // v2.181.1: About sections remember being open, so a background re-render (e.g. offline cache ready after an update) no longer snaps them shut
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("#faq, #faq details")) return; const k = d.id || ("fg-" + d.dataset.fg); S.faqKeep = S.faqKeep || new Set(); if (d.open) S.faqKeep.add(k); else S.faqKeep.delete(k); }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details[data-adt],details[data-abf]")) return; const k = d.dataset.adt || d.dataset.abf, o = S.adtOpen || []; S.adtOpen = d.open ? [...new Set([...o, k])] : o.filter(x => x !== k); }, true);
