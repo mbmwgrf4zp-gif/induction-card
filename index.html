@@ -1349,7 +1349,7 @@ details.acc[open]>summary .scpill{display:none}
 .schlb{display:grid;font-size:var(--fs-xs);margin-top:5px;color:var(--muted)}.schlb span{text-align:center;padding:0 2px}
 /* v2.386 (owner chose H "filling panel", 25 Dec 2026): the score panel fills with the risk colour up to the patient's band */
 .content details.acc .scf[data-scres]{padding:0;margin:0;border:0;border-radius:0;background:none;color:var(--ink)}
-.content details.acc>summary+.scf[data-scres]{margin-top:-12px}.scfc .scgh>i{font-weight:400}
+.content details.acc>summary+.scf[data-scres]{margin-top:-12px}.scfc .scgh>i{font-weight:400;white-space:pre-line}
 .scfp{position:relative;height:252px;background:#0d1518;overflow:hidden;border-bottom:4px solid var(--nxr,#0b1517)}
 .scfw{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}.scft.dup{z-index:1}.scft>:is(.scfu,.scfr,.scfs){z-index:2;--hl:#0d1518;text-shadow:1px 1px 0 var(--hl),-1px -1px 0 var(--hl),1px -1px 0 var(--hl),-1px 1px 0 var(--hl),0 0 3px var(--hl),0 0 3px var(--hl),0 0 4px var(--hl)}.scft .scfs i{text-shadow:inherit}.scft :is(.scfu,.scfr,.scfs i,.scfs u).in{color:#0d1518;text-shadow:none}.scfp.w .scft :is(.scfu,.scfr,.scfs i,.scfs u).in{color:#fff}
 .scft{position:absolute;inset:0;color:#fff}.scft.dup{color:#0d1518}.content details.acc .scft>.big.scfn{color:#fff;margin:0;padding:0;font-variant-numeric:normal;font-family:inherit}.scfp.w .scft.dup{color:#fff}
@@ -2104,7 +2104,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.389.1";
+const APP_VERSION = "2.390.0";
 const APP_DATE = "25 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2486,7 +2486,7 @@ const QT = (() => {
   pbp:{lab:"Paeds expected BP", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["11. BP, pressors & inotropes","paeds","intra"],
     ans:()=>{ const w=S.pw, y=S.pY; if (AGEM()<1 && w<=3.5) return sm(w<1.5?40:w<2.5?50:60,"mmHg systolic (neonate)"); return sm(90+2*y,`mmHg · low &lt; ${70+2*y}`); }},
   pebv:{lab:"Paeds blood volume", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["8. Blood management","paeds","intra"],
-    ans:()=>{ const mo=AGEM(), k=mo<1?85:mo<12?80:S.pY<12?75:70; return sm(dz(k*S.pw,"mL"),`mL · ${k} mL/kg`); }},
+    ans:()=>{ const k=paedBloodContext().factor; return sm(dz(k*S.pw,"mL"),`mL · ${k} mL/kg`); }},
   mann:{lab:"Transplant mannitol", ic:"tx", cls:"t-tx", kind:"adult", keys:["aw"], inp:()=>`${sig(S.aw)} kg dry`, open:["5. Anastomosis & reperfusion","tx","intra"],
     ans:()=>sm(dz(2.5*S.aw,"mL"),`mL of 20% = ${dz(0.5*S.aw,"g")} g`)},
   cons:{lab:"Plan & consent", ic:"values", cls:"t-premed", kind:"any", txt:true, keys:[], inp:()=>store.get("consLast","cs")==="le" ? "labour epidural" : "shortcut", open:["2. Plan & consent","premed","consent"],
@@ -2544,8 +2544,8 @@ const QT = (() => {
     leg:()=>S.bmL == null || S.bmL === "" ? "L" : S.bmR == null || S.bmR === "" ? "R" : "L",
     ans:()=>{ const v = x => x == null || x === "" ? "–" : x; return S.bmL == null && S.bmR == null ? sm("Score","tap to score each leg") : sm(`<span class="bmq2"><span>${v(S.bmL)}<i>L</i></span><span>${v(S.bmR)}<i>R</i></span></span>`, S.bmT ? `at ${S.bmT}` : "Bromage"); }},   // owner chose B (two-leg split), 11 Dec 2026
   sbq:{lab:"STOP-BANG", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"OSA screen", open:["6. OSA screen (STOP-BANG)","premed","assess"],
-    lvl:()=>{ const n = sbScore(); return !sbDone() ? "" : n <= 2 ? "" : n <= 4 ? "warn" : "danger"; },
-    ans:()=>{ const n = sbScore(); if (sbDone()) return sm(`${n} / 8`, `${n<=2?"low":n<=4?"intermediate":"high"} OSA risk`); const a = SB_MAN.filter(([k])=>scv("sb",k)!=null).length; return a ? sm(`${a} of ${SB_MAN.length}`, "answered · no risk yet") : sm("Score","tap to screen"); }},
+    lvl:()=>{ const n = sbScore(); return !sbDone() ? "" : n <= 2 ? "" : "danger"; },
+    ans:()=>{ const n = sbScore(); if (sbDone()) return sm(`${n} / 8`, `${n<=2?"low":"high"} OSA risk`); const a = SB_MAN.filter(([k])=>scv("sb",k)!=null).length; return a ? sm(`${a} of ${SB_MAN.length}`, "answered · no risk yet") : sm("Score","tap to screen"); }},
   rcq:{lab:"RCRI", ic:"values", cls:"t-premed", kind:"adult", txt:true, keys:[], inp:()=>"cardiac risk", open:["4. Cardiac risk (RCRI)","premed","assess"],
     lvl:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); return rcriDone() && n >= 2 ? "warn" : ""; },
     ans:()=>{ const n = cnt("rcri", RCRI.map(x=>x[0])); if (rcriDone()) return sm(String(n), `points · ≈ ${RCRI_RISK[Math.min(n,3)][0]} 30-day risk`); const a = RCRI.filter(([k])=>scv("rcri",k)!=null).length; return a ? sm(`${a} of ${RCRI.length}`, "answered · no risk yet") : sm("Score","tap to assess"); }},
@@ -5876,17 +5876,20 @@ gaCards.rcri = () => { const n = cnt("rcri", RCRI.map(x=>x[0])), r = RCRI_RISK[M
   <li><b>Poor functional capacity, raised NT-proBNP, new murmur or symptoms:</b> echo</li><li>RCRI ≥ 2 with &lt; 4 METs: senior / cardiology discussion; no routine stress test or angiography just for surgery</li></ul>
   ${src("Lee et al. Circulation 1999; Duceppe et al. CCS guidelines 2017; ESC 2022; ACC/AHA 2024.")}</div>`; };
 const SB_MAN = [["s","<b>S</b>noring loudly (heard through a closed door)"],["t","<b>T</b>ired or sleepy in the daytime"],["o","<b>O</b>bserved to stop breathing in sleep"],["p","<b>P</b>ressure: treated for high blood pressure"],["n","<b>N</b>eck circumference &gt; 40 cm"]];
-const SB_GH = ["High risk of moderate–severe OSA. Opioid-sparing plan, extubate awake and sitting up, monitored bed if opioids needed; consider sleep study / CPAP if time allows.","Intermediate risk. Treat as possible OSA if other features."];
+const SBMOH_CHECKED = true;   // released on the owner's instruction 25 Dec 2026, no separate draft
+const SB_GH = ["<b>High risk</b> (MOH: ≥ 3). Opioid-sparing plan, extubate awake and sitting up, monitored bed if opioids needed; consider sleep study / CPAP if time allows.","<b>High risk</b> (MOH: ≥ 3). Clinical suspicion of OSA: refer for a sleep study."];
 const sbScore = () => { const x = wts(); return cnt("sb", SB_MAN.map(v=>v[0])) + (x.bmi > 35 ? 1 : 0) + (S.age > 50 ? 1 : 0) + (S.sex==="M" ? 1 : 0); };
 const sbDone = () => SB_MAN.some(([k]) => scv("sb",k) != null);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
 const rcriDone = () => RCRI.some(([k]) => scv("rcri",k) != null);   // v2.303 (owner, 11 Dec 2026): live score — unanswered items count as No / 0; the result shows as soon as anything is marked
 const sbTouched = () => SB_MAN.some(([k]) => scv("sb",k)!=null);
 gaCards.stopbang = () => { const x = wts(), n = sbScore(), auto = (on, t) => `<div class="txci ${on?"on":""}" style="cursor:default"><span class="box">${on?"✓":""}</span><span>${t} <span class="sub">(from patient box)</span></span></div>`;
   const fin = sbDone();   // v2.303: live — unticked = No
-  const lvl = n<=2 ? ["result ok","Low risk of OSA",""] : n<=4 ? ["warn","Intermediate risk","Treat as possible OSA if other features."] : ["danger","High risk of moderate–severe OSA","Opioid-sparing plan, extubate awake and sitting up, monitored bed if opioids needed; consider sleep study / CPAP if time allows."];
+  /* v2.390: the panel follows the MOH cut-off (≥ 3 = high, no middle band); the Chung band stays beside it in small text, with its own words */
+  const hi = n >= 3, chung = n<=2 ? "Low risk" : n<=4 ? "Intermediate risk. Treat as possible OSA if other features." : "High risk of moderate–severe OSA";
+  const msg = !hi ? "<b>Low risk of OSA.</b>" : n<=4 ? SB_GH[1] : SB_GH[0];
   return `<div class="card"><h2>OSA screen (STOP-BANG)</h2>${preDraft()}
   <div class="txck">${SB_MAN.slice(0,4).map(([k,l])=>tog("sb",k,l)).join("")}${auto(x.bmi>35,`<b>B</b>MI &gt; 35 — now ${sig(x.bmi)}`)}${auto(S.age>50,`<b>A</b>ge &gt; 50 — now ${S.age}`)}${tog("sb","n",SB_MAN[4][1])}${auto(S.sex==="M","<b>G</b>ender male")}</div>${["aw","height","age","sex"].every(k=>S.touched[k]) ? "" : `<p class="sub">Enter sex, age, height and weight for B, A and G.</p>`}
-  <div class="${fin ? lvl[0] : "result"} scf${fin && n >= 5 ? " scglow" : ""}"${scR(fin ? `${n}/8 · ${n<=2?"low":n<=4?"intermediate":"high"}` : "", fin ? lvl[0] : "")}>${scFill("sb", n, [[0,2,"ok","low"],[3,4,"mid","intermediate"],[5,8,"hi","high"]], fin, {big: n, unit: "/ 8", bar: `STOP-BANG|${n} / 8`, aria: `STOP-BANG ${n} of 8`})}<div class="scfc">${scV(fin ? `<b>${lvl[1]}.</b> ${lvl[2]}` : "", SB_GH)}</div></div>${reset("sb")}
+  <div class="${fin ? hi ? "danger" : "result ok" : "result"} scf${fin && hi ? " scglow" : ""}"${scR(fin ? `${n}/8 · ${hi ? "high" : "low"}` : "", fin ? hi ? "danger" : "ok" : "")}>${scFill("sb", n, [[0,2,"ok","low"],[3,8,"hi","high"]], fin, {big: n, unit: "/ 8", risk: fin ? hi ? "High risk" : "Low risk" : "", bar: `STOP-BANG ${n} / 8|${hi ? "High risk" : "Low risk"}`, aria: `STOP-BANG ${n} of 8`})}<div class="scfc">${scV(fin ? `${msg} <span class="sub" style="display:block">International (Chung): ${chung}</span>` : "", [`${SB_GH[0]}\nInternational (Chung): High risk of moderate–severe OSA`, `${SB_GH[1]}\nInternational (Chung): Intermediate risk. Treat as possible OSA if other features.`])}</div></div>${reset("sb")}
   <p class="sub">Screening, not a diagnosis.</p>
   ${n>=5?`<button class="homebtn" data-open="8. Intra-op analgesia" data-g="ga" data-tab="maint">Opioid-sparing plan → Intra-op analgesia ›</button>`:""}
   ${OSAMY_CHECKED ? "" : `<div class="warn">DRAFT — Malaysian column (MOH OSA CPG 2023) not yet checked.</div>`}
@@ -9643,6 +9646,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Blood-loss tally (adds up the MOH 
 VGROUPS.find(g => g[0]==="General")[1].push(["Anaemia — MOH PBM 2024 side by side","9 Dec 2026",["Major surgery > 500 mL: FBC, ferritin, GSH; postpone non-urgent elective ≥ 4 weeks; cancer individualise; ferritin < 100 µg/L + substantial loss → iron; ESA only with iron","Iron deficiency: ferritin < 30 confirms; < 100 low stores; > 100 with TSAT < 20% possible ID with inflammation (O&G Table 1.2); cardiac: Hb < 13 → evaluate IDA; ferritin < 30 or < 100 with inflammation","RET-He: < 27.2 pg (O&G) vs < 25 pg (cardiac) — both shown","Cardiac: no packed cells when Hb > 10 g/dL"]]);   // v2.271
 VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal page","25 Dec 2026",["Day of birth = day 1 (an older saved day 0 reads as day 1); PMA = gestation + (day − 1) ÷ 7","Maintenance, shown without confirming: local manual mL/kg/day by birth weight and day of life × today's weight ÷ 24; under 600 g birth weight: no rate; exactly 800 g: both bands; MOH 2025 day 1–5 beside it. Over 28 days: 4 mL/kg/h","Replacement (local manual insensible loss), never added in: minor > 1 h 2, moderate 4, major > 10, exposed bowel 10–20 (up to 30) mL/kg/h","Neonatal section: first 28 days, or born < 37 weeks and under 44 weeks PMA. Doses still follow each card's own age rule"]]);   // v2.389
 VGROUPS.find(g => g[0]==="General")[1].push(["Morphine — preterm neonate","25 Dec 2026",["Born < 37 weeks, first 28 days: 0.025–0.05 mg/kg over 5 min, ≥ 4 h apart (term 0.05–0.1); same on Paeds analgesia by age, Paeds PACU crises and Induction","Before v2.387.1 Paeds analgesia by age worked out the term dose for preterm neonates"]]);   // v2.387.1
+VGROUPS.find(g => g[0]==="General")[1].push(["STOP-BANG result follows MOH","25 Dec 2026",["Panel, card title and Home tile: 0–2 low, ≥ 3 high (MOH OSA CPG 2023, Appendix 6; no intermediate band)","Chung bands stay beside it: 0–2 low, 3–4 intermediate, 5–8 high","Notes unchanged: Low / Intermediate / High (Chung)"]]);   // v2.390
 VGROUPS.find(g => g[0]==="General")[1].push(["OSA screen — Malaysia","9 Dec 2026",["MOH OSA CPG 2023: STOP-BANG preferred pre-op screen; ≥ 3 yes = high risk (binary); refer for sleep study if clinical suspicion and ≥ 3; don't cancel or delay unless uncontrolled systemic disease","Peri-op: PAP device available / brought and worn; regional preferred where applicable; TIVA preferred; caution IV benzodiazepines, opioids, propofol sedation; difficult airway precautions; close post-op monitoring"]]);   // v2.270
 VGROUPS.find(g => g[0]==="General")[1].push(["Fasting — Malaysia and 2026 consensus","9 Dec 2026",["CoA/MSA 2008 adults: clear fluids 2 h; milk, solids 6 h (large meal may take > 8 h); morning list no solids from midnight; afternoon list light breakfast 7 am; clear until 2–3 h; oral premed 1–2 h with ≤ 150 mL water; sodium citrate 0.3 M 30 mL for caesarean","2026 consensus (Anaesthesia 81: 840–51): solids ≥ 6 h (fatty meal 8 h or longer may be needed); non-clear liquids 6 h; clear liquids until 2 h (< 2 h if institutional protocol); chewing gum until transfer; gastric ultrasound; early post-op intake","Ranitidine regimen (2008) not carried over"]]);   // v2.269
 VGROUPS.find(g => g[0]==="General")[1].push(["Which tests to order — Malaysia","9 Dec 2026",["CoA/MSA 2014 Table I routine: FBC > 60 y or major; renal profile major; ECG male > 40 y, female > 50 y; CXR > 60 y or major thoracic / upper abdominal; LFT major and > 50 y","Major surgery: cranium, thorax or abdomen opened, or blood loss > 15% of blood volume","Validity: FBC / renal / glucose 1 week, ECG 1 month, CXR 6 months","MOH 2012 Appendix 4 = older edition (shown as historical)","Fix: NICE major surgery renal profile now shows in the patient answer (line lost in v2.190.0)"]]);   // v2.268
@@ -10757,6 +10761,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.390","OSA screen (STOP-BANG): the result now follows the MOH OSA CPG 2023. 3 or more = high risk, in red, on the card and its Home tile. The international (Chung) band stays under it in small text. Paeds blood volume tile: now the same mL/kg as the Blood products card (preterm 95, term 85, infant 77.5, child 72.5, over 12 years 67.5)."],
   ["2.389","Neonates have their own section. The first page shows this baby's maintenance rate at once, replacement by type of surgery, tube, ventilation, BP, glucose, blood, arrest adrenaline, induction doses and the neonatal operations. Neonate | Child switches at the top and on Home. The day of birth is now day 1 (checked)."],
   ["2.387.1","Correction, preterm neonates: Paeds analgesia by age worked out the term morphine dose. It now gives the preterm dose, 0.025–0.05 mg/kg, as on the Induction card. The severe pain line in Paeds PACU crises matches (checked)."],
   ["2.387","All score cards now use the filling panel: STOP-BANG, ARISCAT, Frailty, Apfel, Aldrete, PADSS, and paediatric PAAS, STBUR, PONV and FLACC. Long scores show their risk bands on the scale. Scores, cut-offs and advice are unchanged."],
