@@ -1296,7 +1296,7 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
 .lsyk{margin:4px 0}
 /* v2.163 LA calculator gauge */
-.bmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.bmt>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--card)}.bmt .bml{font-size:0.875rem;color:var(--muted)}.bmt b{display:block;font-size:1.25rem;line-height:1.2;margin:2px 0}.bmt .sub{font-size:0.8125rem}.bmtx{margin-top:var(--s3)}
+.bmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.bmt>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--card)}.bmt .bml{font-size:0.875rem;color:var(--muted)}.bmt b{display:block;font-size:1.25rem;line-height:1.2;margin:2px 0}.bmt .sub{font-size:0.8125rem}.bmtx{margin-top:var(--s3)}.bmt.albx{grid-template-columns:1fr}.albx .sub{margin-top:4px}.albx .warn{margin:8px 0 4px}
 .lag{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3) 18px;background:var(--card);margin:var(--s2) 0}
 .lag.near{border-color:var(--warn-line)}.lag.over{border-color:var(--danger-line);background:var(--danger-bg)}
 .lagh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.lag .lagn.big{margin:0;letter-spacing:0;font:700 2.5rem/1.05 var(--font-sans);font-variant-numeric:tabular-nums}.lagn small{font-size:1.25rem}
@@ -2111,7 +2111,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.396.0";
+const APP_VERSION = "2.397.0";
 const APP_DATE = "25 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3664,7 +3664,7 @@ function neoFluidDesign(){
  '<p class="sub">GIR = sum(IV glucose % × mL/h) ÷ (6 × calculation weight). Total fluid = sum of rates × 24 ÷ calculation weight. For intermittent enteral feeds use average hourly volume. No automatic adjustment.</p>'+
  (n.tfi!==null&&n.rx!==null?'<p>Planned intake minus prescription: <b>'+sig(Math.round((n.tfi-n.rx)*100)/100)+' mL/kg/day</b>. Reconcile with NICU team; not an instruction to alter fluids.</p>':"")+
  '<h3 class="irh" data-anchor="nf-repl">3. Replacement / resuscitation</h3><p>Assess perfusion and hydration; record boluses and measured blood, gastric and other losses separately. Replace according to measured losses, electrolytes and the clinical plan; do not add them automatically to ongoing maintenance.</p>'+
- '<h3 class="irh" data-anchor="nf-mon">4. Monitoring</h3><p>Glucose · electrolytes · urine output · fluid balance · perfusion / hydration. Reassess after changes and agree the plan with the neonatal team.</p><button class="linkbtn" data-nfreset="1">Reset neonatal fluid entries</button></details></div>';
+ '<h3 class="irh" data-anchor="nf-mon">4. Monitoring</h3><p>Glucose · electrolytes · urine output · fluid balance · perfusion / hydration. Reassess after changes and agree the plan with the neonatal team.</p><button class="linkbtn" data-nfreset="1">Reset neonatal fluid entries</button></details>'+(neoKnown()?src(ALB_SRC.neo):"")+'</div>';
 }
 
 /* ===== NEONATE (v2.389, owner 25 Dec 2026: "A + B"; medium split; neonatal until 44 weeks PMA; day of birth = day 1) =====
@@ -3697,8 +3697,20 @@ function neoFluidTop(){
   return `${neoPgDraft()}<div class="neofl1"><div class="lb">Maintenance</div>${main}${moh}<p class="nt">NICU fluids already running? Continue theirs.</p></div>
   <div class="neofl2"><div class="lb">Replacement <small>separate from maintenance</small></div>${seg("neoLoss", Object.entries(NEO_LOSS).map(([id, x]) => [id, x[0]]))}
     ${k ? `<div class="big bg2">${neoLossRate(k)}<em>mL/h</em></div><p>${NEO_LOSS[k][3]} Hartmann's.</p>` : `<p class="nall">${Object.keys(NEO_LOSS).map(x => `<span>${NEO_LOSS[x][0]} <b>${neoLossRate(x)}</b></span>`).join("")}<span>mL/h</span></p>`}
-    <div class="neo3"><div><small>Bolus 10 mL/kg</small><b>${pk(10,"mL")}</b></div><div><small>Blood volume</small><b>${dz(paedBloodContext().ebv,"mL")} mL</b></div><div><small>${old ? "Packed cells 10–20" : "Red cells 15 mL/kg"}</small><b>${old ? pk([10,20],"mL") : pk(15,"mL")}</b></div></div></div>`; }
+    <div class="neo3"><div><small>Bolus 10 mL/kg</small><b>${pk(10,"mL")}</b></div><div><small>Blood volume</small><b>${dz(paedBloodContext().ebv,"mL")} mL</b></div><div><small>${old ? "Packed cells 10–20" : "Red cells 15 mL/kg"}</small><b>${old ? pk([10,20],"mL") : pk(15,"mL")}</b></div></div>${albBox("neo")}</div>`; }
 const nfUsed = () => { const f = nfState(); return Object.keys(f).some(k => k !== "confirm" && f[k] !== "" && f[k] !== false && f[k] != null) || !!f.confirm; };
+/* Albumin 5% (v2.397, owner 25 Dec 2026): one box on each fluid card, second line only. Released on the owner's instruction without a separate check. */
+const ALB_CHECKED = true;   // released on the owner's instruction 25 Dec 2026, no separate draft
+const ALB_SRC = {adult: "Albumin: ICTMG guideline, Chest 2024; SAFE-TBI, NEJM 2007; 250 mL as the local transplant protocol.", kid: "Albumin: Royal Children's Hospital Melbourne; BJA Education 2023; local paediatric anaesthesia manual (Nov 2025).", neo: "Albumin: ANMF Albumin 5% (2023); ICTMG guideline, Chest 2024; local paediatric anaesthesia manual (Nov 2025)."};
+function albBox(k){ const w = W(), kid = k === "kid", small = k === "neo" && ((AGEM() < 1 && S.gaB < 32) || w < 1.5 || S.bw < 1.5);
+  const v = (n, cap) => { const x = Math.min(n*w, kid ? cap : Infinity); return dz(x, "mL", n === 20 ? x : undefined) + " mL"; };   // the upper amount rounds down
+  const big = k === "adult" ? "250 mL" : v(10, 250);
+  const how = k === "adult" ? "then reassess" : `10 mL/kg${kid ? " (max 250 mL)" : ""}, repeat to 20 mL/kg = ${v(20, 500)}${kid ? " (max 500 mL)" : ""}. ${kid ? "Over 30–60 min; shock 5–10 min" : "Over 5–60 min by response"}`;
+  return `<div class="bmt albx"><div><div class="bml">Albumin 5% · second line</div><b>${big}</b><div class="sub">${how}.</div>
+    <div class="sub">After crystalloid${k === "adult" ? "" : ` (&gt; 20 mL/kg/h = ${dz(20*w, "mL/h")} mL/h)`}, or while waiting for blood. Not to correct a low albumin.${kid ? " BJA Education 2023: colloid 5–10 mL/kg." : ""}</div>
+    ${k === "adult" ? `<div class="warn">Avoid in head injury: more deaths than with saline.</div>` : small ? `<div class="warn">Under 32 weeks or 1.5 kg: 2024 international guideline suggests against albumin for volume.</div>` : ""}
+    <div class="sub">More by response: no fixed maximum; watch for overload. Care in heart failure. Not if allergic to albumin.</div>
+    <div class="sub">From 20%: 1 part + 3 parts 0.9% saline, never water${k === "neo" ? " (50 mL syringe: 12.5 mL + 37.5 mL)" : kid ? " (25 mL + 75 mL)" : " (50 mL + 150 mL)"}.</div></div></div>`; }
 const NEO_OPS = [["paeds-cases-nec-necrotising-enterocolitis","NEC"],["paeds-cases-pda-ligation","PDA ligation"],["paeds-cases-oesophageal-atresia-tof","OA / TOF"],["paeds-cases-cdh-congenital-diaphragmatic","CDH"],["paeds-cases-gastroschisis-exomphalos","Gastroschisis / exomphalos"],["paeds-cases-malrotation-volvulus","Malrotation / volvulus"],["paeds-cases-duodenal-atresia","Duodenal atresia"],["paeds-cases-anorectal-malformation","Anorectal malformation"],["paeds-cases-hirschsprung-disease","Hirschsprung"],["paeds-cases-myelomeningocele","Myelomeningocele"],["paeds-cases-pyloric-stenosis","Pyloric stenosis"]];
 /* cards that do not apply to a neonate: left out of the lists while Neonate is on; search and links still open them */
 const NEO_HIDE = new Set(["paeds-pre-airway-score-paas","paeds-pre-osa-screen-stbur","paeds-pre-urti-and-asthma-go-or-delay","paeds-ind-tiva-model-check","paeds-ind-one-lung-ventilation-storz","paeds-post-ponv-by-risk","paeds-post-emergence-delirium"]);   // the "Older child" scenarios keep their own folded group
@@ -3719,7 +3731,7 @@ function neoPage(){
     ${rows ? `<h3>Induction</h3><div class="nrws">${rows}</div>` : ""}` : ""}
     <h3>Operations</h3><div class="nops">${NEO_OPS.map(([id, l]) => link(id, l)).join("")}</div>
     <h3>More</h3><div class="nops">${link("paeds-intra-maintenance-4-2-1","NICU prescription and GIR")}${link("paeds-intra-blood-products","Blood products")}${link("paeds-intra-inotropes-50-ml-syringe","Pressors and inotropes")}${link("paeds-post-analgesia-by-age","Analgesia")}${link("paeds-blocks-caudal-block","Caudal")}${link("paeds-blocks-neonatal-infant-spinal","Spinal")}${link("paeds-pre-ex-prem-apnoea-risk-and-admission","Apnoea risk")}</div>
-    ${src("Local paediatric anaesthesia manual (Nov 2025); MOH Paediatric Protocols for Malaysian Hospitals, 5th ed. (2025), p. 99; BSH 2016 neonatal transfusion. Each number comes from its own card.")}</div>`; }
+    ${src("Local paediatric anaesthesia manual (Nov 2025); MOH Paediatric Protocols for Malaysian Hospitals, 5th ed. (2025), p. 99; BSH 2016 neonatal transfusion. " + ALB_SRC.neo + " Each number comes from its own card.")}</div>`; }
 
 function neoFluids(){ const neo = isNeo(), bw = bwKg(), r = bw < 0.8 ? 0 : bw <= 1 ? 1 : 2, d = S.pD <= 1 ? 0 : S.pD === 2 ? 1 : S.pD <= 4 ? 2 : 3, w = W();
   const cell = (v, i, j) => `<td${neo && i===r && j===d ? ' class="hl"' : ""}>${v[0]===v[1] ? v[0] : v[0]+"–"+v[1]}</td>`;
@@ -3745,7 +3757,8 @@ pCards.fluids = () => {
   <tr><td>Moderate</td><td class="hl">4 mL/kg/h = ${dz(4*w,"mL/h")} mL/h</td></tr><tr><td>Major</td><td class="hl">&gt; 10 mL/kg/h = &gt; ${dz(10*w,"mL/h")} mL/h</td></tr></table>
   <p><b>Exposed bowel:</b> insensible loss 10–20 mL/kg/h (${dz(10*w,"mL/h")}–${dz(20*w,"mL/h")} mL/h), up to 30 if losses high, until bowel back inside. Guide by HR, CRT, urine.</p>
   <h3>Fluid choice</h3><ul><li>Neuro: Sterofundin maintenance (less sodium); neonatal fluid choice is individualised in neonatal mode.</li><li>Replacement: Hartmann's (HM); paeds can use Hartmann's</li></ul>
-  <h3>Tips</h3><ul><li>Duhamel: replace deficit from start (7 kg ≈ 200 mL/h), then taper to losses</li><li>Crystalloid &gt; 20 mL/kg/h (${dz(20*w,"mL/h")} mL/h): consider albumin 5%</li><li>Max Gelofusine 25 mL/kg = <b>${dz(25*w,"mL",25*w)} mL</b>${limD()}; albumin unlimited</li><li>FFP for coagulopathy / volume to replace loss</li><li>Major op: at least blue cannula — 1 deficit, 1 replacement, 1 inotrope</li></ul>${psrc()}`}</div>
+  ${albBox("kid")}
+  <h3>Tips</h3><ul><li>Duhamel: replace deficit from start (7 kg ≈ 200 mL/h), then taper to losses</li><li>Max Gelofusine 25 mL/kg = <b>${dz(25*w,"mL",25*w)} mL</b>${limD()}</li><li>FFP for coagulopathy / volume to replace loss</li><li>Major op: at least blue cannula — 1 deficit, 1 replacement, 1 inotrope</li></ul>${psrc()}${src(ALB_SRC.kid)}`}</div>
   <div class="card"><h2>Glucose (neonate / paeds)</h2>${pindDraft()}<p>Check glucose in neonates, infants, long fasts and long cases.</p>
   ${(()=>{ const g = AGEM()<1?0:1; const h=i=>i===g?' class="hl"':"";
     return `<table><tr${h(0)}><td>Neonate</td><td>keep &gt; 2.6 mmol/L</td></tr><tr${h(1)}><td>Infant and child</td><td>keep 4–10 mmol/L</td></tr></table>`; })()}
@@ -4995,6 +5008,7 @@ gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("heigh
   return `<div class="card"><h2>9. Fluid management</h2>
   <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"}${sm ? "" : " · " + sig(ob ? x.ibw : x.tbw) + " kg"} · starting estimate. No fasting-deficit or third-space replacement; replace measured losses; aim for a roughly zero balance (too restrictive ↑ kidney injury, RELIEF 2018)`)}
     ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion and a likely response · 3–4 mL/kg; reassess; no response → stop")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte; fine in kidney disease")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
+  ${albBox("adult")}
   <details class="ndet"><summary>Fluid challenge</summary><ul><li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
     <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul></details>
   <details class="ndet"><summary>Which fluid</summary><table>
@@ -5012,7 +5026,7 @@ gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("heigh
     <div class="fbgrid">${numIn("fb", "crys", "Crystalloid", "mL")}${numIn("fb", "coll", "Colloid", "mL")}${numIn("fb", "bld", "Blood products", "mL")}${numIn("fb", "ebl", "Blood loss (estimate)", "mL")}${numIn("fb", "uo", "Urine", "mL")}${numIn("fb", "oth", "Other measured losses", "mL")}</div>
     <div id="fbres">${fbBalance()}</div><button class="linkbtn" data-fbreset="1">Reset balance</button></details>
   ${gLinkId("ga-intra-blood-management", "Bleeding → Blood management")}${gLinkId("ga-intra-vasopressors-and-inotropes", "Vasopressors & inotropes")}
-  ${src("NICE CG174 Intravenous fluid therapy in adults in hospital (2013, updated 2017); Myles et al. RELIEF, NEJM 2018; Surviving Sepsis Campaign 2021; ERAS Society guidance; Michard, dynamic indices of fluid responsiveness.")}</div>`; };
+  ${src("NICE CG174 Intravenous fluid therapy in adults in hospital (2013, updated 2017); Myles et al. RELIEF, NEJM 2018; Surviving Sepsis Campaign 2021; ERAS Society guidance; Michard, dynamic indices of fluid responsiveness. " + ALB_SRC.adult)}</div>`; };
 
 // 11. Blood management
 // ablText: the full allowable-loss sentence (worked-example tests use it); the card shows the same on the Allowable loss tile
@@ -9661,6 +9675,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Neonatal page","25 Dec 2026",["Day
 VGROUPS.find(g => g[0]==="General")[1].push(["Morphine — preterm neonate","25 Dec 2026",["Born < 37 weeks, first 28 days: 0.025–0.05 mg/kg over 5 min, ≥ 4 h apart (term 0.05–0.1); same on Paeds analgesia by age, Paeds PACU crises and Induction","Before v2.387.1 Paeds analgesia by age worked out the term dose for preterm neonates"]]);   // v2.387.1
 VGROUPS.find(g => g[0]==="General")[1].push(["Same patient? question","25 Dec 2026",["Owner's decision, not from a guideline","Asked after 1 hour away from the app with a patient still in","Not asked while the anaesthesia timer runs, unless it has run over 12 hours","Emergencies open at once; the question sits with the weight there","Baby on a later date: next day of life is suggested, never changed by itself"]]);   // v2.394
 VGROUPS.find(g => g[0]==="General")[1].push(["Weight and age check, child and neonate","25 Dec 2026",["Owner's decision, not from a guideline. Asks, never blocks; changes no dose","Child 1 month to 12 y: under half or over double the APLS estimate","Neonate: over 5 kg","Neonate, day 1–14: more than 20% from birth weight"]]);   // v2.391
+VGROUPS.find(g => g[0]==="General")[1].push(["Albumin 5% as volume","25 Dec 2026",["Released on the owner's instruction without a separate check of the card","Second line: after crystalloid or while waiting for blood; not to correct a low albumin","Adult 250 mL then reassess (as the local transplant protocol); avoid in head injury (SAFE-TBI, NEJM 2007: deaths at 24 months 33.2% v 20.4% with saline)","Child 10 mL/kg (max 250 mL), repeat to 20 mL/kg (max 500 mL): 30–60 min, shock 5–10 min (Royal Children's Hospital Melbourne); BJA Education 2023: colloid 5–10 mL/kg","Neonate 10 mL/kg, repeat to 20 mL/kg over 5–60 min (ANMF 2023); warning if born < 32 weeks or < 1.5 kg (ICTMG 2024)","Child and neonate: consider when crystalloid > 20 mL/kg/h (local manual). “Albumin unlimited” replaced by “no fixed maximum; watch for overload”","From 20%: 1 part + 3 parts 0.9% saline, never water"]]);   // v2.397
 VGROUPS.find(g => g[0]==="General")[1].push(["STOP-BANG result follows MOH","25 Dec 2026",["Panel, card title and Home tile: 0–2 low, ≥ 3 high (MOH OSA CPG 2023, Appendix 6; no intermediate band)","Chung bands stay beside it: 0–2 low, 3–4 intermediate, 5–8 high","Notes unchanged: Low / Intermediate / High (Chung)"]]);   // v2.390
 VGROUPS.find(g => g[0]==="General")[1].push(["OSA screen — Malaysia","9 Dec 2026",["MOH OSA CPG 2023: STOP-BANG preferred pre-op screen; ≥ 3 yes = high risk (binary); refer for sleep study if clinical suspicion and ≥ 3; don't cancel or delay unless uncontrolled systemic disease","Peri-op: PAP device available / brought and worn; regional preferred where applicable; TIVA preferred; caution IV benzodiazepines, opioids, propofol sedation; difficult airway precautions; close post-op monitoring"]]);   // v2.270
 VGROUPS.find(g => g[0]==="General")[1].push(["Fasting — Malaysia and 2026 consensus","9 Dec 2026",["CoA/MSA 2008 adults: clear fluids 2 h; milk, solids 6 h (large meal may take > 8 h); morning list no solids from midnight; afternoon list light breakfast 7 am; clear until 2–3 h; oral premed 1–2 h with ≤ 150 mL water; sodium citrate 0.3 M 30 mL for caesarean","2026 consensus (Anaesthesia 81: 840–51): solids ≥ 6 h (fatty meal 8 h or longer may be needed); non-clear liquids 6 h; clear liquids until 2 h (< 2 h if institutional protocol); chewing gum until transfer; gastric ultrasound; early post-op intake","Ranitidine regimen (2008) not carried over"]]);   // v2.269
@@ -10841,6 +10856,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.397","Albumin 5% as second-line volume, on the adult, child and neonatal fluid cards: this patient's dose, when to use it, cautions, and how to mix it from 20%. Adult: avoid in head injury. Neonate: a warning under 32 weeks or 1.5 kg. On the child card, “albumin unlimited” now reads “no fixed maximum; watch for overload”."],
   ["2.396","Paediatric tile on Home: Neonate and Child are now two flat halves along the bottom, in the same black lines as the tiles. Tapping the rest of the tile asks Child or Neonate only. With a child or baby entered, the tile shows plain text with their type in bold and opens their page. The Neonate | Child switch on the page has square corners."],
   ["2.395","Open Pre-op, General, Regional, Paediatric or Kidney Transplant with nobody entered and the app asks first: Adult, Child or Neonate, then the weight. Just looking shows sample doses and is not asked again until you close the app, leave it for an hour, or have entered a patient. Emergencies, Obstetric and the Block finder open as before."],
   ["2.394","Same patient? Reopen the app after an hour away with a patient still in, and it shows the old weight and asks before any dose. Yes goes back to where you were; New asks Adult, Child or Neonate, then opens the bottle. Emergencies are never held up. A baby on a later date is asked for the new day and weight. This replaces Ask adult or child first and its badge on Home, which now shows a typed patient. Deleting the case in use also clears its weight. (checked)"],
@@ -12002,7 +12018,7 @@ const SEARCH_EXTRA = {
   "regional-neuraxial-spinal-non-obstetric":"spinal sab subarachnoid heavy bupivacaine marcaine height dose turp urology hernia perineal saddle lower limb hip knee ortho non-obstetric calculator",
   "paeds-ind-ett":"neonate neonatal newborn airway tube",
   "paeds-ind-induction-drugs":"neonate neonatal newborn paeds child relaxant suxamethonium scoline rocuronium atracurium cisatracurium vecuronium",
-  "paeds-intra-maintenance-4-2-1":"neonate neonatal newborn fluids maintenance",
+  "paeds-intra-maintenance-4-2-1":"neonate neonatal newborn fluids maintenance albumin colloid replacement",
   "paeds-intra-glucose-neonate-paeds":"neonate neonatal newborn hypoglycaemia dextrose",
   "paeds-ind-ventilation":"neonate neonatal newborn ventilation",
   "emerg-adult-failed-intubation-cico":"cicv cannot intubate cannot oxygenate front of neck fona scalpel bougie das",
