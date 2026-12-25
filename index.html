@@ -2104,7 +2104,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.391.1";
+const APP_VERSION = "2.392.0";
 const APP_DATE = "25 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -10772,6 +10772,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.392","Phone and iPad upright: with nobody entered there is one Enter patient button, which opens the bottle. The − / + boxes that sat beside it are gone. Computers and iPad sideways keep their boxes."],
   ["2.391","Patient entry, children and babies. Once a patient is entered, age decides Neonate or Child; the switch shows only when nobody is entered. Edit corrects this patient; New patient starts empty and clears the last patient's entries. A wrong tap on Child or Neonate no longer wipes what was typed. A weight that does not fit the age or birth weight is questioned, never blocked. (checked)"],
   ["2.390","v2.390.2 — Fixed: a baby entered while another case was in use was stored as born at 40 weeks, whatever gestation was typed. v2.390.1 — Neonate: Enter baby opens the weight bottle already set to Neonate and stays in the Neonate section; it no longer goes to Add case or shows a sample child. Sliding a baby's weight moves in 50 g steps and the number keeps its size and place. On computers and iPad sideways, − / + change a baby's weight by 50 g, not 500 g. OSA screen (STOP-BANG): the result now follows the MOH OSA CPG 2023. 3 or more = high risk, in red, on the card and its Home tile. The international (Chung) band stays under it in small text. Paeds blood volume tile: now the same mL/kg as the Blood products card (preterm 95, term 85, infant 77.5, child 72.5, over 12 years 67.5)."],
   ["2.389","Neonates have their own section. The first page shows this baby's maintenance rate at once, replacement by type of surgery, tube, ventilation, BP, glucose, blood, arrest adrenaline, induction doses and the neonatal operations. Neonate | Child switches at the top and on Home. The day of birth is now day 1 (checked)."],
@@ -12333,8 +12334,9 @@ function groupScreen(g){
     const links = (tab.links||[]).map(([t,tb,label])=>`<button class="emlink" data-open="${esc(keyLabel(t) || t)}" data-g="emerg" data-tab="${tb}">⚠ ${esc(label)} ›</button>`).join("");
     const keys = SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : [];
     const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = filled && !S.ptEditing;
+    // v2.392 (owner chose A, 25 Dec 2026): nobody entered on a phone or upright iPad = one Enter button; the − / + boxes were a second way to enter the same patient. Computers keep their boxes.
     const nNone = nSec && !filled;   // v2.390.1: Neonate with nobody entered: one Enter button, not a sample child
-    const side = nNone ? (nPg ? "" : ab + `<button class="nbent" data-neoadd="1">Enter baby ✎</button><p class="nbsmp">No baby entered: doses shown are samples.</p>`) : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id));
+    const side = nNone ? (nPg ? "" : ab + `<button class="nbent" data-neoadd="1">Enter baby ✎</button><p class="nbsmp">No baby entered: doses shown are samples.</p>`) : tab.input && !fw && !filled && edCan(g.id, tab.id) ? ab + `<button class="nbent" data-ptedit="1">Enter patient ✎</button><p class="nbsmp">Patient not entered: doses shown are samples.</p>` : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id));
     const see = (tab.see||[]).map(([id, lab]) => shortcut(id, lab, g.id, tab.id, tab.seeLabel)).join("");
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
