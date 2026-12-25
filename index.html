@@ -2111,7 +2111,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.394.1";
+const APP_VERSION = "2.395.0";
 const APP_DATE = "25 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -9952,7 +9952,7 @@ function applyCase(c){
    The hour and the 12 h timer limit are the owner's decision, not from a guideline. Never asked while the app is in use. */
 const SAMEPT_CHECKED = true;   // checked by author 25 Dec 2026
 const SP_AWAY = 36e5, SP_TMR = 12*36e5;
-const SP = {need: false, step: "", list: false, y: 0, hid: 0, saved: 0};
+const SP = {need: false, step: "", list: false, y: 0, hid: 0, saved: 0, ask: false, look: false};
 let PTA = {adult: 0, child: 0}, PTS = null;   // when each typed patient was entered (memory only)
 const spBusy = () => TMR_KEYS.some(([k]) => { const x = tmrState()[k]; return !!(x && x.run) && Date.now() - (x.first || x.start || 0) < SP_TMR; });
 /* the patient the doses are using now: the Today's list case in use, or the last one typed */
@@ -9965,7 +9965,7 @@ const spAge = p => p.d ? `day ${p.d}` : p.y === null ? "" : p.y < 1 ? `${p.m} mo
 /* follows every change of patient, so "Entered …" is right and a new weight answers the question by itself */
 function ptTrack(){ const c = activeCase(), t = S.touched, a = t.aw ? [S.aw, t.height && S.height, t.age && S.age, t.sex && S.sex].join() : "", k = t.pw ? [S.pw, t.pY && S.pY, S.pM, S.pD, t.gaB && S.gaB].join() : "", id = c ? c.id : "", o = PTS, now = Date.now(); PTS = {a, k, id};
   if (c){ PTA[c.y < 16 ? "child" : "adult"] = c.at || c.created; if (c.y < 16) PTA.adult = 0; } else if (o){ if (a !== o.a) PTA.adult = now; if (k !== o.k) PTA.child = now; } else PTA = {adult: now, child: now};
-  if (o && SP.need && (a !== o.a || k !== o.k)) spDone();
+  if (o && SP.need && (a !== o.a || k !== o.k)) spDone(); if (a || k) SP.look = SP.ask = false;
   if (!SP.need && c && now - SP.saved > 6e4) spStamp(); }
 const spStamp = () => { SP.saved = Date.now(); if (activeCase()) store.set("lastUse", SP.saved); else try { localStorage.removeItem("ic.lastUse"); } catch (e) {} };
 function spDone(){ SP.need = false; SP.step = ""; SP.list = false; spStamp(); }
@@ -9974,15 +9974,25 @@ function spLoad(){ ["askPt","ptPick","ptHint"].forEach(k => { try { localStorage
 function ptClear(){ const a = store.get("active", null); if (a){ switchClin(a, null); store.set("active", null); } delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); Object.keys(P_DEF).forEach(k => { S[k] = P_DEF[k]; delete S.touched[k]; }); S.pwEst = false; S.neoV = null; if (S.pTab === "neo") S.pTab = "pre"; S.ptEditing = false; S.caseSig = null; }
 const SP_FREE = ["g-emerg","editpatient","addcase","terms","report","about"];   // emergencies are never held up; a patient being entered is an answer in itself
 const spOn = h => { if (!SP.need) return false; if (!curPt()){ SP.need = false; return false; } return !SP_FREE.includes(h) && !h.startsWith("print") && !(h === "cases" && SP.list); };
+/* v2.395 (owner, 25 Dec 2026: "If i open any tab without weight, can the app force…"): opening a section with nobody entered asks Adult / Child / Neonate first.
+   Just looking = samples, and not asked again until the app is closed, left for an hour, or a patient has been in. Never for Emergencies or Obstetric (its own height); the transplant donor has their own weight; the Block finder is a body map. */
+const ASK_G = ["g-premed","g-ga","g-regional","g-paeds","g-tx"];
+const askOn = h => SP.ask && !SP.look && !SP.need && ASK_G.includes(h) && !(h === "g-tx" && S.txTab === "don") && !(h === "g-regional" && S.raTab === "finder") && !curPt();
+addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-go^="g-"],[data-open][data-g],[data-go-tab]'); if (b && b.dataset.go !== "g-emerg" && b.dataset.g !== "emerg") SP.ask = true; }, true);
+/* the bottle for a first patient: Cancel comes back to the question; Done opens the page for that kind of patient */
+function askPick(v){ const g = (location.hash || "").slice(3), kid = v !== "adult", sec = kid ? "paeds" : g === "paeds" || !ED_G.includes(g) ? "ga" : g, G = GROUPS.find(x => x.id === sec), o = GROUPS.find(x => x.id === g), t0 = o ? S[o.tabKey] : null;
+  let tab = S[G.tabKey]; if (sec !== g){ const m = {premed: "pre", regional: "blocks", maint: "intra"}, want = kid ? m[g] || m[t0] || t0 : t0 === "intra" ? "maint" : t0; tab = G.tabs.some(t => t.id === want) ? want : G.tabs[0].id; }
+  edOpen(sec, tab, true, v); S.ed.sp = false; S.ed.ask = {to: "#g-" + sec, key: G.tabKey, tab, same: sec === g}; }
 function spAgo(at){ const now = Date.now(), min = Math.max(0, Math.round((now - at)/6e4)), H = Math.floor(min/60), d = new Date(at), p = x => String(x).padStart(2, "0"), dd = spDays(at); const day = dd === 0 ? "today" : dd === 1 ? "yesterday" : `${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}`;
   return {ago: H >= 1 ? `${H} hour${H === 1 ? "" : "s"} ago` : `${min} minute${min === 1 ? "" : "s"} ago`, day, t: `${p(d.getHours())}:${p(d.getMinutes())}`}; }
 function spDays(at){ const z = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5; }; return Math.max(0, z(Date.now()) - z(at)); }
 const spTrace = lo => `<svg class="pte" style="--lo:${lo}" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path class="fil" d="${CAPNO} V60 H0Z"/><path d="${CAPNO}"/></g></svg>`;
 const spFoot = list => `<div class="ptft"><button class="ptem" data-sp="emerg">${svg("emerg")} Emergency</button>${list ? `<button class="ptsk" data-sp="list">Today's list</button>` : ""}<button class="ptsk" data-sp="look">Just looking</button></div>`;
-function spScreen(){ const p = curPt(), a = spAgo(p.at), n = p.d ? spDays(p.at) : 0, nd = n ? p.d + n : 0, dr = SAMEPT_CHECKED ? "" : `<p class="spdr">DRAFT — Same patient? Not yet ticked by you.</p>`;
-  if (SP.step === "kind") return `<main class="ptask sp3" aria-label="New patient: adult, child or neonate"><div class="spback"><button data-sp="back">‹ Back</button><b>New patient</b></div>
+const kindScreen = (title, back) => `<main class="ptask sp3" aria-label="${title}: adult, child or neonate"><div class="spback"><button data-sp="${back}">‹ Back</button><b>${title}</b></div>
     <button class="ptq pta" data-sp="adult"><b>Adult</b><i>16 and over</i></button>${spTrace("var(--f-paeds,#15803d)")}
-    <button class="ptq ptc" data-sp="child"><b>Child</b><i>1 month to 15 years</i></button><button class="ptq ptn" data-sp="neo"><b>Neonate</b><i>First 28 days, or ex-prem to 44 weeks</i></button>${spFoot(false)}</main>`;
+    <button class="ptq ptc" data-sp="child"><b>Child</b><i>1 month to 15 years</i></button><button class="ptq ptn" data-sp="neo"><b>Neonate</b><i>First 28 days, or ex-prem to 44 weeks</i></button>${spFoot(getCases().length > 0 && back === "home")}</main>`;
+function spScreen(){ if (!SP.need) return kindScreen("Who is the patient?", "home"); const p = curPt(), a = spAgo(p.at), n = p.d ? spDays(p.at) : 0, nd = n ? p.d + n : 0, dr = SAMEPT_CHECKED ? "" : `<p class="spdr">DRAFT — Same patient? Not yet ticked by you.</p>`;
+  if (SP.step === "kind") return kindScreen("New patient", "back");
   const who = [p.c ? caseName(p.c) : "", p.sex === "M" ? "Male" : p.sex === "F" ? "Female" : "", spAge(p), p.d && p.ga ? `born ${p.ga} wk` : "", p.d && p.bw ? `birth weight ${sig(p.bw)} kg` : "", p.h ? `${p.h} cm` : ""].filter(Boolean).join(" · ");
   const day = nd ? `<p class="spday">Day ${p.d} ${n === 1 ? "yesterday" : `on ${a.day}`}. ${nd <= 28 ? `Day ${nd} today?` : "Past day 28 now: enter as New, Child."}</p>` : "";
   return `<main class="ptask sp2" aria-label="Same patient?"><div class="spt">${dr}<h1>Same patient?</h1><div class="spw">${sig(p.w)}<small>kg</small></div><p class="spwho">${who}</p><p class="spago">Entered ${a.ago}, ${a.day} at ${a.t}</p>${day}
@@ -9993,6 +10003,10 @@ const spBar = () => { if (!SP.need) return ""; const p = curPt(); if (!p) return
 /* Home: a typed patient, where the Adult / Child badge was. A Today's list case already shows in the list below. */
 const ptChip = () => { const p = curPt(); return p && !p.c ? `<span class="ptbw"><button class="ptchip ptv" data-sp="edit" aria-label="Edit patient: ${sig(p.w)} kg ${spAge(p)}"><span class="pw">${sig(p.w)} kg${spAge(p) ? ` · ${spAge(p)}` : ""}</span></button></span>` : ""; };
 function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.replaceState(null, "", "#home"); lastHash = "#home"; } }, again = () => { render(); window.scrollTo(0, 0); };
+  if (!SP.need && v !== "edit" && v !== "day"){   // nobody entered yet
+    if (v === "home"){ SP.ask = false; S.ret = null; S.open = null; navTo("#home"); return; } if (v === "look"){ SP.look = true; again(); return; }
+    if (v === "emerg"){ S.emTab = location.hash === "#g-paeds" ? "paeds" : "adult"; S.open = null; S.ret = null; S.navTop = true; navTo("#g-emerg"); return; }
+    if (v === "list"){ S.navTop = true; navTo("#cases"); return; } askPick(v); return; }
   if (v === "same"){ const y = SP.y; spDone(); render(); if ((location.hash || "#home") !== "#g-emerg") requestAnimationFrame(() => window.scrollTo(0, y)); return; }
   if (v === "new"){ SP.step = "kind"; again(); return; } if (v === "back"){ SP.step = ""; again(); return; }
   if (v === "look"){ const em = location.hash === "#g-emerg"; ptClear(); spDone(); if (em) render(); else { home(); again(); } return; }
@@ -10000,7 +10014,7 @@ function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.
   if (v === "list"){ SP.list = true; S.navTop = true; navTo("#cases"); return; }
   if (v === "edit" || v === "day"){ const p = curPt(); if (!p) return; const nd = p.d ? p.d + spDays(p.at) : 0; home(); edOpen(p.k === "adult" ? "ga" : "paeds", null); if (v === "day" && nd <= 28) S.cD = nd; return; }
   home(); edOpen(v === "adult" ? "ga" : "paeds", null, true, v); }
-document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
 addEventListener("pagehide", () => { if (!SP.need) spStamp(); });
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
@@ -10120,7 +10134,7 @@ function edSaveCase(){ const k = acKind(), n = x => +S[x], cs = getCases(), x = 
     if (store.get("active", null) === x.id){ if (k !== "neo") S.touched.bw = false; applyCase(x); S.pwEst = k === "child" && est; if (SP.need) spDone(); } } edLeave(false); }
 function edEnd(cancel){ const e = S.ed; if (!e) return; acKm.edit = {}; if (cancel) e.tx.forEach(([k, v, t]) => { S[k] = v; S.touched[k] = t; }); S.ed = null; S.edA = null; delete acMem.edit; if (S.acm === "edit"){ S.acm = "add"; acClear(); if (acMem.add) Object.assign(S, acMem.add); } }
 function edLeave(cancel){ SP.step = ""; const e = S.ed; edEnd(cancel); S.ptEditing = false; history.replaceState(null, "", e.from); onHash(); requestAnimationFrame(() => window.scrollTo(0, e.y)); }
-addEventListener("hashchange", () => { if (S.ed && location.hash === S.ed.from && lastHash === "#editpatient"){ edEnd(true); S.ptEditing = false; } }, true);   // the phone's Back = Cancel
+addEventListener("hashchange", () => { if (S.ed && (location.hash || "#home") === (S.ed.from || "#home") && lastHash === "#editpatient"){ edEnd(true); S.ptEditing = false; } }, true);   // the phone's Back = Cancel
 function edSave(){ const k = acKind(), c = edCase(), e = S.ed, n = x => +S[x], T = (id, v) => { S[id] = v; S.touched[id] = true; };
   if (e.sp) ptClear();
   if (e.nb && e.g === "paeds"){ const a = store.get("active", null); if (a) switchClin(a, null); store.set("active", null); delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); S.touched.bw = false; S.neoV = null; if (k === "neo") S.pTab = "neo"; else if (S.pTab === "neo") S.pTab = "pre"; }   // a new patient is not the case that was in use, and starts with no entries left from the last one. Must run before the new values go in: gestation is one of those entries
@@ -10128,7 +10142,8 @@ function edSave(){ const k = acKind(), c = edCase(), e = S.ed, n = x => +S[x], T
     T("pw", n("cW")); S.pwEst = S.edA === n("cW"); if (acHas("cH")) T("pHt", n("cH")); else { S.pHt = 75; S.touched.pHt = false; } }
   else { T("sex", S.cSex); T("aw", n("cW")); T("height", n("cH")); if (acHas("cY")) T("age", n("cY")); }
   if (c){ const cs = getCases(), x = cs.find(q => q.id === c.id); if (x){ Object.assign(x, {sex: S.cSex, w: n("cW"), h: acHas("cH") ? n("cH") : null, y: k === "neo" ? 0 : n("cY"), m: k === "child" && acHas("cM") ? n("cM") : 0, at: Date.now()}); if (k === "neo") Object.assign(x, {d: n("cD"), ga: n("cGA"), bw: n("cBW")}); else { delete x.d; delete x.ga; delete x.bw; } store.set("cases", cs); applyCase(x); } }
-  if (e.sp) S.emTab = e.g === "paeds" ? "paeds" : "adult"; if (SP.need) spDone(); edLeave(false); }
+  if (e.sp || e.ask) S.emTab = e.g === "paeds" ? "paeds" : "adult"; if (SP.need) spDone();
+  if (e.ask){ if (!e.ask.same){ S.open = null; e.y = 0; if (k !== "neo") S[e.ask.key] = e.ask.tab; } e.from = e.ask.to; } edLeave(false); }
 // the weights line, "was …" and the APLS estimate follow the numbers on the screen, before anything is changed
 function edInfo(k){ const p = (h, w) => [h, w];
   if (k === "adult"){ const ok = acHas("cW") && acHas("cH") && (S.cSex === "F" || S.cSex === "M"); if (!ok) return ""; const o = [S.sex, S.height, S.aw]; S.sex = S.cSex; S.height = +S.cH; S.aw = +S.cW; let t = ""; try { const W2 = wts(); t = `BMI <b>${sig(W2.bmi)}</b> · IBW <b>${sig(W2.ibwRaw)}</b> · LBW <b>${sig(W2.lbw)}</b> · AdjBW <b>${sig(W2.adj)}</b>`; } finally { [S.sex, S.height, S.aw] = o; } return /NaN|undefined|Infinity/.test(t) ? "" : t; }
@@ -10821,6 +10836,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.395","Open Pre-op, General, Regional, Paediatric or Kidney Transplant with nobody entered and the app asks first: Adult, Child or Neonate, then the weight. Just looking shows sample doses and is not asked again until you close the app, leave it for an hour, or have entered a patient. Emergencies, Obstetric and the Block finder open as before."],
   ["2.394","Same patient? Reopen the app after an hour away with a patient still in, and it shows the old weight and asks before any dose. Yes goes back to where you were; New asks Adult, Child or Neonate, then opens the bottle. Emergencies are never held up. A baby on a later date is asked for the new day and weight. This replaces Ask adult or child first and its badge on Home, which now shows a typed patient. Deleting the case in use also clears its weight. (checked)"],
   ["2.393","The Sample values warning and Enter patient are now one box, with a small bottle that fills when the page opens and then rests. If only some values are missing, the box names them. Enter baby matches. More space between the header buttons and the trace on phones."],
   ["2.392","Phone and iPad upright: with nobody entered there is one Enter patient button, which opens the bottle. The − / + boxes that sat beside it are gone. Computers and iPad sideways keep their boxes."],
@@ -12485,7 +12501,7 @@ function renderNow(){
   if (h==="ett"||h==="g-airway") h="g-ga"; if (h==="spinal"||h==="g-spinal") h="g-regional";
   let html;
   if (ACK_GATE && !ACK_OPEN.includes(h)) html = ackScreen();   // v2.313: first-launch acknowledgement before anything clinical
-  else if (spOn(h)) html = spScreen();   // v2.394: same patient?
+  else if (spOn(h) || askOn(h)) html = spScreen();   // v2.394: same patient?
   else if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
   else html = (screens[h]||screens.home)();
   const app = $("#app"), active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
@@ -12695,6 +12711,7 @@ document.addEventListener("change", e => { const el = e.target; if (!el.dataset)
   if (el.dataset.abxmin){ store.set("abxMin", +el.value); render(); } });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-neov],[data-neoadd]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
   if (b.dataset.neoadd){ edOpen("paeds", S.pTab, true); return; }
+  if (location.hash !== "#g-paeds" && !curPt() && !SP.look && !SP.need){ S.neoV = b.dataset.neov; S.open = null; if (S.neoV === "neo") S.pTab = "neo"; else if (S.pTab === "neo" || !S.pTab) S.pTab = "pre"; edOpen("paeds", S.pTab, true, S.neoV === "neo" ? "neo" : "child"); S.ed.sp = false; S.ed.y = 0; if (!S.ed.from) S.ed.from = "#home"; S.ed.ask = {to: "#g-paeds", same: true}; return; }   // v2.395: Neonate or Child is already chosen on the tile, so straight to its bottle
   S.neoV = b.dataset.neov; S.open = null; S.ptEditing = false; if (S.neoV === "neo") S.pTab = "neo"; else if (S.pTab === "neo" || !S.pTab) S.pTab = "pre"; if (location.hash === "#g-paeds"){ render(); window.scrollTo(0, 0); } else { S.ret = null; S.navTop = true; navTo("#g-paeds"); } }, true);
 document.addEventListener("click", e => {const b=e.target.closest&&e.target.closest("[data-nfconfirm],[data-nfreset],[data-nfnorx]");if(!b)return;if(b.dataset.nfreset)S.nf={};else if(b.dataset.nfnorx){const f=S.nf=S.nf||{};f.noRx=!f.noRx;if(f.noRx)delete f.rx;}else if(isNeo()&&!S.pwEst){(S.nf=S.nf||{}).confirm=nfFingerprint();}render();});
 document.addEventListener("click", e => { if (!S.tmrOpen) return; const t = e.target; if (t.closest && (t.closest("#tmrpanel") || t.closest("[data-tmr]"))) return; S.tmrOpen = false; S.tmrArm = null; render(); }, true);
