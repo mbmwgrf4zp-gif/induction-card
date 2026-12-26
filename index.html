@@ -788,7 +788,6 @@ html.nx body:has(.acbar) .nxfab{bottom:calc(11px + env(safe-area-inset-bottom,0p
 .stag{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:0 5px;margin-left:4px;font-style:normal;vertical-align:1px}
 .samplewarn.swdone{background:color-mix(in srgb,var(--g-paeds,#16a34a) 14%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--g-paeds,#16a34a) 55%,var(--card))}.samplewarn.swdone b{color:var(--g-paeds,#16a34a)}
 .samplewarn{box-sizing:border-box;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin:0 0 var(--s3);font-size:var(--fs-sm)}
-.updbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;padding:var(--s3);border-radius:var(--r);border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-base);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .namebtn{background:none;border:0;color:var(--mon-muted);font-size:var(--fs-base);cursor:pointer;padding:0 4px;vertical-align:2px}
 .abxopt{margin:var(--s1) 0}
 .abxrow{display:flex;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
@@ -2121,12 +2120,15 @@ html.nx .nxfab{box-shadow:0 0 0 2px #0b1517,0 3px 10px rgba(11,21,23,.45)}html.n
 html.nx.nxhome .nxfab{width:auto;height:48px;padding:0 18px;border-radius:26px;font:700 1.1875rem/1 "IBM Plex Sans",sans-serif;isolation:isolate}html.nx.nxhome .nxfab svg{display:none}html.nx.nxhome .nxfab .cw{display:block}}
 @media (min-width:700px) and (max-width:1099px){html.nx.nxhome .toprow{grid-template-columns:minmax(0,1fr)}html.nx.nxhome .nxfab{height:58px;padding:0 24px;border-radius:32px;font-size:1.375rem}}
 /* Home footer (v2.400) */
-html.nx.nxhome body,html.nx.nxhome main#app{padding-bottom:0}html.nx.nxhome .content{min-height:100vh;min-height:100dvh}
-html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px;padding:0;border:0;min-height:0;background:#0b1517;color:#a9b5b3;text-align:left;font-size:.8125rem}
+html.nx.nxhome body,html.nx.nxhome main#app{padding-bottom:0}html.nx.nxhome .content{min-height:100vh;min-height:100dvh;padding-bottom:.5px}
+html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px;padding:0;border:0;min-height:0;box-shadow:0 1px #0b1517;background:#0b1517;color:#a9b5b3;text-align:left;font-size:.8125rem}
 .hfb{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:4px}html.nx.nxhome footer.hft .hfb .flink{min-height:64px;margin:0;padding:0 20px;gap:10px;background:#2b3634;color:#fff;font-size:1.1875rem;font-weight:700}html.nx.nxhome footer.hft .hfb .flink svg{width:22px;height:22px}html.nx.nxhome footer.hft .hfb .flink:active{background:#3a4745}
+.updr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:0 20px;background:#2b3634;color:#fff}.updr b{display:block;font-size:1.1875rem;line-height:1.3;font-weight:700}.updr small{display:block;font-size:.875rem;line-height:1.4;color:#c4cfcc}
+.updr button{flex:none;min-width:92px;min-height:46px;padding:0 14px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer}.updr button[aria-disabled]{opacity:.45}.updr button:focus-visible{outline:3px solid #facc15;outline-offset:3px}
+.updr.go,.updr.go small{color:#0b1517}.updr.go{background:#facc15}.updr.go button{background:#0b1517;border-color:#0b1517}.updr.go button:focus-visible{outline-color:#0b1517}
 .hft .flink:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
 .hfi{padding:14px 92px calc(24px + env(safe-area-inset-bottom,0px)) 20px}html.nx.nxhome .hfi .d1{color:#fff;font-size:1.0625rem;font-weight:600;line-height:1.35;margin:0 0 10px}.hfi .hfv{line-height:1.5}.hfi .hfv>span{display:block}html.nx.nxhome .hfi .d2{color:#fff;justify-content:flex-start;margin:6px 0 0!important}html.nx.nxhome .hfi .d2 .flink{color:#facc15;font-size:.9375rem}
-@media screen and (min-width:1100px){html.nx.nxhome .content{padding-bottom:0}html.nx.nxhome .content>footer.disc.hft{margin:0 -40px}html.nx.nxhome footer.hft .hfb .flink{min-height:48px;padding:0 40px;font-size:1.0625rem}.hfi{padding:10px 40px 14px}html.nx.nxhome .hfi .d1{font-size:.9375rem;margin:0 0 2px}.hfi .hfv>span{display:inline}.hfi .hfv>span+span::before{content:" · "}}
+@media screen and (min-width:1100px){html.nx.nxhome .content{padding-bottom:0}html.nx.nxhome .content>footer.disc.hft{margin:0 -40px}html.nx.nxhome footer.hft .hfb .flink{min-height:48px;padding:0 40px;font-size:1.0625rem}.updr{min-height:44px;padding:0 40px}.updr b{font-size:1.0625rem}.updr button{min-height:40px}.hfi{padding:10px 40px 14px}html.nx.nxhome .hfi .d1{font-size:.9375rem;margin:0 0 2px}.hfi .hfv>span{display:inline}.hfi .hfv>span+span::before{content:" · "}}
 </style>
 </head>
 <body>
@@ -2144,7 +2146,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.407.0";
+const APP_VERSION = "2.408.0";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2264,10 +2266,15 @@ function step(key, label, unit, min, max, stp){
 function trio(a,b,c){ return `<div class="trio"><span>${a}</span><span class="main">${b}</span><span>${c}</span></div>`; }
 const disc = `<div class="disc"><p class="d1">Memory aid only — clinical judgement decides.</p></div>`;
 let OFFLINE = "checking";
+/* Update row (v2.408, owner chose A, 26 Dec 2026): UPD.s = check | load | ok | ready | off | fail | na. Never reloads by itself. */
+const UPD = {s: "check", v: ""};
+const updTxt = () => { const v = "Version " + APP_VERSION; return {check: ["Checking…", v], load: ["Downloading…", v], ok: ["Up to date", v], ready: ["Update ready", "Version " + UPD.v], off: ["No signal", v + (OFFLINE === "ready" ? " works offline" : "")], fail: ["Could not check", v], na: ["Induction Card", v]}[UPD.s]; };
+const updRow = () => { const [t, d] = updTxt(), go = UPD.s === "ready", busy = UPD.s === "check" || UPD.s === "load";
+  return `<div class="updr${go ? " go" : ""}"><span role="status"><b>${t}</b><small class="vtap">${d}</small></span>${UPD.s === "na" ? "" : `<button type="button" data-upd="${go ? "go" : "check"}"${busy ? ' aria-disabled="true"' : ""}>${go ? "Update" : "Check"}</button>`}</div>`; };
 /* Home footer (v2.400, owner chose B "two more tiles", 26 Dec 2026): About and Share continue the grid, then a black band; the right side stays clear for the Emergency button */
-const discFull = () => `<footer class="disc full hft"><div class="hfb"><button class="flink" data-go="about">${svg("about")}About</button><button class="flink" data-shareapp="1">${svg("share")}Share</button></div>
+const discFull = () => `<footer class="disc full hft"><div class="hfb"><button class="flink" data-go="about">${svg("about")}About</button><button class="flink" data-shareapp="1">${svg("share")}Share</button></div>${updRow()}
   <div class="hfi"><p class="d1">Memory aid only — <span class="nobr">clinical judgement decides.</span></p>
-  <p class="hfv"><span>Induction Card · <span class="vtap mono">v${APP_VERSION}</span></span><span>${VALUES_CHECKED ? "values reviewed Nov 2026" : "<b>DRAFT – values not checked</b>"}</span><span>last update ${APP_DATE}</span></p>
+  <p class="hfv"><span>${VALUES_CHECKED ? "values reviewed Nov 2026" : "<b>DRAFT – values not checked</b>"}</span><span>last update ${APP_DATE}</span></p>
   ${S.copied && (location.hash||"#home")==="#home" ? `<p class="d2">Link copied ✓</p>` : ""}
   ${OFFLINE === "fail" ? `<p class="d2 offl fail">⚠ Offline copy unavailable <button class="flink" data-offretry="1">Retry</button></p>` : ""}</div></footer>`;
 
@@ -10940,6 +10947,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.408","Home, under About and Share: a row shows your version and whether it is up to date, with a Check button. The app also checks by itself when you open it or come back to it. When a new version is ready the row turns yellow; tap Update. It never reloads by itself, and the yellow bar on the other pages is gone."],
   ["2.407","Emergencies: one Adult | Child switch at the top that never moves, with each weight on its own half. Switching keeps the same crisis open. A child has no doses until a weight or age is entered; a weight typed here for the other kind of patient does not change your patient. Without an age, IV salbutamol shows both age doses. iPhone: no white gap when the page is pulled down."],
   ["2.406","The page no longer jumps when you tap − or + (reported on Caesarean, Spinal: dose by height). The card stays where it is."],
   ["2.405","iPhone and iPad: the pale, blurred strip behind the clock should be gone. The clock now sits on the same colour as the page header."],
@@ -13198,18 +13206,35 @@ document.addEventListener("keydown", e => {
 });
 applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render(); shareIcon();
 CLIN0 = clinSnap(); CLIN0.__t = {};
-if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) OFFLINE = "na";
+if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){ OFFLINE = "na"; UPD.s = "na"; }
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
-  const hadController = !!navigator.serviceWorker.controller;
   const OFF_FILES = 10;
   const offCheck = () => caches.open("induction-card-v" + APP_VERSION).then(c => c.keys()).then(k => { const was = OFFLINE; OFFLINE = k.length >= OFF_FILES ? "ready" : "checking"; if (was !== OFFLINE) render(); return OFFLINE === "ready"; }).catch(() => false);
   const offReg = () => navigator.serviceWorker.register("sw.js").then(r => navigator.serviceWorker.ready).then(() => { let n = 0; const t = setInterval(() => offCheck().then(ok => { if (ok || ++n > 20){ clearInterval(t); if (!ok){ OFFLINE = "fail"; render(); } } }), 1500); offCheck(); })
     .catch(() => { OFFLINE = "fail"; render(); });
   offReg();
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-offretry]"); if (b){ OFFLINE = "checking"; render(); offReg(); } });
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadController || document.getElementById("updbar")) return;
-    const bar = document.createElement("button"); bar.id = "updbar"; bar.className = "updbar"; bar.textContent = "Update downloaded — tap to load the new version";
-    bar.addEventListener("click", () => location.reload()); document.body.appendChild(bar); });
+  /* Update check: the browser fetches sw.js itself; the new version's number is read from the name of its finished offline copy. */
+  const sw = navigator.serviceWorker, num = v => v.split(".").reduce((a, x) => a * 1000 + +x, 0);
+  const paint = () => { const o = document.querySelector(".updr"); if (!o) return; const f = o.contains(document.activeElement), d = document.createElement("div"); d.innerHTML = updRow(); const n = d.firstChild;
+    o.className = n.className; o.firstChild.innerHTML = n.firstChild.innerHTML; const a = o.querySelector("button"), b = n.querySelector("button"); if (a && b) a.replaceWith(b); if (f && b) b.focus({preventScroll: true}); };
+  const set = (st, v) => { UPD.s = st; if (v) UPD.v = v; paint(); };
+  const newer = () => caches.keys().then(ks => ks.map(k => (k.match(/^induction-card-v(\d+\.\d+\.\d+)$/) || [])[1]).filter(v => v && num(v) > num(APP_VERSION)).sort((a, b) => num(b) - num(a))[0])
+    .then(v => v && caches.open("induction-card-v" + v).then(c => c.keys()).then(k => k.length >= OFF_FILES ? v : undefined));
+  let last = 0, run = 0;
+  /* A new version counts as ready only once it is in charge of the page, so Update always loads it. */
+  const landed = () => newer().then(v => set(v ? "ready" : "ok", v));
+  const updCheck = () => { if (UPD.s === "ready" || UPD.s === "load") return; last = Date.now(); const me = ++run; if (navigator.onLine === false) return set("off"); set("check");
+    const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
+    wait(sw.ready.then(r => r.update().then(() => r)), 15000).then(r => { if (me !== run || UPD.s === "ready") return; const w = r.installing || r.waiting;
+      if (!w || !sw.controller) return landed();
+      set("load"); w.addEventListener("statechange", () => { if (w.state === "redundant" && UPD.s === "load") set("fail"); if (w.state === "activated") setTimeout(landed, 300); }); })
+      .catch(() => { if (me === run && UPD.s === "check") set(navigator.onLine === false ? "off" : "fail"); }); };
+  sw.addEventListener("controllerchange", landed);
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-upd]"); if (!b || b.hasAttribute("aria-disabled")) return; if (b.dataset.upd === "go") location.reload(); else updCheck(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 60000) updCheck(); });
+  window.addEventListener("online", () => { if (UPD.s === "off" || UPD.s === "fail") updCheck(); });
+  updCheck();
 }
 </script>
 <script id="nx-js">
