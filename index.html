@@ -2103,7 +2103,7 @@ html.nx.nxneo{--f-paeds:#0b5a37;--g-paeds:#0b5a37}html.nx.nxneo[data-nxd="1"]{--
 .nfcard .neofl1,.kfl .neofl1{border-radius:0;margin:0 -16px}.nfcard .neofl2,.kfl .neofl2{padding:14px 0 0}.neofl1 .ln b{text-align:right}.neofl1 .cmp{color:#c4cfcc;font-size:14px}.neofl1 .cmp span:last-child{white-space:nowrap}.kfd>summary small{display:block;font-weight:500;font-size:14px;line-height:1.35;color:var(--muted)}
 /* v2.405 (owner, 26 Dec 2026): iOS 26 blurs the top of an installed web app unless something full width, solid and fixed sits at the top edge (over 10 px high). This strip has the header's own colour; iOS paints the clock area with it. iPhone and iPad only (html.sb) */
 #sbar{display:none}html.sb #sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top,0px));z-index:29;pointer-events:none;background-color:#0b1517}
-html.sb .docbar{top:12px}html.nx.sb .gside.slim.nxedge{top:calc(12px + env(safe-area-inset-top,0px))}
+html.sb{overflow-anchor:none}html.sb .docbar{top:12px}html.nx.sb .gside.slim.nxedge{top:calc(12px + env(safe-area-inset-top,0px))}
 @media print{html.sb #sbar{display:none}}
 /* v2.404 (owner, 26 Dec 2026): no Emergencies band on Home below 1100 px; the round button carries the word Crisis there, still, no glow (owner tried an ambulance light and found it distracting) */
 html.nx .nxfab{box-shadow:0 0 0 2px #0b1517,0 3px 10px rgba(11,21,23,.45)}html.nx .nxfab .cw{display:none}
@@ -2134,7 +2134,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.405.0";
+const APP_VERSION = "2.406.0";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -10930,6 +10930,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.406","The page no longer jumps when you tap − or + (reported on Caesarean, Spinal: dose by height). The card stays where it is."],
   ["2.405","iPhone and iPad: the pale, blurred strip behind the clock should be gone. The clock now sits on the same colour as the page header."],
   ["2.404","Home on phones and iPad upright: the red Emergencies band is gone, so Quick and the sections sit higher. The red button now says Crisis and always shows in full. One tap gives Cardiac arrest, Anaphylaxis, Failed intubation / CICO, LA toxicity and All emergencies; with a child or baby entered, the paediatric cards."],
   ["2.403","Fluid limits. Adult fluid card: a lower rate, 20–25 mL/kg/day, for older or frail patients, heart failure, kidney impairment and refeeding risk. Severe pre-eclampsia: MOH 2 L/day and NICE / OAA 80 mL/h on the labour epidural, spinal phenylephrine and adult fluid cards. Kidney transplant: urine replacement mL for mL only if not overloaded, with electrolytes checked."],
@@ -12593,7 +12594,7 @@ function render(){
   try { renderNow(); } finally { rendering = false; }
   if (renderAgain){ renderAgain = false; render(); }
 }
-let LASTEL = null, LASTHASH = location.hash;
+let NXON = false, SETTLE = null, LASTEL = null, LASTHASH = location.hash;
 const resBottom = d => { const r = d.querySelector(":scope > [data-scres]:not([data-scmove='0'])"); if (!r) return null; const b = r.nextElementSibling && r.nextElementSibling.matches(".scbar") ? r.nextElementSibling : r; return b.getBoundingClientRect(); };
 addEventListener("pointerdown", e => { LASTEL = e.target; }, true); addEventListener("focusin", e => { LASTEL = e.target; }, true);
 function renderNow(){
@@ -12629,7 +12630,9 @@ function renderNow(){
     if (S.anchor){ const a = d.querySelector(`[data-anchor="${S.anchor}"]`); if (a) a.scrollIntoView({block:"start"}); } } }
   S.anchor = null;
   if (panes && ((app.querySelector('.emtabs [aria-pressed="true"]') || {}).dataset?.val) === panes.tab){ [".gmain", ".gside", ".gwrap.fw"].forEach((q, i) => { const e = app.querySelector(q); if (e) e.scrollTop = panes.list[i]; }); const o = app.querySelector("details.acc[open]"); if (o && panes.card && panes.card.t === o.dataset.t && !S.scrollTo) o.scrollTop = panes.card.y; }
-  if (!S.scrollTo){ window.scrollTo(0, y); if (anc){ const el = app.querySelector(anc.sel); if (el){ const dy = el.getBoundingClientRect().top - anc.top; if (Math.abs(dy) > 1 && !paneOf(el)) window.scrollBy(0, dy); if (anc.res != null){ const r2 = resBottom(el); if (r2){ const d2 = r2.bottom - anc.res; if (Math.abs(d2) > 1) paneBy(el, d2); } } } } }
+  /* v2.406: the card goes back to its place as the last step (SETTLE runs after the title and answers strip are in); doing it earlier moved the page at every − / + tap */
+  const keep = !S.scrollTo; SETTLE = () => { if (keep){ window.scrollTo(0, y); if (anc){ const el = app.querySelector(anc.sel); if (el){ const dy = el.getBoundingClientRect().top - anc.top; if (Math.abs(dy) > 1 && !paneOf(el)) window.scrollBy(0, dy); if (anc.res != null){ const r2 = resBottom(el); if (r2){ const d2 = r2.bottom - anc.res; if (Math.abs(d2) > 1) paneBy(el, d2); } } } } } };
+  if (!NXON) SETTLE();
   S.scrollTo = false;
   if (S.srchFocus){ S.srchFocus = false; const q = app.querySelector("#q"); if (q) q.focus(); }
   if (app.querySelector(".bfstage")) BF.mount();
@@ -13329,11 +13332,11 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     for (const q of [".hero-in", ".content > header", ".nxh", ".actop", ".tface"]){ c = solid(app.querySelector(q)); if (c) break; }
     if (!c && scrollY < 3) for (const e of document.elementsFromPoint(innerWidth / 2, 14)){ if (e !== sbar && (c = solid(e))) break; }
     if (!c) return; if (sbar.style.backgroundColor !== c) sbar.style.backgroundColor = c; if (thm) thm.content = c; }
-  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); } catch (e) { console.error(e); } try { BF.fxSync(); } catch (e) { console.error(e); }
+  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); } catch (e) { console.error(e); } if (SETTLE){ const f = SETTLE; SETTLE = null; f(); } try { BF.fxSync(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { skin(); sbarSoon(); });
   for (const q of ["(min-width:700px)", "(min-width:1100px)"]) matchMedia(q).addEventListener("change", () => renderNow());   // rotating an iPad or resizing a window
-  skin(); sbarSoon(); addEventListener("hashchange", sbarSoon);
+  NXON = true; skin(); sbarSoon(); addEventListener("hashchange", sbarSoon);
 })();
 </script>
 </body>

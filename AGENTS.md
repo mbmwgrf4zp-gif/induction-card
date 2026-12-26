@@ -41,7 +41,7 @@ If a request conflicts with this file, stop and ask the owner.
   - stop/restart timeline (anticoagulants), fasting timeline to induction, MAC-by-age curve,
   - drug × patient matrix (intra-op analgesia), one-line patient bar with tap-open weight scale (`ptScale`).
 - **Layouts:** phone < 700 px (big touch tiles with − / +); iPad 700–1099 px (220 px right column, vertical rows, − / + kept on touch); desktop ≥ 1100 px (three panes, see 3c; mouse = no − / +, ↑ ↓ keys step).
-- **No jumping:** the card being edited must stay still on screen (see `LASTEL` anchoring in `renderNow`); reserve space so text changes don't shift layout.
+- **No jumping:** the card being edited must stay still on screen (see `LASTEL` anchoring in `renderNow`; `SETTLE` puts it back once, as the very last step, so anything that adds content above a card must run before it; `tests/tap-stays.test.js` taps a control on every card with Chrome's own scroll anchoring off, because that hides jumps an iPhone shows); reserve space so text changes don't shift layout.
 - Every new visual: check iPhone 13, iPhone SE, iPad portrait/landscape, desktop 1366, light + dark, no horizontal overflow.
 
 ## 3a. Quick reference (owner-approved 1 Dec 2026)
