@@ -1296,7 +1296,11 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
 .lsyk{margin:4px 0}
 /* v2.163 LA calculator gauge */
-.bmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.bmt>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--card)}.bmt .bml{font-size:0.875rem;color:var(--muted)}.bmt b{display:block;font-size:1.25rem;line-height:1.2;margin:2px 0}.bmt .sub{font-size:0.8125rem}.bmtx{margin-top:var(--s3)}.bmt.albx{grid-template-columns:1fr}.albx .sub{margin-top:4px}.albx .warn{margin:8px 0 4px}
+.bmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.bmt>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--card)}.bmt .bml{font-size:0.875rem;color:var(--muted)}.bmt b{display:block;font-size:1.25rem;line-height:1.2;margin:2px 0}.bmt .sub{font-size:0.8125rem}.bmtx{margin-top:var(--s3)}
+.flfr{border:3px solid var(--ink);border-radius:10px;overflow:hidden;margin:var(--s2) 0 12px;background:var(--card)}.flh{display:grid;grid-template-columns:1fr 1fr}.flh>div{padding:12px;min-width:0}.flh>div+div{border-left:3px solid var(--ink)}.flh .bml{font-size:15px;color:var(--muted)}.flh b{display:block;font-size:20px;line-height:1.2;margin:2px 0}.flh .fle{font-size:15px;font-weight:600;line-height:1.3}.flh .sub{font-size:14px;line-height:1.35;margin-top:3px}.content .flp1{font-size:15px;line-height:1.4;margin-block:0 10px}
+.content .ndet.albx>summary{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;align-items:center;padding:10px 12px}.albx>summary .aln{font-size:16px}.albx>summary .aln i{display:inline-block;font-style:normal;font-weight:500;font-size:15px;color:var(--muted)}.albx>summary b{font-size:16px;color:var(--ink);white-space:nowrap}.albx>summary small{grid-row:2;grid-column:1/3;font-size:14px;font-weight:600;color:var(--warn-ink)}.content .ndet.albx>summary::after{content:"▾";grid-column:3;grid-row:1;margin:0}.content .ndet.albx[open]>summary::after{content:"▴"}
+.flfr .ndet.albx{margin:0;border-top:3px solid var(--ink)}.content .flfr .ndet.albx>summary{border:0;border-radius:0;margin:0}.flfr .alb2{padding:0 12px 12px}.albx .sub{margin-top:4px}.albx .warn{margin:8px 0 4px}
+@media (max-width:359px){.flh>div{padding:10px 8px}.flh b{font-size:17px}}
 .neofl2.flcw{padding-top:0;padding-bottom:12px}.flg{margin:10px 0 14px}.flt{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:4px}.flt span{font-size:13px;color:var(--muted)}.flb{position:relative}.flr{position:relative;height:30px;margin-bottom:4px}.flr i{position:absolute;inset:0 auto 0 0;border-radius:3px;opacity:.5}.flr span{position:absolute;left:8px;line-height:30px;font-size:14px;font-weight:600;color:var(--ink)}.flr b{position:absolute;right:10px;line-height:30px;font-size:16px;font-variant-numeric:tabular-nums}.flr .hi{color:var(--danger-ink)}.flr .lo{color:var(--g-premed)}.flp{position:absolute;top:-3px;bottom:0;border-left:2px dashed var(--ink);z-index:1}
 .flr .f0{background:#94a3b8}.flr .f1{background:#d9a441}.flr .f2{background:#5fa58f}.flr .f3{background:#7f9bd6}.flr .f4{background:#a3ab74}.flr .f5{background:#b98ac4}.flr .f6{background:#e08a7d}.flr .f7{background:#7fae7f}
 table.flx th small{display:block;font-size:13px;font-weight:400;color:var(--muted)}table.flx td{text-align:center;font-variant-numeric:tabular-nums}table.flx th{font-size:14px}table.flx tr:first-child th{text-align:center}table.flx td{font-size:15px}table.flx .flpl td{font-size:13px;color:var(--muted)}
@@ -1976,7 +1980,7 @@ html.nx.nxhome .toprow,html.nx.nxhome .tr-emerg{display:contents}html.nx.nxhome 
 html.nx.nxhome .t-emerg{position:fixed;top:0;right:0;width:var(--TW);height:14vh;min-height:76px;max-height:130px;margin:0;padding:0 32px;border-left:4px solid #0b1517;z-index:2}html.nx.nxhome .t-emerg .tt{font-size:2.25rem}html.nx.nxhome .t-emerg .ts{display:none}html.nx.nxhome .t-emerg .chev{display:block}
 html.nx.nxhome .grid2{position:fixed;top:clamp(76px,14vh,130px);right:0;bottom:0;width:var(--TW);margin:0;border:0;border-left:4px solid #0b1517;border-top:4px solid #0b1517;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(150px,1fr);overflow-y:auto;box-sizing:border-box}
 html.nx.nxhome .grid2 .sq.sty.sq{min-height:0;padding:clamp(12px,2.4vh,26px) clamp(16px,1.6vw,32px)}html.nx.nxhome .grid2 .sqt.sqt{font-size:clamp(1.375rem,1.7vw,2rem)}html.nx.nxhome .grid2 .sqs.sqs{font-size:1rem}html.nx.nxhome .grid2 .vdial{max-width:none;width:clamp(110px,18vh,200px)}
-html.nx.nxhome .recent .rchips{flex-wrap:wrap}html.nx.nxhome .searchbox{margin:8px 0 0}html.nx.nxhome .casestrip,html.nx.nxhome .label.qhead,html.nx.nxhome .quick{margin-inline:0}html.nx.nxhome .recent .label{margin-left:0}html.nx.nxhome footer.disc{padding:14px 0 0}html.nx.nxhome .tface{padding-inline:40px}
+html.nx.nxhome .recent .rchips{flex-wrap:wrap}html.nx.nxhome .searchbox{margin:8px 0 0}html.nx.nxhome .casestrip,html.nx.nxhome .label.qhead,html.nx.nxhome .quick{margin-inline:0}html.nx.nxhome .recent .label{margin-left:0}html.nx.nxhome .tface{padding-inline:40px}
 /* section pages */
 html.nx.nxsec body{overflow:hidden}html.nx.nxsec .content{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding:0;box-sizing:border-box}
 html.nx.nxsec .content>*{flex:none;margin-inline:var(--P)}
@@ -2097,6 +2101,13 @@ html.nx.nxneo{--f-paeds:#0b5a37;--g-paeds:#0b5a37}html.nx.nxneo[data-nxd="1"]{--
 @media (min-width:1100px){.nbd{grid-template-columns:repeat(4,1fr)}.nbd .nt1:last-child:nth-child(odd){grid-column:auto}}
 @media (min-width:700px){.nrws{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
 .nfcard .neofl1{border-radius:0;margin:0 -16px}.nfcard .neofl2{padding:14px 0 0}
+/* Home footer (v2.400) */
+html.nx.nxhome body,html.nx.nxhome main#app{padding-bottom:0}html.nx.nxhome .content{min-height:100vh;min-height:100dvh}
+html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px;padding:0;border:0;min-height:0;background:#0b1517;color:#a9b5b3;text-align:left;font-size:.8125rem}
+.hfb{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:4px}html.nx.nxhome footer.hft .hfb .flink{min-height:64px;margin:0;padding:0 20px;gap:10px;background:#2b3634;color:#fff;font-size:1.1875rem;font-weight:700}html.nx.nxhome footer.hft .hfb .flink svg{width:22px;height:22px}html.nx.nxhome footer.hft .hfb .flink:active{background:#3a4745}
+.hft .flink:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
+.hfi{padding:14px 92px calc(24px + env(safe-area-inset-bottom,0px)) 20px}html.nx.nxhome .hfi .d1{color:#fff;font-size:1.0625rem;font-weight:600;line-height:1.35;margin:0 0 10px}.hfi .hfv{line-height:1.5}.hfi .hfv>span{display:block}html.nx.nxhome .hfi .d2{color:#fff;justify-content:flex-start;margin:6px 0 0!important}html.nx.nxhome .hfi .d2 .flink{color:#facc15;font-size:.9375rem}
+@media screen and (min-width:1100px){html.nx.nxhome .content{padding-bottom:0}html.nx.nxhome .content>footer.disc.hft{margin:0 -40px}html.nx.nxhome footer.hft .hfb .flink{min-height:48px;padding:0 40px;font-size:1.0625rem}.hfi{padding:10px 40px 14px}html.nx.nxhome .hfi .d1{font-size:.9375rem;margin:0 0 2px}.hfi .hfv>span{display:inline}.hfi .hfv>span+span::before{content:" · "}}
 </style>
 </head>
 <body>
@@ -2114,7 +2125,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.399.1";
+const APP_VERSION = "2.400.1";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2234,11 +2245,12 @@ function step(key, label, unit, min, max, stp){
 function trio(a,b,c){ return `<div class="trio"><span>${a}</span><span class="main">${b}</span><span>${c}</span></div>`; }
 const disc = `<div class="disc"><p class="d1">Memory aid only — clinical judgement decides.</p></div>`;
 let OFFLINE = "checking";
-const discFull = () => `<footer class="disc full"><div class="dsig" aria-hidden="true">${svg("capno")}</div>
-  <p class="d1">Memory aid only — clinical judgement decides.</p>
-  <p class="d2"><span class="vtap mono">v${APP_VERSION}</span><span class="dsep">·</span>${VALUES_CHECKED ? "reviewed Nov 2026" : "<b>DRAFT – values not checked</b>"}<span class="dsep">·</span><button class="flink" data-go="about">${svg("about")}About</button><span class="dsep">·</span><button class="flink" data-shareapp="1">${svg("share")}Share</button></p>
+/* Home footer (v2.400, owner chose B "two more tiles", 26 Dec 2026): About and Share continue the grid, then a black band; the right side stays clear for the Emergency button */
+const discFull = () => `<footer class="disc full hft"><div class="hfb"><button class="flink" data-go="about">${svg("about")}About</button><button class="flink" data-shareapp="1">${svg("share")}Share</button></div>
+  <div class="hfi"><p class="d1">Memory aid only — <span class="nobr">clinical judgement decides.</span></p>
+  <p class="hfv"><span>Induction Card · <span class="vtap mono">v${APP_VERSION}</span></span><span>${VALUES_CHECKED ? "values reviewed Nov 2026" : "<b>DRAFT – values not checked</b>"}</span><span>last update ${APP_DATE}</span></p>
   ${S.copied && (location.hash||"#home")==="#home" ? `<p class="d2">Link copied ✓</p>` : ""}
-  ${OFFLINE === "fail" ? `<p class="d2 offl fail">⚠ Offline copy unavailable <button class="flink" data-offretry="1">Retry</button></p>` : ""}</footer>`;
+  ${OFFLINE === "fail" ? `<p class="d2 offl fail">⚠ Offline copy unavailable <button class="flink" data-offretry="1">Retry</button></p>` : ""}</div></footer>`;
 
 /* ================= SCREENS ================= */
 function banner(){
@@ -3724,12 +3736,13 @@ const ALB_SRC = {adult: "Albumin: ICTMG guideline, Chest 2024; SAFE-TBI, NEJM 20
 function albBox(k){ const w = W(), kid = k === "kid", small = k === "neo" && ((AGEM() < 1 && S.gaB < 32) || w < 1.5 || S.bw < 1.5);
   const v = (n, cap) => { const x = Math.min(n*w, kid ? cap : Infinity); return dz(x, "mL", n === 20 ? x : undefined) + " mL"; };   // the upper amount rounds down
   const big = k === "adult" ? "250 mL" : v(10, 250);
-  const how = k === "adult" ? "then reassess" : `10 mL/kg${kid ? " (max 250 mL)" : ""}, repeat to 20 mL/kg = ${v(20, 500)}${kid ? " (max 500 mL)" : ""}. ${kid ? "Over 30–60 min; shock 5–10 min" : "Over 5–60 min by response"}`;
-  return `<div class="bmt albx"><div><div class="bml">Albumin 5% · second line</div><b>${big}</b><div class="sub">${how}.</div>
+  const how = k === "adult" ? "Then reassess" : `10 mL/kg${kid ? " (max 250 mL)" : ""}, repeat to 20 mL/kg = ${v(20, 500)}${kid ? " (max 500 mL)" : ""}. ${kid ? "Over 30–60 min; shock 5–10 min" : "Over 5–60 min by response"}`;
+  const flag = k === "adult" ? "avoid in head injury" : small ? "under 32 weeks or 1.5 kg: guideline suggests against" : "";   // v2.400: folded to one row; the warning stays on the closed row
+  return `<details class="ndet albx"><summary><span class="aln">Albumin 5% <i>· second line</i></span><b>${big}</b>${flag ? `<small>${flag}</small>` : ""}</summary><div class="alb2"><div class="sub">${how}.</div>
     <div class="sub">After crystalloid${k === "adult" ? "" : ` (&gt; 20 mL/kg/h = ${dz(20*w, "mL/h")} mL/h)`}, or while waiting for blood. Not to correct a low albumin.${kid ? " BJA Education 2023: colloid 5–10 mL/kg." : ""}</div>
     ${k === "adult" ? `<div class="warn">Avoid in head injury: more deaths than with saline.</div>` : small ? `<div class="warn">Under 32 weeks or 1.5 kg: 2024 international guideline suggests against albumin for volume.</div>` : ""}
     <div class="sub">More by response: no fixed maximum; watch for overload. Care in heart failure. Not if allergic to albumin.</div>
-    <div class="sub">From 20%: 1 part + 3 parts 0.9% saline, never water${k === "neo" ? " (50 mL syringe: 12.5 mL + 37.5 mL)" : kid ? " (25 mL + 75 mL)" : " (50 mL + 150 mL)"}.</div></div></div>`; }
+    <div class="sub">From 20%: 1 part + 3 parts 0.9% saline, never water${k === "neo" ? " (50 mL syringe: 12.5 mL + 37.5 mL)" : kid ? " (25 mL + 75 mL)" : " (50 mL + 150 mL)"}.</div></div></details>`; }
 const NEO_OPS = [["paeds-cases-nec-necrotising-enterocolitis","NEC"],["paeds-cases-pda-ligation","PDA ligation"],["paeds-cases-oesophageal-atresia-tof","OA / TOF"],["paeds-cases-cdh-congenital-diaphragmatic","CDH"],["paeds-cases-gastroschisis-exomphalos","Gastroschisis / exomphalos"],["paeds-cases-malrotation-volvulus","Malrotation / volvulus"],["paeds-cases-duodenal-atresia","Duodenal atresia"],["paeds-cases-anorectal-malformation","Anorectal malformation"],["paeds-cases-hirschsprung-disease","Hirschsprung"],["paeds-cases-myelomeningocele","Myelomeningocele"],["paeds-cases-pyloric-stenosis","Pyloric stenosis"]];
 /* cards that do not apply to a neonate: left out of the lists while Neonate is on; search and links still open them */
 const NEO_HIDE = new Set(["paeds-pre-airway-score-paas","paeds-pre-osa-screen-stbur","paeds-pre-urti-and-asthma-go-or-delay","paeds-ind-tiva-model-check","paeds-ind-one-lung-ventilation-storz","paeds-post-ponv-by-risk","paeds-post-emergence-delirium"]);   // the "Older child" scenarios keep their own folded group
@@ -5022,18 +5035,20 @@ function fbBalance(){
   if (summary.startsWith("Check the entries")) return `<div class="danger">${summary}</div>`;
   return summary ? `<div class="result"><b>${summary}</b><div class="sub">Recorded balance only. Blood loss is estimated and insensible losses are excluded.</div></div>` : '<p class="sub">Enter what has been given and lost (mL).</p>';
 }
+/* v2.400 (owner chose C "one black frame", 26 Dec 2026): two answers and the albumin row in one frame */
+const FLUIDTOP_CHECKED = true;   // checked by author 26 Dec 2026
 gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("height"), ob = x.bmi >= 30, w = ob ? x.ibw : x.tbw, lo = w*25/24, hi = w*30/24;
-  const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;   // v2.185 quick-reference tiles (layout B, owner-chosen 1 Dec 2026)
-  return `<div class="card"><h2>9. Fluid management</h2>
-  <div class="bmt">${t("Maintenance", sm ? "Enter weight" : `${dz(lo, "mL/h")}–${dz(hi, "mL/h")} mL/h`, `25–30 mL/kg/day on ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"}${sm ? "" : " · " + sig(ob ? x.ibw : x.tbw) + " kg"} · starting estimate. No fasting-deficit or third-space replacement; replace measured losses; aim for a roughly zero balance (too restrictive ↑ kidney injury, RELIEF 2018)`)}
-    ${t("Fluid challenge", "250 mL", "over 5–10 min, only if poor perfusion and a likely response · 3–4 mL/kg; reassess; no response → stop")}${t("Usual fluid", "Balanced", "Hartmann's / Plasma-Lyte; fine in kidney disease")}${t("Low BP under GA", "Vasopressor", "often vasodilation, not volume")}</div>
-  ${albBox("adult")}
+  const r5 = v => Math.round(v/5)*5, a5 = r5(lo), b5 = r5(hi);   // v2.400 (owner, 26 Dec 2026): maintenance to the nearest 5 mL/h
+  const t = (label, val, lead, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="fle">${lead}</div><div class="sub">${note}</div></div>`;
+  return `<div class="card"><h2>9. Fluid management</h2>${FLUIDTOP_CHECKED ? "" : `<div class="warn">DRAFT — fluid card layout. Not yet ticked by you.</div>`}
+  <div class="flfr"><div class="flh">${t("Maintenance", sm ? "Enter weight" : `${a5 === b5 ? a5 : a5 + "–" + b5} mL/h`, "Hartmann's or Sterofundin", `25–30 mL/kg/day, ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"}${sm ? "" : " " + sig(ob ? x.ibw : x.tbw) + " kg"}. Starting estimate`)}${t("Fluid challenge", "250 mL", "over 5–10 min", "3–4 mL/kg. Only if poor perfusion and a likely response. Reassess; no response, stop")}</div>${albBox("adult")}</div>
+  <p class="flp1">Low BP under GA is often vasodilation: vasopressor, not volume.</p>
+  <p class="flp1">Replace measured losses, not fasting or third space. Aim for about zero balance; too dry harms the kidney.</p>
   ${flcBox("adult")}
   <details class="ndet"><summary>Fluid challenge</summary><ul><li>Pulse pressure / stroke volume variation &gt; 12–13% suggests a response. <b>Unreliable:</b> spontaneous breathing, arrhythmia (AF), tidal volume &lt; 8 mL/kg PBW, open chest, raised abdominal pressure, right heart failure, stiff lungs</li>
     <li>Watch for overload: rising airway pressure, falling SpO₂, oedema, crackles</li></ul></details>
   <details class="ndet"><summary>Which fluid</summary><table>
     <tr><th>0.9% saline</th><td>Large volumes → hyperchloraemic acidosis. Prefer in raised ICP, hyponatraemia, vomiting with alkalosis</td></tr>
-    <tr><th>Albumin</th><td>Specific uses only; not routine</td></tr>
     <tr><th>Starches (HES)</th><td><b>Avoid</b>: kidney injury and bleeding</td></tr>
     <tr><th>Gelatins</th><td>No proven advantage over crystalloid; anaphylaxis risk</td></tr></table></details>
   <details class="ndet"><summary>Special situations</summary><ul>
@@ -9697,6 +9712,7 @@ VGROUPS.find(g => g[0]==="General")[1].push(["Morphine — preterm neonate","25 
 VGROUPS.find(g => g[0]==="General")[1].push(["Same patient? question","25 Dec 2026",["Owner's decision, not from a guideline","Asked after 1 hour away from the app with a patient still in","Not asked while the anaesthesia timer runs, unless it has run over 12 hours","Emergencies open at once; the question sits with the weight there","Baby on a later date: next day of life is suggested, never changed by itself"]]);   // v2.394
 VGROUPS.find(g => g[0]==="General")[1].push(["Weight and age check, child and neonate","25 Dec 2026",["Owner's decision, not from a guideline. Asks, never blocks; changes no dose","Child 1 month to 12 y: under half or over double the APLS estimate","Neonate: over 5 kg","Neonate, day 1–14: more than 20% from birth weight"]]);   // v2.391
 VGROUPS.find(g => g[0]==="General")[1].push(["What's in the bag (fluid content)","26 Dec 2026",["Per litre, Na⁺ / Cl⁻ / K⁺ / Ca²⁺ / Mg²⁺ mmol, mOsm: 0.9% saline 154 / 154 / 0 / 0 / 0, 308 · Hartmann's 131 / 111 / 5 / 2 / 0, lactate 29, 278 · Sterofundin 145 / 127 / 4 / 2.5 / 1, acetate 24, malate 5, 309 · Gelatin 4% 154 / 120, gelatin 40 g, 274 · 0.45% saline 77 / 77, 154 · Dextrose 10% 0 / 0, dextrose 100 g, 555 (Malaysian bottle labels) · HSD5 77 / 77, dextrose 50 g, 432 (UK product sheet)","QSD1 = 0.18% saline + dextrose 4.25% (Malaysian product list): Na⁺ and Cl⁻ 31 worked out from 0.18%; mOsm ≈ 298 worked out (31 + 31 + 42.5 g ÷ 180 = 236; dextrose taken as anhydrous, as on the same maker's dextrose 10% label)","0.9% saline: local label prints Na⁺ and Cl⁻ 150; 154 kept (9 g/L; label mOsm 308 = 2 × 154)","Plasma-Lyte removed (not stocked)","Plasma: Na⁺ 135–145, Cl⁻ 95–105, K⁺ 3.5–5.3, Ca²⁺ 2.2–2.6, Mg²⁺ 0.8–1.2 (NICE CG174); 275–295 mOsm","MOH Paediatric Protocols 2019: HSD5 406, Hartmann's 273 mOsm (shown beside the labels)","QSD1 not for bolus or replacement; MHRA 2012: 0.18% saline / 4% glucose not at 16 y or under outside specialist care","Cautions from the labels: ceftriaxone with Hartmann's, blood in the same line, high K⁺ / renal failure, lactate, Sterofundin under 28 days. Gelatin is bovine (label). Low sodium: 0.45% saline, HSD5, QSD1, dextrose 10%","Child fluid card: Sterofundin “less sodium” now reads “less sodium than saline” (145 v 154; Hartmann's 131)"]]);   // v2.398, v2.399
+VGROUPS.find(g => g[0]==="General")[1].push(["Fluid management: top of the card","26 Dec 2026",["Maintenance 25–30 mL/kg/day now rounded to the nearest 5 mL/h (was 0.1): ideal weight 47.8 kg = 49.8–59.8, shown 50–60","Fluid named beside the rate: Hartmann's or Sterofundin (was Balanced: Hartmann's / Plasma-Lyte)","Low BP under GA is often vasodilation: vasopressor, not volume (was a box, now a line)","Replace measured losses, not fasting or third space; about zero balance; too dry harms the kidney (RELIEF 2018), shortened","Albumin 5% folded to one row; “avoid in head injury”, and for small prems “guideline suggests against”, stay on the closed row","Removed as repeats: “fine in kidney disease” (in Special situations) and “Albumin: specific uses only; not routine” (the row says second line)"]]);   // v2.400
 VGROUPS.find(g => g[0]==="General")[1].push(["Albumin 5% as volume","25 Dec 2026",["Released on the owner's instruction without a separate check of the card","Second line: after crystalloid or while waiting for blood; not to correct a low albumin","Adult 250 mL then reassess (as the local transplant protocol); avoid in head injury (SAFE-TBI, NEJM 2007: deaths at 24 months 33.2% v 20.4% with saline)","Child 10 mL/kg (max 250 mL), repeat to 20 mL/kg (max 500 mL): 30–60 min, shock 5–10 min (Royal Children's Hospital Melbourne); BJA Education 2023: colloid 5–10 mL/kg","Neonate 10 mL/kg, repeat to 20 mL/kg over 5–60 min (ANMF 2023); warning if born < 32 weeks or < 1.5 kg (ICTMG 2024)","Child and neonate: consider when crystalloid > 20 mL/kg/h (local manual). “Albumin unlimited” replaced by “no fixed maximum; watch for overload”","From 20%: 1 part + 3 parts 0.9% saline, never water"]]);   // v2.397
 VGROUPS.find(g => g[0]==="General")[1].push(["STOP-BANG result follows MOH","25 Dec 2026",["Panel, card title and Home tile: 0–2 low, ≥ 3 high (MOH OSA CPG 2023, Appendix 6; no intermediate band)","Chung bands stay beside it: 0–2 low, 3–4 intermediate, 5–8 high","Notes unchanged: Low / Intermediate / High (Chung)"]]);   // v2.390
 VGROUPS.find(g => g[0]==="General")[1].push(["OSA screen — Malaysia","9 Dec 2026",["MOH OSA CPG 2023: STOP-BANG preferred pre-op screen; ≥ 3 yes = high risk (binary); refer for sleep study if clinical suspicion and ≥ 3; don't cancel or delay unless uncontrolled systemic disease","Peri-op: PAP device available / brought and worn; regional preferred where applicable; TIVA preferred; caution IV benzodiazepines, opioids, propofol sedation; difficult airway precautions; close post-op monitoring"]]);   // v2.270
@@ -10878,6 +10894,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.400","Fluid management: maintenance, fluid challenge and albumin in one frame. Maintenance to the nearest 5 mL/h with the fluid beside it. Low BP under GA and Usual fluid are no longer boxes; Plasma-Lyte is gone. Albumin 5% is one row on the adult, child and neonatal cards, with its warning still showing. Home: new black footer with About and Share as tiles, and the last update date. (checked)"],
   ["2.399","What's in the bag now follows Malaysian bottle labels: gelatin 4%, 0.45% saline and dextrose 10% added, Plasma-Lyte removed. 0.9% saline stays 154 with a note that the local label prints 150. QSD1 shows about 298 mOsm, worked out. (checked)"],
   ["2.398","What's in the bag: sodium and chloride of 0.9% saline, Hartmann's, Sterofundin, Plasma-Lyte, HSD5 and QSD1 as bars against plasma, with K⁺, Ca²⁺, Mg²⁺, mOsm and cautions below. On the adult, child, neonatal and kidney transplant fluid cards. The child card now says Sterofundin has less sodium than saline. (checked)"],
   ["2.397","Albumin 5% as second-line volume, on the adult, child and neonatal fluid cards: this patient's dose, when to use it, cautions, and how to mix it from 20%. Adult: avoid in head injury. Neonate: a warning under 32 weeks or 1.5 kg. On the child card, “albumin unlimited” now reads “no fixed maximum; watch for overload”."],
