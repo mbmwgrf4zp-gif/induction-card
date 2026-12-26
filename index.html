@@ -2101,9 +2101,19 @@ html.nx.nxneo{--f-paeds:#0b5a37;--g-paeds:#0b5a37}html.nx.nxneo[data-nxd="1"]{--
 @media (min-width:1100px){.nbd{grid-template-columns:repeat(4,1fr)}.nbd .nt1:last-child:nth-child(odd){grid-column:auto}}
 @media (min-width:700px){.nrws{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
 .nfcard .neofl1,.kfl .neofl1{border-radius:0;margin:0 -16px}.nfcard .neofl2,.kfl .neofl2{padding:14px 0 0}.neofl1 .ln b{text-align:right}.neofl1 .cmp{color:#c4cfcc;font-size:14px}.neofl1 .cmp span:last-child{white-space:nowrap}.kfd>summary small{display:block;font-weight:500;font-size:14px;line-height:1.35;color:var(--muted)}
+/* v2.407 emergency switch */
+.emsw{display:grid;grid-template-columns:1fr 1fr;border:3px solid #fff;border-radius:11px;overflow:hidden;margin:8px 4px 12px;color:#fff;font-family:"IBM Plex Sans",sans-serif}
+.emsw .emh{all:unset;box-sizing:border-box;position:relative;display:block;min-width:0;height:66px;padding:8px 12px;cursor:pointer;color:#fff;background:#b42318;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.emsw .emh.on{background:#fff;color:#8f1b12}
+.emsw .emh>span{font-size:15px;line-height:20px;font-weight:600}.emsw b{display:block;font-size:24px;line-height:29px;letter-spacing:-.5px;font-weight:700;white-space:nowrap}.emsw b.no{font-size:17px;letter-spacing:0;font-weight:600}
+.emsw .eml{all:unset;box-sizing:border-box;position:absolute;right:0;top:0;padding:8px 12px 12px 14px;font-size:15px;line-height:20px;font-weight:600;color:#8f1b12;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.content .emsw input{all:unset;box-sizing:border-box;width:74px;height:29px;border-bottom:3px solid #8f1b12;color:#0b1517;font:700 24px/26px "IBM Plex Sans",sans-serif;letter-spacing:-.5px;-webkit-text-fill-color:#0b1517}.content .emsw .emy,.content .emsw .emm{width:36px;text-align:center}
+.emsw .er{font-size:14px!important}
+.emsw .emh:focus-visible,.emsw .eml:focus-visible{outline:3px solid #facc15;outline-offset:-4px}@media (max-width:359px){.emsw .emh{padding-inline:9px}.emsw b{font-size:22px}.content .emsw input{width:58px}.content .emsw .emy,.content .emsw .emm{width:28px}.emsw .er{font-size:13px!important}}
+@media (min-width:700px){.emsw{grid-template-columns:1fr}}
+@media print{.emsw{display:none}}
 /* v2.405 (owner, 26 Dec 2026): iOS 26 blurs the top of an installed web app unless something full width, solid and fixed sits at the top edge (over 10 px high). This strip has the header's own colour; iOS paints the clock area with it. iPhone and iPad only (html.sb) */
 #sbar{display:none}html.sb #sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top,0px));z-index:29;pointer-events:none;background-color:#0b1517}
-html.sb{overflow-anchor:none}html.sb .docbar{top:12px}html.nx.sb .gside.slim.nxedge{top:calc(12px + env(safe-area-inset-top,0px))}
+html.sb{overflow-anchor:none;background:var(--sbc,var(--bg))}html.sb body{min-height:100vh;min-height:100dvh}html.sb .docbar{top:12px}html.nx.sb .gside.slim.nxedge{top:calc(12px + env(safe-area-inset-top,0px))}
 @media print{html.sb #sbar{display:none}}
 /* v2.404 (owner, 26 Dec 2026): no Emergencies band on Home below 1100 px; the round button carries the word Crisis there, still, no glow (owner tried an ambulance light and found it distracting) */
 html.nx .nxfab{box-shadow:0 0 0 2px #0b1517,0 3px 10px rgba(11,21,23,.45)}html.nx .nxfab .cw{display:none}
@@ -2134,7 +2144,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.406.0";
+const APP_VERSION = "2.407.0";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -3285,7 +3295,7 @@ function LAR(name, ml, mgml, max, note, capml, rt){
   return `<tr class="dz ${over?"over":""}" data-dr="1"><td><span class="dn">${name}</span>${note?`<div class="sub dnote">${note}</div>`:""}${add}</td><td class="sub">${ml[0]===ml[1]?ml[0]:ml.join("–")} mL/kg · ${sig(mgkg)} mg/kg</td><td class="hl">${a===b?sig(a):sig(a)+"–"+dz(b,"mL")} mL${RT(rt)}${cap?` <span class="sub">(max ${capml} mL)</span>`:""}${over?`<div class="danger" style="margin:4px 0 0;font-weight:700">Above max ${max} mg/kg</div>`:""}</td></tr>`;
 }
 
-function aplsEst(){ const y = S.pY, mo = AGEM();   // APLS estimated weight (moved out of pInputs in v2.181, unchanged)
+function aplsEst(y = S.pY, mo = AGEM()){   // APLS estimated weight (moved out of pInputs in v2.181, unchanged)
   return mo < 1 ? null : y < 1 ? [0.5*mo+4, "0.5 × months + 4"] : y <= 5 ? [2*y+8, "2 × age + 8"] : y <= 12 ? [3*y+7, "3 × age + 7"] : null; }
 function pInputs(forEtt){
   const est = aplsEst();
@@ -4328,7 +4338,7 @@ pCards.mtp = () => { WKS = isSample("pw"); const w = W(), pk2 = w<20 ? "1 unit a
   `Still bleeding after all corrected (pH &gt; 7.2, T &gt; 35 °C, Ca normal, platelets &gt; 50–100, fibrinogen fixed): rFVIIa ${B("90 mcg/kg = "+wk(w,90,"mcg"))} (120 in severe cardiac). Haematology advice.`
 ])}
   <table><tr><th>Target</th><td>Hb ≥ 8 g/dL · platelets ≥ 75 (≥ 100 head injury) · PT/APTT &lt; 1.5 × normal · fibrinogen &gt; 1.5 g/L · iCa &gt; 1.0 · pH &gt; 7.35 · T &gt; 36 °C</td></tr>
-  <tr><th>SBP goal</th><td>&lt; 1 month 60 · 1 month–1 y 70 · 1–10 y 70 + 2 × age = ${sig(70+2*S.pY)} · &gt; 10 y 90 mmHg (head injury: keep CPP)</td></tr></table>
+  <tr><th>SBP goal</th><td>&lt; 1 month 60 · 1 month–1 y 70 · 1–10 y 70 + 2 × age${isSample("pY") ? "" : ` = ${sig(70+2*S.pY)}`} · &gt; 10 y 90 mmHg (head injury: keep CPP)</td></tr></table>
   ${src(PLOC+"; APLS 7th ed. 2023.")}</div>`; };
 { const _m = pCards.mtp; pCards.mtp = () => { const h = _m(); WKS = false; return h; }; }
 pCards.pacuX = () => { const w = W();
@@ -4761,7 +4771,7 @@ eCards.paeds = () => {
     "100% O₂. Check tube and circuit.",
     "Deepen: sevoflurane, propofol or "+B("ketamine 1–2 mg/kg = "+wk(w,1,"mg")+"–"+wk(w,2,"mg"))+".",
     "Salbutamol "+B("2–10 puffs")+" into circuit.",
-    "IV salbutamol "+(AGEM()<24 ? B("5 mcg/kg = "+wk(w,5,"mcg",250))+" (1–23 months)" : B("15 mcg/kg = "+wk(w,15,"mcg",250))+" (2–17 y)")+" over 5 min, max 250 mcg.",
+    "IV salbutamol "+(isSample("pY") ? B("5 mcg/kg = "+wk(w,5,"mcg",250))+" (1–23 months) or "+B("15 mcg/kg = "+wk(w,15,"mcg",250))+" (2–17 y)" : AGEM()<24 ? B("5 mcg/kg = "+wk(w,5,"mcg",250))+" (1–23 months)" : B("15 mcg/kg = "+wk(w,15,"mcg",250))+" (2–17 y)")+" over 5 min, max 250 mcg.",
     "IV magnesium "+B("50 mg/kg = "+wk(w,50,"mg",2000))+" over 20 min <span class=\"sub\">(local manual; RCUK 2025: 40 mg/kg)</span>.",
     "Hydrocortisone "+B("4 mg/kg (max 200 mg) = "+wk(w,4,"mg",200))+".",
     "Severe: adrenaline "+B("0.5–1 mcg/kg = "+wk(w,0.5,"mcg")+"–"+wk(w,1,"mcg"))+" IV, titrated. Think anaphylaxis."],
@@ -10029,7 +10039,7 @@ const caseAge = c => c.y < 1 && c.m === 0 && Number.isFinite(c.d) ? `day ${Math.
 const caseLine = c => `${sxi(c.sex)} ${sig(c.w)} kg${c.h === null ? "" : ` · ${c.h} cm`} · ${caseAge(c)}`;
 function activeCase(){ const id = store.get("active", null); return getCases().find(c => c.id === id) || null; }
 const adSig = () => [S.sex, S.height, S.aw, S.age].join("|"), pdSig = () => [S.pw, S.pY, S.pM].join("|");   // v2.367: values left behind by a removed case are not a patient (boxes on desktop Home)
-function applyCase(c){
+function applyCase(c){ emClear();
   ["sex","height","aw","age","morWt"].forEach(k=>S.touched[k]=true); if (c.y<16) ["pw","pY","pM"].forEach(k=>S.touched[k]=true); if (c.sex==="F") S.touched.spHt=true;
   S.sex = c.sex; if (c.h === null){ S.height = 158; S.touched.height = false; } else S.height = c.h; S.aw = c.w; S.age = Math.max(16, c.y); S.morWt = c.w;
   if (c.y < 16){ S.pw = c.w; S.pY = c.y; S.pM = c.m; S.pHt = c.h === null ? 75 : c.h; S.touched.pHt = c.h !== null; }
@@ -10064,7 +10074,7 @@ const spStamp = () => { SP.saved = Date.now(); if (activeCase()) store.set("last
 function spDone(){ SP.need = false; SP.step = ""; SP.list = false; spStamp(); }
 function spLoad(){ ["askPt","ptPick","ptHint"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); const c = activeCase(); if (!c) return; const at = +store.get("lastUse", 0) || c.at || c.created, d = Date.now() - at; if (!(d >= 0 && d < SP_AWAY) && !spBusy()) SP.need = true; }
 /* back to samples: no weight left behind from the last patient. A case stays in Today's list. */
-function ptClear(){ const a = store.get("active", null); if (a){ switchClin(a, null); store.set("active", null); } delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); Object.keys(P_DEF).forEach(k => { S[k] = P_DEF[k]; delete S.touched[k]; }); S.pwEst = false; S.neoV = null; if (S.pTab === "neo") S.pTab = "pre"; S.ptEditing = false; S.caseSig = null; }
+function ptClear(){ emClear(); const a = store.get("active", null); if (a){ switchClin(a, null); store.set("active", null); } delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); Object.keys(P_DEF).forEach(k => { S[k] = P_DEF[k]; delete S.touched[k]; }); S.pwEst = false; S.neoV = null; if (S.pTab === "neo") S.pTab = "pre"; S.ptEditing = false; S.caseSig = null; }
 const SP_FREE = ["g-emerg","editpatient","addcase","terms","report","about"];   // emergencies are never held up; a patient being entered is an answer in itself
 const spOn = h => { if (!SP.need) return false; if (!curPt()){ SP.need = false; return false; } return !SP_FREE.includes(h) && !h.startsWith("print") && !(h === "cases" && SP.list); };
 /* v2.395 (owner, 25 Dec 2026: "If i open any tab without weight, can the app force…"): opening a section with nobody entered asks Adult / Child / Neonate first.
@@ -10108,7 +10118,7 @@ function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.
   if (v === "list"){ SP.list = true; S.navTop = true; navTo("#cases"); return; }
   if (v === "edit" || v === "day"){ const p = curPt(); if (!p) return; const nd = p.d ? p.d + spDays(p.at) : 0; home(); edOpen(p.k === "adult" ? "ga" : "paeds", null); if (v === "day" && nd <= 28) S.cD = nd; return; }
   home(); edOpen(v === "adult" ? "ga" : "paeds", null, true, v); }
-document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
 addEventListener("pagehide", () => { if (!SP.need) spStamp(); });
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
@@ -10229,7 +10239,7 @@ function edSaveCase(){ const k = acKind(), n = x => +S[x], cs = getCases(), x = 
 function edEnd(cancel){ const e = S.ed; if (!e) return; acKm.edit = {}; if (cancel) e.tx.forEach(([k, v, t]) => { S[k] = v; S.touched[k] = t; }); S.ed = null; S.edA = null; delete acMem.edit; if (S.acm === "edit"){ S.acm = "add"; acClear(); if (acMem.add) Object.assign(S, acMem.add); } }
 function edLeave(cancel){ SP.step = ""; const e = S.ed; edEnd(cancel); S.ptEditing = false; history.replaceState(null, "", e.from); onHash(); requestAnimationFrame(() => window.scrollTo(0, e.y)); }
 addEventListener("hashchange", () => { if (S.ed && (location.hash || "#home") === (S.ed.from || "#home") && lastHash === "#editpatient"){ edEnd(true); S.ptEditing = false; } }, true);   // the phone's Back = Cancel
-function edSave(){ const k = acKind(), c = edCase(), e = S.ed, n = x => +S[x], T = (id, v) => { S[id] = v; S.touched[id] = true; };
+function edSave(){ const k = acKind(), c = edCase(), e = S.ed, n = x => +S[x], T = (id, v) => { S[id] = v; S.touched[id] = true; }; emClear();
   if (e.sp) ptClear();
   if (e.nb && e.g === "paeds"){ const a = store.get("active", null); if (a) switchClin(a, null); store.set("active", null); delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); S.touched.bw = false; S.neoV = null; if (k === "neo") S.pTab = "neo"; else if (S.pTab === "neo") S.pTab = "pre"; }   // a new patient is not the case that was in use, and starts with no entries left from the last one. Must run before the new values go in: gestation is one of those entries
   if (e.g === "paeds"){ if (k === "neo"){ T("pY", 0); T("pM", 0); T("pD", n("cD")); T("gaB", n("cGA")); if (acHas("cBW")) T("bw", n("cBW")); else S.touched.bw = false; } else { T("pY", n("cY")); T("pM", acHas("cM") ? n("cM") : 0); if (acHas("cGA")) T("gaB", n("cGA")); }
@@ -10930,6 +10940,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.407","Emergencies: one Adult | Child switch at the top that never moves, with each weight on its own half. Switching keeps the same crisis open. A child has no doses until a weight or age is entered; a weight typed here for the other kind of patient does not change your patient. Without an age, IV salbutamol shows both age doses. iPhone: no white gap when the page is pulled down."],
   ["2.406","The page no longer jumps when you tap − or + (reported on Caesarean, Spinal: dose by height). The card stays where it is."],
   ["2.405","iPhone and iPad: the pale, blurred strip behind the clock should be gone. The clock now sits on the same colour as the page header."],
   ["2.404","Home on phones and iPad upright: the red Emergencies band is gone, so Quick and the sections sit higher. The red button now says Crisis and always shows in full. One tap gives Cardiac arrest, Anaphylaxis, Failed intubation / CICO, LA toxicity and All emergencies; with a child or baby entered, the paediatric cards."],
@@ -12486,7 +12497,57 @@ const shortcut = (id, lab, gid, tid, row) => { const e = findEntry(id), tb = e &
   return `<button class="chip seechip" data-id="${e.id}" data-open="${esc(e.label)}" data-g="${e.g}" data-tab="${e.tab}">${esc(lab || bareLabel(e.label))}${where===row ? "" : `<small>${esc(where)}</small>`}</button>`; };
 const NEO_JUMPS = [["paeds-ind-ett","Airway & tube"],["paeds-ind-induction-drugs","Induction drugs"],["paeds-intra-maintenance-4-2-1","Fluids"],["paeds-intra-glucose-neonate-paeds","Glucose"],
   ["paeds-ind-ventilation","Ventilation"],["paeds-intra-keeping-warm","Keeping warm"],["paeds-blocks-neonatal-infant-spinal","Neonatal spinal"],["paeds-pre-ex-prem-apnoea-risk-and-admission","Ex-prem & apnoea"]];
+/* ================= EMERGENCIES: ADULT | CHILD (v2.407, owner chose A "the switch holds both weights", 26 Dec 2026) =================
+   One switch, always in the same place, with each weight on its own half. Switching keeps the same crisis open. A sample is never a starting point: no weight = no doses.
+   Looking at the other kind does not change the patient: a weight typed here for a kind that is not your patient stays in EMW, for Emergencies only. */
+let EMSIDE = "";
+const EMW = {a: null, k: null, ed: "", msg: "", back: null};
+const emClear = () => { EMW.a = EMW.k = EMW.back = null; EMW.ed = EMW.msg = ""; };
+const emGet = kind => { const c = activeCase(), t = S.touched; if (kind === "adult") return EMW.a ? {w: EMW.a} : t.aw && !(c && c.y < 16) ? {w: S.aw} : null;
+  return EMW.k ? EMW.k : t.pw && !(c && c.y >= 16) ? {w: S.pw, y: t.pY ? S.pY : null, m: S.pM, est: S.pwEst} : null; };
+function emSet(kind, w, age){ EMW.ed = EMW.msg = "";
+  if (kind === "adult"){ if (ptKind() === "child") EMW.a = w; else { EMW.a = null; S.aw = w; S.touched.aw = true; } return; }
+  if (ptKind() === "child" && !EMW.k){ S.pw = w; S.touched.pw = true; S.pwEst = false; return; }
+  const o = EMW.k; EMW.k = {w, y: age ? age.y : o ? o.y : null, m: age ? age.m : o ? o.m : 0, est: !!age}; }
+/* the cards are drawn with the weight on the switch, then everything is put back */
+function emWith(fn){ const kid = S.emTab === "paeds", d = emGet(kid ? "paeds" : "adult"), ks = kid ? ["pw","pY","pM"] : ["aw"], o = ks.map(k => [k, S[k], S.touched[k]]);
+  if (kid){ S.pw = d ? d.w : P_DEF.pw; S.touched.pw = !!d; const y = !!d && d.y !== null; S.pY = y ? d.y : P_DEF.pY; S.pM = y ? d.m || 0 : P_DEF.pM; S.touched.pY = y; S.touched.pM = y; } else { S.aw = d ? d.w : P_DEF.aw; S.touched.aw = !!d; }
+  try { return fn(); } finally { o.forEach(([k, v, t]) => { S[k] = v; if (t === undefined) delete S.touched[k]; else S.touched[k] = t; }); } }
+function emSwitch(){ const kid = S.emTab === "paeds";
+  const half = (kind, lab) => { const on = (kind === "paeds") === kid, d = emGet(kind), attr = `data-emsw="${kind}" data-seg="emTab" data-val="${kind}"`;
+    if (!on) return `<button class="emh" ${attr} aria-pressed="false"><span>${lab}</span>${d ? `<b>${sig(d.w)} kg</b>` : `<b class="no">Enter weight</b>`}</button>`;
+    if (EMW.ed === "age") return `<div class="emh on" ${attr} aria-pressed="true"><span${EMW.msg ? ` class="er"` : ""}>${EMW.msg || "Age"}</span><button class="eml" data-emgo="age">OK</button><b><input class="emy" inputmode="numeric" data-emy="1" aria-label="Age, years" maxlength="2"> y <input class="emm" inputmode="numeric" data-emm="1" aria-label="Months" maxlength="2"> m</b></div>`;
+    if (!d || EMW.ed === kind) return `<div class="emh on" ${attr} aria-pressed="true"><span${EMW.msg ? ` class="er"` : ""}>${EMW.msg || lab}</span>${kind === "paeds" && !d ? `<button class="eml" data-emgo="use">Use age</button>` : `<button class="eml" data-emgo="ok">OK</button>`}<b><input class="emw" inputmode="decimal" data-emw="${kind}" aria-label="${lab} weight (kg)" value="${d ? sig(d.w) : ""}" autocomplete="off"> kg</b></div>`;
+    return `<button class="emh on" ${attr} aria-pressed="true" data-emed="1" aria-label="${lab}, ${sig(d.w)} kg. Edit weight"><span>${lab}${d.est && d.y !== null ? ` · ${d.y ? d.y + " y" : d.m + " m"}` : ""}</span><u class="eml">Edit</u><b>${d.est ? "≈ " : ""}${sig(d.w)} kg</b></button>`; };
+  return `<div class="emsw" role="group" aria-label="Adult or child">${half("adult", "Adult")}${half("paeds", "Child")}</div>`; }
+const EM_PAIR = [["failed intubation / cico","difficult airway / cico"],["laryngospasm & stridor","laryngospasm"],["massive blood loss","massive transfusion"]], emKey = x => (x || "").replace(/^paeds\s+/i, "").trim().toLowerCase();
+/* the same crisis for the other kind of patient, or null */
+function emTwin(label, to){ const k = emKey(label), p = EM_PAIR.find(q => q[to === "paeds" ? 0 : 1] === k), w = p ? p[to === "paeds" ? 1 : 0] : k;
+  return (GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === to).cards.map(c => Array.isArray(c) ? c[1] : c).find(c => !/^§/.test(c) && emKey(c) === w)) || null; }
+function emGo(to){ const from = S.emTab === "paeds" ? "paeds" : "adult", el = document.querySelector("#app .gmain details.acc[open]"), was = el ? el.dataset.t : null, top = el ? el.getBoundingClientRect().top : 0; if (to === from) return;
+  const tw = was && emTwin(was, to), back = !was && EMW.back && EMW.back.kind === to ? EMW.back.label : null; EMW.back = was && !tw ? {kind: from, label: was} : null; EMW.msg = "";
+  S.emTab = to; S.touched.emTab = true; S.open = tw || back; S.ptEditing = false; S.scrollTo = false; EMW.ed = emGet(to) ? "" : to; LASTEL = null; render();
+  const c = document.querySelector("#app .gmain details.acc[open]"), sw = document.querySelector(".emsw"); if (!isWide()){ if (c && sw){ const lo = document.querySelector(".gside").getBoundingClientRect(), want = tw ? Math.max(top, 0) : lo.bottom + 4; window.scrollBy(0, c.getBoundingClientRect().top - want); } else window.scrollTo(0, 0); } else if (c) paneGo(c, "auto");
+  emFocus(); }
+const emFocus = () => { const i = document.querySelector(".emsw input"); if (i){ i.focus({preventScroll: true}); if (i.value) i.select(); } };
+let emT = 0; const emSoon = () => { clearTimeout(emT); emT = setTimeout(() => { if (location.hash === "#g-emerg") render(); }, 160); };   // the tap that closed the keypad must still land
+function emTake(){ const w = document.querySelector("[data-emw]"), y = document.querySelector("[data-emy]");
+  if (w){ const t = w.value.trim().replace(",", "."), kind = w.dataset.emw, lo = kind === "adult" ? 30 : 0.4, hi = kind === "adult" ? 200 : 90; if (!t){ if (emGet(kind)) EMW.ed = ""; EMW.msg = ""; return true; }
+    const v = /^\d+(\.\d+)?$/.test(t) ? +t : NaN; if (!(v >= lo && v <= hi)){ EMW.msg = `${lo}–${hi} kg`; return false; } const o = emGet(kind); if (o && o.w === v){ EMW.ed = EMW.msg = ""; return true; } emSet(kind, v); return true; }
+  if (y){ const a = y.value.trim(), b = document.querySelector("[data-emm]").value.trim(); if (!a && !b) return false; const yy = +(a || 0), mm = +(b || 0), n = /^\d*$/.test(a + b) && mm < 12 ? aplsEst(yy, yy*12 + mm) : null;
+    if (!n){ EMW.msg = yy > 12 ? "0–12 y only" : yy*12 + mm < 1 ? "Weigh baby" : "0–11 months"; return false; } emSet("paeds", n[0], {y: yy, m: mm}); return true; }
+  return true; }
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-emgo]"), h = e.target.closest && e.target.closest("[data-emsw]"); if (!g && !h) return; e.stopImmediatePropagation(); clearTimeout(emT);
+  if (g){ if (g.dataset.emgo === "use"){ if (document.querySelector("[data-emw]").value.trim()){ emTake(); render(); return; } EMW.ed = "age"; EMW.msg = ""; render(); emFocus(); return; } if (emTake()) render(); else { render(); emFocus(); } return; }
+  if (h.dataset.emsw !== (S.emTab === "paeds" ? "paeds" : "adult")){ const i = document.querySelector("[data-emw]"); if (i && i.value.trim()) emTake(); emGo(h.dataset.emsw); return; }
+  if (h.dataset.emed){ EMW.ed = h.dataset.emsw; EMW.msg = ""; render(); emFocus(); } }, true);
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches || !e.target.matches(".emsw input")) return; e.preventDefault(); if (emTake()) render(); else { render(); emFocus(); } });
+document.addEventListener("focusout", e => { if (!e.target.matches || !e.target.matches(".emsw input") || !e.target.isConnected) return; if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".emsw")) return;
+  if (e.target.dataset.emw ? emTake() || EMW.msg : (document.querySelector("[data-emy]").value + document.querySelector("[data-emm]").value).trim() && emTake()) emSoon(); }, true);
+addEventListener("hashchange", () => { EMW.ed = EMW.msg = ""; });
+
 function groupScreen(g){
+  if (g.id === "emerg" && !EMSIDE){ EMSIDE = `<div class="emside">${spBar()}${emSwitch()}</div>`; try { return emWith(() => groupScreen(g)); } finally { EMSIDE = ""; } }
   const tab0 = g.tabs ? (g.tabs.find(t=>t.id===S[g.tabKey]) || g.tabs[0]) : null;
   if (tab0 && tab0.autoOpen && S.open == null && !S.autoShut){ const it = tab0.cards.find(c => !isHead(c)); S.open = Array.isArray(it) ? it[1] : it; }
   const m = cardMap((tab0 ? tab0.cards : g.cards).filter(it => !isHead(it)).map(it => Array.isArray(it) ? it[0] : it));
@@ -12505,15 +12566,15 @@ function groupScreen(g){
     const ab0 = childWarn + (g.id==="paeds" && !PREV_CHECKED ? `<div class="warn">DRAFT — paediatric revisions (Nov 2026): auto-calculations and dose caps. Tick on the Values sheet.</div>` : ""), ab = ab0 + (fw ? "" : sampleWarn(SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : []));
     const links = (tab.links||[]).map(([t,tb,label])=>`<button class="emlink" data-open="${esc(keyLabel(t) || t)}" data-g="emerg" data-tab="${tb}">⚠ ${esc(label)} ›</button>`).join("");
     const keys = SAMPLE_BY[g.id] ? (SAMPLE_BY[g.id][tab.id] || SAMPLE_BY[g.id]["*"] || []) : [];
-    const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = filled && !S.ptEditing;
+    const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = g.id === "emerg" || filled && !S.ptEditing;
     // v2.392 (owner chose A, 25 Dec 2026): nobody entered on a phone or upright iPad = one Enter button; the − / + boxes were a second way to enter the same patient. Computers keep their boxes.
     const nNone = nSec && !filled;   // v2.390.1: Neonate with nobody entered: one Enter button, not a sample child
-    const side = (g.id === "emerg" ? spBar() : "") + (nNone ? ab0 + entBox(`data-neoadd="1"`, "Enter baby", keys, nPg ? "No doses shown yet" : "") : tab.input && !fw && !filled && edCan(g.id, tab.id) ? ab0 + entBox(`data-ptedit="1"`, "Enter patient", keys) : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id)));
+    const side = g.id === "emerg" ? EMSIDE : (nNone ? ab0 + entBox(`data-neoadd="1"`, "Enter baby", keys, nPg ? "No doses shown yet" : "") : tab.input && !fw && !filled && edCan(g.id, tab.id) ? ab0 + entBox(`data-ptedit="1"`, "Enter patient", keys) : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id)));
     const see = (tab.see||[]).map(([id, lab]) => shortcut(id, lab, g.id, tab.id, tab.seeLabel)).join("");
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
-    return head(g.name,"home",g.id) + sbox + (g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${nSec ? `<button aria-pressed="${nPg}" data-seg="pTab" data-val="neo">Neonate</button>` : ""}${g.tabs.map(t=>`<button aria-pressed="${t===tab && !nPg}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
+    return head(g.name,"home",g.id) + sbox + (g.id === "emerg" ? "" : g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${nSec ? `<button aria-pressed="${nPg}" data-seg="pTab" data-val="neo">Neonate</button>` : ""}${g.tabs.map(t=>`<button aria-pressed="${t===tab && !nPg}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id !== "emerg" ? " grp2" : ""}${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (nPg ? neoPage() : (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(nSec ? neoTidy(tab.cards) : tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "")) +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
@@ -13204,8 +13265,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   /* v2.363: on the paeds tabs always child, on the obstetric tabs always adult; elsewhere the patient chosen at the start decides (none chosen = adult, as before) */
   const kidNow = c => c && c.g === "paeds" ? true : c && c.g === "obs" ? false : ptKind() === "child";
   /* child version of an adult crisis card: same name, or one of the three whose child card is named differently */
-  const KIDNAME = {"failed intubation / cico": "difficult airway / cico", "laryngospasm & stridor": "laryngospasm", "massive blood loss": "massive transfusion"};
-  const kidCard = o => { const k = key(o), w = KIDNAME[k] || k; return GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === "paeds").cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === w) || null; };
+  const kidCard = o => emTwin(bare(o), "paeds");
   function all(){ ctx = where(); shut(); S.emTab = kidNow(ctx) ? "paeds" : "adult"; S.open = null; S.srch = false; S.scrollTo = false; S.ret = ctx; S.navTop = true; navTo("#g-emerg"); window.scrollTo(0, 0); }
   const bare = x => (x || "").replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, "").replace(/^.*(?:→|:)\s+/, "").replace(/^paeds\s+/i, "").trim(), key = x => bare(x).toLowerCase();
   const isEm = b => b.dataset.g === "emerg" || /^emerg-/.test(b.dataset.id || "");
@@ -13331,7 +13391,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   function sbarSync(){ const app = document.getElementById("app"); let c = "";
     for (const q of [".hero-in", ".content > header", ".nxh", ".actop", ".tface"]){ c = solid(app.querySelector(q)); if (c) break; }
     if (!c && scrollY < 3) for (const e of document.elementsFromPoint(innerWidth / 2, 14)){ if (e !== sbar && (c = solid(e))) break; }
-    if (!c) return; if (sbar.style.backgroundColor !== c) sbar.style.backgroundColor = c; if (thm) thm.content = c; }
+    if (!c) return; if (sbar.style.backgroundColor !== c) sbar.style.backgroundColor = c; root.style.setProperty("--sbc", c); if (thm) thm.content = c; }
   const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); } catch (e) { console.error(e); } if (SETTLE){ const f = SETTLE; SETTLE = null; f(); } try { BF.fxSync(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { skin(); sbarSoon(); });
