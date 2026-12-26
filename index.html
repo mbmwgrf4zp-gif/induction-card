@@ -2101,6 +2101,11 @@ html.nx.nxneo{--f-paeds:#0b5a37;--g-paeds:#0b5a37}html.nx.nxneo[data-nxd="1"]{--
 @media (min-width:1100px){.nbd{grid-template-columns:repeat(4,1fr)}.nbd .nt1:last-child:nth-child(odd){grid-column:auto}}
 @media (min-width:700px){.nrws{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
 .nfcard .neofl1,.kfl .neofl1{border-radius:0;margin:0 -16px}.nfcard .neofl2,.kfl .neofl2{padding:14px 0 0}.neofl1 .ln b{text-align:right}.neofl1 .cmp{color:#c4cfcc;font-size:14px}.neofl1 .cmp span:last-child{white-space:nowrap}.kfd>summary small{display:block;font-weight:500;font-size:14px;line-height:1.35;color:var(--muted)}
+/* v2.404 (owner, 26 Dec 2026): no Emergencies band on Home below 1100 px; the round button carries the word Crisis there, still, no glow (owner tried an ambulance light and found it distracting) */
+html.nx .nxfab{box-shadow:0 0 0 2px #0b1517,0 3px 10px rgba(11,21,23,.45)}html.nx .nxfab .cw{display:none}
+@media (max-width:1099px){html.nx.nxhome .tr-emerg{display:none}html.nx.nxhome .quick .qbtn:hover{transform:none}
+html.nx.nxhome .nxfab{width:auto;height:48px;padding:0 18px;border-radius:26px;font:700 1.1875rem/1 "IBM Plex Sans",sans-serif;isolation:isolate}html.nx.nxhome .nxfab svg{display:none}html.nx.nxhome .nxfab .cw{display:block}}
+@media (min-width:700px) and (max-width:1099px){html.nx.nxhome .toprow{grid-template-columns:minmax(0,1fr)}html.nx.nxhome .nxfab{height:58px;padding:0 24px;border-radius:32px;font-size:1.375rem}}
 /* Home footer (v2.400) */
 html.nx.nxhome body,html.nx.nxhome main#app{padding-bottom:0}html.nx.nxhome .content{min-height:100vh;min-height:100dvh}
 html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px;padding:0;border:0;min-height:0;background:#0b1517;color:#a9b5b3;text-align:left;font-size:.8125rem}
@@ -2125,7 +2130,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.403.0";
+const APP_VERSION = "2.404.0";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -10921,6 +10926,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.404","Home on phones and iPad upright: the red Emergencies band is gone, so Quick and the sections sit higher. The red button now says Crisis and always shows in full. One tap gives Cardiac arrest, Anaphylaxis, Failed intubation / CICO, LA toxicity and All emergencies; with a child or baby entered, the paediatric cards."],
   ["2.403","Fluid limits. Adult fluid card: a lower rate, 20–25 mL/kg/day, for older or frail patients, heart failure, kidney impairment and refeeding risk. Severe pre-eclampsia: MOH 2 L/day and NICE / OAA 80 mL/h on the labour epidural, spinal phenylephrine and adult fluid cards. Kidney transplant: urine replacement mL for mL only if not overloaded, with electrolytes checked."],
   ["2.402","Child fluid card: maintenance is the big number, then tap the size of surgery for the extra rate. The fasting deficit table is now in a closed fold, marked as local notes and not needed in a healthy elective child drinking until 1 h before. Baby with a confirmed NICU prescription: that rate is now the big number, with local and MOH rates small under it. (checked)"],
   ["2.401","Fluid safety corrections. Child card: FFP is for bleeding with coagulopathy, not for volume. Neonatal albumin warning now includes exactly 32 weeks and 1.5 kg. A BMI of exactly 30 now uses ideal weight. Sepsis fluid follows SSC 2026. The NICU glucose calculator asks before showing results if the weight or hours do not fit the baby. A closed fold inside an open one now says Show, not Hide."],
@@ -13178,10 +13184,11 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     if (isWide()){ const w = gm.closest(".gwrap"); w.before(box); return; }
     const first = gm.querySelector(":scope > details.acc, :scope > .acchead"); if (first) gm.insertBefore(box, first);
   }
-  const fab = document.createElement("button"); fab.className = "nxfab"; fab.type = "button"; fab.setAttribute("aria-label", "Emergencies"); fab.innerHTML = svg("emerg");
+  const fab = document.createElement("button"); fab.className = "nxfab"; fab.type = "button"; fab.setAttribute("aria-label", "Emergencies"); fab.innerHTML = svg("emerg") + '<span class="cw" aria-hidden="true">Crisis</span>';
   /* Tap 1 shows this tab's own "If it goes wrong" shortcuts (copied from that box, same order, nothing added).
      "All emergencies" sits where the button was, so a second tap on the same spot opens the full list.
-     Where a tab has no shortcuts (and on Home), the full list opens at once. */
+     Where a tab has no shortcuts, the full list opens at once. v2.404 (owner, 26 Dec 2026): Home has its own four: Cardiac arrest, Anaphylaxis, CICO, LA toxicity. */
+  const onHome = () => root.classList.contains("nxhome"), HOMEEM = ["Failed intubation / CICO", "LA toxicity (LAST)"];
   const sheet = document.createElement("div"); sheet.className = "nxsheet"; sheet.hidden = true;
   let ctx = null;
   const where = () => { const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g) return null; const d = document.querySelector("#app .gmain > details.acc[open]"); return {g: g.id, tab: S[g.tabKey], open: d ? d.dataset.t : null}; };
@@ -13195,18 +13202,19 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   const bare = x => (x || "").replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, "").replace(/^.*(?:→|:)\s+/, "").replace(/^paeds\s+/i, "").trim(), key = x => bare(x).toLowerCase();
   const isEm = b => b.dataset.g === "emerg" || /^emerg-/.test(b.dataset.id || "");
   /* Panel = Cardiac arrest + Anaphylaxis always first (owner, 22 Dec 2026), then the open card's own crisis link, then the tab's list; no repeats. */
-  function list(){ const kid = kidNow(ctx) ? "paeds" : "adult", swap = kid === "paeds" && ctx.g !== "paeds", et = GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === kid), out = [], seen = new Set();
+  function list(){ const kid = kidNow(ctx) ? "paeds" : "adult", swap = kid === "paeds" && !(ctx && ctx.g === "paeds"), et = GROUPS.find(x => x.id === "emerg").tabs.find(t => t.id === kid), out = [], seen = new Set();
     const add = (label, open, tab, pin) => { if (swap && tab !== "paeds"){ const c = kidCard(open); if (!c) return; open = c; label = bare(c); tab = "paeds"; }   // child chosen on an adult tab: the child version of the same card, or none (All emergencies has the rest)
       const k = key(open) + "|" + tab; if (seen.has(k)) return; seen.add(k); out.push({label, open, tab, pin}); };
     for (const n of ["cardiac arrest", "anaphylaxis"]){ const c = et.cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === n); if (c) add(bare(c), c, kid, true); }
+    if (!ctx){ HOMEEM.forEach(n => add(n, n, "adult")); return out; }
     const d = document.querySelector("#app .gmain > details.acc[open]");
     if (d) d.querySelectorAll("button").forEach(b => { if (!isEm(b)) return; const e = b.dataset.id ? findEntry(b.dataset.id, "emerg", b.dataset.tab) : null, o = e ? e.label : b.dataset.open; if (o) add(bare(o), o, e ? e.tab : b.dataset.tab || kid); });
     document.querySelectorAll("#app .card.emlinks button.emlink").forEach(b => add(b.textContent.replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, ""), b.dataset.open, b.dataset.tab));
     return out; }
-  function open(){ ctx = where(); if (!ctx) return all();
-    const ls = list(), g = GROUPS.find(x => x.id === ctx.g), t = g.tabs.find(x => x.id === ctx.tab);
+  function open(){ ctx = where(); if (!ctx && !onHome()) return all();
+    const ls = list(), g = ctx && GROUPS.find(x => x.id === ctx.g), t = g && g.tabs.find(x => x.id === ctx.tab);
     sheet.innerHTML = '<div class="nxsb" role="dialog" aria-modal="true" aria-labelledby="nxsh" tabindex="-1"><div class="nxst"><b id="nxsh"></b><button type="button" class="nxx" aria-label="Close">✕</button></div><div class="nxsg two pin"></div><div class="nxsg rest"></div><button type="button" class="nxall"><span>All emergencies</span><span aria-hidden="true">›</span></button></div>';
-    sheet.querySelector("#nxsh").textContent = g.name + " › " + t.label + (ptKind() === "child" && ctx.g !== "paeds" && ctx.g !== "obs" ? " · Child" : "");
+    sheet.querySelector("#nxsh").textContent = !g ? "Emergencies" + (ptKind() === "child" ? neoPt() ? " · Neonate" : " · Child" : "") : g.name + " › " + t.label + (ptKind() === "child" && ctx.g !== "paeds" && ctx.g !== "obs" ? " · Child" : "");
     const pin = sheet.querySelector(".pin"), rest = sheet.querySelector(".rest"); rest.classList.toggle("two", ls.filter(x => !x.pin).length > 1);
     ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
     sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
@@ -13226,7 +13234,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   document.body.append(sheet);
   document.body.append(fab);
   /* the button must never hide part of a number: if text with a digit is under it, it tucks to the screen edge (still tappable) */
-  function tuck(){ if (fab.hidden || !fab.offsetWidth) return; if (document.querySelector(".acbar")){ fab.classList.remove("tuck"); return; } if (root.classList.contains("bffx")){ fab.classList.remove("tuck"); return; } const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
+  function tuck(){ if (fab.hidden || !fab.offsetWidth) return; if (onHome()){ fab.classList.remove("tuck"); return; } if (document.querySelector(".acbar")){ fab.classList.remove("tuck"); return; } if (root.classList.contains("bffx")){ fab.classList.remove("tuck"); return; } const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
     for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
       if (seen.has(e) || !e.closest("#app .gmain, #app .gside, #app .quick")) continue; seen.add(e);
       for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
@@ -13293,7 +13301,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     root.classList.toggle("nxsec", !!g && !!c.querySelector(".gwrap")); root.classList.toggle("nxhome", home);
     root.dataset.nxs = g || ""; const th = root.getAttribute("data-theme"); root.dataset.nxd = th === "dark" || (!th && matchMedia("(prefers-color-scheme: dark)").matches) ? "1" : "";
     tuckSoon();
-    const pa = !!app.querySelector(".ptask"); root.classList.toggle("nxask", pa); fab.hidden = g === "emerg" || pa || !!app.querySelector(".rgame") || !!app.querySelector(".ackbar");
+    const pa = !!app.querySelector(".ptask"); root.classList.toggle("nxask", pa); fab.setAttribute("aria-label", onHome() ? "Crisis: emergencies" : "Emergencies"); fab.hidden = g === "emerg" || pa || !!app.querySelector(".rgame") || !!app.querySelector(".ackbar");
     const pg = !home && !root.classList.contains("nxsec") && !app.querySelector(".ackbar") && !!c.querySelector(":scope > header"); root.classList.toggle("nxpage", pg);
     if (home){ lean(); fitName(); boxes(); return; }
     if (!root.classList.contains("nxsec")) return;
