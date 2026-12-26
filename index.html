@@ -2101,6 +2101,10 @@ html.nx.nxneo{--f-paeds:#0b5a37;--g-paeds:#0b5a37}html.nx.nxneo[data-nxd="1"]{--
 @media (min-width:1100px){.nbd{grid-template-columns:repeat(4,1fr)}.nbd .nt1:last-child:nth-child(odd){grid-column:auto}}
 @media (min-width:700px){.nrws{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
 .nfcard .neofl1,.kfl .neofl1{border-radius:0;margin:0 -16px}.nfcard .neofl2,.kfl .neofl2{padding:14px 0 0}.neofl1 .ln b{text-align:right}.neofl1 .cmp{color:#c4cfcc;font-size:14px}.neofl1 .cmp span:last-child{white-space:nowrap}.kfd>summary small{display:block;font-weight:500;font-size:14px;line-height:1.35;color:var(--muted)}
+/* v2.405 (owner, 26 Dec 2026): iOS 26 blurs the top of an installed web app unless something full width, solid and fixed sits at the top edge (over 10 px high). This strip has the header's own colour; iOS paints the clock area with it. iPhone and iPad only (html.sb) */
+#sbar{display:none}html.sb #sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top,0px));z-index:29;pointer-events:none;background-color:#0b1517}
+html.sb .docbar{top:12px}html.nx.sb .gside.slim.nxedge{top:calc(12px + env(safe-area-inset-top,0px))}
+@media print{html.sb #sbar{display:none}}
 /* v2.404 (owner, 26 Dec 2026): no Emergencies band on Home below 1100 px; the round button carries the word Crisis there, still, no glow (owner tried an ambulance light and found it distracting) */
 html.nx .nxfab{box-shadow:0 0 0 2px #0b1517,0 3px 10px rgba(11,21,23,.45)}html.nx .nxfab .cw{display:none}
 @media (max-width:1099px){html.nx.nxhome .tr-emerg{display:none}html.nx.nxhome .quick .qbtn:hover{transform:none}
@@ -2130,7 +2134,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.404.0";
+const APP_VERSION = "2.405.0";
 const APP_DATE = "26 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -10926,6 +10930,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.405","iPhone and iPad: the pale, blurred strip behind the clock should be gone. The clock now sits on the same colour as the page header."],
   ["2.404","Home on phones and iPad upright: the red Emergencies band is gone, so Quick and the sections sit higher. The red button now says Crisis and always shows in full. One tap gives Cardiac arrest, Anaphylaxis, Failed intubation / CICO, LA toxicity and All emergencies; with a child or baby entered, the paediatric cards."],
   ["2.403","Fluid limits. Adult fluid card: a lower rate, 20–25 mL/kg/day, for older or frail patients, heart failure, kidney impairment and refeeding risk. Severe pre-eclampsia: MOH 2 L/day and NICE / OAA 80 mL/h on the labour epidural, spinal phenylephrine and adult fluid cards. Kidney transplant: urine replacement mL for mL only if not overloaded, with electrolytes checked."],
   ["2.402","Child fluid card: maintenance is the big number, then tap the size of surgery for the extra rate. The fasting deficit table is now in a closed fold, marked as local notes and not needed in a healthy elective child drinking until 1 h before. Baby with a confirmed NICU prescription: that rate is now the big number, with local and MOH rates small under it. (checked)"],
@@ -13312,15 +13317,23 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     secNav(hd, g);
     const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
     const phone = !matchMedia("(min-width:700px)").matches; (full && phone ? side : hd).classList.add("nxedge");
-    root.style.setProperty("--nxsm", (full && phone && side.classList.contains("slim") ? side.offsetHeight + 4 : 0) + "px");
+    root.style.setProperty("--nxsm", (full && phone && side.classList.contains("slim") ? side.offsetHeight + 4 + (root.classList.contains("sb") ? 12 : 0) : 0) + "px");
     answers(c.querySelector(".gmain")); mark(); stuck(); hideEm();
     const bar = c.querySelector(".seg.emtabs"); if (bar && on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
-  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); } catch (e) { console.error(e); } try { BF.fxSync(); } catch (e) { console.error(e); }
+  const sbar = document.createElement("div"); sbar.id = "sbar"; sbar.setAttribute("aria-hidden", "true"); document.body.append(sbar);
+  if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) root.classList.add("sb");
+  const solid = e => { const c = e && getComputedStyle(e).backgroundColor; return c && /^rgb\(/.test(c) ? c : ""; }, thm = document.querySelector('meta[name="theme-color"]');
+  let sbT = []; const sbarSoon = () => { sbT.forEach(clearTimeout); sbT = [0, 60, 400].map(t => t ? setTimeout(sbarSync, t) : sbarSync()); };   // again after the colour change has finished
+  function sbarSync(){ const app = document.getElementById("app"); let c = "";
+    for (const q of [".hero-in", ".content > header", ".nxh", ".actop", ".tface"]){ c = solid(app.querySelector(q)); if (c) break; }
+    if (!c && scrollY < 3) for (const e of document.elementsFromPoint(innerWidth / 2, 14)){ if (e !== sbar && (c = solid(e))) break; }
+    if (!c) return; if (sbar.style.backgroundColor !== c) sbar.style.backgroundColor = c; if (thm) thm.content = c; }
+  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); } catch (e) { console.error(e); } try { BF.fxSync(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", skin);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { skin(); sbarSoon(); });
   for (const q of ["(min-width:700px)", "(min-width:1100px)"]) matchMedia(q).addEventListener("change", () => renderNow());   // rotating an iPad or resizing a window
-  skin();
+  skin(); sbarSoon(); addEventListener("hashchange", sbarSoon);
 })();
 </script>
 </body>
