@@ -2160,7 +2160,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.409.0";
+const APP_VERSION = "2.410.0";
 const APP_DATE = "27 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2355,7 +2355,7 @@ const PEARLS = [
   ["LAST: Intralipid 20% 1.5 mL/kg over 2–3 min, then 15 mL/kg/h. In arrest: adrenaline ≤ 1 mcg/kg, no vasopressin.","LA toxicity (LAST)","emerg","adult"],
   ["It is easier to manage hypotension than an inadequate block.","A1. Spinal: dose by height","obs","lscs"],
   ["4/2/1: a 10 kg child needs 40 mL/h maintenance.","6. Maintenance & insensible loss","paeds","intra"],
-  ["Apfel 2 risk factors = 39% PONV risk → give 2 agents.","3. PONV: Apfel score","ga","maint"],
+  ["Apfel 2 risk factors = 39% PONV risk → give 2 agents.","7. PONV: Apfel score","ga","maint"],
   ["SGLT2 inhibitors: stop 3 days before surgery (ertugliflozin 4).","1. Regular drugs: stop or continue","premed","prepare"],
   ["Laryngospasm: suxamethonium 0.1–0.5 mg/kg IV with atropine 0.02 mg/kg.","Laryngospasm","emerg","paeds"]];
 const CAPNO = (() => { let d = "M0 40"; for (let i=0;i<6;i++){ const x=i*100; d += ` L${x+18} 40 L${x+23} 13 Q${x+40} 10 ${x+58} 8 L${x+63} 40 L${x+100} 40`; } return d; })();
@@ -2518,7 +2518,7 @@ const QT = (() => {
     ans:()=>{ const e=paedEtt(); return sm(e.useCuff?f1(e.cuffed):e.plainTxt,`${e.useCuff?"cuffed · ":""}${fmt(e.depth)} cm`); }},
   rsi:{lab:"RSI drugs", ic:"airway", cls:"t-ga", kind:"adult", keys:A, inp:aBoth, open:["3. RSI","ga","ind"],
     ans:()=>{ const W2=wts(); return sm(sig(dz(1.5*W2.tbw/50,"mL")*50),`mg sux · roc ${rocRsi(W2)} mg`); }},
-  tv:{lab:"Tidal volume", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["4. Ventilation strategies","ga","maint"],
+  tv:{lab:"Tidal volume", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["1. Ventilation strategies","ga","maint"],
     ans:()=>sm(mlr(6,8).replace(" mL",""),`mL · 6–8 mL/kg PBW`)},
   lamax:{lab:"LA maximum", ic:"spinal", cls:"t-regional", kind:"adult", keys:A, inp:aBoth, open:["1. LA dose calculator","regional","safety"],
     ans:()=>{ const mg=laMaxMg("bupi","a"); return sm(sig(mg),`mg bupi = ${sig(mg/2.5)} mL 0.25%`); }},
@@ -2528,7 +2528,7 @@ const QT = (() => {
     ans:()=>{ if(isNeo()){const n=nfCalc(),m=neoMaint();return n.rxRate!==null?sm(sig(n.rxRate),"mL/h prescribed"):m&&m.rate?sm(neoR(...m.rate),`mL/h · local manual${n.noRx?" · No NICU prescription":""}`):sm("—",n.noRx?"No NICU prescription; see local reference":"Enter day, gestation, birth weight");} const w=S.pw, m0=w<=10?4*w:w<=20?40+2*(w-10):60+(w-20); return sm(dz(Math.min(m0,100),"mL/h"),"mL/h maintenance"); }},
   padr:{lab:"Paeds arrest adrenaline", ic:"emerg", cls:"t-emerg", kind:"paeds", keys:["pw"], inp:()=>`${sig(S.pw)} kg`, open:["Cardiac arrest","emerg","paeds"],
     ans:()=>{ const ml=dz(Math.min(0.1*S.pw,10),"mL",10); return sm(ml,`mL of 1:10 000 (10 mcg/kg)`); }},
-  dlt:{lab:"Double-lumen tube", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["5. One-lung ventilation","ga","maint"],
+  dlt:{lab:"Double-lumen tube", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["2. One-lung ventilation","ga","maint"],
     ans:()=>sm(dltSize(),`Fr left · ${sig(12+S.height/10)} cm`)},
   prop:{lab:"Propofol induction", ic:"airway", cls:"t-ga", kind:"adult", keys:A, inp:aBoth, open:["2. Induction drugs & relaxants","ga","ind"],
     ans:()=>{ const w=wts().lbw, r=x=>dz(dz(x/10,"mL")*10,"mg"); return sm(`${r(1.5*w)}–${r(2.5*w)}`,`mg · 1.5–2.5 mg/kg LBW`); }},
@@ -2571,7 +2571,7 @@ const QT = (() => {
     ans:()=>sm(dz(1.5*S.aw,"mL"),`mL 20% bolus over 2–3 min · then ${dz(15*S.aw,"mL/h")} mL/h`)},
   dant:{lab:"Dantrolene (MH)", ic:"emerg", cls:"t-emerg", kind:"adult", keys:["aw"], inp:aWt, open:["Malignant hyperthermia","emerg","adult"],
     ans:()=>{ const mg = Math.min(2.5*S.aw, 300); return sm(dz(mg,"mg"),`mg · 2.5 mg/kg (max 300) · ${Math.ceil(mg/20)} × 20 mg vials`); }},
-  abx:{lab:"Antibiotic prophylaxis", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["1. Antibiotic prophylaxis","ga","maint"],
+  abx:{lab:"Antibiotic prophylaxis", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["5. Antibiotic prophylaxis","ga","maint"],
     ans:()=>sm("2 g", S.aw>=120 ? "cefazolin IV (NAG 2024; ASHP 3 g ≥ 120 kg) · 60 min before · redose 4 h" : "cefazolin IV (NAG 2024) · 60 min before · redose 4 h")},
   lac:{lab:"LA dose calc", ic:"spinal", cls:"t-regional", kind:"any", txt:true, keys:[], inp:()=>"shortcut", open:["1. LA dose calculator","regional","safety"],
     ans:()=>{ const n = (S.laA||[]).length; return n ? sm(`${n} added`,"tap to see the total") : sm("Add","tap to total your blocks"); }},
@@ -2582,7 +2582,7 @@ const QT = (() => {
       if (r.err.length) return sm("Check","values out of range — open card"); const [h, rest] = r.prim.split(" — ");
       const ad = r.x.add && !/^Normal pH/.test(h) ? "+ " + r.x.add.replace("respiratory", "resp").replace("metabolic", "met") : "";
       return sm(h.replace(/Metabolic/g,"Met").replace(/metabolic/g,"met").replace(/Respiratory/g,"Resp").replace(/respiratory/g,"resp"), ad || rest || (r.comp.length + r.extra.length + r.oxy.length ? "more findings — tap" : "tap for details")); }},
-  txa:{lab:"Tranexamic acid", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["2. Tranexamic acid","ga","maint"],
+  txa:{lab:"Tranexamic acid", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["6. Tranexamic acid","ga","maint"],
     ans:()=>sm("1",`g IV over 10 min · or 15 mg/kg = ${dz(15*S.aw,"mg")} mg`)},
   nor:{lab:"Noradrenaline", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["10. Vasopressors & inotropes","ga","maint"],
     ans:()=>sm(pressRate(0.05,0.5,80).replace(" mL/h",""),"mL/h · 4 mg/50 mL (80 mcg/mL) · 0.05–0.5 mcg/kg/min")},
@@ -2592,7 +2592,7 @@ const QT = (() => {
     ans:()=>{ const c = ablCalc(); return c.abl == null ? sm("—", c.msg === "Enter Hb" ? "enter Hb now & lowest in the card" : c.msg) : sm(dz(c.abl,"mL"),"mL · estimate; not in fast bleeding"); }},
   blt:{lab:"Blood loss tally", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["11. Blood management","ga","maint"], anchor:"bloodloss",   // v2.294
     ans:()=>{ const x = blTally(), c = ablCalc(); return !x.any ? sm("0", "mL") : sm(x.lo === x.hi ? String(Math.round(x.lo)) : `${Math.round(x.lo)}–${Math.round(x.hi)}`, c.abl == null ? "mL so far" : `mL of ${dz(c.abl, "mL")} allowable`); }},
-  apf:{lab:"PONV (Apfel)", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>S.apfelConfirmed ? "confirmed" : "shortcut", open:["3. PONV: Apfel score","ga","maint"],
+  apf:{lab:"PONV (Apfel)", ic:"airway", cls:"t-ga", kind:"adult", txt:true, keys:[], inp:()=>S.apfelConfirmed ? "confirmed" : "shortcut", open:["7. PONV: Apfel score","ga","maint"],
     ans:()=>{ if (!S.apfelConfirmed) return sm("Score","tap to assess"); const m = apfelSummary().match(/(\d+)%/); return sm(`${apfelCount()} of 4`,`${m ? m[1] : "—"}% PONV risk`); }},
   prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI","paeds","ind"],
     ans:()=>{ const w = S.pw, mo = AGEM(), k = mo < 1 ? 3 : mo < 12 ? 2 : 1.5; return sm(dz(Math.min(k*w,150),"mg",150),`mg sux (${k}/kg${k*w > 150 ? ", max 150" : ""}) · roc ${dz(1.2*w,"mg")} mg`); }},
@@ -5041,7 +5041,7 @@ gaCards.optpost = () => `<div class="card"><h2>10. Optimise or postpone</h2>${aw
   <details class="ndet"><summary>Thyroid disease</summary><p>Clinically and biochemically euthyroid before elective surgery</p></details>
   <details class="ndet"><summary>Smoking / alcohol</summary><p>Stop smoking ≥ 4 weeks before if possible (any time helps); screen for alcohol dependence</p></details></div>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesions and EF → Echo report ›</button>
-  <button class="homebtn" data-open="3. PONV: Apfel score" data-g="ga" data-tab="maint">PONV risk (Apfel) → General › Intra-op ›</button>
+  <button class="homebtn" data-open="7. PONV: Apfel score" data-g="ga" data-tab="maint">PONV risk (Apfel) → General › Intra-op ›</button>
   ${src("MOH Malaysia Consensus Statement on Patient Blood Management (2024): Submodule 2 §2.3 Recommendations 2–3 and practice points; O&G Table 1.2; cardiac §5.2.")}
   ${src("Association of Anaesthetists / BHS peri-operative BP guideline (2016, updated 2026); CPOC diabetes 2021; ESC 2022 / ACC-AHA 2024 non-cardiac surgery; International consensus on peri-operative anaemia 2017; WHO anaemia thresholds; BHRS / Association CIED guidance.")}</div>`;
 
@@ -5103,7 +5103,7 @@ const FLUIDTOP_CHECKED = true;   // checked by author 26 Dec 2026
 gaCards.fluids = () => { const x = wts(), sm = isSample("aw") || isSample("height"), ob = x.bmi >= 30, w = ob ? x.ibw : x.tbw, lo = w*25/24, hi = w*30/24;
   const r5 = v => Math.round(v/5)*5, a5 = r5(lo), b5 = r5(hi);   // v2.400 (owner, 26 Dec 2026): maintenance to the nearest 5 mL/h
   const t = (label, val, lead, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="fle">${lead}</div><div class="sub">${note}</div></div>`;
-  return `<div class="card"><h2>9. Fluid management</h2>${FLUIDTOP_CHECKED ? "" : `<div class="warn">DRAFT — fluid card layout. Not yet ticked by you.</div>`}
+  return `<div class="card"><h2>Fluid management</h2>${FLUIDTOP_CHECKED ? "" : `<div class="warn">DRAFT — fluid card layout. Not yet ticked by you.</div>`}
   <div class="flfr"><div class="flh">${t("Maintenance", sm ? "Enter weight" : `${a5 === b5 ? a5 : a5 + "–" + b5} mL/h`, "Hartmann's or Sterofundin", `25–30 mL/kg/day, ${ob ? "ideal weight (BMI ≥ 30)" : "actual weight"}${sm ? "" : " " + sig(ob ? x.ibw : x.tbw) + " kg"}. Starting estimate`)}${t("Fluid challenge", "250 mL", "over 5–10 min", "3–4 mL/kg. Only if poor perfusion and a likely response. Reassess; no response, stop")}</div>${albBox("adult")}</div>
   <p class="flp1 fllow"><b>Older or frail, heart failure, kidney impairment, refeeding risk:</b> 20–25 mL/kg/day${sm ? "" : ` = <b>${neoR(r5(w*20/24), r5(w*25/24))} mL/h</b>`}</p>
   <p class="flp1">Low BP under GA is often vasodilation: vasopressor, not volume.</p>
@@ -5200,7 +5200,7 @@ function bmTx(){ const sm = isSample("aw"), w = wts().tbw, t = (label, val, note
 function abgForBlood(){ const g = S.abg || {}, p = [["hb", "Hb", hbU() === "gl" ? "g/L" : "g/dL"], ["lac", "Lactate", "mmol/L"], ["ph", "pH", ""], ["ica", "Ionised Ca", "mmol/L"], ["k", "K⁺", "mmol/L"]].filter(([k]) => numV(g, k) != null && !isNaN(numV(g, k)));
   return p.length ? `<p class="sub"><b>From the ABG card:</b> ${p.map(([k, l, u]) => `${l} ${numV(g, k)}${u ? " " + u : ""}`).join(" · ")}</p>` : ""; }
 gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, w = x.tbw;
-  return `<div class="card"><h2>11. Blood management</h2>
+  return `<div class="card"><h2>Blood management</h2>
   ${gLinkId("emerg-adult-massive-blood-loss", "⚠ Emergency: Massive blood loss")}
   ${bmStrip()}${hbSeg()}
   <div class="fbgrid">${numIn("bl", "now", "Hb now", hbU() === "gl" ? "g/L" : "g/dL")}${numIn("bl", "low", "Lowest acceptable Hb", hbU() === "gl" ? "g/L" : "g/dL")}</div><div id="blres">${ablMsg()}</div>
@@ -5319,7 +5319,7 @@ function ivcResult(){ const a = S.ivcA || "", b = S.ivcB || "";
   return rs.map(r => { const [c, l] = IVC_ST[r.st]; return `<div class="ivres iv${c}"><b>${l}</b><span>${r.txt}</span><small>${IVC_SRC[r.s]}</small></div>`; }).join(""); }
 gaCards.ivc = () => { const opt = (k) => `<select data-wpsel="${k}" aria-label="${k === "ivcA" ? "First drug or fluid" : "Second drug or fluid"}"><option value="">—</option>${IVC_DRUGS.map(d => `<option${S[k] === d ? " selected" : ""}>${d}</option>`).join("")}</select>`;
   const row = (ic, h, sub) => `<div class="ivrow"><span class="ivic iv${ic}">${ic === "bad" ? "✗" : "⚠"}</span><div>${h}<small>${sub}</small></div></div>`;
-  return `<div class="card"><h2>13. IV compatibility</h2>
+  return `<div class="card"><h2>IV compatibility</h2>
   ${IVC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — IV compatibility (UK/US labels, lab studies). NPRA inserts not yet checked. Not yet ticked by you.</div>`}
   <div class="ivlbl">Never together</div>
   ${row("bad", "<b>Pantoprazole</b> + most OT drugs", "Own line, or flush before and after")}
@@ -5442,7 +5442,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   else if (b.dataset.abgsign){ const i = document.getElementById("gas-be"), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : "-" + v.replace(/^\+/, ""); o.be = i.value; i.focus({preventScroll: true}); try { i.setSelectionRange(i.value.length, i.value.length); } catch (_) {} abgPaint(); }
   else { S.hbU = hbU() === "gl" ? "gdl" : "gl"; const u = hbU() === "gl" ? "g/L" : "g/dL"; b.textContent = u; b.setAttribute("aria-label", `Hb unit ${u}, change`); abgPaint(); } });
 document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("[data-abgsign]")) e.preventDefault(); });
-gaCards.abg = () => `<div class="card"><h2>12. ABG analysis</h2>
+gaCards.abg = () => `<div class="card"><h2>ABG analysis</h2>
   <div id="abgres" class="gasa" role="status">${abgResult()}</div>
   <div id="abgpick">${abgPick()}</div>
   <div class="gasf">${ABG_ORD.map(abgCell).join("")}</div>
@@ -5878,7 +5878,7 @@ const IM_CHECKED = true, IMM_CHECKED = true;
 const IMMID = IMM_CHECKED ? "onset 10–15 min · uncooperative patient" : "DRAFT · onset 10–15 min · uncooperative patient";
 const imDraft = () => IM_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — IM doses (BNF / BNFc, RCUK anaphylaxis 2021, APLS, MOH). Not yet ticked by you.</div>`;
 const FX = (name, dose, note, rt) => R(name, "fixed dose", `<b>${dose}</b>`, note, rt);
-gaCards.imAdult = () => `<div class="card" data-sectabs><h2>6. IM doses (no IV access, or ward)</h2>${imDraft()}
+gaCards.imAdult = () => `<div class="card" data-sectabs><h2>IM doses (no IV access, or ward)</h2>${imDraft()}
   <p class="sub">Adult. Deep IM (thigh or gluteal). Slower and unpredictable in shock — get IV / IO.</p>
   <h3>Rescue</h3>${GT([
     FX("Adrenaline 1:1000 (anaphylaxis)","500 mcg = 0.5 mL","onset: peak about 5–10 min · anterolateral thigh; repeat after 5 min if no better","IM"),
@@ -6101,7 +6101,7 @@ gaCards.ariscat = () => { const rows = ARI(), t = chosenPts("ari", rows) + ariAg
   ${choose("ari", rows)}
   <div class="${done?lvl[0]:"result"} scf${done && t >= 45 ? " scglow" : ""}"${scR(done ? `${t} · ${lvl[1].replace(" risk","").toLowerCase()}` : "", done?lvl[0]:"")}>${scFill("ari", Math.min(t, 123), [[0,25,"ok","low"],[26,44,"mid","intermediate"],[45,123,"hi","high"]], done, {big: t, unit: "points", risk: done ? lvl[2] : "", bar: `ARISCAT ${t}|${lvl[2]}`, aria: `ARISCAT ${t}`})}<div class="scfc">${scV(done?`<b>${lvl[1]}</b> of post-op pulmonary complications`:"", ["Intermediate risk of post-op pulmonary complications"])}</div></div>${reset("ari")}
   <p class="sub">&lt; 26 low · 26–44 intermediate · ≥ 45 high. Not validated for cardiac or thoracic surgery.</p>
-  ${done&&t>=26?`<ul><li>Lung-protective ventilation, short-acting relaxant fully reversed, regional technique where possible</li><li>Treat infection first if elective; stop smoking; chest physiotherapy / incentive spirometry; early mobilisation</li></ul><button class="homebtn" data-open="4. Ventilation strategies" data-g="ga" data-tab="maint">Ventilation strategies → Intra-op ›</button>`:""}
+  ${done&&t>=26?`<ul><li>Lung-protective ventilation, short-acting relaxant fully reversed, regional technique where possible</li><li>Treat infection first if elective; stop smoking; chest physiotherapy / incentive spirometry; early mobilisation</li></ul><button class="homebtn" data-open="1. Ventilation strategies" data-g="ga" data-tab="maint">Ventilation strategies → Intra-op ›</button>`:""}
   ${src("Canet et al. Anesthesiology 2010 (ARISCAT); PERISCOPE validation 2014.")}</div>`; };
 const CFS = [["1","Very fit","Robust, active, exercises regularly"],["2","Fit","No active disease; exercises occasionally"],["3","Managing well","Medical problems controlled; not regularly active beyond walking"],
   ["4","Very mild frailty","Not dependent, but symptoms limit activity; 'slowed up'"],["5","Mild frailty","Needs help with finances, transport, heavy housework, medications"],["6","Moderate frailty","Needs help with all outside activities and housekeeping; help with bathing"],
@@ -6651,10 +6651,10 @@ gaCards.vent = () => {
   if (!VENT_SC[S.ventSc]) S.ventSc = "std";
   const sc = VENT_SC[S.ventSc];
   const body = sc.olv
-    ? `<button class="homebtn primary" data-open="5. One-lung ventilation" data-g="ga" data-tab="maint">Open 5. One-lung ventilation ›</button>`
+    ? `<button class="homebtn primary" data-open="2. One-lung ventilation" data-g="ga" data-tab="maint">Open 2. One-lung ventilation ›</button>`
     : ventTiles(sc) + `<details class="ndet"><summary>${sc.n}: details</summary>` + `<ul>${sc.li.map(t=>`<li>${t}</li>`).join("")}</ul></details>` + (S.ventSc==="ards" ? `<h3>PEEP by FiO₂ (ARDSNet lower-PEEP table)</h3><p class="sub">Tap the FiO₂ you are on.</p>
       <table><tr><th>FiO₂</th><th>PEEP cmH₂O</th></tr>${ARDS_TBL.map(([f,p])=>`<tr class="${S.vfio===f?"hl":""}"><td><button class="linkish" data-seg="vfio" data-val="${f}">${f}</button></td><td>${p}</td></tr>`).join("")}</table>` : "");
-  return `<div class="card"><h2>4. Ventilation strategies</h2>${ventDraft()}
+  return `<div class="card"><h2>Ventilation strategies</h2>${ventDraft()}
   <p class="sub"><b>PBW ${sig(pbw())} kg</b> (from height, never actual weight)</p>
   ${vpanel("ventSc", "STRATEGY", Object.entries(VENT_SC).map(([k,v])=>[k, v.n, VENT_SH[k], VENT_IC[k]]), S.ventSc, "", true)}
   ${body}
@@ -6675,12 +6675,12 @@ gaCards.vent = () => {
   <button class="emlink" data-open="Bronchospasm" data-g="emerg" data-tab="adult">⚠ Bronchospasm → Emergencies</button>
   <button class="emlink" data-open="Anaphylaxis" data-g="emerg" data-tab="adult">⚠ Anaphylaxis → Emergencies</button>
   <button class="homebtn" data-id="paeds-ind-ventilation" data-open="3. Ventilation settings" data-g="paeds" data-tab="intra">Child? → Paediatric › Intra-op › Ventilation ›</button>
-  ${src("Young et al. BJA 2019 intra-op lung-protective ventilation consensus; ARDSNet; Brain Trauma Foundation 4th ed.; obstetric GA ventilation studies.")}<button class="rellink navonly" data-id="ga-intra-one-lung-ventilation" data-open="5. One-lung ventilation" data-g="ga" data-tab="maint">One-lung ventilation ›</button></div>`;
+  ${src("Young et al. BJA 2019 intra-op lung-protective ventilation consensus; ARDSNet; Brain Trauma Foundation 4th ed.; obstetric GA ventilation studies.")}<button class="rellink navonly" data-id="ga-intra-one-lung-ventilation" data-open="2. One-lung ventilation" data-g="ga" data-tab="maint">One-lung ventilation ›</button></div>`;
 };
 // left DLT starting size: Asian / Malaysian adults; confirm with fibreoptic
 function dltSize(){ const h = S.height; return S.sex==="F" ? (h<160 ? 35 : 37) : (h<170 ? 37 : 39); }
 gaCards.olv = () => { const d = dltSize(), dep = 12 + S.height/10;
-  return `<div class="card" data-sectabs><h2>5. One-lung ventilation</h2>${ventDraft()}
+  return `<div class="card" data-sectabs><h2>One-lung ventilation</h2>${ventDraft()}
   <h3 data-tab="DLT">Left double-lumen tube (DLT)</h3>
   ${f6Draft()}${ET([EQ("Starting size", `(${sxi(S.sex)} ${S.height} cm)`, `${d} Fr`, null), EQ("Depth", "(12 + height/10)", `≈ ${sig(dep)} cm`, "at mouth corner")])}
   <p class="sub">${sxi("F")} &lt; 160 cm 35 Fr, ≥ 160 cm 37 Fr · ${sxi("M")} &lt; 170 cm 37 Fr, ≥ 170 cm 39 Fr (41 rarely). One size smaller ready; <b>confirm with fibreoptic</b>.</p>
@@ -6842,7 +6842,7 @@ txCards.maint = () => { const a = S.age, f = Math.pow(10, -0.00269*(a-40)), r = 
   <tr><td>Isoflurane</td><td class="hl">${r(1.17)}%</td><td></td></tr><tr><td>Desflurane</td><td class="hl">${r(6.6)}%</td><td></td></tr></table>
   <h3>or TIVA</h3><p>Propofol TCI (Marsh / Schnider) — targets as General › Intra-op › TIVA. Use processed EEG.</p>
   <ul><li>Fentanyl infusion (see Syringes) ± small morphine</li><li>Good relaxation throughout the vascular anastomosis</li><li>Supine, Gibson incision; warm (forced air, fluid warmer)</li></ul>
-  <button class="homebtn" data-open="6. TIVA" data-g="ga" data-tab="maint">TIVA targets → General › Intra-op ›</button>
+  <button class="homebtn" data-open="3. TIVA" data-g="ga" data-tab="maint">TIVA targets → General › Intra-op ›</button>
   ${src("Mapleson 1996; "+TXP+".")}</div>`; };
 txCards.syr = () => { const w = txW(), W2 = wts(), nor = (lo,hi) => `${dz(lo*w*60/80,"mL/h")}–${dz(hi*w*60/80,"mL/h")} mL/h`;
   return `<div class="card"><h2>Kidney: syringes &amp; infusions</h2>${tx2Draft()}
@@ -7058,7 +7058,7 @@ function tvMan(dr){ const t = tvS(), W2 = wts(), p = dr === "p";
   <div id="tvres-${dr}">${tvResult(dr)}</div>${p ? `<details class="ndet"><summary>Roberts (Bristol) regimen</summary>${tvRoberts()}</details>` : `<details class="ndet"><summary>Loading</summary><p>0.5 mcg/kg/min for 3 min, then 0.25 (≈ 6 ng/mL in a healthy adult). No manual bolus from the syringe (bradycardia, chest-wall rigidity).</p></details>`}</div>`;
 }
 gaCards.tiva = () => { const tab = tvGet("tab", "tci");
-  return `<div class="card tvcard"><h2>6. TIVA</h2>${gaDraft()}
+  return `<div class="card tvcard"><h2>TIVA</h2>${gaDraft()}
   <div class="warn"><b>Response less than expected / pEEG index high:</b> inspect the cannula and line now. Check signal quality and EMG; do not act on the index alone. Ketamine can raise the index.</div>
   ${tvSeg("tab", "tci", [["tci","TCI"],["man","Manual infusion"]])}
   ${tab === "man" ? `${tciaDraft()}${tvSeg("drug", "p", [["p","Propofol"],["r","Remifentanil"]])}${tvMan(tvGet("drug", "p"))}` : tvTci()}
@@ -7092,7 +7092,7 @@ const macCurve = (age) => {   // v2.167: MAC relative to age 40 (Mapleson), 20�
 };
 gaCards.mac = () => { const a = S.age, f = Math.pow(10, -0.00269*(a-40));
   const r = (m40) => sig(m40*f);
-  return `<div class="card"><h2>7. Volatile: MAC by age</h2><p class="sub">Age ${a} y (set in the patient box)</p>${gaDraft()}${macCurve(a)}
+  return `<div class="card"><h2>Volatile: MAC by age</h2><p class="sub">Age ${a} y (set in the patient box)</p>${gaDraft()}${macCurve(a)}
   <table><tr><th>Agent</th><th>MAC at 40 y</th><th>MAC at ${a} y</th></tr>
   <tr><td>Sevoflurane</td><td>2.1%</td><td class="hl">${r(2.1)}%</td></tr>
   <tr><td>Isoflurane</td><td>1.17%</td><td class="hl">${r(1.17)}%</td></tr>
@@ -7593,7 +7593,7 @@ gaCards.opioid = () => {
     tol && "<b>Opioid-tolerant:</b> continue usual opioid (or equivalent); add ketamine; expect higher needs — see the box below",
     preg && "<b>Pregnant:</b> see the pregnancy box — NSAIDs by gestation, avoid ketamine"].filter(Boolean);
   const ioaTab = ["base","op","adj","reg","wake"].includes(S.ioaTab) ? S.ioaTab : "base", P = k => `<div class="ioap" data-ioap="${k}"${ioaTab === k ? "" : " hidden"}>`;   // v2.187 tabs (layout B, owner-chosen 1 Dec 2026): every panel stays in the page
-  return `<div class="card"><h2>8. Intra-op analgesia</h2>${ioaDraft()}
+  return `<div class="card"><h2>Intra-op analgesia</h2>${ioaDraft()}
   <div class="txck">${t("ofa","<b>Opioid-sparing / opioid-free plan</b> (OSA, obese, PONV-prone, opioid-intolerant)")}</div>
   <details class="ndet"><summary>Patient factors (risk matrix)</summary>${ioaMatrix({old, obese, renal, liver, osa, tol, preg})}</details>
   ${mods.length ? `<details class="ndet"><summary>Patient notes in words</summary><div class="sub">${mods.join("<br>")}</div></details>` : ""}
@@ -7647,7 +7647,7 @@ const pressRate = (lo,hi,conc,w = S.aw) => `${dz(lo*w*60/conc,"mL/h")}–${dz(hi
 /* v2.243.1 draft: route tags added to the five hand-written pressor rows (they had none). */
 const PRESS_RT_CHECKED = true   // checked by author 5 Dec 2026;
 gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => pressRate(lo,hi,conc,w);
-  return `<div class="card"><h2>10. Vasopressors &amp; inotropes</h2>${gaDraft()}${PRESS_RT_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — routes added to these rows (IV bolus, IV infusion). Doses and mixes unchanged. Not yet checked by you.</div>`}
+  return `<div class="card"><h2>Vasopressors &amp; inotropes</h2>${gaDraft()}${PRESS_RT_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — routes added to these rows (IV bolus, IV infusion). Doses and mixes unchanged. Not yet checked by you.</div>`}
   <div class="dfor" data-w="${sig(w)}"></div><div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug · mix</th><th>Dose</th><th>For ${sig(w)} kg</th></tr>
   <tr data-dr="1"><td><span class="dn">Ephedrine</span><div class="sub dnote">30 mg in 5 mL = 6 mg/mL</div></td><td>3–6 mg bolus</td><td class="hl">0.5–1 mL${RT("IV")}</td></tr>
   <tr data-dr="1"><td><span class="dn">Phenylephrine</span><div class="sub dnote">10 mg in 100 mL = 100 mcg/mL</div></td><td>50–100 mcg bolus; infusion 25–100 mcg/min</td><td class="hl">0.5–1 mL; 15–60 mL/h${RT("IV / IV infusion")}</td></tr>
@@ -7656,7 +7656,7 @@ gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => pressRate(lo,h
   <tr data-dr="1"><td><span class="dn">Dobutamine</span><div class="sub dnote">250 mg in 50 mL = 5 mg/mL</div></td><td>2–20 mcg/kg/min</td><td class="hl">${rate(2,20,5000)}${RT("IV infusion")}</td></tr></table></div>
   <p class="sub">Rates on actual weight.</p>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesion or poor EF: goals → General › Pre-op › Echo ›</button>${src("Common UK/Malaysian ICU concentrations.")}</div>`; };
-gaCards.txa = () => `<div class="card"><h2>2. Tranexamic acid</h2>${gaDraft()}
+gaCards.txa = () => `<div class="card"><h2>Tranexamic acid</h2>${gaDraft()}
   ${f1Draft()}${GT([
     R("Tranexamic acid",`over 10 min at induction (or 15 mg/kg = ${dz(15*S.aw,"mg")} mg)`,"1 g","Repeat 1 g if bleeding continues or long case.","IV")])}
   <p class="sub">Caution: recent VTE, seizure history, severe renal impairment.<p class="medadd"><b>MOH PBM 2024:</b> give IV tranexamic acid before incision for any surgery with expected blood loss &gt; 500 mL. Trauma: 1 g over 10 min within 3 h of injury, then 1 g over 8 h.</p></p>${src("Local blood bank guideline; MOH Patient Blood Management consensus 2024.")}</div>`;
@@ -7782,7 +7782,7 @@ gaCards.extub = () => `<div class="card"><h2>Extubation criteria</h2>${gaDraft()
   <ul><li>Awake, obeys commands (or deep extubation planned)</li><li>TOF ratio ≥ 0.9</li><li>Regular breathing, RR &gt; 10, Vt &gt; 5 mL/kg</li><li>SpO₂ adequate on FiO₂ ≤ 0.4, normal EtCO₂</li><li>Haemodynamically stable, temperature &gt; 36 °C</li><li>Airway clear, suctioned; bite block</li></ul>
   <p class="sub">At-risk airway: DAS extubation plan (exchange catheter, awake, ICU).</p>${obBmi() >= 40 ? `${obDraft()}<p class="obh">BMI ${sig(obBmi())} · obesity</p><ul class="obl"><li>Head-up, high FiO₂, reversal confirmed on quantitative TOF</li><li>Consider extubating onto HFNO / CPAP</li><li>Re-intubation plan, kit and staff ready</li><li>Known or suspected OSA: plan level 2 bed early</li></ul>` : ""}${src("DAS extubation guideline 2012." + (obBmi() >= 40 ? " · " + SOBA + "." : ""))}</div>`;
 gaCards.analgesia = () => { const W2 = wts(), w = S.aw;
-  return `<div class="card"><h2>3. Analgesia ladder &amp; PCA</h2>${gaDraft()}
+  return `<div class="card"><h2>Analgesia ladder &amp; PCA</h2>${gaDraft()}
   ${f1Draft()}${GT([
     R("Paracetamol",`${w<50?"15 mg/kg · ":""}6-hourly`,w<50?`${dz(15*w,"mg")} mg`:"1 g",`max ${w<50?"60 mg/kg/day":"4 g/day"}`,"IV / PO"),
     R("NSAID: parecoxib","","40 mg",null,"IV"),
@@ -8840,7 +8840,7 @@ function nagCard(){
   return `${NAG_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — updated to the Malaysian National Antimicrobial Guideline 2024 (v2.129). Check against NAG and your local policy before use.</div>`}
   ${nagPicker(false)}
   ${src(`Malaysian National Antimicrobial Guideline 2024 — <a href="${NAG_URL}" target="_blank" rel="noopener noreferrer">online ↗</a> (also post-splenectomy, eye, TOP).`)}`; }
-gaCards.abx = () => `<div class="card"><h2>1. Antibiotic prophylaxis</h2>${nagCard()}</div>`;
+gaCards.abx = () => `<div class="card"><h2>Antibiotic prophylaxis</h2>${nagCard()}</div>`;
 
 // v2.130 paediatric surgical antibiotic prophylaxis — NAG 2024 section B3 (transcribed). Token {p|Drug|mg/kg (or a–b)|max mg per dose|route|redose h|extra}
 const NAGP_CHECKED = true;
@@ -10157,7 +10157,7 @@ const askOn = h => SP.ask && !SP.look && !SP.need && ASK_G.includes(h) && !(h ==
 addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-go^="g-"],[data-open][data-g],[data-go-tab]'); if (b && b.dataset.go !== "g-emerg" && b.dataset.g !== "emerg") SP.ask = true; }, true);
 /* the bottle for a first patient: Cancel comes back to the question; Done opens the page for that kind of patient */
 function askPick(v){ const g = (location.hash || "").slice(3), kid = v !== "adult", sec = kid ? "paeds" : g === "paeds" || !ED_G.includes(g) ? "ga" : g, G = GROUPS.find(x => x.id === sec), o = GROUPS.find(x => x.id === g), t0 = o ? S[o.tabKey] : null;
-  let tab = S[G.tabKey]; if (sec !== g){ const m = {premed: "pre", regional: "blocks", maint: "intra"}, want = kid ? m[g] || m[t0] || t0 : t0 === "intra" ? "maint" : t0; tab = G.tabs.some(t => t.id === want) ? want : G.tabs[0].id; }
+  let tab = S[G.tabKey]; if (sec !== g){ const m = {premed: "pre", regional: "blocks", maint: "intra"}, want = kid ? (t0 === "intra" ? t0 : m[g]) || m[t0] || t0 : t0 === "intra" ? "maint" : t0; tab = G.tabs.some(t => t.id === want) ? want : G.tabs[0].id; }
   edOpen(sec, tab, true, v); S.ed.sp = false; S.ed.ask = {to: "#g-" + sec, key: G.tabKey, tab, same: sec === g}; }
 function spAgo(at){ const now = Date.now(), min = Math.max(0, Math.round((now - at)/6e4)), H = Math.floor(min/60), d = new Date(at), p = x => String(x).padStart(2, "0"), dd = spDays(at); const day = dd === 0 ? "today" : dd === 1 ? "yesterday" : `${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}`;
   return {ago: H >= 1 ? `${H} hour${H === 1 ? "" : "s"} ago` : `${min} minute${min === 1 ? "" : "s"} ago`, day, t: `${p(d.getHours())}:${p(d.getMinutes())}`}; }
@@ -11013,6 +11013,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.410","Regional has its own Intra-op tab: antibiotics, tranexamic acid, PONV, sedation, analgesia, fluids, pressors, blood, ABG and IV compatibility, then Recovery. They are the same cards as in General, opened from both places, so the doses are always the same. General, Intra-op: the four GA-only cards come first (cards 1 to 7 have new numbers). Links between these cards stay in the section you are in. Search shows each card once."],
   ["2.409","ABG analysis: new layout. All 14 values sit in one frame, two across, in the order of the gas slip; the darker boxes are the three it needs. The answer stays at the top while you type and names every disorder, e.g. Metabolic acidosis + respiratory acidosis. High and low values get an arrow. Acute / Chronic / Not sure appears when the problem is respiratory. New closed Graph row. Type 721 for pH 7.21; tap ± for a negative base excess. Formulas and cut-offs are unchanged. Cut: worked sums (kept in Formulas used), reminders that one gas is a snapshot and that P/F alone does not diagnose ARDS."],
   ["2.408","Home, under About and Share: a row shows your version and whether it is up to date, with a Check button. The app also checks by itself when you open it or come back to it. When a new version is ready the row turns yellow; tap Update. It never reloads by itself, and the yellow bar on the other pages is gone."],
   ["2.407","Emergencies: one Adult | Child switch at the top that never moves, with each weight on its own half. Switching keeps the same crisis open. A child has no doses until a weight or age is entered; a weight typed here for the other kind of patient does not change your patient. Without an age, IV salbutamol shows both age doses. iPhone: no white gap when the page is pulled down."],
@@ -11951,19 +11952,19 @@ const GROUPS = [
    {id:"ind", label:"Induction", input:()=>gaInputs(), hint:"Tube & airway kit → drugs & relaxants → RSI.",
     cards:["1. Tube & airway kit","2. Induction drugs & relaxants","3. RSI","4. Sedation – MAC","5. Central line (CVC)"], see:[["ga-intra-tiva","TIVA"],["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
     links:[["Failed intubation / CICO","adult","Failed intubation / CICO"],["Anaphylaxis","adult","Anaphylaxis"],["Bronchospasm","adult","Bronchospasm"],["Hypoxia / desaturation","adult","Hypoxia / desaturation"],["Cardiac arrest","adult","Cardiac arrest"],["Hypotension","adult","Hypotension"],["LA toxicity (LAST)","adult","LA toxicity (LAST)"]]},
-   {id:"maint", label:"Intra-op", input:()=>gaInputs(), hint:"Before incision → maintain → analgesia → circulation (fluids, pressors, blood, ABG) → specialist.",
-    cards:["§Before incision","1. Antibiotic prophylaxis","2. Tranexamic acid",["PONV: Apfel score","3. PONV: Apfel score"],
-      "§Maintenance","4. Ventilation strategies","5. One-lung ventilation","6. TIVA","7. Volatile: MAC by age",
-      "§Analgesia","8. Intra-op analgesia",
-      "§Circulation & physiology","9. Fluid management","10. Vasopressors & inotropes","11. Blood management","12. ABG analysis","§Drugs & lines","13. IV compatibility"], see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
+   {id:"maint", label:"Intra-op", input:()=>gaInputs(), hint:"GA only → before incision → analgesia → circulation (fluids, pressors, blood, ABG).",
+    cards:["§GA only",["Ventilation strategies","1. Ventilation strategies"],["One-lung ventilation","2. One-lung ventilation"],["TIVA","3. TIVA"],["Volatile: MAC by age","4. Volatile: MAC by age"],
+      "§Before incision",["Antibiotic prophylaxis","5. Antibiotic prophylaxis"],["Tranexamic acid","6. Tranexamic acid"],["PONV: Apfel score","7. PONV: Apfel score"],
+      "§Analgesia",["Intra-op analgesia","8. Intra-op analgesia"],
+      "§Circulation & physiology",["Fluid management","9. Fluid management"],["Vasopressors & inotropes","10. Vasopressors & inotropes"],["Blood management","11. Blood management"],["ABG analysis","12. ABG analysis"],"§Drugs & lines",["IV compatibility","13. IV compatibility"]], see:[["ga-post-im-doses-no-iv-access-or-ward","No IV access: IM doses"]], seeLabel:"Also",
     links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Malignant hyperthermia","adult","Malignant hyperthermia"],["LA toxicity (LAST)","adult","LA toxicity"],["Bradycardia","adult","Bradycardia"],["Cardiac arrest","adult","Cardiac arrest"],["Massive blood loss","adult","Massive blood loss"],["Hyperkalaemia","adult","Hyperkalaemia"]]},
    {id:"post", label:"Post-op", input:()=>gaInputs(), hint:"Reverse → extubate → analgesia → discharge → IM doses. PONV prevention: Intra-op.",
     cards:["§Emergence","1. Reversal",["Extubation criteria","2. Extubation criteria"],
-      "§Recovery","3. Analgesia ladder & PCA",["Discharge from recovery","4. Discharge from recovery"],
-      "§Day case & ward",["Discharge home (daycare)","5. Discharge home (daycare)"],"6. IM doses (no IV access, or ward)",
+      "§Recovery",["Analgesia ladder & PCA","3. Analgesia ladder & PCA"],["Discharge from recovery","4. Discharge from recovery"],
+      "§Day case & ward",["Discharge home (daycare)","5. Discharge home (daycare)"],["IM doses (no IV access, or ward)","6. IM doses (no IV access, or ward)"],
       "§Conversions",["Opioid conversion","7. Opioid conversion"]], see:[["ga-post-ponv-apfel-score","PONV: Apfel score"]], seeLabel:"Also",
     links:[["Bronchospasm","adult","Bronchospasm"],["Anaphylaxis","adult","Anaphylaxis"],["Hypoxia / desaturation","adult","Hypoxia / desaturation"],["Hypotension","adult","Hypotension"]]}], cards:[]},
- {id:"regional", name:"Regional", sub:"Safety · Neuraxial · Upper · Lower · Trunk" + (FINDER_ON ? " · Finder" : ""), tabKey:"raTab", tabs:[
+ {id:"regional", name:"Regional", sub:"Safety · Neuraxial · Intra-op · Upper · Lower · Trunk" + (FINDER_ON ? " · Finder" : ""), tabKey:"raTab", tabs:[
    {id:"safety", label:"Safety", input:()=>gaInputs(), hint:"Before every block: dose limits, checklist, anticoagulants.",
     cards:[["LA dose calculator","1. LA dose calculator"],["Stop Before You Block & safe injection","2. Stop Before You Block"],["Neuraxial & deep blocks: anticoagulant timing","3. Anticoagulant timing"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
@@ -11971,6 +11972,14 @@ const GROUPS = [
     see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"],["regional-safety-anticoagulants","Anticoagulant timing"]], seeLabel:"Safety",
     cards:[["Spinal dose: non-obstetric","1. Spinal dose (non-obstetric)"],["Epidural (adult)","2. Epidural"],["CSE (combined spinal–epidural)","3. CSE"],["Adjuncts","4. Adjuncts"],["Failed or patchy block","5. Failed or patchy block"],["Post-dural puncture headache","6. Post-dural puncture headache"],["Dermatomes & block height","7. Dermatomes & block height"],["Bromage score","8. Bromage score"]],
     links:[["High / total spinal","adult","High / total spinal"],["Hypotension after spinal","adult","Hypotension"],["LA toxicity (LAST)","adult","LA toxicity"]]},
+   /* v2.410 (owner chose A, 27 Dec 2026): the same cards as General, listed here too. One card, two places: never copy a card. */
+   {id:"intra", label:"Intra-op", input:()=>gaInputs(), noHint:true,
+    cards:["§Before incision",["Antibiotic prophylaxis","1. Antibiotic prophylaxis"],["Tranexamic acid","2. Tranexamic acid"],["PONV: Apfel score","3. PONV: Apfel score"],
+      "§Sedation & analgesia","4. Sedation – MAC",["Intra-op analgesia","5. Intra-op analgesia"],
+      "§Circulation & physiology",["Fluid management","6. Fluid management"],["Vasopressors & inotropes","7. Vasopressors & inotropes"],["Blood management","8. Blood management"],["ABG analysis","9. ABG analysis"],
+      "§Drugs & lines",["IV compatibility","10. IV compatibility"],
+      "§Recovery",["Analgesia ladder & PCA","11. Analgesia ladder & PCA"],["Discharge from recovery","12. Discharge from recovery"],["Discharge home (daycare)","13. Discharge home (daycare)"],["IM doses (no IV access, or ward)","14. IM doses (no IV access, or ward)"],["Opioid conversion","15. Opioid conversion"]],
+    links:[["Hypotension after spinal","adult","Hypotension after spinal"],["High / total spinal","adult","High / total spinal"],["LA toxicity (LAST)","adult","LA toxicity"],["Massive blood loss","adult","Massive blood loss"]]},
    {id:"upper", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Upper", input:()=>gaInputs(), hint:"Shoulder → hand.", cards:[["Interscalene","1. Interscalene"],["Supraclavicular","2. Supraclavicular"],["Axillary","3. Axillary"],["Superficial cervical plexus","4. Superficial cervical plexus"],["Infraclavicular","5. Infraclavicular"],["Suprascapular","6. Suprascapular"],["Wrist block","7. Wrist block"],["Phrenic-sparing shoulder options","8. Phrenic-sparing shoulder options"]],
     links:[["LA toxicity (LAST)","adult","LA toxicity"]]},
    {id:"lower", see:[["regional-safety-la-dose-calculator","LA dose calculator"],["regional-safety-stop-before-you-block","Stop Before You Block"]], seeLabel:"Safety", label:"Lower", input:()=>gaInputs(), hint:"Hip → foot.", cards:[["Fascia iliaca (suprainguinal)","1. Fascia iliaca"],["PENG","2. PENG"],["Femoral","3. Femoral"],["Adductor canal","4. Adductor canal"],["Popliteal sciatic","5. Popliteal sciatic"],["iPACK","6. iPACK"],["Ankle block","7. Ankle block"],["Lateral femoral cutaneous (LFCN)","8. Lateral femoral cutaneous"],["Obturator","9. Obturator"],["Genicular","10. Genicular"]],
@@ -12266,27 +12275,27 @@ const CARD_IDS = {
   "2. Induction drugs & relaxants":"ga-ind-induction-drugs",
   "3. RSI":"ga-ind-rsi",
   "1. Tube & airway kit":"ga-ind-tube-and-airway-kit", "5. Central line (CVC)":"ga-ind-central-line-cvc",
-  "4. Ventilation strategies":"ga-intra-ventilation-strategies",
-  "5. One-lung ventilation":"ga-intra-one-lung-ventilation",
+  "Ventilation strategies":"ga-intra-ventilation-strategies",
+  "One-lung ventilation":"ga-intra-one-lung-ventilation",
   "4. Sedation – MAC":"ga-intra-sedation-mac",
-  "6. TIVA":"ga-intra-tiva",
-  "7. Volatile: MAC by age":"ga-intra-volatile-mac-by-age",
-  "8. Intra-op analgesia":"ga-intra-analgesia",
-  "10. Vasopressors & inotropes":"ga-intra-vasopressors-and-inotropes",
-  "9. Fluid management":"ga-intra-fluid-management",
-  "11. Blood management":"ga-intra-blood-management",
-  "12. ABG analysis":"ga-intra-abg-analysis",
-  "13. IV compatibility":"ga-intra-iv-compatibility",
-  "1. Antibiotic prophylaxis":"ga-intra-antibiotic-prophylaxis",
-  "2. Tranexamic acid":"ga-intra-tranexamic-acid",
+  "TIVA":"ga-intra-tiva",
+  "Volatile: MAC by age":"ga-intra-volatile-mac-by-age",
+  "Intra-op analgesia":"ga-intra-analgesia",
+  "Vasopressors & inotropes":"ga-intra-vasopressors-and-inotropes",
+  "Fluid management":"ga-intra-fluid-management",
+  "Blood management":"ga-intra-blood-management",
+  "ABG analysis":"ga-intra-abg-analysis",
+  "IV compatibility":"ga-intra-iv-compatibility",
+  "Antibiotic prophylaxis":"ga-intra-antibiotic-prophylaxis",
+  "Tranexamic acid":"ga-intra-tranexamic-acid",
   "1. Reversal":"ga-post-reversal",
   "Extubation criteria":"ga-post-extubation-criteria",
   "PONV: Apfel score":"ga-post-ponv-apfel-score",
-  "3. Analgesia ladder & PCA":"ga-post-analgesia-ladder-and-pca",
+  "Analgesia ladder & PCA":"ga-post-analgesia-ladder-and-pca",
   "Opioid conversion":"ga-post-opioid-conversion",
   "Discharge from recovery":"ga-post-discharge-from-recovery",
   "Discharge home (daycare)":"ga-post-discharge-home-daycare",
-  "6. IM doses (no IV access, or ward)":"ga-post-im-doses-no-iv-access-or-ward",
+  "IM doses (no IV access, or ward)":"ga-post-im-doses-no-iv-access-or-ward",
   "LA dose calculator":"regional-safety-la-dose-calculator",
   "Stop Before You Block & safe injection":"regional-safety-stop-before-you-block",
   "Neuraxial & deep blocks: anticoagulant timing":"regional-safety-anticoagulants",
@@ -12625,6 +12634,7 @@ function groupScreen(g){
   if (g.id === "emerg" && !EMSIDE){ EMSIDE = `<div class="emside">${spBar()}${emSwitch()}</div>`; try { return emWith(() => groupScreen(g)); } finally { EMSIDE = ""; } }
   const tab0 = g.tabs ? (g.tabs.find(t=>t.id===S[g.tabKey]) || g.tabs[0]) : null;
   if (tab0 && tab0.autoOpen && S.open == null && !S.autoShut){ const it = tab0.cards.find(c => !isHead(c)); S.open = Array.isArray(it) ? it[1] : it; }
+  if (tab0 && S.open && !tab0.cards.some(it => (Array.isArray(it) ? it[1] : it) === S.open)){ const want = bareLabel(S.open), it = tab0.cards.find(it => !isHead(it) && bareLabel(Array.isArray(it) ? it[1] : it) === want); if (it) S.open = Array.isArray(it) ? it[1] : it; }   // same card, older number
   const m = cardMap((tab0 ? tab0.cards : g.cards).filter(it => !isHead(it)).map(it => Array.isArray(it) ? it[0] : it));
   const entry = (it, tid) => { const [o,l] = Array.isArray(it) ? it : [it,it];
     return m[o] ? accordion(m[o], l, g.id, l!==o ? l : null, tid, CARD_IDS[o]) : `<div class="danger">Missing card: ${esc(o)}</div>`; };
@@ -12688,7 +12698,7 @@ function searchHits(q, here){
   const all = searchIndex().map((e, i) => { let lo = 9, sum = 0;
       for (const ts of tests){ const v = ts(e.title) ? 3 : ts(e.terms) ? 2 : ts(e.body) ? 1 : 0; lo = Math.min(lo, v); sum += v; }
       return {e, i, lo, sum}; }).filter(x => x.lo > 0)
-    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i), top = all.slice(0, 12), pk = ptKind();
+    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (here ? (b.e.id === a.e.id && b.e.ctx === a.e.ctx ? (b.e.g === here[0]) - (a.e.g === here[0]) : 0) : 0) || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i).filter((x, i, l) => l.findIndex(y => y.e.id === x.e.id && y.e.ctx === x.e.ctx) === i), top = all.slice(0, 12), pk = ptKind();
   if (!pk) return top.map(x => x.e);
   const mine = x => pk === "child" ? x.e.ctx === "child" : x.e.ctx !== "child";   // v2.363: the chosen patient's cards first; every card that would have shown still shows
   return [...all.filter(mine).slice(0, 12), ...top.filter(x => !mine(x))].map(x => x.e);
@@ -13177,6 +13187,8 @@ document.addEventListener("click", e => {
   if (d.open || d.id){ let open = d.open, gid = d.g, tab = d.tab;
     { const from = b.closest("details.acc"), cg = (location.hash || "").replace("#g-", ""), cog = GROUPS.find(x=>x.id===cg);   // link inside a card → remember it, so Back returns there
       S.ret = from && cog ? {g: cg, tab: cog.tabs ? S[cog.tabKey] : null, open: from.dataset.t} : null; }
+    { const cg = (location.hash || "").replace("#g-", ""), al = d.id && ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id || idOf(gid, tab, open);   // v2.410: a link inside a card stays in this section when the card is listed here too
+      if (cg !== gid && b.closest("details.acc") && ctxOf(cg, "") === ctxOf(gid, tab)){ const en = navEntries().find(x => x.id === al && x.g === cg); if (en){ open = en.label; gid = cg; tab = en.tab; } } }
     if (d.id){ const en = findEntry(d.id, gid, tab); if (en){ open = en.label; gid = en.g; tab = en.tab; } if (ID_ALIAS[d.id]) S.anchor = ID_ALIAS[d.id][1];
       const ab = {"ga-intra-antibiotic-prophylaxis":"nag", "paeds-intra-antibiotic-prophylaxis":"nagp"}[ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id], qv = (($("#q") || {}).value || "") + " " + (ID_ALIAS[d.id] ? ID_ALIAS[d.id][2] || "" : "");   // v2.134: "redose" / "endocarditis" opens that antibiotic tab
       if (ab){ const t = /endocard|\bie\b/i.test(qv) ? "e" : /redos|timing|half-life/i.test(qv) ? "t" : null; if (t){ S[ab + "Sp"] = t; S[ab + "Q"] = ""; S[ab + "Open"] = null; } } }
