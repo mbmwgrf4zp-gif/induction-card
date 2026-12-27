@@ -1209,7 +1209,7 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 .srcbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin:4px 0;border:1.5px dashed var(--muted);border-radius:999px;background:none;color:var(--muted);font:600 .8125rem var(--font-sans);cursor:pointer;position:relative}.srcbtn::after{content:"";position:absolute;inset:-4px 0}.srcbtn svg{width:16px;height:16px;flex:none}
 .srclist ul{margin:2px 0 var(--s3);padding-left:18px;font-size:var(--fs-xs);color:var(--muted);line-height:1.45}.srclist li{margin:2px 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .shlink{display:flex;align-items:center;gap:6px;color:var(--gc,var(--accent));font:600 .8125rem var(--font-sans);min-height:44px;border:0;background:none;padding:0;margin:0 0 var(--s2);cursor:pointer}.shlink svg{width:16px;height:16px;flex:none}.shlink::after{content:"Share this card"}.shlink[data-done]::after{content:"Link copied ✓"}
-.favbtn{flex:0 0 auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.375rem;line-height:1;padding:0 8px;cursor:pointer}.favbtn[aria-pressed="true"]{color:#e0a100}summary .favbtn{margin-left:auto}
+.favbtn{flex:0 0 auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.375rem;line-height:1;padding:0 8px;cursor:pointer}.favbtn[aria-pressed="true"]{color:#e0a100}summary .favbtn{margin-left:auto}details.acc>:not(summary) .favbtn{font-size:1.25rem}
 .herobtn.favhome{color:var(--etco2);border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);font-size:1.375rem}.favs{padding:0 var(--s4) var(--s5)}.favrow{display:flex;align-items:stretch;gap:6px;margin:6px 0}.favgo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:left}.favgo small{font-weight:400;color:var(--muted);font-size:0.8125rem}.favx{min-width:44px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--muted);font-size:1rem}
 .nagpage{padding:var(--s2) var(--s3)}.nagpage ul{margin-top:0}.nagpage table{margin-left:calc(-1*var(--s3));width:calc(100% + 2*var(--s3))}
 .nagrh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 12px;background:var(--card);border:0;text-align:left;color:var(--ink);font:inherit}
@@ -2160,7 +2160,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.410.0";
+const APP_VERSION = "2.411.1";
 const APP_DATE = "27 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2226,7 +2226,9 @@ const store = {
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
             touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", anLay:"lines", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:null, cKind:"adult", cY:null, cM:null, cH:null, cW:null, cD:null, cGA:null, cBW:null, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"Malay", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
-const P_DEF = Object.fromEntries(["sex","height","aw","age","pw","pY","pM","pHt","pD","gaB","bw","spHt","morWt","todayWt","k","hb","hdH","crea"].map(k => [k, S[k]]));   // the sample patient, to go back to (v2.394)
+/* v2.411: Obstetric uses the same height and weight as every other section. The old names stay as aliases, so nothing can hold a second value. */
+for (const [o, k] of [["spHt", "height"], ["morWt", "aw"]]){ delete S[o]; Object.defineProperty(S, o, {get: () => S[k], set: v => { S[k] = v; }}); Object.defineProperty(S.touched, o, {get: () => S.touched[k], set: v => { S.touched[k] = v; }}); }
+const P_DEF = Object.fromEntries(["sex","height","aw","age","pw","pY","pM","pHt","pD","gaB","bw","todayWt","k","hb","hdH","crea"].map(k => [k, S[k]]));   // the sample patient, to go back to (v2.394)
 
 function src(text){ return `<div class="src">Source: ${text}</div>`; }
 function protoSrc(inNotes){
@@ -2265,7 +2267,7 @@ function vband(key, opts, def){ const cur = S[key] == null || S[key] === "" ? de
 function vpanel(key, title, opts, cur, cls, keepFull){ const c = opts.find(o => o[0] === cur) || opts[0], cols = opts.length > 4 ? 4 : opts.some(o => String(o[2] || o[1]).replace(/<[^>]+>/g, "").length > 12) ? 2 : opts.length, plain = x => String(x).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
   // header text is drawn by CSS (data-t / data-c) so the card's own text stays exactly as before
   return `<div class="vpanel${cls ? " " + cls : ""}"><div class="vph">${c[3] ? `<span class="vpi" style="--kc:${c[4] || "var(--gc)"}">${vpIcon(c[3])}</span>` : ""}<div class="vpt" data-t="${title}" data-c="${esc(plain(c[1]))}"></div></div><div class="vpk" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${opts.map(([v, l, sh, ic, col, ex]) => `<button data-seg="${key}" data-val="${v}" aria-pressed="${v === c[0]}"${keepFull && sh && sh !== l ? ` aria-label="${esc(plain(l))}"` : ""}${col ? ` style="--kc:${col}"` : ""}${ic ? "" : ` class="vtx"`}>${vpIcon(ic)}${keepFull && sh && sh !== l ? `<span class="vps" data-s="${esc(sh)}"><span class="vpf">${l}</span></span>` : `<span>${sh || l}${ex || ""}</span>`}</button>`).join("")}</div></div>`; }
-const SAMPLE_KEYS = ["crea","height","aw","age","pw","pY","pM","spHt","morWt","sex","k","hb","todayWt","hdH"];
+const SAMPLE_KEYS = ["crea","height","aw","age","pw","pY","pM","sex","k","hb","todayWt","hdH"];
 /* v2.385 (owner, 24 Dec 2026): height is optional for children and neonates. A child entered without one has no height: never the sample 75 cm, never the last child's. */
 const KIDHT_CHECKED = true;   // checked by author 25 Dec 2026
 const noKidHt = () => !S.touched.pHt && !isSample("pw") && !isSample("pY");
@@ -2344,8 +2346,8 @@ screens.fav = () => { const f = favList(), GN = id => (GROUPS.find(g => g.id ===
 const tile = (cls, icon, title, sub, attrs) => `<button class="tile ${cls}" ${attrs}><span class="ico">${svg(icon)}</span><span class="txt"><span class="tt">${title}</span><span class="ts">${sub}</span></span><span class="chev">›</span></button>`;
 const DOCTOR = "Dr X";
 const PEARLS = [
-  ["Exactly 150 cm → 1.8 mL heavy bupivacaine for LSCS.","A1. Spinal: dose by height","obs","lscs"],
-  ["IT morphine is 1 mg/mL diluted: 0.1 mL = 0.1 mg. Never straight from the 10 mg/mL ampoule.","A2. Spinal: IT morphine & fentanyl","obs","lscs"],
+  ["Exactly 150 cm → 1.8 mL heavy bupivacaine for LSCS.","2. Spinal: dose by height + IT opioids","obs","lscs"],
+  ["IT morphine is 1 mg/mL diluted: 0.1 mL = 0.1 mg. Never straight from the 10 mg/mL ampoule.","2. Spinal: dose by height + IT opioids","obs","lscs"],
   ["Sugammadex 16 mg/kg (total weight) for immediate reversal after RSI rocuronium.","3. RSI","ga","ind"],
   ["Rocuronium is dosed on ideal weight; suxamethonium on total weight.","2. Induction drugs & relaxants","ga","ind"],
   ["Chula formula: oral ETT depth = 4 + height/10 cm.","1. Tube & airway kit","ga","ind"],
@@ -2353,7 +2355,7 @@ const PEARLS = [
   ["Caudal: more than 1.2 mL/kg of 0.25% bupivacaine = toxicity.","3. Caudal","paeds","blocks"],
   ["Neonatal epidural: never exceed 0.2 mg/kg/h of local anaesthetic.","4. Lumbar / thoracic epidural","paeds","blocks"],
   ["LAST: Intralipid 20% 1.5 mL/kg over 2–3 min, then 15 mL/kg/h. In arrest: adrenaline ≤ 1 mcg/kg, no vasopressin.","LA toxicity (LAST)","emerg","adult"],
-  ["It is easier to manage hypotension than an inadequate block.","A1. Spinal: dose by height","obs","lscs"],
+  ["It is easier to manage hypotension than an inadequate block.","2. Spinal: dose by height + IT opioids","obs","lscs"],
   ["4/2/1: a 10 kg child needs 40 mL/h maintenance.","6. Maintenance & insensible loss","paeds","intra"],
   ["Apfel 2 risk factors = 39% PONV risk → give 2 agents.","7. PONV: Apfel score","ga","maint"],
   ["SGLT2 inhibitors: stop 3 days before surgery (ertugliflozin 4).","1. Regular drugs: stop or continue","premed","prepare"],
@@ -2510,8 +2512,8 @@ const QT = (() => {
   const pAge = () => `${sig(S.pw)} kg · ${S.pY} y${S.pM?` ${S.pM} m`:""}`, aHt = () => `${sxi(S.sex)} ${S.height} cm`, aWt = () => `${sig(S.aw)} kg`, aBoth = () => `${S.height} cm · ${sig(S.aw)} kg`;
   const sm = (main, small) => `${main}<small>${small}</small>`;
   return {
-  lscs:{lab:"LSCS spinal", ic:"obs", cls:"t-obs", kind:"obs", keys:["spHt"], inp:()=>`${Math.round(S.spHt)} cm`, open:["A1. Spinal: dose by height","obs","lscs"],
-    ans:()=>{ const h=Math.round(S.spHt), row=LSCS.find(r=>h<=r[0]); return sm(row[1]===row[2]?fmt(row[1]):fmt(row[1])+"–"+fmt(row[2]),"mL heavy bupi")+`<span class="qred">REDUCE if obese / big abdomen</span>`; }},
+  lscs:{lab:"LSCS spinal", ic:"obs", cls:"t-obs", kind:"obs", keys:["height"], inp:()=>`${Math.round(S.height)} cm`, open:["2. Spinal: dose by height + IT opioids","obs","lscs"],
+    ans:()=>{ const h=Math.round(S.height), row=LSCS.find(r=>h<=r[0]); return sm(row[1]===row[2]?fmt(row[1]):fmt(row[1])+"–"+fmt(row[2]),"mL heavy bupi")+`<span class="qred">REDUCE if obese / big abdomen</span>`; }},
   aett:{lab:"Adult ETT", ic:"airway", cls:"t-ga", kind:"adult", keys:["height"], inp:aHt, open:["1. Tube & airway kit","ga","ind"],
     ans:()=>sm(S.sex==="F"?"6.5–7.0":"7.0–7.5",`${f1(r05(4+S.height/10))} cm at mouth corner`)},
   pett:{lab:"Paeds ETT", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["1. Tube: size, depth, blade, suction","paeds","ind"],
@@ -2596,7 +2598,7 @@ const QT = (() => {
     ans:()=>{ if (!S.apfelConfirmed) return sm("Score","tap to assess"); const m = apfelSummary().match(/(\d+)%/); return sm(`${apfelCount()} of 4`,`${m ? m[1] : "—"}% PONV risk`); }},
   prsi:{lab:"Paeds RSI", ic:"paeds", cls:"t-paeds", kind:"paeds", keys:Pk, inp:pAge, open:["4. RSI","paeds","ind"],
     ans:()=>{ const w = S.pw, mo = AGEM(), k = mo < 1 ? 3 : mo < 12 ? 2 : 1.5; return sm(dz(Math.min(k*w,150),"mg",150),`mg sux (${k}/kg${k*w > 150 ? ", max 150" : ""}) · roc ${dz(1.2*w,"mg")} mg`); }},
-  uter:{lab:"Uterotonics", ic:"obs", cls:"t-obs", kind:"obs", txt:true, keys:[], inp:()=>"shortcut", open:["D. Uterotonics at delivery","obs","lscs"],
+  uter:{lab:"Uterotonics", ic:"obs", cls:"t-obs", kind:"obs", txt:true, keys:[], inp:()=>"shortcut", open:["3. Uterotonics & tranexamic acid","obs","intra"],
     ans:()=>sm("Delivery","oxytocin · carbetocin · second line")},
   fast:{lab:"Fasting", ic:"values", cls:"t-premed", kind:"any", txt:true, keys:[], inp:()=>"adult", open:["5. Fasting","premed","prepare"],
     ans:()=>sm(FAST_ADULT.map(r => r[1]).join(" · "), "h · " + FAST_ADULT.map(r => r[0].split(/[ ,/]/)[0].toLowerCase()).join(" · "))},
@@ -2663,7 +2665,7 @@ function quickTile(id){
   const t = QT[id], ac = activeCase(), child = ac && ac.y < 16, male = ac && ac.sex === "M";
   const na = why => `—<small>${why}</small>`;
   const blocked = t.kind==="any" ? null : t.kind==="obs" ? (child ? "not for a child case" : male ? "male case" : null) : t.kind==="adult" ? (child ? "child case — see Paeds" : null) : (ac && !child ? "adult case" : null);
-  const smp = t.keys.some(isSample), need = {height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height"};
+  const smp = t.keys.some(isSample), need = {height:"height", aw:"weight", pw:"weight", pY:"age"};
   const go = t.go ? `data-go="${t.go}"` : t.goTab ? `data-go-tab="${t.goTab}"` : `data-open="${esc(t.open[0])}" data-g="${t.open[1]}" data-tab="${t.open[2]}"${t.anchor ? ` data-anchor="${t.anchor}"` : ""}${t.leg ? ` data-bmleg="${t.leg()}"` : ""}`;
   const lv = !blocked && !smp && t.lvl ? t.lvl() : "", qc = lv === "danger" ? "#ff9b93" : lv === "warn" ? "#fbbf24" : qColOf(t);   // v2.301: amber / red only when the card's result box is
   return `<button class="qbtn lcd ${t.cls}${smp?" smp":""}${t.txt?" qtxt":""}" ${go}${qc ? ` style="--lcd:${qc}"` : ""}><span class="qlab"><span class="qi qmini">${svg(t.ic)}</span>${t.lab}</span><span class="qans">${blocked?na(blocked):smp?`—<small>enter ${[...new Set(t.keys.filter(isSample).map(k=>need[k]||k))].join(" & ")}</small>`:t.ans()}</span><span class="qin">${t.inp()}${smp?' <span class="stag">sample</span>':""}</span></button>`;
@@ -2848,14 +2850,13 @@ function lsyAnimate(root){ const sv = (root || document).querySelector("svg.lsy"
   requestAnimationFrame(step);
 }
 const lscsBody = () => {
-  const h = Math.round(S.spHt), row = LSCS.find(r => h <= r[0]), i = LSCS.indexOf(row), smp = isSample("spHt");
-  const [a, z] = LSCS_SPAN[i], frac = Math.max(0, Math.min(1, (Math.min(h, z) - a) / Math.max(1, z - a)));
+  const h = Math.round(S.height), row = LSCS.find(r => h <= r[0]), i = LSCS.indexOf(row), smp = isSample("height");
+  const [a, z] = LSCS_SPAN[i], frac = Math.max(0, Math.min(1, (Math.min(h, z) - a) / Math.max(1, z - a)));   // v2.411: height comes from the patient line, as on the other spinal card
   const ruler = `<div class="lruler${smp ? " sample" : ""}">
-    <div class="lrh"><span class="tlab" style="margin:0">Height</span><button aria-label="Height down" data-step="spHt" data-d="-1" data-min="140" data-max="200">−</button><input id="in-spHt" inputmode="decimal" aria-label="Height (cm)${smp ? ", sample value" : ""}" data-in="spHt" data-min="140" data-max="200" value="${h}"><span class="u">cm</span><button aria-label="Height up" data-step="spHt" data-d="1" data-min="140" data-max="200">+</button></div>
-    <div class="lrk"><span>Height</span><span>Bupi mL</span><span>Total mL</span></div>
-    <div class="lrb" data-lruler="1">${LSCS.map((r, j) => `<div class="lband${j === i ? " on" : ""}"><b>${r[5]}</b><span class="bv">${rng(r[1], r[2])}</span><small>${rng(r[3], r[4])}</small></div>`).join("")}
+    <div class="lrk"><span>Height from patient line</span><span>Bupi mL</span><span>Total mL</span></div>
+    <div class="lrb nodrag">${LSCS.map((r, j) => `<div class="lband${j === i ? " on" : ""}"><b>${r[5]}</b><span class="bv">${rng(r[1], r[2])}</span><small>${rng(r[3], r[4])}</small></div>`).join("")}
       <div class="lmark" style="left:${((i + frac)/4*100).toFixed(1)}%"><span>${h}</span></div></div>
-    <div class="sub" style="margin-top:2px">${smp ? `<span class="stag">sample</span>` : ""}</div></div>`;
+    <div class="sub" style="margin-top:2px">${smp ? `<span class="stag">sample</span> ${obEnter("Enter height")}` : ""}</div></div>`;
   return ruler + `<div class="result">
     <div class="sub">Heavy bupivacaine 0.5%<br>(height ${row[5]} cm)</div>
     <div class="big">${rng(row[1],row[2])} mL</div>
@@ -2913,6 +2914,23 @@ const PA_DEFAULT_CHECKED = true;   // checked by author 1 Dec 2026;
 const LA_MAXML_CHECKED = true;   // checked by author 1 Dec 2026;
 const EPI_LOAD_CHECKED = true;   // checked by author 1 Dec 2026;
 const locNote = () => LOC_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — added from the departmental protocol. Tick on the Values sheet.</div>`;
+/* v2.411 (owner "Yes to all", 27 Dec 2026): Obstetric rearranged. Owner "Check pass and live", 27 Dec 2026. */
+const OBINTRA_CHECKED = true;   // checked by author 27 Dec 2026
+const obiDraft = t => OBINTRA_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — ${t}. Not yet ticked by you.</div>`;
+const obOn = () => location.hash === "#g-obs";
+/* a male patient's numbers are never used in Obstetric: the section shows nobody entered, and his case stays as it is */
+const obNo = () => !!S.touched.sex && S.sex === "M";
+let OBIN = false, OBHID = false;
+function obWith(fn){ OBIN = true; const K = ["sex","height","aw","age"], no = obNo(), sv = K.map(k => [k, S[k], !!S.touched[k]]); if (no){ OBHID = true; K.forEach(k => { S[k] = P_DEF[k]; S.touched[k] = false; }); }
+  try { return fn(); } finally { if (no) sv.forEach(([k, v, t]) => { S[k] = v; S.touched[k] = t; }); OBIN = OBHID = false; } }
+const obEnter = lab => `<button class="homebtn primary" ${OBHID ? 'data-obnew="1"' : 'data-ptedit="1"'}>${lab} ›</button>`;
+/* the antibiotic and ventilation pickers open on pregnancy here and keep General's own choice for General */
+function obSwap(){ if (obOn()){ if (!S.obX){ S.obX = {nagSp: S.nagSp, ventSc: S.ventSc}; const o = S.obN || {}; S.nagSp = o.nagSp ?? NAG.findIndex(x => /bstet|gyn/i.test(x[0])); S.ventSc = o.ventSc ?? "preg"; } }
+  else if (S.obX){ S.obN = {nagSp: S.nagSp, ventSc: S.ventSc}; Object.assign(S, S.obX); S.obX = null; } }
+const obInputs = () => `<div class="pthead"><span class="t">Patient</span></div>` + ptiles([ptile("height","Height","cm",130,210,1), ptile("aw","Weight","kg",30,250,awStep()), ptile("age","Age","y",16,100,1)]);
+const obNone = (tab, keys) => OBHID ? "The patient in use is male: samples shown" : tab === "labour" ? "Not needed here: other tabs show samples" : keys.every(isSample) ? "" : isSample("height") ? "Height missing" : "Weight missing: needed for doses per kg";
+/* which obstetric card stands in for a General one when a link inside a card is tapped */
+const OB_TWIN = {"ga-intra-blood-management": "obs-intra-blood-loss-and-products", "ga-intra-vasopressors-and-inotropes": "obs-lscs-spinal-phenylephrine", "ga-intra-tranexamic-acid": "obs-lscs-uterotonics", "ga-ind-rsi": "obs-lscs-rsi-and-induction", "ga-ind-induction-drugs": "obs-lscs-rsi-and-induction"};
 const obsCards = {};
 
 /* LABOUR */
@@ -2933,7 +2951,7 @@ obsCards.lStart = () => `<div class="card"><h2>1. Start: test, bolus &amp; loadi
   <h3>CSE / single-shot spinal</h3>${FT([
     R("Fentanyl","diluted to 1 mL NS, 27G pencil-point, aseptic","10–25 mcg",null,"intrathecal")])}${protoSrc()}${src(PREE_SRC)}</div>`;
 
-obsCards.lInfusion = () => `<div class="card"><h2>2. Maintain: infusion recipes</h2>
+obsCards.lInfusion = () => `<div class="card"><h2>Maintain: infusion recipes</h2>
   <h3>Mine — run 8–15 mL/hr</h3>
   <table><tr><th>Target</th><th>50 mL syringe</th><th>60 mL syringe</th></tr>
   <tr><td>Ropi 0.1% + fentanyl 2 mcg/mL</td><td>7 mL ropi 0.75% + fentanyl 2 mL (100 mcg)</td><td>8 mL ropi 0.75% + fentanyl 2.4 mL (120 mcg)</td></tr>
@@ -2967,7 +2985,7 @@ obsCards.lAdp = () => `<div class="card"><h2>Problem: accidental dural puncture<
   ${f1Draft()}${FT([
     R("IT bolus: fentanyl","+ NS to 1 mL total","10–25 mcg",null,"intrathecal"),
     R("Top-up: cocktail","every 1–2 hours — assess first","3 mL",null,"intrathecal")])}
-  <p><b>Going for Caesarean:</b> see Caesarean tab, route C.</p>
+  <p><b>Going for Caesarean:</b> see Caesarean › Dural puncture catheter.</p>
   <div class="danger"><b>Do NOT flush</b> the catheter before removal (residual LA).</div>${src(MINE)}
   <h3>Departmental protocol</h3>${locNote()}
   <ul><li>Replace the stylet; <b>inform the specialist in charge</b></li><li>Either withdraw and re-site <b>one space above</b>, or thread the catheter intrathecally (label it <b>"intrathecal"</b>)</li>
@@ -2996,7 +3014,7 @@ obsCards.lPca = () => `<div class="card"><h2>No epidural: IV PCA</h2>
   <div class="warn">Pain not controlled → adjust <b>background rate</b>, NOT the PCA bolus.</div>${protoSrc()}</div>`;
 
 /* CAESAREAN */
-obsCards.cAsp = () => `<div class="card"><h2>0. Before theatre: aspiration prophylaxis</h2>${locNote()}
+obsCards.cAsp = () => `<div class="card"><h2>Before theatre: aspiration prophylaxis</h2>${locNote()}
   ${f1Draft()}<h3>Elective LSCS</h3><ul><li>Nil by mouth from midnight</li></ul>${FT([
     R("Ranitidine","at 10 pm and on the morning of surgery","150 mg",null,"PO"),
     R("Sodium citrate 0.3 M","when called to OT","30 mL",null,"PO")])}
@@ -3005,16 +3023,18 @@ obsCards.cAsp = () => `<div class="card"><h2>0. Before theatre: aspiration proph
     R("Sodium citrate 0.3 M","when called to OT","30 mL",null,"PO"),
     R("± Metoclopramide","","10 mg",null,"IV")])}
   <p>Transfer supine with left uterine displacement (wedge under right buttock). Group &amp; screen for all elective LSCS; crossmatch if ASA III, anaemia, rare group or anticipated bleeding.</p>${protoSrc()}</div>`;
-obsCards.cSpinal = () => `<div class="card"><h2>A1. Spinal: dose by height</h2>${lscsBody()}</div>`;
-obsCards.cIt = () => `<div class="card"><h2>A2. Spinal: IT morphine &amp; fentanyl</h2>
+obsCards.cSpinal = () => `<div class="card"><h2>Spinal: dose by height</h2>${lscsBody()}
+  <details class="ndet"><summary>Draw up IT morphine &amp; fentanyl</summary>
   <h3>Fentanyl (syringe 2)</h3><ol><li class="give">Fentanyl 50 mcg/mL. 1 mL syringe: draw <b>10 mcg (0.2 mL)</b>.</li><li>Add into the intended dose of 0.5% heavy bupivacaine.</li></ol>
   <h3>Morphine (syringe 1)</h3><p>Dose: <b>0.1 mg = 0.1 mL of 1 mg/mL diluted morphine</b>.</p>
-  <ol><li>Morphine <b>10 mg/mL preservative-free</b>: 1 mL syringe, draw <b>0.1 mL (1 mg)</b>.</li><li>Make up to <b>1 mL with NS</b> = 1 mg/mL.</li><li>Give <b>0.1 mL = 0.1 mg</b> into the heavy bupivacaine syringe.</li></ol>
-  <p class="sub">After IT morphine: no other opioids or sedatives for 24 h; OAS follow-up.</p>${protoSrc()}</div>`;
-obsCards.cPhenyl = () => `<div class="card"><h2>A3. Spinal: phenylephrine</h2>
+  <ol><li>Morphine <b>10 mg/mL preservative-free</b>: 1 mL syringe, draw <b>0.1 mL (1 mg)</b>.</li><li>Make up to <b>1 mL with NS</b> = 1 mg/mL.</li><li>Give <b>0.1 mL = 0.1 mg</b> into the heavy bupivacaine syringe.</li></ol></details>
+  <p class="sub">After IT morphine: no other opioids or sedatives for 24 h; OAS follow-up.</p></div>`;
+obsCards.cPhenyl = () => `<div class="card"><h2>Phenylephrine &amp; other pressors</h2>${obiDraft("other pressors added from your General card; phenylephrine 100 mcg/mL is not shown here")}
+  <h3>Phenylephrine 50 mcg/mL</h3>
   <p>Target 50 mcg/mL, for co-loading infusion with IV fluids. Vial 10 mg/mL (1 mL). Infusion bag: 1 mL (10 mg) in 200 mL.</p>
-  <ol><li>Draw <b>0.1 mL (1000 mcg)</b> from the 10 mg/mL vial.</li><li>Make up to <b>20 mL</b> with NS = <b>50 mcg/mL</b>.</li></ol>
-  <p>${preeFluid()}.</p>${protoSrc()}${src(PREE_SRC)}</div>`;
+  <ol><li>Draw <b>0.1 mL (1000 mcg)</b> from the 10 mg/mL vial.</li><li>Make up to <b>20 mL</b> with NS = <b>50 mcg/mL</b>.</li></ol>${protoSrc()}
+  <h3>Other pressors</h3>${prTable(S.aw, PRESS_ROWS(S.aw).filter((x, i) => i !== 1 && (i === 0 || !isSample("aw"))), isSample("aw"))}${isSample("aw") ? obEnter("Enter weight for the infusions") : `<p class="sub">Rates on actual weight.</p>`}${src("Common UK/Malaysian ICU concentrations.")}
+  <p>${preeFluid()}.</p>${src(PREE_SRC)}</div>`;
 
 const TOPUP = {
   lig:{name:"Lignocaine 2% + adrenaline 1:200 000 + fentanyl 100 mcg", prep:["Insulin syringe: 0.1 mL adrenaline 1:1000.","Draw 20 mL lignocaine 2%.","Add the 0.1 mL adrenaline (→ 1:200 000).","Fentanyl 100 mcg in a separate 2 mL syringe."],
@@ -3022,7 +3042,7 @@ const TOPUP = {
   ropi:{name:"Ropivacaine 0.75% + fentanyl 100 mcg", prep:["Draw 20 mL ropivacaine 0.75%.","Fentanyl 100 mcg in a separate 2 mL syringe."],
        dose:"10 mL ropi 0.75% + fentanyl 100 mcg (total 12 mL)", more:"3 mL at a time, wait 3–5 min"}};
 obsCards.cTopup = () => { const t = TOPUP[S.topup] || TOPUP.lig;
-  return `<div class="card"><h2>B. Epidural top-up for LSCS</h2>
+  return `<div class="card"><h2>Epidural top-up for LSCS</h2>
   <p class="sub">Labouring patient with a working epidural.</p>
   ${vpanel("topup", "DRUG", [["lig","Lignocaine 2%","Lignocaine 2%","syringe",LA_COL.lido],["ropi","Ropivacaine 0.75%","Ropivacaine 0.75%","syringe",LA_COL.ropi]], S.topup)}
   <h3>1. Prepare — ${t.name}</h3><ol>${t.prep.map(x=>`<li>${x}</li>`).join("")}</ol>
@@ -3036,7 +3056,7 @@ obsCards.cTopup = () => { const t = TOPUP[S.topup] || TOPUP.lig;
 const UT_CHECKED = true, RT_CHECKED = true;
 const utDraft = () => UT_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — uterotonics card (international consensus 2019, RCOG, WHO). Not yet ticked by you.</div>`;
 const UTR = (d, dose, rt, avoid) => `<tr class="dz utr" data-dr="1"><td><b>${d}</b></td><td class="hl">${dose}${RT(rt)}</td><td class="sub">${avoid}</td></tr>`;
-obsCards.utero = () => `<div class="card"><h2>D. Uterotonics at delivery</h2>${utDraft()}${rtDraft()}
+obsCards.utero = () => `<div class="card"><h2>Uterotonics at delivery</h2>${utDraft()}${rtDraft()}
   <h3>First line — at delivery of the baby</h3>
   <div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug</th><th>Dose · route</th><th>Caution / avoid</th></tr>
   ${UTR("Oxytocin — elective CS","1 IU slow (≥ 30 s), may repeat to 3 IU; then 2.5–7.5 IU/h","IV","Rapid bolus: hypotension, tachycardia, ST changes. Smaller, slower doses in cardiac disease")}
@@ -3053,22 +3073,23 @@ obsCards.utero = () => `<div class="card"><h2>D. Uterotonics at delivery</h2>${u
   </table></div>
   <div class="warn">Ongoing bleeding: call for help, massive haemorrhage protocol, uterine massage, empty bladder, surgical measures. Emergency steps and doses: Emergencies › Massive obstetric haemorrhage.</div>
   ${src("International consensus statement on uterotonic agents during caesarean section (Heesen et al., Anaesthesia 2019); RCOG Green-top 52; WHO uterotonics recommendations 2018 / 2020; WOMAN trial 2017; carbetocin product information.")}</div>`;
-obsCards.cAdp = () => `<div class="card"><h2>C. Dural puncture catheter: LSCS dosing</h2>
+obsCards.cAdp = () => `<div class="card"><h2>Dural puncture catheter: LSCS dosing</h2>
   <div class="danger" style="text-align:center"><b>INTRATHECAL CATHETER — SPINAL DOSES ONLY</b></div>
-  <ol><li>Give the <b>intended spinal dose by height</b> (A1) through the catheter, in small amounts, testing as you go.</li>
+  <ol><li>Give the <b>intended spinal dose by height</b> through the catheter, in small amounts, testing as you go.</li>
   <li>Further top-ups: <b>0.2 mL of 0.5% heavy bupivacaine</b> at a time, checking the block before each.</li>
   <li>Keep the catheter <b>≥ 24 h</b>. Do NOT flush it before removal (residual LA).</li></ol>${locNote()}
-  <button class="homebtn" data-open="A1. Spinal: dose by height" data-g="obs" data-tab="lscs">Open A1 dose by height ›</button>${src(MINE)}</div>`;
+  <button class="homebtn" data-open="2. Spinal: dose by height + IT opioids" data-g="obs" data-tab="lscs">Open spinal dose by height ›</button>${src(MINE)}</div>`;
 
 /* AFTER DELIVERY */
-obsCards.pAnalg = () => { const w = S.morWt, lo = w*0.05, hi = w*0.1;
+obsCards.pAnalg = () => { const w = S.aw, lo = w*0.05, hi = w*0.1;
   return `<div class="card"><h2>1. Analgesia by technique</h2>
   <table><tr><th>GA</th><td>IV morphine 0.05–0.1 mg/kg after delivery → PCA morphine</td></tr>
   <tr><th>SAB</th><td>With 0.1 mg IT morphine; or without → TAP block or LA skin infiltration</td></tr>
   <tr><th>CSE</th><td>0.1 mg IT morphine; or without → epidural morphine 2 mg in 5 mL NS stat at end of surgery</td></tr>
   <tr><th>Epidural</th><td>Epidural top-ups → epidural morphine 2 mg in 5 mL NS stat at end of surgery</td></tr></table>
-  <h3>IV morphine after delivery (GA)</h3>${ptiles([ptile("morWt","Weight","kg",30,200,1)])}
-  <div class="result"><div class="sub">0.05 – 0.1 mg/kg</div><div class="big">${f1(lo)} – ${f1(hi)} mg</div></div>
+  <h3>IV morphine after delivery (GA)</h3>
+  ${isSample("aw") ? obEnter("Enter weight") : `<div class="result"><div class="sub">0.05 – 0.1 mg/kg × ${sig(w)} kg</div><div class="big">${f1(lo)} – ${f1(hi)} mg</div></div>`}
+  <h3>PCA morphine (after GA)</h3><p><b>1 mg/mL:</b> 50 mg morphine (5 mL) made up to 50 mL NS.</p>
   <h3>Other ward options (departmental protocol)</h3>${locNote()}
   ${f1Draft()}${FT([
     R("PCA morphine","pump set by OAS","1 mg/mL, 100–200 mL","sent with the patient","IV"),
@@ -3083,8 +3104,7 @@ obsCards.pNsaid = () => `<div class="card"><h2>2. NSAID yes / no</h2>
   <h3>NSAIDs OK</h3>${FT([
     R("Supp diclofenac","stat (according to body weight)","100 mg OR 50 mg",null,"PR"),
     R("Then tab diclofenac","TDS × 3 days","50 mg","(max 150 mg/day, including the suppository on day 1)","PO")])}${protoSrc()}</div>`;
-obsCards.pPca = () => `<div class="card"><h2>3. PCA morphine (after GA)</h2><p><b>1 mg/mL:</b> 50 mg morphine (5 mL) made up to 50 mL NS.</p>${protoSrc()}</div>`;
-obsCards.pWard = () => `<div class="card" data-sectabs><h2>4. Ward (OAS) problems &amp; catheter care</h2>
+obsCards.pWard = () => `<div class="card" data-sectabs><h2>Ward (OAS) problems &amp; catheter care</h2>
   <p class="sub">Instructions for ward / OAS nurses.</p>
   <h3 data-tab="After IT morphine">After IT morphine: observe &amp; call</h3>${locNote()}
   <p>Observations <b>hourly for 4 h, then 4-hourly</b>: RR, sedation score, pain (VAS), BP, pulse.</p>
@@ -3591,7 +3611,8 @@ const OLD_LABELS = {"premed|4. Post-op note":"premed-plan-post-op-note", "premed
   "paeds|15. MRI / sedation outside theatre":"paeds-cases-mri-under-sedation",
   "paeds|16. Dynamic airway / bronchoscopy":"paeds-cases-dynamic-airway-assessment",
   "paeds|17. T-tube":"paeds-cases-t-tube", "paeds|9. IM doses (no IV access)":"paeds-post-im-doses-no-iv-access", "paeds|12. Resuscitation":"paeds-intra-resuscitation", "paeds|5. Ketamine induction (short cases)":"paeds-ind-ketamine-anaesthesia", "paeds|6. No IV access: IM doses":"paeds-post-im-doses-no-iv-access", "paeds|15. Dynamic airway / bronchoscopy":"paeds-cases-dynamic-airway-assessment", "paeds|16. T-tube":"paeds-cases-t-tube"};   // legacy recent records {g, t}; v2.177.5 preserves pre-reorganisation labels
-const ID_ALIAS = {"premed-plan-ward-plan": ["premed-plan-post-op-note", null, ""],   // v2.275: Ward plan merged into Post-op note & plan
+const ID_ALIAS = {"obs-lscs-spinal-it-morphine-and-fentanyl": ["obs-lscs-spinal-dose", null, ""], "obs-after-pca-morphine-after-ga": ["obs-after-analgesia-by-technique", null, ""],   // v2.411: merged
+  "premed-plan-ward-plan": ["premed-plan-post-op-note", null, ""],   // v2.275: Ward plan merged into Post-op note & plan
   "ga-intra-antibiotic-timing-redosing": ["ga-intra-antibiotic-prophylaxis", null, "redose"], "ga-intra-endocarditis-prophylaxis": ["ga-intra-antibiotic-prophylaxis", null, "endocarditis"], "ga-ind-muscle-relaxants": ["ga-ind-induction-drugs", "relax"], "paeds-ind-muscle-relaxants": ["paeds-ind-induction-drugs", "relax"], "paeds-intra-transfusion-protocol": ["paeds-intra-blood-products", "blood-when"], "paeds-intra-other-drugs": ["paeds-intra-drugs", "electrolyte"], "paeds-cases-t-tube":["paeds-cases-dynamic-airway-assessment","paeds-ttube"]};   // merged cards: old id → [card, section]
 const pindDraft = () => PIND_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — paeds induction review (Nov 2026): opioids, gas induction, relaxants, RSI, reversal, bolus pressors, and the review fixes (glucose targets, ventilation by age, blood product doses, omeprazole, RCUK 2025 arrest, difficult airway, tonsil bleed, pyloric). Not yet ticked by you.</div>`;
 pCards.drugs = () => {
@@ -5169,9 +5190,9 @@ function blTally(){ const t = S.blT || {}, f = S.blF || {}, m = S.blmIn || {}, d
 function blTiles(list, store, data){ const t = S[store] || {};
   return `<div class="bvgrid">${list.map(([k, l, lo, hi]) => { const n = +t[k] || 0;
     return `<div class="bvt${n ? " on" : ""}"><button class="bvadd" data-${data}="${k}" aria-label="Add one: ${esc(l)}"><svg class="bvi" viewBox="0 0 40 40" aria-hidden="true">${BL_IC[k] || BL_IC.fx}</svg><span class="lab"><b>${blMl(lo, hi)}</b>${esc(l)}</span></button>${n ? `<span class="cnt" aria-label="${n} counted">${n}</span><button class="mn" data-${data}="${k}" data-blminus="1" aria-label="Remove one: ${esc(l)}">− 1</button>` : ""}</div>`; }).join("")}</div>`; }
-function blBar(){ const c = ablCalc(), x = blTally(), a = c.abl;
+function blBar(){ const ob = obOn(), c = ob ? {} : ablCalc(), x = blTally(), a = c.abl;
   const pill = x.any ? ` data-blpill="≈ ${blMl(Math.round(x.lo), Math.round(x.hi))}" data-blcls="${a != null && x.lo >= a ? "dng" : a != null && x.hi >= a ? "prog" : "rev"}"` : "";
-  const tot = `<div class="bv-n"${pill}><b class="bvtot">${x.any ? "≈ " + blMl(Math.round(x.lo), Math.round(x.hi)) : "0 mL"}</b> ${a != null ? `<span class="sub">of ${dz(a, "mL")} mL allowable</span>` : `<span class="sub">${c.msg} to compare with allowable loss</span>`}</div>`;
+  const tot = `<div class="bv-n"${pill}><b class="bvtot">${x.any ? "≈ " + blMl(Math.round(x.lo), Math.round(x.hi)) : "0 mL"}</b> ${a != null ? `<span class="sub">of ${dz(a, "mL")} mL allowable</span>` : ob ? "" : `<span class="sub">${c.msg} to compare with allowable loss</span>`}</div>`;
   if (a == null) return `<div class="bv-tot">${tot}</div>`;
   const top = Math.max(a, x.hi) || 1, pc = v => Math.min(100, v / top * 100);
   const flag = x.lo >= a ? `<div class="warn" style="margin:6px 0 0"><b>Allowable loss reached</b></div>` : x.hi >= a ? `<div class="warn" style="margin:6px 0 0"><b>May have reached allowable loss</b></div>` : "";
@@ -5182,8 +5203,8 @@ const blDraft = () => BLT_CHECKED ? "" : `<div class="warn" style="margin-top:0"
 function blTallyCard(){ return `${blDraft()}<div id="bvtally">${blBar()}</div>
   ${blTiles(BLT, "blT", "blt")}
   <details class="ndet"${S.blMOpen || numV(S.blmIn || {}, "suc") || numV(S.blmIn || {}, "sw") ? " open" : ""} data-blmfold="1"><summary>Measured${(() => { const x = blTally(); return x.meas ? ` · ${blMl(x.meas, x.meas)}` : ""; })()}</summary><div class="fbgrid">${numIn("blm", "suc", "Suction − irrigation", "mL")}${numIn("blm", "sw", "Weighed swabs (1 g ≈ 1 mL)", "g")}</div></details>
-  <details class="ndet"${S.blFOpen || (S.blF && Object.values(S.blF).some(Boolean)) ? " open" : ""} data-blffold="1"><summary>Trauma (closed fractures)${(() => { const x = blTally(); return x.fhi ? ` · ${blMl(x.flo, x.fhi)}` : ""; })()}</summary>${blTiles(BLF, "blF", "blfx")}
-  ${tog("blFx", "open", "Open fractures: up to double")}</details>
+  ${obOn() ? "" : `<details class="ndet"${S.blFOpen || (S.blF && Object.values(S.blF).some(Boolean)) ? " open" : ""} data-blffold="1"><summary>Trauma (closed fractures)${(() => { const x = blTally(); return x.fhi ? ` · ${blMl(x.flo, x.fhi)}` : ""; })()}</summary>${blTiles(BLF, "blF", "blfx")}
+  ${tog("blFx", "open", "Open fractures: up to double")}</details>`}
   ${(S.blT && Object.values(S.blT).some(Boolean)) || (S.blF && Object.values(S.blF).some(Boolean)) ? `<button class="linkbtn" data-blclear="1">Clear</button>` : ""}`; }
 function bmStrip(){ const x = wts(), sm = isSample("aw"), w = x.tbw, b = S.blIn || {}, u = hbU() === "gl" ? "g/L" : "g/dL", c = ablCalc(), ebv = 70 * w;
   const t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;
@@ -5199,6 +5220,19 @@ function bmTx(){ const sm = isSample("aw"), w = wts().tbw, t = (label, val, note
     ${t("Platelets", "1 adult dose", "keep &gt; 50 ×10⁹/L if bleeding")}</div>`; }
 function abgForBlood(){ const g = S.abg || {}, p = [["hb", "Hb", hbU() === "gl" ? "g/L" : "g/dL"], ["lac", "Lactate", "mmol/L"], ["ph", "pH", ""], ["ica", "Ionised Ca", "mmol/L"], ["k", "K⁺", "mmol/L"]].filter(([k]) => numV(g, k) != null && !isNaN(numV(g, k)));
   return p.length ? `<p class="sub"><b>From the ABG card:</b> ${p.map(([k, l, u]) => `${l} ${numV(g, k)}${u ? " " + u : ""}`).join(" · ")}</p>` : ""; }
+/* v2.411 (draft): obstetric products. Every trigger, dose and target is the Massive obstetric haemorrhage card's own; the tally is the General one without allowable loss (no pregnancy blood volume source in hand). */
+obsCards.iBlood = () => { const sm = isSample("aw"), w = S.aw, t = (label, val, note) => `<div><div class="bml">${label}</div><b>${val}</b><div class="sub">${note}</div></div>`;
+  return `<div class="card"><h2>Obstetric blood loss &amp; products</h2>${obiDraft("obstetric product triggers and doses, from the Massive obstetric haemorrhage card")}
+  ${gLinkId("emerg-adult-massive-obstetric-haemorrhage", "⚠ Emergency: Massive obstetric haemorrhage")}
+  <h3>Products</h3><div class="bmt bmtx">
+    ${t("Fibrinogen &lt; 2 g/L", sm ? "Cryo 1 per 10 kg" : `Cryo ${Math.round(w/10)} units`, "1 unit per 10 kg (3–4 g). Keep &gt; 2 g/L")}
+    ${t("PT or APTT &gt; 1.5×", sm ? "FFP 15 mL/kg" : `FFP ${dz(15*w, "mL")} mL`, "15 mL/kg")}
+    ${t("Platelets &lt; 50", "1 adult dose", "×10⁹/L")}
+    ${t("Massive bleeding", "RBC : FFP 1:1", "early. Give calcium. Warm everything")}</div>
+  ${sm ? obEnter("Enter weight for doses") : ""}
+  <section class="bvsec" data-anchor="bloodloss"><h3>Blood loss so far</h3>${blTallyCard()}</section>
+  ${gLinkId("obs-lscs-uterotonics", "Uterotonics & tranexamic acid")}
+  ${src("RCOG Green-top 52 (2016) / MOH Malaysia PPH guidance; MOH Patient Blood Management consensus 2024 (obstetric module and visual blood-loss guide).")}</div>`; };
 gaCards.blood = () => { const x = wts(), sm = isSample("aw"), ebv = 70 * x.tbw, w = x.tbw;
   return `<div class="card"><h2>Blood management</h2>
   ${gLinkId("emerg-adult-massive-blood-loss", "⚠ Emergency: Massive blood loss")}
@@ -6522,13 +6556,14 @@ function lepBody(){ const txt = lepText();
   ${src("OAA labour epidural information card; NAP3 (RCoA 2009; Cook et al., BJA 2009); Ruppen et al., Anesthesiology 2006; Moen et al., Anesthesiology 2004; Ministry of Health Malaysia anaesthesia consent form.")}`; }
 
 /* INDUCTION */
+const HYP3 = () => [GD("Propofol 1%",[1.5,2.5],"mg","lbw",10,"Elderly / frail: 1–1.5 mg/kg",null,"IV"),
+  GD("Thiopentone 2.5%",[3,5],"mg","lbw",25,null,null,"IV"),
+  GD("Ketamine",[1,2],"mg","lbw",50,"Haemodynamically unstable, asthma",null,"IV")];   // v2.411: also on the caesarean RSI card
 gaCards.induction = () => `<div class="card"><h2>2. Induction drugs &amp; relaxants</h2>${gaDraft()}${irDraft()}${irJump(["opioid","hyp","relax","noiv"])}
   ${irHead("opioid")}${GT([
   GD("Fentanyl",[1,3],"mcg","lbw",50,null,null,"IV")])}
   ${irHead("hyp")}${GT([
-  GD("Propofol 1%",[1.5,2.5],"mg","lbw",10,"Elderly / frail: 1–1.5 mg/kg",null,"IV"),
-  GD("Thiopentone 2.5%",[3,5],"mg","lbw",25,null,null,"IV"),
-  GD("Ketamine",[1,2],"mg","lbw",50,"Haemodynamically unstable, asthma",null,"IV"),
+  ...HYP3(),
   GD("Etomidate",[0.2,0.3],"mg","lbw",2,null,null,"IV")])}
   <p class="sub">Midazolam co-induction 1–2 mg. Reduce all doses in elderly, shocked or septic patients.</p>
   ${irHead("relax")}${GT([
@@ -6545,13 +6580,21 @@ gaCards.induction = () => `<div class="card"><h2>2. Induction drugs &amp; relaxa
   GD("Suxamethonium (no IV access)",[3,4],"mg","tbw",null,"onset 2–4 min · give atropine IM with it",150,"IM"),
   R("Atropine (no IV access, with IM suxamethonium)","fixed dose","<b>0.6 mg</b>","onset 5–15 min","IM")])}
   <p class="sub">Then site IV / IO.</p>${src(GSRC)}</div>`;
-gaCards.rsi = () => { const W2 = wts();
-  return `<div class="card"><h2>3. RSI</h2>${gaDraft()}
-  <ol><li>Check: suction on, tipping trolley, bougie, VL, SAD, plan A–D said aloud</li><li>Preoxygenate EtO₂ &gt; 0.9 (± high-flow nasal O₂)</li><li>Cricoid 10 N awake → 30 N after LOC; release if view poor</li><li>Induction agent + relaxant, no bag-mask unless SpO₂ falling (then gentle)</li></ol>
-  ${f5Draft()}${GT([
+const RSI_STEPS = `<ol><li>Check: suction on, tipping trolley, bougie, VL, SAD, plan A–D said aloud</li><li>Preoxygenate EtO₂ &gt; 0.9 (± high-flow nasal O₂)</li><li>Cricoid 10 N awake → 30 N after LOC; release if view poor</li><li>Induction agent + relaxant, no bag-mask unless SpO₂ falling (then gentle)</li></ol>`;
+const rsiRows = W2 => [
     R("Suxamethonium",`1.5 mg/kg · TBW ${sig(W2.tbw)} kg`,`${sig(dz(1.5*W2.tbw/50,"mL")*50)} mg`,`${dz(1.5*W2.tbw/50,"mL")} mL of 50 mg/mL`,"IV"),
     R("Rocuronium",`1.2 mg/kg · IBW ${sig(W2.ibw)} kg`,`${rocRsi(W2)} mg`,`${dz(rocRsi(W2)/10,"mL")} mL of 10 mg/mL`,"IV"),
-    trCls(R("<b>Rescue:</b> sugammadex","16 mg/kg TBW",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg`,`(${dz(16*W2.tbw/100,"mL")} mL)`,"IV"), "rescue")])}
+    trCls(R("<b>Rescue:</b> sugammadex","16 mg/kg TBW",`${sig(dz(16*W2.tbw/100,"mL")*100)} mg`,`(${dz(16*W2.tbw/100,"mL")} mL)`,"IV"), "rescue")];
+/* v2.411 (draft): RSI steps and relaxants from General › RSI, induction agents from General › Induction drugs. Same rows, not copies. */
+obsCards.cRsi = () => { const W2 = wts(), no = isSample("aw") || isSample("height");
+  return `<div class="card"><h2>RSI &amp; induction for caesarean</h2>${obiDraft("propofol, thiopentone and ketamine from your Induction card, put beside RSI")}
+  ${no ? obEnter(isSample("height") ? "Enter height and weight for doses" : "Enter weight for doses") : GT([...HYP3(), ...rsiRows(W2)]) + `<p class="sub">Reduce induction doses in elderly, shocked or septic patients.</p>`}
+  ${RSI_STEPS}
+  <p class="sub">Sux: avoid in hyperkalaemia, burns &gt; 48 h, denervation, MH history.</p>${no ? "" : nmbRocAlt(true)}${src(GSRC)}</div>`; };
+gaCards.rsi = () => { const W2 = wts();
+  return `<div class="card"><h2>3. RSI</h2>${gaDraft()}
+  ${RSI_STEPS}
+  ${f5Draft()}${GT(rsiRows(W2))}
   <p class="sub">Sux: avoid in hyperkalaemia, burns &gt; 48 h, denervation, MH history.</p>${nmbRocAlt(true)}${src(GSRC)}</div>`; };
 // v2.221 (draft): obesity airway, SOBA 2025 (McKechnie et al., Anaesthesia 2025; endorsed by DAS). International source — shown beside, never replacing, the current doses.
 const OBESE_CHECKED = true;   // checked by author 3 Dec 2026;
@@ -6648,6 +6691,7 @@ function ventTiles(sc){ const cut = t => { const m = String(t).match(/^(.*?)(?: 
   return `<div class="bmt" id="venttiles">${t("Tidal volume", mlr(sc.tv[0], sc.tv[1]), `${sc.tv[0]}–${sc.tv[1]} mL/kg × PBW ${sig(pbw())} kg`)}${t("PEEP", /^\d/.test(pv) ? pv + " cmH₂O" : pv, pn || "")}${t("Rate", rv + " /min", rn || "")}${t(cm ? cm[1] : "CO₂ target", cv, cn || "")}</div>`; }
 const VENT_SH = {"std": "Standard", "lap": "Laparo­scopy", "obese": "Obese", "obst": "Asthma / COPD", "ards": "ARDS", "olv": "One-lung", "neuro": "Raised ICP", "preg": "Pregnancy"}, VENT_IC = {"std": "lungs", "lap": "lap", "obese": "obese", "obst": "inhaler", "ards": "ards", "olv": "olv", "neuro": "brain", "preg": "preg"};
 gaCards.vent = () => {
+  if (obOn() && isSample("height")) return `<div class="card"><h2>Ventilation strategies</h2>${obEnter("Enter height for tidal volume")}${src("Young et al. BJA 2019 intra-op lung-protective ventilation consensus.")}</div>`;
   if (!VENT_SC[S.ventSc]) S.ventSc = "std";
   const sc = VENT_SC[S.ventSc];
   const body = sc.olv
@@ -7090,7 +7134,7 @@ const macCurve = (age) => {   // v2.167: MAC relative to age 40 (Mapleson), 20�
     <circle cx="${px}" cy="${py}" r="6" fill="var(--gc,var(--accent))" stroke="var(--card)" stroke-width="2"/>
     <text x="${W - 10}" y="${H - 22}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${Math.round(r(age)*100)}% of age-40 MAC at ${age} y</text></svg>`;
 };
-gaCards.mac = () => { const a = S.age, f = Math.pow(10, -0.00269*(a-40));
+gaCards.mac = () => { if (obOn() && isSample("age")) return `<div class="card"><h2>Volatile: MAC by age</h2>${obEnter("Enter age")}${src("Mapleson 1996.")}</div>`; const a = S.age, f = Math.pow(10, -0.00269*(a-40));
   const r = (m40) => sig(m40*f);
   return `<div class="card"><h2>Volatile: MAC by age</h2><p class="sub">Age ${a} y (set in the patient box)</p>${gaDraft()}${macCurve(a)}
   <table><tr><th>Agent</th><th>MAC at 40 y</th><th>MAC at ${a} y</th></tr>
@@ -7646,14 +7690,17 @@ gaCards.opioid = () => {
 const pressRate = (lo,hi,conc,w = S.aw) => `${dz(lo*w*60/conc,"mL/h")}–${dz(hi*w*60/conc,"mL/h")} mL/h`;
 /* v2.243.1 draft: route tags added to the five hand-written pressor rows (they had none). */
 const PRESS_RT_CHECKED = true   // checked by author 5 Dec 2026;
-gaCards.pressors = () => { const w = S.aw, rate = (lo,hi,conc) => pressRate(lo,hi,conc,w);
+const PRESS_ROWS = w => { const rate = (lo,hi,conc) => pressRate(lo,hi,conc,w); return [
+  `<tr data-dr="1"><td><span class="dn">Ephedrine</span><div class="sub dnote">30 mg in 5 mL = 6 mg/mL</div></td><td>3–6 mg bolus</td><td class="hl">0.5–1 mL${RT("IV")}</td></tr>`,
+  `<tr data-dr="1"><td><span class="dn">Phenylephrine</span><div class="sub dnote">10 mg in 100 mL = 100 mcg/mL</div></td><td>50–100 mcg bolus; infusion 25–100 mcg/min</td><td class="hl">0.5–1 mL; 15–60 mL/h${RT("IV / IV infusion")}</td></tr>`,
+  `<tr data-dr="1"><td><span class="dn">Noradrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>`,
+  `<tr data-dr="1"><td><span class="dn">Adrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>`,
+  `<tr data-dr="1"><td><span class="dn">Dobutamine</span><div class="sub dnote">250 mg in 50 mL = 5 mg/mL</div></td><td>2–20 mcg/kg/min</td><td class="hl">${rate(2,20,5000)}${RT("IV infusion")}</td></tr>`];};   // v2.411: one list for General and Obstetric; index 1 = phenylephrine 100 mcg/mL (General only)
+const prTable = (w, rows, noW) => `<div class="dfor" data-w="${noW ? "" : sig(w)}"></div><div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug · mix</th><th>Dose</th><th>${noW ? "Give" : `For ${sig(w)} kg`}</th></tr>
+  ${rows.join("\n  ")}</table></div>`;
+gaCards.pressors = () => { const w = S.aw;
   return `<div class="card"><h2>Vasopressors &amp; inotropes</h2>${gaDraft()}${PRESS_RT_CHECKED ? "" : `<div class="warn" style="margin:4px 0 8px">DRAFT — routes added to these rows (IV bolus, IV infusion). Doses and mixes unchanged. Not yet checked by you.</div>`}
-  <div class="dfor" data-w="${sig(w)}"></div><div style="overflow-x:auto"><table class="dt"><tr class="dth"><th>Drug · mix</th><th>Dose</th><th>For ${sig(w)} kg</th></tr>
-  <tr data-dr="1"><td><span class="dn">Ephedrine</span><div class="sub dnote">30 mg in 5 mL = 6 mg/mL</div></td><td>3–6 mg bolus</td><td class="hl">0.5–1 mL${RT("IV")}</td></tr>
-  <tr data-dr="1"><td><span class="dn">Phenylephrine</span><div class="sub dnote">10 mg in 100 mL = 100 mcg/mL</div></td><td>50–100 mcg bolus; infusion 25–100 mcg/min</td><td class="hl">0.5–1 mL; 15–60 mL/h${RT("IV / IV infusion")}</td></tr>
-  <tr data-dr="1"><td><span class="dn">Noradrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>
-  <tr data-dr="1"><td><span class="dn">Adrenaline</span><div class="sub dnote">4 mg in 50 mL = 80 mcg/mL</div></td><td>0.05–0.5 mcg/kg/min</td><td class="hl">${rate(0.05,0.5,80)}${RT("IV infusion")}</td></tr>
-  <tr data-dr="1"><td><span class="dn">Dobutamine</span><div class="sub dnote">250 mg in 50 mL = 5 mg/mL</div></td><td>2–20 mcg/kg/min</td><td class="hl">${rate(2,20,5000)}${RT("IV infusion")}</td></tr></table></div>
+  ${prTable(w, PRESS_ROWS(w))}
   <p class="sub">Rates on actual weight.</p>
   <button class="homebtn" data-open="2. Echo report: what matters" data-g="premed" data-tab="assess">Valve lesion or poor EF: goals → General › Pre-op › Echo ›</button>${src("Common UK/Malaysian ICU concentrations.")}</div>`; };
 gaCards.txa = () => `<div class="card"><h2>Tranexamic acid</h2>${gaDraft()}
@@ -9594,7 +9641,8 @@ pCards.disch = () => { const w = W();
   ${REDFLAGS}${src("Aldrete 1995; APA / RCoA day-case paediatric guidance; my paeds notes.")}</div>`; };
 
 /* ---------- VALUES SHEET ---------- */
-const VGROUPS = [["Documentation",[["Note accuracy: stress test","24 Dec 2026",["Local anaesthetic mg: .2% read as 0.2% (.2% × 20 mL = 40 mg); comma decimals, top-ups, dilutions, ranges and any other unclear amount: typed text kept, no mg and no total","Recovery ticks left out of the note when they disagree with a finding: pain ≥ 4 or PONV, systolic < 90 or unstable, temperature ≤ 36 °C, airway needing support / adjunct / ETT, responding to pain only or unresponsive, Bromage 3 (block regressing) or ≥ 1 (full motor function)","Routine ward plan left out when the patient is unresponsive or responding to pain only, needs airway support or an airway device, has assisted ventilation, is unstable, or systolic < 90","Units added only when the number fits: WBC 0–200, Plt 0–2500, RBS 0.3–40, urea 0.5–100, Na 80–220, K 0.5–15, creatinine 20–5000, Hb 1–25 g/dL or 20–250 g/L, temperature 25–45 °C (unit reading only, not clinical limits)"]],["Note accuracy fixes","23 Dec 2026",["Total local anaesthetic for several blocks: adds doses typed in mg, % × mL and mg/mL × mL; adjuncts ignored; if any block cannot be worked out, no total is given","Surgical consent and labour epidural keep separate decisions and discussion ticks; an untouched epidural note stays empty","Aldrete / PADSS with unscored items: written as incomplete, no x/10","\"No morphine\" no longer starts the intrathecal morphine ward plan","Lab units: Hb g/dL or g/L; WBC, Plt ×10⁹/L; RBS, urea, Na, K mmol/L; creatinine µmol/L — only when the number fits that unit"]],["Note wording in full sentences","23 Dec 2026",["Pre-op, consent, labour epidural, intra-op, procedures, post-op and ward plan: rewritten as sentences. Same risks, common / uncommon / rare bands, NAP3 and labour epidural figures, frequencies, durations, SpO₂ targets and ticks","Individual risks (cardiac, respiratory, difficult airway, obesity, frailty, kidney, pregnancy, caesarean, full stomach, transfusion, lines) as sentences","DIFFICULT / FAILED / UNRESPONSIVE no longer in capitals: written first in their own sentence","Pre-op airway: findings, predicted difficult airway and aspiration risk only; the app's advice (videolaryngoscope first, awake intubation, RSI) is no longer copied into the note"]]]],
+const VGROUPS = [["Obstetric rearranged (v2.411)",[["Caesarean GA, pressors and blood products","27 Dec 2026",["RSI & induction for caesarean: propofol 1.5–2.5, thiopentone 3–5, ketamine 1–2 mg/kg on lean weight, and the RSI relaxants, all from the General cards; weight = today's weight","Phenylephrine 50 mcg/mL (departmental) first; the General 10 mg in 100 mL = 100 mcg/mL mix is not shown in Obstetric","Products: cryo 1 unit per 10 kg if fibrinogen < 2 g/L (keep > 2), FFP 15 mL/kg if PT or APTT > 1.5×, platelets 1 adult dose if < 50, RBC:FFP 1:1, calcium: from the Massive obstetric haemorrhage card","Left out until a pregnancy source is in hand: blood volume, allowable loss, ABG","Tranexamic acid: PPH dose only; no pre-incision dose"]]]],
+ ["Documentation",[["Note accuracy: stress test","24 Dec 2026",["Local anaesthetic mg: .2% read as 0.2% (.2% × 20 mL = 40 mg); comma decimals, top-ups, dilutions, ranges and any other unclear amount: typed text kept, no mg and no total","Recovery ticks left out of the note when they disagree with a finding: pain ≥ 4 or PONV, systolic < 90 or unstable, temperature ≤ 36 °C, airway needing support / adjunct / ETT, responding to pain only or unresponsive, Bromage 3 (block regressing) or ≥ 1 (full motor function)","Routine ward plan left out when the patient is unresponsive or responding to pain only, needs airway support or an airway device, has assisted ventilation, is unstable, or systolic < 90","Units added only when the number fits: WBC 0–200, Plt 0–2500, RBS 0.3–40, urea 0.5–100, Na 80–220, K 0.5–15, creatinine 20–5000, Hb 1–25 g/dL or 20–250 g/L, temperature 25–45 °C (unit reading only, not clinical limits)"]],["Note accuracy fixes","23 Dec 2026",["Total local anaesthetic for several blocks: adds doses typed in mg, % × mL and mg/mL × mL; adjuncts ignored; if any block cannot be worked out, no total is given","Surgical consent and labour epidural keep separate decisions and discussion ticks; an untouched epidural note stays empty","Aldrete / PADSS with unscored items: written as incomplete, no x/10","\"No morphine\" no longer starts the intrathecal morphine ward plan","Lab units: Hb g/dL or g/L; WBC, Plt ×10⁹/L; RBS, urea, Na, K mmol/L; creatinine µmol/L — only when the number fits that unit"]],["Note wording in full sentences","23 Dec 2026",["Pre-op, consent, labour epidural, intra-op, procedures, post-op and ward plan: rewritten as sentences. Same risks, common / uncommon / rare bands, NAP3 and labour epidural figures, frequencies, durations, SpO₂ targets and ticks","Individual risks (cardiac, respiratory, difficult airway, obesity, frailty, kidney, pregnancy, caesarean, full stomach, transfusion, lines) as sentences","DIFFICULT / FAILED / UNRESPONSIVE no longer in capitals: written first in their own sentence","Pre-op airway: findings, predicted difficult airway and aspiration risk only; the app's advice (videolaryngoscope first, awake intubation, RSI) is no longer copied into the note"]]]],
  ["Emergencies",[["Crisis cards","",["High spinal: phenylephrine 50–100 mcg, ephedrine 6–9 mg, adrenaline 10–100 mcg, atropine 0.5 mg (max 3), glyco 200–400 mcg; RSI if failing","LAST (adult + paeds): intralipid 20% 1.5 mL/kg bolus, 15 mL/kg/h, repeat ×2 + 30 mL/kg/h, max 12 mL/kg; midazolam 1–2 mg adult / 0.05–0.1 mg/kg paeds","Anaphylaxis adult: IV adrenaline 50 mcg, IM 0.5 mg; fluid 20 mL/kg; infusion 0.05–0.1 mcg/kg/min; chlorphenamine 10 mg, hydrocortisone 200 mg","Anaphylaxis paeds: IV adrenaline 1 mcg/kg (0.01 mL/kg 1:10 000); IM 10 mcg/kg (0.01 mL/kg 1:1000, max 0.5 mL); fluid 10 mL/kg; hydrocortisone 4 mg/kg","Spinal hypotension: phenylephrine 50–100 mcg bolus or 25–50 mcg/min (30–60 mL/h of 50 mcg/mL); ephedrine 6–9 mg / glyco 200 mcg if HR <60","Adult ALS: atropine 500 mcg to 3 mg; adrenaline 1 mg q3–5 min; amiodarone 300 then 150 mg; 150–200 J","Bronchospasm adult: salbutamol 6–10 puffs / neb 5 mg / IV 250 mcg; Mg 2 g; ketamine 0.5–1 mg/kg; hydrocortisone 200 mg","Bronchospasm paeds: IV salbutamol 15 mcg/kg (max 250); Mg 40 mg/kg (max 2 g); ketamine 1–2 mg/kg; adrenaline 1 mcg/kg","MH (adult + paeds): dantrolene 2.5 mg/kg, repeat 1 mg/kg to max 10 mg/kg; 20 mg vials in 60 mL; stop cooling 38.5 °C; paeds CaCl 0.2 mL/kg, insulin 0.1 U/kg + D10 5 mL/kg","CICO: DAS plans A–D; sugammadex 16 mg/kg; scalpel–bougie–6.0 tube","PPH: oxytocin 5 IU then 40 IU/500 mL at 125 mL/h; ergometrine 500 mcg IM; carboprost 250 mcg IM q15 min max 8; misoprostol 800 mcg; TXA 1 g, repeat once","Eclampsia: MgSO4 4 g over 10–15 min then 1 g/h × 24 h; recurrent 2 g; toxicity Ca gluconate 10% 10 mL; labetalol 20/40/80 mg, hydralazine 5 mg","Paeds arrest: adrenaline 0.1 mL/kg 1:10 000; 4 J/kg; amiodarone 5 mg/kg (max 300); fluid 10 mL/kg; D10 2 mL/kg; CaCl 0.2 mL/kg"]],
  ["Hyperkalaemia","15 Nov 2026",["Hyperkalaemia (UKKA): ≥ 6.5 or ECG → CaCl 10% 10 mL / Ca gluconate 10% 30 mL; insulin 10 u + glucose 25 g (10% glucose 50 mL/h × 5 h if glucose < 7); salbutamol 10–20 mg neb; bicarbonate only if acidotic; dialysis"]],
  ["Guideline updates Nov 2026","14 Nov 2026",["CICO: VL first-line; routine NMB; peroxygenation; 3 + 1 attempts; 2nd-gen SGA max 3, no blind intubation; prepare FONA if SGA difficult","MH: dantrolene 2–2.5 mg/kg actual weight, max 300 mg per dose, repeat every 10 min; max 10 mg/kg may be exceeded; charcoal filters; chilled crystalloid 2–3 L; stop cooling < 38.5 °C","Adult ALS (RCUK 2025): first shock ≥ 150 J; lignocaine 100 mg alternative; isoprenaline 5 mcg/min for bradycardia"]]]],
@@ -10113,11 +10161,10 @@ const caseLine = c => `${sxi(c.sex)} ${sig(c.w)} kg${c.h === null ? "" : ` · ${
 function activeCase(){ const id = store.get("active", null); return getCases().find(c => c.id === id) || null; }
 const adSig = () => [S.sex, S.height, S.aw, S.age].join("|"), pdSig = () => [S.pw, S.pY, S.pM].join("|");   // v2.367: values left behind by a removed case are not a patient (boxes on desktop Home)
 function applyCase(c){ emClear();
-  ["sex","height","aw","age","morWt"].forEach(k=>S.touched[k]=true); if (c.y<16) ["pw","pY","pM"].forEach(k=>S.touched[k]=true); if (c.sex==="F") S.touched.spHt=true;
-  S.sex = c.sex; if (c.h === null){ S.height = 158; S.touched.height = false; } else S.height = c.h; S.aw = c.w; S.age = Math.max(16, c.y); S.morWt = c.w;
+  ["sex","height","aw","age"].forEach(k=>S.touched[k]=true); if (c.y<16) ["pw","pY","pM"].forEach(k=>S.touched[k]=true);
+  S.sex = c.sex; if (c.h === null){ S.height = 158; S.touched.height = false; } else S.height = c.h; S.aw = c.w; S.age = Math.max(16, c.y);
   if (c.y < 16){ S.pw = c.w; S.pY = c.y; S.pM = c.m; S.pHt = c.h === null ? 75 : c.h; S.touched.pHt = c.h !== null; }
   if (Number.isFinite(c.d)){ S.pD = Math.max(1, c.d); S.gaB = c.ga; S.bw = c.bw; S.touched.bw = true; }
-  if (c.h === null) S.touched.spHt = false; else if (c.sex === "F") S.spHt = Math.min(200, Math.max(140, c.h));
   S.emTab = c.y < 16 ? "paeds" : "adult"; S.neoV = null; if (neoPt()) S.pTab = "neo"; else if (S.pTab === "neo") S.pTab = "pre";
   S.ptEditing = false;
   S.caseSig = [adSig(), pdSig()];
@@ -10191,12 +10238,13 @@ function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.
   if (v === "list"){ SP.list = true; S.navTop = true; navTo("#cases"); return; }
   if (v === "edit" || v === "day"){ const p = curPt(); if (!p) return; const nd = p.d ? p.d + spDays(p.at) : 0; home(); edOpen(p.k === "adult" ? "ga" : "paeds", null); if (v === "day" && nd <= 28) S.cD = nd; return; }
   home(); edOpen(v === "adult" ? "ga" : "paeds", null, true, v); }
-document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && S.touched.height && !spBusy()){ ptClear(); render(); }   /* v2.411: a height typed alone in Obstetric does not outlive the hour */
+  if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
 addEventListener("pagehide", () => { if (!SP.need) spStamp(); });
-const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["spHt"], post:["morWt"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
+const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["height"], intra:["height","aw"], post:["aw"], labour:["height"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
 // it keeps its tallest height for the editing session and turns green when everything is entered; it goes on Done.
-const SMP_N = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", spHt:"height", morWt:"weight", sex:"sex", age:"age"};
+const SMP_N = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", sex:"sex", age:"age"};
 /* v2.393 (owner chose A "Bottle", 25 Dec 2026): the sample warning and Enter patient are one box. The bottle fills and sloshes for about 3 s each time the page opens, then rests; Reduce motion = still. */
 const ENT_P = "M4 2H28Q30 2 30 5V24Q30 30 21 33V38H11V33Q2 30 2 24V5Q2 2 4 2Z";
 function entBox(attr, title, keys, none){ const k = [...new Set(keys.filter(isSample).map(x => SMP_N[x]))], all = keys.every(isSample), t = k.length > 1 ? k.slice(0, -1).join(", ") + " and " + k[k.length - 1] : k[0] || "";
@@ -10290,20 +10338,21 @@ function acSync(from){ if (S.edA && +S.cW !== S.edA) S.edA = null; const pg = do
 /* v2.384 (owner chose C "section colour", 24 Dec 2026): the pencil on the patient box opens the same bottle with this patient's numbers in it (phones and iPad upright; computers keep the open box at the side).
    Nothing changes until the button is tapped; Cancel and Back put everything back. The case in use changes too, but only when it is the same kind of patient (adult / child) as the section. */
 const EDITPT_CHECKED = true;   // checked by author 24 Dec 2026;
-const ED_G = ["premed","ga","regional","paeds","tx"], edCan = (g, tab) => ED_G.includes(g) && !(g === "tx" && tab === "don") && !isWide();
+const ED_G = ["premed","ga","regional","paeds","obs","tx"], edCan = (g, tab) => ED_G.includes(g) && !(g === "tx" && tab === "don") && !isWide();
 const AC_ALL = [...CASE_KEYS, "cSex", "cKind", "cNick"], acMem = {}, acKm = {add: {}, edit: {}};
 function acMode(m){ const cur = S.acm || "add"; if (cur === m){ S.acm = m; return; } acMem[cur] = Object.fromEntries(AC_ALL.map(k => [k, S[k]])); S.acm = m; acClear(); if (acMem[m]) Object.assign(S, acMem[m]); }   // a half-typed new case and a change to this patient never mix
 const edList = () => S.ed && S.ed.g === "list";   // v2.385 (owner, 24 Dec 2026): Edit on Today's list changes that case, in use or not; it never makes a new one
 const edCase = () => { if (S.ed && S.ed.nb) return null; if (edList()) return getCases().find(c => c.id === S.ed.id) || null; const c = activeCase(); return c && S.ed && (c.y < 16) === (S.ed.g === "paeds") ? c : null; };
-const edNoSex = () => S.ed.g === "paeds" && !edCase();
-const acF = k => { const F = AC[k].f; if (!edOn() || edList()) return F; if (k === "child") return {...F, cY: ["Age","y",0,edCase() ? 15 : 16,F.cY[4]], cGA: ["Born at","wk",22,42,[32,35,38,40]]}; return S.ed.g === "tx" ? {...F, cW: ["Dry weight","kg",.5,250]} : F; };
-const edOpt = k => edList() ? (k === "adult" ? [] : ["cM", "cH"]) : k === "child" ? ["cM", "cH", ...(edCase() || acHas("cGA") ? [] : ["cGA"])] : k === "neo" ? (edCase() ? ["cH"] : ["cBW", "cH"]) : S.ed.g === "tx" && !edCase() ? ["cY"] : [];
+const edNoSex = () => S.ed.g === "obs" || S.ed.g === "paeds" && !edCase();
+const acF = k => { const F = AC[k].f; if (!edOn() || edList()) return F; if (k === "child") return {...F, cY: ["Age","y",0,edCase() ? 15 : 16,F.cY[4]], cGA: ["Born at","wk",22,42,[32,35,38,40]]}; return S.ed.g === "obs" ? {...F, cH: ["Height","cm",130,210,[145,150,155,160,165]], cY: ["Age","y",16,100,[20,25,30,35,40]]} : S.ed.g === "tx" ? {...F, cW: ["Dry weight","kg",.5,250]} : F; };
+const edOpt = k => edList() ? (k === "adult" ? [] : ["cM", "cH"]) : k === "child" ? ["cM", "cH", ...(edCase() || acHas("cGA") ? [] : ["cGA"])] : k === "neo" ? (edCase() ? ["cH"] : ["cBW", "cH"]) : S.ed.g === "obs" && !edCase() ? ["cW","cY"] : S.ed.g === "tx" && !edCase() ? ["cY"] : [];
 const edNote = () => { const c = activeCase(); if (S.ed && S.ed.nb) return c ? `${c.label} stays in Today's list, not changed` : ""; if (edList()) return c && c.id === S.ed.id ? `${c.label} is in use: doses change too` : ""; return !c ? "" : edCase() ? `Also changes ${c.label} in Today's list` : `${c.label} is ${c.y < 16 ? "a child" : "an adult"}: not changed here`; };
 const ED_TX = ["k","hb","todayWt","hdH"];
 function edOpen(g, tab, nb, sp){ acMode("add"); delete acMem.edit; acKm.edit = {}; S.ed = {g, tab, nb: !!nb, sp: !!sp, from: location.hash, y: window.scrollY, tx: ED_TX.map(k => [k, S[k], !!S.touched[k]])}; acMode("edit"); acClear(); const has = k => !!S.touched[k], c = edCase(), mix = !!activeCase() && !c, put = (to, k) => { if (!mix && (c || has(k))) S[to] = S[k]; };   // a child's case open in an adult section (or the other way round): start empty
   if (nb){ S.cKind = sp || (neoSec() ? "neo" : "child"); S.cSex = null; }   // v2.390.1 (owner, 25 Dec 2026): a baby is entered here, never through Add case
   else if (g === "paeds"){ const known = !mix && (c || (has("pw") && has("pY"))); S.ed.lock = !!known; S.cKind = known && AGEM() < 1 ? "neo" : "child"; put("cW","pw"); if (S.cKind === "neo"){ if (known){ S.cD = S.pD; S.cGA = S.gaB; } if (!mix && has("bw")) S.cBW = S.bw; } else { put("cY","pY"); if (known){ S.cM = S.pM; S.cGA = S.gaB; } } if (!mix && S.touched.pHt) S.cH = S.pHt; S.cSex = c ? c.sex : null; }
   else { S.cKind = "adult"; put("cW","aw"); put("cH","height"); put("cY","age"); put("cSex","sex"); }
+  if (g === "obs") S.cSex = "F";
   S.ed.w = acHas("cW") ? +S.cW : null; S.edA = S.pwEst && g === "paeds" ? S.ed.w : null; S.navTop = true; USERNAV = performance.now(); location.hash = "editpatient"; }
 function edOpenCase(id){ const c = getCases().find(x => x.id === id); if (!c) return; acMode("add"); delete acMem.edit; acKm.edit = {}; S.ed = {g: "list", id, lock: true, from: "#cases", y: window.scrollY, w: c.w, tx: []}; acMode("edit"); acClear(); S.edA = null; const neo = c.y === 0 && c.m === 0;
   Object.assign(S, {cKind: neo ? "neo" : c.y < 16 ? "child" : "adult", cSex: c.sex, cNick: c.nick || "", cW: c.w, cH: c.h}, neo ? {cD: c.d == null ? null : Math.max(1, c.d), cGA: c.ga ?? null, cBW: c.bw ?? null} : c.y < 16 ? {cY: c.y, cM: c.m} : {cY: c.y}); S.navTop = true; USERNAV = performance.now(); location.hash = "editpatient"; }
@@ -10317,7 +10366,7 @@ function edSave(){ const k = acKind(), c = edCase(), e = S.ed, n = x => +S[x], T
   if (e.nb && e.g === "paeds"){ const a = store.get("active", null); if (a) switchClin(a, null); store.set("active", null); delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); S.touched.bw = false; S.neoV = null; if (k === "neo") S.pTab = "neo"; else if (S.pTab === "neo") S.pTab = "pre"; }   // a new patient is not the case that was in use, and starts with no entries left from the last one. Must run before the new values go in: gestation is one of those entries
   if (e.g === "paeds"){ if (k === "neo"){ T("pY", 0); T("pM", 0); T("pD", n("cD")); T("gaB", n("cGA")); if (acHas("cBW")) T("bw", n("cBW")); else S.touched.bw = false; } else { T("pY", n("cY")); T("pM", acHas("cM") ? n("cM") : 0); if (acHas("cGA")) T("gaB", n("cGA")); }
     T("pw", n("cW")); S.pwEst = S.edA === n("cW"); if (acHas("cH")) T("pHt", n("cH")); else { S.pHt = 75; S.touched.pHt = false; } }
-  else { T("sex", S.cSex); T("aw", n("cW")); T("height", n("cH")); if (acHas("cY")) T("age", n("cY")); }
+  else { T("sex", S.cSex); if (acHas("cW")) T("aw", n("cW")); else { S.aw = P_DEF.aw; S.touched.aw = false; } T("height", n("cH")); if (acHas("cY")) T("age", n("cY")); else if (e.g === "obs"){ S.age = P_DEF.age; S.touched.age = false; } }
   if (c){ const cs = getCases(), x = cs.find(q => q.id === c.id); if (x){ Object.assign(x, {sex: S.cSex, w: n("cW"), h: acHas("cH") ? n("cH") : null, y: k === "neo" ? 0 : n("cY"), m: k === "child" && acHas("cM") ? n("cM") : 0, at: Date.now()}); if (k === "neo") Object.assign(x, {d: n("cD"), ga: n("cGA"), bw: n("cBW")}); else { delete x.d; delete x.ga; delete x.bw; } store.set("cases", cs); applyCase(x); } }
   if (e.sp || e.ask) S.emTab = e.g === "paeds" ? "paeds" : "adult"; if (SP.need) spDone();
   if (e.ask){ if (!e.ask.same){ S.open = null; e.y = 0; if (k !== "neo") S[e.ask.key] = e.ask.tab; } e.from = e.ask.to; } edLeave(false); }
@@ -10330,11 +10379,11 @@ function edSync(pg, st){ const l = pg.querySelector(".edline"), h = edInfo(st.k)
 screens.editpatient = () => { if (!S.ed) return screens.home(); acMode("edit"); const g = S.ed.g, k = AC[S.cKind] ? S.cKind : "adult", A = AC[k], F = acF(k), st = acState(), c = activeCase(), li = g === "list", lc = li && edCase(), nm = li ? "" : GROUPS.find(x => x.id === g).name, row = (id, extra = "") => `<div class="acrow${extra ? " two" : ""}">${acBox(id, F)}${extra}${acChips(id, F[id][4])}</div>`, was = S.ed.w !== null && acHas("cW") && +S.cW !== S.ed.w ? `was ${S.ed.w} kg` : "";
   return `<div class="acpage ed" style="--edc:${li ? "#0b1517" : `var(--f-${g})`}"><div class="actop"><div class="acin"><div class="acnav"><button data-accancel="1">‹ Cancel</button><b>${li ? `Edit ${lc ? esc(lc.label) : "case"}` : c && edCase() ? caseName(c) : esc(nm)}</b></div>
     ${S.ed.lock ? "" : g === "paeds" ? `<div class="acseg" role="group" aria-label="Patient">${[["child","Child"],["neo","Neonate"]].map(([v,t]) => `<button data-ackind="${v}" aria-pressed="${v === k}">${t}</button>`).join("")}</div>` : ""}
-    <h1>${g === "tx" ? "What is the dry weight?" : A.q}</h1>${g === "tx" ? `<p class="eddry">Dry weight: used in every section</p>` : ""}<div class="acpic k-${k}" id="acpic"><svg viewBox="0 0 360 206" aria-hidden="true"></svg><input data-ac="cW" class="acw" inputmode="decimal" autocomplete="off" aria-label="${F.cW[0]} (kg)" value="${acHas("cW") ? S.cW : ""}"><div class="acdrag" aria-hidden="true"></div><div class="edwas" aria-live="polite">${was}</div></div>
+    <h1>${g === "tx" ? "What is the dry weight?" : A.q}</h1>${g === "tx" ? `<p class="eddry">Dry weight: used in every section</p>` : g === "obs" ? `<p class="eddry">Today's weight. Height alone gives the spinal dose</p>` : ""}<div class="acpic k-${k}" id="acpic"><svg viewBox="0 0 360 206" aria-hidden="true"></svg><input data-ac="cW" class="acw" inputmode="decimal" autocomplete="off" aria-label="${F.cW[0]} (kg)" value="${acHas("cW") ? S.cW : ""}"><div class="acdrag" aria-hidden="true"></div><div class="edwas" aria-live="polite">${was}</div></div>
     <div class="edline">${edInfo(k)}</div>${acChips("cW", A.w)}</div></div>
     <div class="acin acbody">${KIDODD_CHECKED || (AC[S.cKind] ? S.cKind : "adult") === "adult" ? "" : `<div class="warn" style="margin-top:0">DRAFT — weight and age check. Not yet ticked by you.</div>`}${EDITPT_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — change patient with the bottle. Not yet ticked by you.</div>`}
     ${edNoSex() ? "" : `<div class="acseg lite" role="group" aria-label="Sex">${[["F","Female"],["M","Male"]].map(([v,t]) => `<button data-acsex="${v}" aria-pressed="${S.cSex === v}">${sxi(v)} ${t}</button>`).join("")}</div>`}
-    ${k === "neo" ? row("cD") + row("cGA") + `<div class="acrow pair">${acBox("cBW", F)}${acBox("cH", F)}</div>` : k === "child" ? row("cY", acBox("cM", F)) + row("cH") + (li ? "" : row("cGA")) : row("cY") + row("cH")}
+    ${k === "neo" ? row("cD") + row("cGA") + `<div class="acrow pair">${acBox("cBW", F)}${acBox("cH", F)}</div>` : k === "child" ? row("cY", acBox("cM", F)) + row("cH") + (li ? "" : row("cGA")) : g === "obs" ? row("cH") + row("cY") : row("cY") + row("cH")}
     ${g === "tx" ? `<div class="edtx">${txOptBox(S.ed.tab === "pre")}</div>` : ""}
     ${li ? `<label class="acf nick" for="cNick"><span>Nickname (optional, max 12)</span></label><input id="cNick" class="acnick" maxlength="12" autocomplete="off" placeholder="e.g. Bed 4, LSCS am" value="${esc(S.cNick||"")}"><div class="warn">No names, IC or MRN — anonymous only.</div>` : ""}</div>
     <div class="acbar"><div class="acin"><p role="status" class="${st.msg ? "" : "info"}">${st.msg || edNote()}</p><button class="acsave" data-edsave="1" aria-disabled="${!st.ok}">${st.go}</button></div></div></div>`; };
@@ -11013,6 +11062,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.411","Obstetric rearranged into Labour, Caesarean, Intra-op and After delivery, with the same patient line as every other section. Height is enough for a spinal dose; cards that need weight or age ask for it. New: RSI and induction drugs for caesarean, phenylephrine 50 mcg/mL with the other pressors (the 100 mcg/mL mix is not shown here), obstetric blood products. Merged: intrathecal morphine and fentanyl now sit in the spinal dose card, PCA morphine in Analgesia by technique, tranexamic acid with the uterotonics. A male patient is never used here (checked)"],
   ["2.410","Regional has its own Intra-op tab: antibiotics, tranexamic acid, PONV, sedation, analgesia, fluids, pressors, blood, ABG and IV compatibility, then Recovery. They are the same cards as in General, opened from both places, so the doses are always the same. General, Intra-op: the four GA-only cards come first (cards 1 to 7 have new numbers). Links between these cards stay in the section you are in. Search shows each card once."],
   ["2.409","ABG analysis: new layout. All 14 values sit in one frame, two across, in the order of the gas slip; the darker boxes are the three it needs. The answer stays at the top while you type and names every disorder, e.g. Metabolic acidosis + respiratory acidosis. High and low values get an arrow. Acute / Chronic / Not sure appears when the problem is respiratory. New closed Graph row. Type 721 for pH 7.21; tap ± for a negative base excess. Formulas and cut-offs are unchanged. Cut: worked sums (kept in Formulas used), reminders that one gas is a snapshot and that P/F alone does not diagnose ARDS."],
   ["2.408","Home, under About and Share: a row shows your version and whether it is up to date, with a Check button. The app also checks by itself when you open it or come back to it. When a new version is ready the row turns yellow; tap Update. It never reloads by itself, and the yellow bar on the other pages is gone."],
@@ -12024,17 +12074,24 @@ const GROUPS = [
       "§Older child",["OSA for tonsillectomy — opioid-free","12. OSA / tonsillectomy (opioid-free)"],["Hypospadias repair","13. Hypospadias repair (whole plan)"],
       "§Procedures",["MRI under sedation","14. MRI / sedation outside theatre"],["Ketamine anaesthesia","15. Ketamine short cases"],["Dynamic airway assessment (spontaneous breathing)","16. Dynamic airway / bronchoscopy / T-tube"]],
     links:[["Cyanotic heart disease / Fallot spell","paeds","Fallot spell"],["Laryngospasm","paeds","Laryngospasm"]]}], cards:[]},
- {id:"obs", name:"Obstetric", sub:"Labour · Caesarean · After delivery", tabKey:"obTab", tabs:[
-   {id:"labour", label:"Labour", hint:"Epidural, in the order you do it.",
+ /* v2.411 (owner, 27 Dec 2026): Caesarean = how to anaesthetise; Intra-op = once she is anaesthetised. Cards shared with General are listed, never copied. */
+ {id:"obs", name:"Obstetric", sub:"Labour · Caesarean · Intra-op · After delivery", tabKey:"obTab", tabs:[
+   {id:"labour", label:"Labour", input:()=>obInputs(), noHint:true,
     top:()=>`<button class="homebtn" data-open="2. Plan & consent" data-g="premed" data-tab="consent">Consent note: labour epidural → Pre-op › Documentation ›</button>`,
-    cards:["1. Start: test, bolus & loading","2. Maintain: infusion recipes",["Maintain: pump settings","3. Maintain: pump settings"],["Top-up: breakthrough pain","4. Top-up: breakthrough pain"],["Problem: accidental dural puncture","5. Problem: accidental dural puncture"],["Problems: catheter troubleshooting","6. Problem: catheter troubleshooting"],["No epidural: IV PCA","7. No epidural: IV PCA"]],
+    cards:["§Epidural","1. Start: test, bolus & loading",["Maintain: infusion recipes","2. Infusion recipes"],["Maintain: pump settings","3. Pump settings"],["Top-up: breakthrough pain","4. Breakthrough top-up"],
+      "§Problems",["Problems: catheter troubleshooting","5. Catheter troubleshooting"],["Problem: accidental dural puncture","6. Accidental dural puncture"],"§No epidural",["No epidural: IV PCA","7. Remifentanil or fentanyl PCA"]],
     links:[["High / total spinal","adult","High block"],["LA toxicity (LAST)","adult","LA toxicity"]]},
-   {id:"lscs", label:"Caesarean", hint:"Pick your route: A spinal · B epidural top-up · C dural puncture catheter · GA (below) · D uterotonics.", seeLabel:"If GA",
-    see:[["ga-ind-induction-drugs","Induction drugs"],["ga-ind-rsi","RSI"],["ga-intra-ventilation-strategies","Ventilation (pregnancy)"],["ga-post-extubation-criteria","Extubation"],["obs-after-pca-morphine-after-ga","PCA after GA"]],
-    cards:["0. Before theatre: aspiration prophylaxis","A1. Spinal: dose by height","A2. Spinal: IT morphine & fentanyl","A3. Spinal: phenylephrine","B. Epidural top-up for LSCS","C. Dural puncture catheter: LSCS dosing","D. Uterotonics at delivery"],
+   {id:"lscs", label:"Caesarean", input:()=>obInputs(), noHint:true,
+    cards:["§Before theatre",["Before theatre: aspiration prophylaxis","1. Aspiration prophylaxis"],"§Spinal",["Spinal: dose by height","2. Spinal: dose by height + IT opioids"],
+      "§Epidural or catheter in place",["Epidural top-up for LSCS","3. Epidural top-up"],["Dural puncture catheter: LSCS dosing","4. Dural puncture catheter"],
+      "§General anaesthesia",["RSI & induction for caesarean","5. RSI & induction drugs"],["Ventilation strategies","6. Ventilation (pregnancy)"],["Volatile: MAC by age","7. Volatile: MAC by age"],["Extubation criteria","8. Extubation criteria"]],
     links:[["Hypotension after spinal","adult","Hypotension after spinal"],["High / total spinal","adult","High / total spinal"],["LA toxicity (LAST)","adult","LA toxicity (top-up)"],["Failed intubation / CICO","adult","GA: failed intubation / CICO"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"]]},
-   {id:"post", label:"After delivery", hint:"Analgesia, then ward problems.",
-    cards:["1. Analgesia by technique","2. NSAID yes / no","3. PCA morphine (after GA)","4. Ward (OAS) problems & catheter care",["Bromage score","5. Bromage score"]],
+   {id:"intra", label:"Intra-op", input:()=>obInputs(), noHint:true,
+    cards:["§Before incision",["Antibiotic prophylaxis","1. Antibiotic prophylaxis"],"§Blood pressure",["Phenylephrine & other pressors","2. Phenylephrine & other pressors"],"§At delivery",["Uterotonics at delivery","3. Uterotonics & tranexamic acid"],
+      "§Fluids & blood",["Fluid management","4. Fluid management"],["Obstetric blood loss & products","5. Blood loss & products"],"§Drugs & lines",["IV compatibility","6. IV compatibility"]],
+    links:[["Hypotension after spinal","adult","Hypotension after spinal"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"],["High / total spinal","adult","High / total spinal"],["Eclampsia","adult","Eclampsia"]]},
+   {id:"post", label:"After delivery", input:()=>obInputs(), noHint:true,
+    cards:["§Pain relief","1. Analgesia by technique","2. NSAID yes / no","§Ward",["Ward (OAS) problems & catheter care","3. Ward problems & catheter care"],["Bromage score","4. Bromage score"]],
     links:[["Eclampsia","adult","Eclampsia"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"]]}], cards:[]},
  {id:"tx", name:"Kidney Transplant", sub:"Kidney: Pre-op · Induction · Intra-op · Post-op · Donor", tabKey:"txTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>txInputs(true), top:()=>txFlags(), see:[["tx-post-theatre-checklist","Theatre checklist"]], seeLabel:"Prepare", hint:"Kidney recipient: workup → dialysis → heart → airway → drugs.",
@@ -12186,8 +12243,9 @@ const SEARCH_EXTRA = {
   "ga-ind-central-line-cvc":"cvc central line central venous catheter triple lumen ijv internal jugular subclavian femoral anchor depth length peres seldinger adult",
   "ga-ind-tube-and-airway-kit":"ett tube endotracheal chula lma igel i-gel supraglottic laryngoscope video adult",
   "regional-safety-anticoagulants":"anticoagulant antiplatelet clopidogrel enoxaparin clexane heparin warfarin doac rivaroxaban apixaban dabigatran asra platelets",
-  "obs-lscs-spinal-dose":"lscs caesarean cesarean c-section sab spinal heavy bupivacaine marcaine dose height obstetric",
-  "obs-lscs-spinal-it-morphine-and-fentanyl":"lscs caesarean intrathecal it opioid",
+  "obs-lscs-spinal-dose":"lscs caesarean cesarean c-section sab spinal heavy bupivacaine marcaine dose height obstetric intrathecal it opioid morphine fentanyl",
+  "obs-lscs-rsi-and-induction":"lscs caesarean ga general anaesthesia rsi propofol thiopentone ketamine suxamethonium rocuronium",
+  "obs-intra-blood-loss-and-products":"obstetric haemorrhage pph blood ffp platelets cryo fibrinogen calcium",
   "obs-lscs-spinal-phenylephrine":"lscs caesarean vasopressor hypotension pre-eclampsia preeclampsia fluid limit restriction",
   "obs-labour-maintain-pump-settings":"pcea pieb cse labour epidural pump",
   "obs-labour-start-test-bolus-and-loading":"labour epidural initiate loading cse pre-eclampsia preeclampsia fluid limit",
@@ -12379,23 +12437,23 @@ const CARD_IDS = {
   "MRI under sedation":"paeds-cases-mri-under-sedation",
   "Dynamic airway assessment (spontaneous breathing)":"paeds-cases-dynamic-airway-assessment",
   "1. Start: test, bolus & loading":"obs-labour-start-test-bolus-and-loading",
-  "2. Maintain: infusion recipes":"obs-labour-maintain-infusion-recipes",
+  "Maintain: infusion recipes":"obs-labour-maintain-infusion-recipes",
   "Maintain: pump settings":"obs-labour-maintain-pump-settings",
   "Top-up: breakthrough pain":"obs-labour-top-up-breakthrough-pain",
   "Problem: accidental dural puncture":"obs-labour-problem-accidental-dural-puncture",
   "Problems: catheter troubleshooting":"obs-labour-problems-catheter-troubleshooting",
   "No epidural: IV PCA":"obs-labour-no-epidural-iv-pca",
-  "0. Before theatre: aspiration prophylaxis":"obs-lscs-aspiration-prophylaxis",
-  "A1. Spinal: dose by height":"obs-lscs-spinal-dose",
-  "A2. Spinal: IT morphine & fentanyl":"obs-lscs-spinal-it-morphine-and-fentanyl",
-  "A3. Spinal: phenylephrine":"obs-lscs-spinal-phenylephrine",
-  "B. Epidural top-up for LSCS":"obs-lscs-epidural-top-up",
-  "C. Dural puncture catheter: LSCS dosing":"obs-lscs-dural-puncture-catheter",
-  "D. Uterotonics at delivery":"obs-lscs-uterotonics",
+  "Before theatre: aspiration prophylaxis":"obs-lscs-aspiration-prophylaxis",
+  "Spinal: dose by height":"obs-lscs-spinal-dose",
+  "Phenylephrine & other pressors":"obs-lscs-spinal-phenylephrine",
+  "Epidural top-up for LSCS":"obs-lscs-epidural-top-up",
+  "Dural puncture catheter: LSCS dosing":"obs-lscs-dural-puncture-catheter",
+  "Uterotonics at delivery":"obs-lscs-uterotonics",
+  "RSI & induction for caesarean":"obs-lscs-rsi-and-induction",
+  "Obstetric blood loss & products":"obs-intra-blood-loss-and-products",
   "1. Analgesia by technique":"obs-after-analgesia-by-technique",
   "2. NSAID yes / no":"obs-after-nsaid-yes-no",
-  "3. PCA morphine (after GA)":"obs-after-pca-morphine-after-ga",
-  "4. Ward (OAS) problems & catheter care":"obs-after-ward-oas-problems-and-catheter",
+  "Ward (OAS) problems & catheter care":"obs-after-ward-oas-problems-and-catheter",
   "Kidney: workup checklist":"tx-pre-workup-checklist",
   "Kidney: dialysis & fluid status":"tx-pre-dialysis-and-fluid-status",
   "Kidney: cardiac risk":"tx-pre-cardiac-risk",
@@ -12569,6 +12627,8 @@ function ptBar(gid, tab, samp){
     if (!est) return `<div class="ptwrap"><div class="ptbar ptx"><div class="pbsum">${hd}<span class="pbm">${line}</span></div>${ep?`<span class="pbs">${ep}</span>`:""}</div>${ed}</div>`;
     return `<div class="ptwrap"><details class="ptbar ptx"${S.ptOpen ? " open" : ""}><summary>${hd}<span class="pbm">${line}</span><span class="pbbmi">APLS ${sig(est[0])} kg <span class="pbcar" aria-hidden="true"></span></span></summary>
       ${ptScale(null, [["APLS", est[0]], ["actual", S.pw]])}<div class="pbs">APLS estimate: ${est[1]} · all weights in kg${ep?`<br>${ep}`:""}</div></details>${ed}</div>`; }
+  else if (gid==="obs" && (isSample("aw") || isSample("age") || isSample("height"))){ const p = [isSample("age") ? "" : `${n(S.age)} y`, isSample("height") ? "" : `${n(S.height)} cm`, isSample("aw") ? "no weight" : `${n(sig(S.aw))} kg`].filter(Boolean);   // v2.411: only what was entered, never a sample beside it
+    return `<div class="ptwrap"><div class="ptbar ptx"><div class="pbsum">${pbcBtn(acx)}<span class="pbm">${sxi("F")} ${p.join(" · ")}</span></div></div><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
   else if (gid==="emerg" || (gid==="tx" && tab==="don")) t = `${n(sig(S.aw))} kg`;
   else {   // v2.169: one line + BMI badge; tap opens the weight scale (LBW · IBW/PBW · AdjBW · actual)
     const line = `${sxi(S.sex)} ${n(S.age)} y · ${n(S.height)} cm · ${n(sig(S.aw))} kg`;
@@ -12632,6 +12692,7 @@ addEventListener("hashchange", () => { EMW.ed = EMW.msg = ""; });
 
 function groupScreen(g){
   if (g.id === "emerg" && !EMSIDE){ EMSIDE = `<div class="emside">${spBar()}${emSwitch()}</div>`; try { return emWith(() => groupScreen(g)); } finally { EMSIDE = ""; } }
+  if (g.id === "obs" && !OBIN) return obWith(() => groupScreen(g));
   const tab0 = g.tabs ? (g.tabs.find(t=>t.id===S[g.tabKey]) || g.tabs[0]) : null;
   if (tab0 && tab0.autoOpen && S.open == null && !S.autoShut){ const it = tab0.cards.find(c => !isHead(c)); S.open = Array.isArray(it) ? it[1] : it; }
   if (tab0 && S.open && !tab0.cards.some(it => (Array.isArray(it) ? it[1] : it) === S.open)){ const want = bareLabel(S.open), it = tab0.cards.find(it => !isHead(it) && bareLabel(Array.isArray(it) ? it[1] : it) === want); if (it) S.open = Array.isArray(it) ? it[1] : it; }   // same card, older number
@@ -12654,7 +12715,7 @@ function groupScreen(g){
     const filled = !!tab.input && keys.length > 0 && !keys.some(isSample), slim = g.id === "emerg" || filled && !S.ptEditing;
     // v2.392 (owner chose A, 25 Dec 2026): nobody entered on a phone or upright iPad = one Enter button; the − / + boxes were a second way to enter the same patient. Computers keep their boxes.
     const nNone = nSec && !filled;   // v2.390.1: Neonate with nobody entered: one Enter button, not a sample child
-    const side = g.id === "emerg" ? EMSIDE : (nNone ? ab0 + entBox(`data-neoadd="1"`, "Enter baby", keys, nPg ? "No doses shown yet" : "") : tab.input && !fw && !filled && edCan(g.id, tab.id) ? ab0 + entBox(`data-ptedit="1"`, "Enter patient", keys) : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id)));
+    const side = g.id === "emerg" ? EMSIDE : (nNone ? ab0 + entBox(`data-neoadd="1"`, "Enter baby", keys, nPg ? "No doses shown yet" : "") : g.id === "obs" && !filled && (OBHID || edCan(g.id, tab.id)) ? entBox(OBHID ? `data-obnew="1"` : `data-ptedit="1"`, "Enter patient", keys, obNone(tab.id, keys)) : tab.input && !fw && !filled && edCan(g.id, tab.id) ? ab0 + entBox(`data-ptedit="1"`, "Enter patient", keys) : ab + (tab.input ? (fw ? (S.ptEditing ? `<div class="card">${withDone(tab.input(), true)}</div>` : ptBar(g.id, tab.id, !filled)) : slim ? ptBar(g.id, tab.id) : `<div class="card">${withDone(tab.input(), filled, edCan(g.id, tab.id))}</div>`) : "") + (g.id === "paeds" && slim ? ptBtns() : printBtn(g.id, tab.id)));
     const see = (tab.see||[]).map(([id, lab]) => shortcut(id, lab, g.id, tab.id, tab.seeLabel)).join("");
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
@@ -12698,7 +12759,7 @@ function searchHits(q, here){
   const all = searchIndex().map((e, i) => { let lo = 9, sum = 0;
       for (const ts of tests){ const v = ts(e.title) ? 3 : ts(e.terms) ? 2 : ts(e.body) ? 1 : 0; lo = Math.min(lo, v); sum += v; }
       return {e, i, lo, sum}; }).filter(x => x.lo > 0)
-    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (here ? (b.e.id === a.e.id && b.e.ctx === a.e.ctx ? (b.e.g === here[0]) - (a.e.g === here[0]) : 0) : 0) || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i).filter((x, i, l) => l.findIndex(y => y.e.id === x.e.id && y.e.ctx === x.e.ctx) === i), top = all.slice(0, 12), pk = ptKind();
+    .sort((a, b) => b.lo - a.lo || b.sum - a.sum || (here ? (b.e.id === a.e.id && (b.e.ctx === "child") === (a.e.ctx === "child") ? (b.e.g === here[0]) - (a.e.g === here[0]) : 0) : 0) || (b.e.g==="emerg") - (a.e.g==="emerg") || (hereCtx ? (b.e.ctx===hereCtx) - (a.e.ctx===hereCtx) : 0) || a.i - b.i).filter((x, i, l) => l.findIndex(y => y.e.id === x.e.id && (y.e.ctx === "child") === (x.e.ctx === "child")) === i), top = all.slice(0, 12), pk = ptKind();
   if (!pk) return top.map(x => x.e);
   const mine = x => pk === "child" ? x.e.ctx === "child" : x.e.ctx !== "child";   // v2.363: the chosen patient's cards first; every card that would have shown still shows
   return [...all.filter(mine).slice(0, 12), ...top.filter(x => !mine(x))].map(x => x.e);
@@ -12744,6 +12805,7 @@ let NXON = false, SETTLE = null, LASTEL = null, LASTHASH = location.hash;
 const resBottom = d => { const r = d.querySelector(":scope > [data-scres]:not([data-scmove='0'])"); if (!r) return null; const b = r.nextElementSibling && r.nextElementSibling.matches(".scbar") ? r.nextElementSibling : r; return b.getBoundingClientRect(); };
 addEventListener("pointerdown", e => { LASTEL = e.target; }, true); addEventListener("focusin", e => { LASTEL = e.target; }, true);
 function renderNow(){
+  obSwap();
   { let ph = document.getElementById("pkhost"); if (!ph){ ph = document.createElement("div"); ph.id = "pkhost"; document.body.appendChild(ph); } try { ph.innerHTML = anPickSheet() + whlSheet() + pkOpList(); whlInit(); } catch(e){ ph.innerHTML = ""; } }   // before the note code loads (first paint) there is nothing to show   // v2.338: pick sheet for every note
   ptTrack();
   let h = (location.hash||"#home").slice(1);
@@ -12980,15 +13042,6 @@ document.addEventListener("toggle", e => {
 }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.catgrp")) return; S.catOpen = S.catOpen || new Set();
   if (d.open) S.catOpen.add(d.dataset.cat); else { S.catOpen.delete(d.dataset.cat); const oc = d.querySelector("details.acc[open]"); if (oc){ S.open = null; if (isWide()) oc.open = false; } } }, true);
-(() => { let drag = null;   // v2.161 LSCS height ruler: drag / tap along the bands, commit on release
-  const hAt = (el, cx) => { const r = el.getBoundingClientRect(), f = Math.max(0, Math.min(0.9999, (cx - r.left) / r.width)), i = Math.floor(f*4), fr = f*4 - i, [a, z] = LSCS_SPAN[i]; return Math.round(a + fr*(z - a)); };
-  const show = (el, h) => { const m = el.querySelector(".lmark"), i = LSCS.findIndex(r => h <= r[0]), [a, z] = LSCS_SPAN[i]; if (m){ m.style.left = ((i + (Math.min(h, z) - a)/Math.max(1, z - a))/4*100) + "%"; m.firstChild.textContent = h; }
-    el.querySelectorAll(".lband").forEach((b, j) => b.classList.toggle("on", j === i)); };
-  document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest("[data-lruler]"); if (!el) return; e.preventDefault(); drag = {el, h: hAt(el, e.clientX)}; show(el, drag.h); try { el.setPointerCapture(e.pointerId); } catch(_){} });
-  document.addEventListener("pointermove", e => { if (!drag) return; drag.h = hAt(drag.el, e.clientX); show(drag.el, drag.h); });
-  const end = () => { if (!drag) return; const h = drag.h; drag = null; S.spHt = h; S.touched.spHt = true; S.ptEditing = true; render(); };
-  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", () => { if (!drag) return; drag = null; render(); });   // v2.208: only when a ruler drag was cancelled (a scroll anywhere used to redraw the screen and shut the FAQ)
-})();
 document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset || !t.dataset.in || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return; const tile = t.closest(".ptile"); if (!tile) return;
   const b = [...tile.querySelectorAll("[data-step]")].find(x => (+x.dataset.d > 0) === (e.key === "ArrowUp")); if (!b) return; e.preventDefault(); const id = t.id; b.click();
   requestAnimationFrame(() => { const n = document.getElementById(id); if (n){ n.focus(); try { n.select(); } catch(_){} } }); });
@@ -13184,17 +13237,17 @@ document.addEventListener("click", e => {
   if (d.ret){ const r = S.ret; S.ret = null; if (!r) return; const og = GROUPS.find(x=>x.id===r.g); if (og && og.tabs && r.tab) S[og.tabKey] = r.tab; S.srch = false; S.open = r.open; S.scrollTo = !!r.open;
     if (location.hash === "#g-"+r.g) render(); else navTo("#g-"+r.g); return; }
   if (d.bmleg) S.bmLeg = d.bmleg;   // v2.301: Bromage tile opens on the leg not yet scored
-  if (d.open || d.id){ let open = d.open, gid = d.g, tab = d.tab;
+  if (d.open || d.id){ let open = d.open, gid = d.g, tab = d.tab, did = d.id;
     { const from = b.closest("details.acc"), cg = (location.hash || "").replace("#g-", ""), cog = GROUPS.find(x=>x.id===cg);   // link inside a card → remember it, so Back returns there
       S.ret = from && cog ? {g: cg, tab: cog.tabs ? S[cog.tabKey] : null, open: from.dataset.t} : null; }
     { const cg = (location.hash || "").replace("#g-", ""), al = d.id && ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id || idOf(gid, tab, open);   // v2.410: a link inside a card stays in this section when the card is listed here too
-      if (cg !== gid && b.closest("details.acc") && ctxOf(cg, "") === ctxOf(gid, tab)){ const en = navEntries().find(x => x.id === al && x.g === cg); if (en){ open = en.label; gid = cg; tab = en.tab; } } }
-    if (d.id){ const en = findEntry(d.id, gid, tab); if (en){ open = en.label; gid = en.g; tab = en.tab; } if (ID_ALIAS[d.id]) S.anchor = ID_ALIAS[d.id][1];
-      const ab = {"ga-intra-antibiotic-prophylaxis":"nag", "paeds-intra-antibiotic-prophylaxis":"nagp"}[ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id], qv = (($("#q") || {}).value || "") + " " + (ID_ALIAS[d.id] ? ID_ALIAS[d.id][2] || "" : "");   // v2.134: "redose" / "endocarditis" opens that antibiotic tab
+      if (cg !== gid && b.closest("details.acc") && (ctxOf(cg, "") === ctxOf(gid, tab) || cg === "obs" && gid === "ga")){ const want = cg === "obs" && OB_TWIN[al] || al, en = navEntries().find(x => x.id === want && x.g === cg); if (en){ open = en.label; gid = cg; tab = en.tab; if (want !== al) did = want; } } }
+    if (did){ const en = findEntry(did, gid, tab); if (en){ open = en.label; gid = en.g; tab = en.tab; } if (ID_ALIAS[did]) S.anchor = ID_ALIAS[did][1];
+      const ab = {"ga-intra-antibiotic-prophylaxis":"nag", "paeds-intra-antibiotic-prophylaxis":"nagp"}[ID_ALIAS[did] ? ID_ALIAS[did][0] : did], qv = (($("#q") || {}).value || "") + " " + (ID_ALIAS[did] ? ID_ALIAS[did][2] || "" : "");   // v2.134: "redose" / "endocarditis" opens that antibiotic tab
       if (ab){ const t = /endocard|\bie\b/i.test(qv) ? "e" : /redos|timing|half-life/i.test(qv) ? "t" : null; if (t){ S[ab + "Sp"] = t; S[ab + "Q"] = ""; S[ab + "Open"] = null; } } }
     const og = GROUPS.find(x=>x.id===gid); if (og && og.tabs){ tab = tab || (og.tabs.find(t=>t.cards.some(c=>(Array.isArray(c)?c[1]:c)===open))||og.tabs[0]).id; S[og.tabKey] = tab; }
     if (d.anchor) S.anchor = d.anchor;   // v2.294: a Quick tile can open its card at a section
-    S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, d.id ? (ID_ALIAS[d.id] ? ID_ALIAS[d.id][0] : d.id) : idOf(gid, tab, open));
+    S.srch = false; S.open = d.calc ? null : open; S.scrollTo = !d.calc; if (!d.calc) remember(gid, tab, did ? (ID_ALIAS[did] ? ID_ALIAS[did][0] : did) : idOf(gid, tab, open));
     const target = "#g-"+gid; if (location.hash===target) render(); else { navTo(target); } if (d.calc) window.scrollTo(0,0); return; }
   if (d.lscs){ S.spOp="lscs"; S.open=null; navTo("#g-spinal"); window.scrollTo(0,0); return; }
   if (d.acktick){ S.ackTick = b.checked; const g = document.querySelector("[data-ackgo]"); if (g){ g.disabled = !b.checked; g.setAttribute("aria-disabled", String(!b.checked)); } return; }
@@ -13250,6 +13303,7 @@ document.addEventListener("click", e => {
     if (id && QT[id] && QT[id].cls !== "t-emerg"){ if (d.qcol === "section") delete m[id]; else m[id] = d.qcol; store.set("qcol", m); } render(); return; }
   if (d.tilestyle){ store.set("tiles", d.tilestyle); render(); return; }
   if (d.lcdpick){ store.set("lcd", d.lcdpick); applyLcd(); render(); return; }
+  if (d.obnew){ edOpen("obs", S.obTab, true, "adult"); return; }
   if (d.ptedit){ const g = GROUPS.find(x => "#g-" + x.id === location.hash); if (g && edCan(g.id, S[g.tabKey])){ edOpen(g.id, S[g.tabKey]); return; } S.ptEditing = true; render(); return; }
   if (d.ptdone){ S.ptEditing = false; render(); return; }
   if (d.seg==="quotesSet"){ store.set("quotes", d.val==="on"); render(); return; }
@@ -13342,10 +13396,10 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     "paeds|ind": {ready: () => ["pw","pY"].every(k => S.touched[k]) && S.pY >= 1, get: () => [   // under 1 year: no strip — neonate and infant rules are on the cards
       fromRow("paeds-ind-ett", null, {depth: "Oral depth (anchor)", at: "oral"}), fromRow("paeds-ind-induction-drugs", "Fentanyl"),
       fromRow("paeds-ind-induction-drugs", "Propofol (healthy child)", {add: "ill: see card"}), fromRow("paeds-ind-induction-drugs", "Rocuronium (RSI)")]},
-    "obs|lscs": {ready: () => S.touched.spHt, get: () => { const A = "obs-lscs-spinal-dose", B = "obs-lscs-spinal-phenylephrine", a = document.querySelector(`#app details[data-id="${A}"] .result`), b = document.querySelector(`#app details[data-id="${B}"] ol`);
-      if (!a || !b) return [null]; const big = a.querySelector(".big"), mg = [...a.querySelectorAll(":scope > .sub")].map(x => clean(x.textContent)).find(x => /^= .*mg$/.test(x)), cut = /REDUCE/.test((a.querySelector(".warn") || {}).textContent || ""), c = [...b.querySelectorAll("b")].map(x => clean(x.textContent)), conc = c.find(x => /^[\d.]+ mcg\/mL$/.test(x)), am = c.find(x => /\(\d+ mcg\)$/.test(x)), vol = c.find(x => /^\d+ mL$/.test(x));
-      if (!big || !mg || !cut || !conc || !am || !vol) return [null];
-      return [{id: A, label: "Heavy bupi 0.5%", v: clean(big.textContent), r: mg.replace(/^= /, "") + " · " + keep("REDUCE if obese /") + " big abdomen"}, {id: B, label: "Phenylephrine infusion", v: conc, r: am.replace(/^.*\((.*)\)$/, "$1") + " made up to " + keep(vol)}]; }}
+    "obs|lscs": {ready: () => S.touched.height && !obNo(), get: () => { const A = "obs-lscs-spinal-dose", B = "obs-lscs-spinal-phenylephrine", a = document.querySelector(`#app details[data-id="${A}"] .result`), b = document.createElement("div"); b.innerHTML = obsCards.cPhenyl();   // v2.411: phenylephrine is on the Intra-op tab
+      if (!a) return [null]; const big = a.querySelector(".big"), mg = [...a.querySelectorAll(":scope > .sub")].map(x => clean(x.textContent)).find(x => /^= .*mg$/.test(x)), cut = /REDUCE/.test((a.querySelector(".warn") || {}).textContent || ""), c = [...b.querySelectorAll("ol b")].map(x => clean(x.textContent)), conc = c.find(x => /^[\d.]+ mcg\/mL$/.test(x)), am = c.find(x => /\(\d+ mcg\)$/.test(x)), vol = c.find(x => /^\d+ mL$/.test(x));
+      if (!big || !mg || !cut || !conc || !am || !vol) return [null]; const e = navEntries().find(x => x.id === B && x.g === "obs");
+      return [{id: A, label: "Heavy bupi 0.5%", v: clean(big.textContent), r: mg.replace(/^= /, "") + " · " + keep("REDUCE if obese /") + " big abdomen"}, {id: B, open: e.label, tab: e.tab, label: "Phenylephrine infusion", v: conc, r: am.replace(/^.*\((.*)\)$/, "$1") + " made up to " + keep(vol)}]; }}
   };
   function answers(gm){
     const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || !gm) return;
@@ -13354,7 +13408,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     const items = cfg.get(); if (!items.every(Boolean)) return;
     const box = document.createElement("div"); box.className = "nxans"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "This patient");
     for (const it of items){ const m = it.v.match(/^([\d.,]+(?:\s*[–-]\s*[\d.,]+)?)\s*(.*)$/); if (!m) return;
-      const b = document.createElement("button"); b.type = "button"; b.dataset.open = document.querySelector(`#app details[data-id="${it.id}"]`).dataset.t; b.dataset.g = g.id; b.dataset.tab = S[g.tabKey];
+      const b = document.createElement("button"); b.type = "button"; b.dataset.open = it.open || document.querySelector(`#app details[data-id="${it.id}"]`).dataset.t; b.dataset.g = g.id; b.dataset.tab = it.tab || S[g.tabKey];
       const s = document.createElement("span"), n = document.createElement("b"), u = document.createElement("i"), r = document.createElement("small");
       s.textContent = it.label; n.textContent = m[1].replace(/\s*[–-]\s*/, "–"); u.textContent = " " + m[2]; n.append(u); r.textContent = it.r; b.append(s, n, r); box.append(b); }
     if (isWide()){ const w = gm.closest(".gwrap"); w.before(box); return; }
@@ -13455,9 +13509,9 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
       put("ga", "aett", "ETT", e[0], "mm", e[1].replace(" at ", ", ")); put("ga", "prop", "Propofol", p[0], "mg", p[1].replace(/^mg · /, "") + "<br>" + `Elderly / frail: <span class="nb">1–1.5 mg/kg</span>`);
       if (mm) put("regional", "lamax", "Max bupivacaine", l[0], "mg", "= " + mm[1]);
       if (S.sex === "F"){
-        if (!ids.includes("lscs") && S.touched.spHt){ const q = ans("lscs"); put("obs", "lscs", "LSCS spinal", q[0], "mL", "heavy bupi<br>REDUCE if obese / big abdomen"); }
+        if (!ids.includes("lscs") && S.touched.height){ const q = ans("lscs"); put("obs", "lscs", "LSCS spinal", q[0], "mL", "heavy bupi<br>REDUCE if obese / big abdomen"); }
         else if (ids.includes("lscs")){ const d = document.createElement("div"); d.innerHTML = obsCards.cPhenyl(); const b = [...d.querySelectorAll("ol b")].map(y => clean(y.textContent)), conc = b.find(y => /^[\d.]+ mcg\/mL$/.test(y)), am = b.find(y => /\(\d+ mcg\)$/.test(y)), vol = b.find(y => /^\d+ mL$/.test(y));
-          if (conc && am && vol) out.obs = [['data-open="A3. Spinal: phenylephrine" data-g="obs" data-tab="lscs"', "Phenylephrine infusion", conc.split(" ")[0], "mcg/mL", am.replace(/^.*\((.*)\)$/, "$1") + " made up to " + vol, 1]]; } }
+          if (conc && am && vol) out.obs = [['data-open="2. Phenylephrine & other pressors" data-g="obs" data-tab="intra"', "Phenylephrine infusion", conc.split(" ")[0], "mcg/mL", am.replace(/^.*\((.*)\)$/, "$1") + " made up to " + vol, 1]]; } }
     }
     if (child){ const e = ans("pett"), p = ans("pprop"); put("paeds", "pett", "ETT", e[0], "mm", e[1] + " oral"); put("paeds", "pprop", "Propofol", p[0], "mg", p[1].replace(/^mg · /, "") + "<br>ill: see card"); }
     return out;
@@ -13482,8 +13536,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     if (home){ lean(); fitName(); boxes(); return; }
     if (!root.classList.contains("nxsec")) return;
     const hd = c.querySelector(":scope > header"), on = c.querySelector('.seg.emtabs button[aria-pressed="true"]');
-    if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t);
-      if (g === "obs" && S.obTab === "lscs" && S.touched.spHt){ const h = document.createElement("button"); h.type = "button"; h.className = "nxgrp"; h.dataset.open = document.querySelector('#app details[data-id="obs-lscs-spinal-dose"]').dataset.t; h.dataset.g = "obs"; h.dataset.tab = "lscs"; h.innerHTML = "<span></span><u>Edit</u>"; h.firstChild.textContent = "Height " + Math.round(S.spHt) + " cm"; hd.append(h); } }
+    if (hd && !hd.querySelector(".nxttl")){ const t = document.createElement("div"); t.className = "nxttl"; t.setAttribute("aria-hidden", "true"); t.textContent = g === "emerg" ? "Emergencies" : on ? on.textContent.trim() : ""; hd.append(t); }
     if (g === "paeds"){ root.classList.toggle("nxneo", neoSec()); if (hd && !pdKnown() && !hd.querySelector(".nxnc")){ const w = document.createElement("div"), n = neoSec(); w.className = "nxnc"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Neonate or child"); w.innerHTML = `<button data-neov="neo" aria-pressed="${n}">Neonate</button><button data-neov="child" aria-pressed="${!n}">Child</button>`; hd.append(w); } } else root.classList.remove("nxneo");
     secNav(hd, g);
     const side = c.querySelector(".gwrap > .gside"), full = side && side.innerText.trim() && side.offsetHeight > 0;
