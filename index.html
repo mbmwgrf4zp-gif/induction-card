@@ -1218,6 +1218,20 @@ button.inlink{display:inline;background:none;border:0;padding:0;margin:0;font:in
 @media (min-width:560px){.nagsum{max-width:260px}}
 .bfpanel{display:grid;gap:8px;margin:var(--s2) 0}.bfpanel:empty{display:none}.bfside{margin:0;color:var(--danger-ink);font-weight:600;font-size:0.875rem}
 .bfb{border-radius:var(--r-sm);padding:10px 12px;background:var(--bg);display:grid;gap:2px}.bfb.first{background:var(--gc-soft)}
+/* ABG card (v2.409) */
+.content .gasa{margin:0 0 12px}.gasa{position:sticky;z-index:3;top:0;box-sizing:border-box;min-height:98px;display:flex;flex-direction:column;justify-content:center;margin:0 -16px 12px;padding:10px 16px;background:#0b1517;color:#fff}.gasa b{font-size:20px;line-height:1.25;font-weight:700}.gasa span{margin-top:2px;font-size:15px;line-height:1.35;font-weight:600;color:#facc15}.gasa .bad{color:#ffb4ab}
+.gasf{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--nxr,var(--ink));border-radius:10px;overflow:hidden;background:var(--card)}
+.gasx{display:flex;align-items:center;min-width:0;height:46px;padding-left:10px;gap:4px;border-bottom:1px solid var(--line);position:relative}.gasx:nth-child(odd){border-right:1px solid var(--line)}.gasx:nth-last-child(-n+2){border-bottom:0}.gasx.rq{background:color-mix(in srgb,var(--ink) 13%,var(--card))}.gasx:focus-within{box-shadow:inset 0 0 0 3px var(--gc)}
+.gasx label{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}.gasx i{letter-spacing:-.18em;padding-right:.18em;margin-left:auto;font-style:normal;font-weight:700;font-size:16px;color:var(--danger-ink,#b3261e);white-space:nowrap}
+.gasx input{flex:0 1 auto;width:3.7em;min-width:0;height:100%;padding:0 2px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:17px;font-weight:700;text-align:right;outline:0;-webkit-appearance:none;appearance:none}
+.gasx small{flex:none;font-size:13px;color:var(--muted);padding-right:8px;white-space:nowrap}.gasx:first-child input{margin-right:8px}
+.gasb{flex:none;align-self:stretch;min-width:36px;padding:0;border:0;background:none;color:var(--gc);font:inherit;font-size:17px;font-weight:700;cursor:pointer}.gasb.gu{min-width:44px;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding-right:6px}.gasb:focus-visible{outline:3px solid var(--gc);outline-offset:-3px}
+.gasd{margin:10px 0 0}.gasd>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}.gasd>div>span{flex:none}.gasd p{margin:0;text-align:right}.gasd b{font-size:16px}.gasd small{display:block;font-size:13px;color:var(--muted)}.content .gasc{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}.gasc b{color:var(--ink)}#abgdet{margin-bottom:12px}
+.gasg{display:block;width:100%;max-width:440px;height:auto;margin:4px auto 0}.gasg text{font:400 13px "IBM Plex Sans",sans-serif;fill:var(--muted)}.gasg .gb{font-weight:600;fill:var(--ink)}.gasg .gp{fill:var(--ink)}.gasg .gl{stroke:var(--muted);stroke-dasharray:3 4}.gasg .gn{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.gasg .gf{fill:none;stroke:var(--ink);stroke-width:2}.gasg .gd{fill:#c62828;stroke:#fff;stroke-width:2.5}
+/* phones: the unit sits under the name, so a long number is never cut */
+@media (max-width:699px){.gasd p{padding-right:10px}.gasx{height:50px;padding-left:10px;gap:2px}.gasx label{align-self:flex-start;padding-top:6px;line-height:20px;min-width:52px;box-sizing:border-box}.gasx small,.gasb.gu{position:absolute;left:10px;top:28px;padding:0;line-height:15px;font-size:13px}.gasx input,.gasx:first-child input{width:4.1em;margin-right:8px}.gasb.gu{min-width:60px;height:22px;text-align:left;display:flex;align-items:flex-start}.gasx:first-child label{align-self:center;padding-top:0}.gasb[data-abgsign]{min-width:30px}.gasb[data-abgsign]~input{width:3.2em}}
+@media (max-width:359px){.gasx,.gasx small,.gasb.gu{padding-left:0}.gasx{padding-left:7px}.gasx small,.gasb.gu{left:7px}.gasx label{font-size:14px}.gasx input,.gasx:first-child input,.gasb[data-abgsign]~input{width:3em;margin-right:5px;padding:0}.gasx label{min-width:38px}.gasb[data-abgsign]{min-width:24px;align-self:flex-start;height:27px;position:relative}.gasb[data-abgsign]::before{content:"";position:absolute;inset:0 -4px -24px}}
+@media print{.gasa{position:static}}
 .bftag{font-size:0.8125rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gc)}.fbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:var(--s2) 0}.fbin{display:flex;flex-direction:column;gap:2px;font-size:0.875rem;color:var(--muted)}.fbin small{font-size:0.8125rem}.fbin input{font:inherit;font-size:1.0625rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%;box-sizing:border-box}.bfopl{margin:var(--s2) 0;padding:var(--s2) var(--s3);border-left:4px solid var(--gc);background:var(--card);border-radius:var(--r-sm)}.bfrole{display:block;font-size:0.8125rem;font-weight:700;color:var(--muted)}.bfrole.rs{color:var(--gc)}.bfrole.rx{color:var(--warn-ink)}
 .bfo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .bfn{font-weight:700;font-size:1rem;color:var(--gc);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.bfempty{margin:0;font-size:0.9375rem}
@@ -2146,8 +2160,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.408.1";
-const APP_DATE = "26 Dec 2026";
+const APP_VERSION = "2.409.0";
+const APP_DATE = "27 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -2566,7 +2580,8 @@ const QT = (() => {
   abg:{lab:"ABG analysis", ic:"values", cls:"t-ga", kind:"any", txt:true, keys:[], inp:()=>{ const o = S.abg || {}; return numV(o,"ph") != null ? `pH ${o.ph} · PaCO₂ ${o.pco2 ?? "—"} · HCO₃⁻ ${o.hco3 ?? "—"}` : "shortcut"; }, open:["12. ABG analysis","ga","maint"],
     ans:()=>{ const o = S.abg || {}; if (!["ph","pco2","hco3"].every(k => numV(o,k) != null)) return sm("Analyse","tap to enter gas"); const r = abgEval(o, S.age);
       if (r.err.length) return sm("Check","values out of range — open card"); const [h, rest] = r.prim.split(" — ");
-      return sm(h.replace(/Metabolic/g,"Met").replace(/metabolic/g,"met").replace(/Respiratory/g,"Resp").replace(/respiratory/g,"resp"), rest || (r.comp.length + r.extra.length + r.oxy.length ? "more findings — tap" : "tap for details")); }},
+      const ad = r.x.add && !/^Normal pH/.test(h) ? "+ " + r.x.add.replace("respiratory", "resp").replace("metabolic", "met") : "";
+      return sm(h.replace(/Metabolic/g,"Met").replace(/metabolic/g,"met").replace(/Respiratory/g,"Resp").replace(/respiratory/g,"resp"), ad || rest || (r.comp.length + r.extra.length + r.oxy.length ? "more findings — tap" : "tap for details")); }},
   txa:{lab:"Tranexamic acid", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["2. Tranexamic acid","ga","maint"],
     ans:()=>sm("1",`g IV over 10 min · or 15 mg/kg = ${dz(15*S.aw,"mg")} mg`)},
   nor:{lab:"Noradrenaline", ic:"airway", cls:"t-ga", kind:"adult", keys:["aw"], inp:aWt, open:["10. Vasopressors & inotropes","ga","maint"],
@@ -5321,36 +5336,40 @@ gaCards.ivc = () => { const opt = (k) => `<select data-wpsel="${k}" aria-label="
 const ABG_F = [["ph", "pH", "", 6.5, 8.0, true], ["pco2", "PaCO₂", "mmHg", 5, 200, true], ["hco3", "HCO₃⁻", "mmol/L", 1, 70, true],
   ["po2", "PaO₂", "mmHg", 10, 700], ["fio2", "FiO₂", "0.21–1 or %", 0.21, 100], ["na", "Na⁺", "mmol/L", 90, 200], ["k", "K⁺", "mmol/L", 1, 12], ["cl", "Cl⁻", "mmol/L", 50, 160],
   ["lac", "Lactate", "mmol/L", 0, 40], ["be", "Base excess", "mmol/L", -40, 40], ["hb", "Hb", "", 2, 250], ["alb", "Albumin", "g/L", 5, 60], ["ica", "Ionised Ca", "mmol/L", 0.3, 3], ["glu", "Glucose", "mmol/L", 0.5, 80]];
-function abgEval(o, age){ const v = k => numV(o, k), r = {err: [], prim: "", comp: [], extra: [], oxy: [], cons: [], lim: [], flag: []};
+function abgEval(o, age){ const v = k => k === "be" && /^\s*[-−]?\s*$/.test(o.be ?? "") ? null : numV(o, k), r = {err: [], prim: "", comp: [], extra: [], oxy: [], cons: [], lim: [], flag: [], x: {}}, tm = o.t === "a" || o.t === "c" ? o.t : "";   // x = the same numbers for the view; tm = acute / chronic, only if chosen
   ABG_F.forEach(([k, l, , lo, hi]) => { const x = v(k); if (x != null && (isNaN(x) || x < lo || x > hi)) r.err.push(`${l}: ${isNaN(x) ? "not a number" : "outside " + lo + "–" + hi}`); });
-  const pH = v("ph"), C = v("pco2"), H = v("hco3");
+  const pH = v("ph"), C = v("pco2"), H = v("hco3"); r.x.met = false;
   if (pH == null || C == null || H == null){ r.err.push("pH, PaCO₂ and HCO₃⁻ are needed"); return r; }
   if (r.err.length) return r;
   const hM = Math.pow(10, 9 - pH), hC = 24 * C / H, mis = Math.abs(hC - hM) / hM;
-  if (mis > 0.1) r.flag.push(`pH, PaCO₂ and HCO₃⁻ don't fit together (${Math.round(mis*100)}% apart) — check for a transcription, sampling or analyser error before interpreting.`);
+  if (mis > 0.1) r.x.mis = Math.round(mis*100); if (mis > 0.1) r.flag.push(`pH, PaCO₂ and HCO₃⁻ don't fit together (${Math.round(mis*100)}% apart) — check for a transcription, sampling or analyser error before interpreting.`);
   const acid = pH < 7.35, alk = pH > 7.45, cH = C > 45, cL = C < 35, bH = H > 26, bL = H < 22;
   let met = null, resp = null;
   if (acid){ if (bL && cH){ r.prim = "Mixed metabolic and respiratory acidosis"; met = "acid"; resp = "both"; } else if (bL){ r.prim = "Metabolic acidosis"; met = "acid"; } else if (cH){ r.prim = "Respiratory acidosis"; resp = "acid"; } else r.prim = "Acidaemia without a clear primary change — recheck the values"; }
   else if (alk){ if (bH && cL){ r.prim = "Mixed metabolic and respiratory alkalosis"; met = "alk"; resp = "both"; } else if (bH){ r.prim = "Metabolic alkalosis"; met = "alk"; } else if (cL){ r.prim = "Respiratory alkalosis"; resp = "alk"; } else r.prim = "Alkalaemia without a clear primary change — recheck the values"; }
   else { if (!cH && !cL && !bH && !bL) r.prim = "Normal pH, PaCO₂ and HCO₃⁻"; else if ((cH && bH) || (cL && bL)) { r.prim = "Normal pH with abnormal PaCO₂ and HCO₃⁻ — a mixed disorder, or a fully compensated chronic one"; met = bL ? "acid" : "alk"; } else r.prim = "Normal pH with a single abnormal value — possibly a mild or compensated disorder"; }
-  if (met === "acid" && resp !== "both"){ const e = 1.5*H + 8; r.comp.push(`Expected PaCO₂ (Winter's) = 1.5 × ${H} + 8 = <b>${sig(e)} ± 2 mmHg</b>; measured ${C}.`);
+  if (met === "acid" && resp !== "both"){ const e = 1.5*H + 8; r.x.co = [e - 2, e + 2]; r.x.add = C > e + 2 ? "respiratory acidosis" : C < e - 2 ? "respiratory alkalosis" : ""; r.comp.push(`Expected PaCO₂ (Winter's) = 1.5 × ${H} + 8 = <b>${sig(e)} ± 2 mmHg</b>; measured ${C}.`);
     if (C > e + 2) r.comp.push("PaCO₂ higher than expected → <b>additional respiratory acidosis</b>."); else if (C < e - 2) r.comp.push("PaCO₂ lower than expected → <b>additional respiratory alkalosis</b>."); else r.comp.push("Respiratory compensation as expected."); }
-  if (met === "alk" && resp !== "both"){ const e = 40 + 0.7*(H - 24); r.comp.push(`Expected PaCO₂ = 40 + 0.7 × (${H} − 24) = <b>${sig(e)} ± 5 mmHg</b>; measured ${C}.`);
+  if (met === "alk" && resp !== "both"){ const e = 40 + 0.7*(H - 24); r.x.co = [e - 5, e + 5]; r.x.add = C > e + 5 ? "respiratory acidosis" : C < e - 5 ? "respiratory alkalosis" : ""; r.comp.push(`Expected PaCO₂ = 40 + 0.7 × (${H} − 24) = <b>${sig(e)} ± 5 mmHg</b>; measured ${C}.`);
     if (C > e + 5) r.comp.push("PaCO₂ higher than expected → <b>additional respiratory acidosis</b>."); else if (C < e - 5) r.comp.push("PaCO₂ lower than expected → <b>additional respiratory alkalosis</b>."); else r.comp.push("Respiratory compensation as expected."); }
   if (resp === "acid" || resp === "alk"){ const d = C - 40, ac = 24 + (resp === "acid" ? 0.1 : 0.2)*d, ch = 24 + (resp === "acid" ? 0.35 : 0.4)*d, lo = Math.min(ac, ch) - 2, hi = Math.max(ac, ch) + 2;
+    r.x.resp = resp; r.x.ac = ac; r.x.ch = ch; const lo1 = tm ? (tm === "a" ? ac : ch) - 2 : lo, hi1 = tm ? (tm === "a" ? ac : ch) + 2 : hi; r.x.add = H > hi1 ? "metabolic alkalosis" : H < lo1 ? "metabolic acidosis" : "";
     r.comp.push(`Expected HCO₃⁻: acute ≈ <b>${sig(ac)}</b>, chronic ≈ <b>${sig(ch)}</b> mmol/L; measured ${H}.`);
-    if (Math.abs(H - ac) <= 2 && Math.abs(H - ch) > 2) r.comp.push("Fits an <b>acute</b> change.");
+    if (tm){ r.x.fit = r.x.add ? "" : `as expected for ${tm === "a" ? "acute" : "chronic"}`; r.comp.push(r.x.add ? `HCO₃⁻ ${H > hi1 ? "higher" : "lower"} than expected → <b>additional ${r.x.add}</b>.` : `Metabolic compensation as expected for ${tm === "a" ? "an acute" : "a chronic"} change.`); }
+    else if (Math.abs(H - ac) <= 2 && Math.abs(H - ch) > 2) r.comp.push("Fits an <b>acute</b> change.");
     else if (Math.abs(H - ch) <= 2 && Math.abs(H - ac) > 2) r.comp.push("Fits a <b>chronic</b> (compensated) change.");
     else if (H >= lo && H <= hi) r.comp.push("Between acute and chronic — acute on chronic, or partly compensated. History decides.");
     else if (H > hi) r.comp.push("HCO₃⁻ higher than expected → <b>additional metabolic alkalosis</b>.");
     else r.comp.push("HCO₃⁻ lower than expected → <b>additional metabolic acidosis</b>.");
+    if (!tm) r.x.fit = r.x.add ? "" : Math.abs(H - ac) <= 2 && Math.abs(H - ch) > 2 ? "fits acute" : Math.abs(H - ch) <= 2 && Math.abs(H - ac) > 2 ? "fits chronic" : "between acute and chronic";
     r.lim.push("Acute or chronic can't be proved from one gas — use the history."); }
+  r.x.met = met === "acid";
   const Na = v("na"), Cl = v("cl"), alb = v("alb");
-  if (Na != null && Cl != null){ const ag = Na - Cl - H, agc = alb != null ? ag + 0.25*(40 - alb) : null, use = agc ?? ag;
+  if (Na != null && Cl != null){ const ag = Na - Cl - H, agc = alb != null ? ag + 0.25*(40 - alb) : null, use = agc ?? ag; r.x.ag = ag; r.x.agc = agc; r.x.gap = use > 12 ? "raised" : "normal";
     r.extra.push(`Anion gap = Na⁺ − (Cl⁻ + HCO₃⁻) = <b>${sig(ag)}</b> mmol/L${agc != null ? `; corrected for albumin ${alb} g/L = <b>${sig(agc)}</b> (+2.5 per 10 g/L below 40)` : ""}. Normal about 8–12 — check your lab's range.`);
     if (alb == null) r.lim.push("No albumin: a low albumin hides a raised anion gap.");
     if (use > 12){ r.extra.push("<b>Raised anion gap</b> metabolic acidosis" + (met === "acid" ? "" : " component") + ".");
-      if (H < 24){ const dr = (use - 12) / (24 - H); r.extra.push(`Delta ratio = (AG − 12) / (24 − HCO₃⁻) = <b>${sig(dr)}</b>: ${dr < 0.4 ? "normal-gap (hyperchloraemic) acidosis dominates" : dr < 0.8 ? "mixed raised- and normal-gap acidosis" : dr <= 2 ? "raised-gap acidosis alone" : "raised-gap acidosis plus metabolic alkalosis (or a compensated chronic respiratory acidosis)"}. Rough guide only.`); }
+      if (H < 24){ const dr = (use - 12) / (24 - H); r.x.dr = dr; r.extra.push(`Delta ratio = (AG − 12) / (24 − HCO₃⁻) = <b>${sig(dr)}</b>: ${dr < 0.4 ? "normal-gap (hyperchloraemic) acidosis dominates" : dr < 0.8 ? "mixed raised- and normal-gap acidosis" : dr <= 2 ? "raised-gap acidosis alone" : "raised-gap acidosis plus metabolic alkalosis (or a compensated chronic respiratory acidosis)"}. Rough guide only.`); }
       r.cons.push("Raised gap: lactate, ketones (diabetic, starvation, alcohol), kidney failure, toxins (methanol, ethylene glycol, salicylate)."); }
     else if (met === "acid") { r.extra.push("<b>Normal anion gap</b> metabolic acidosis."); r.cons.push("Normal gap: large-volume saline (hyperchloraemia), diarrhoea or GI losses, renal tubular acidosis, urinary diversion."); } }
   else if (met === "acid") r.lim.push("No Na⁺ / Cl⁻: anion gap not calculated.");
@@ -5365,32 +5384,79 @@ function abgEval(o, age){ const v = k => numV(o, k), r = {err: [], prim: "", com
   const hb = v("hb"); if (hb != null) r.extra.push(`Hb ${hb} ${hbU() === "gl" ? "g/L" : "g/dL"} — see Blood management.`);
   const po2 = v("po2"); let fi = v("fio2"); if (fi != null && fi > 1) fi = fi / 100;
   if (po2 != null && fi != null){ if (fi < 0.21 || fi > 1) r.err.push("FiO₂ must be 0.21–1 (or 21–100%)"); else {
-      const pf = po2 / fi, pA = fi*(760 - 47) - C/0.8, aa = pA - po2;
+      const pf = po2 / fi, pA = fi*(760 - 47) - C/0.8, aa = pA - po2; r.x.pf = pf; r.x.aa = aa; if (fi === 0.21 && age) r.x.aaN = Math.round(age/4 + 4);
       r.oxy.push(`P/F ratio = ${po2} / ${sig(fi)} = <b>${Math.round(pf)} mmHg</b>${pf < 100 ? " (&lt; 100)" : pf < 200 ? " (100–200)" : pf < 300 ? " (200–300)" : ""}. Impaired oxygenation below 300; this ratio alone does not diagnose ARDS.`);
       r.oxy.push(`A–a gradient = <b>${Math.round(aa)} mmHg</b> (PAO₂ = FiO₂ × (760 − 47) − PaCO₂ / 0.8; assumes sea level and RQ 0.8)${fi === 0.21 && age ? `; expected on air ≈ age/4 + 4 = ${Math.round(age/4 + 4)}` : "; expected values apply on air only"}.`); } }
   else if (po2 != null) r.lim.push("FiO₂ not entered: no P/F ratio or A–a gradient (room air is not assumed).");
   r.lim.push("One gas is a snapshot: interpret with the patient and repeat after changes.");
   return r; }
-function abgResult(){ const o = S.abg || {}; if (!ABG_F.some(([k]) => numV(o, k) != null)) return `<p class="sub">Enter at least pH, PaCO₂ and HCO₃⁻.</p>`;
-  const r = abgEval(o, S.age); if (r.err.length) return `<div class="danger">${r.err.join("<br>")}</div>`;
-  const sec = (t, a) => a.length ? `<h4>${t}</h4><ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
-  return `${r.flag.map(f => `<div class="danger">${f}</div>`).join("")}<div class="result"><b>${r.prim}</b></div>${sec("Compensation", r.comp)}${sec("Other findings", [...r.extra, ...r.oxy])}${sec("Consider (depends on the clinical picture)", r.cons)}${sec("Limits", r.lim)}`; }
-const abgFields = keys => ABG_F.filter(([k])=>keys.includes(k)).map(([k,l,u,,,req])=>numIn("abg",k,l+(req?" *":""),k==="hb"?(hbU()==="gl"?"g/L":"g/dL"):u)).join("");
+/* v2.409 (owner chose B "two across" + folded graph, 27 Dec 2026): view only. Every number comes from abgEval; the arrows and bands use the cut-offs and formulas already on this card. */
+const ABG_ORD = ["ph", "pco2", "po2", "fio2", "hco3", "be", "na", "k", "cl", "ica", "glu", "lac", "hb", "alb"];   // order of the gas slip; albumin last (lab)
+const ABG_LAB = {be: "BE", ica: "Ca²⁺"};
+function abgArrow(k){ const n = numV(S.abg, k); if (n == null || isNaN(n)) return ""; const c = {ph: [7.35, 7.45], pco2: [35, 45], hco3: [22, 26], be: [-2, 2], k: [3.5, 5.5, 6], ica: [1.1, null], glu: [4, 10], lac: [null, 2, 4]}[k]; if (!c) return "";
+  return c[0] != null && n < c[0] ? "↓" : c[1] != null && n > c[1] ? (c[2] && n >= c[2] ? "↑↑" : "↑") : ""; }
+const abgMark = k => { const a = abgArrow(k); return a ? `<span aria-hidden="true">${a}</span><span class="vh">${{"↓": "low", "↑": "raised", "↑↑": "high"}[a]}</span>` : ""; };
+const abgRead = () => abgEval(S.abg || {}, S.touched.age ? S.age : null);
+function abgResult(){ const o = S.abg || {}, box = (h, t, c) => `<b>${h}</b>${t ? `<span${c ? ` class="${c}"` : ""}>${t}</span>` : ""}`, miss = [["ph", "pH"], ["pco2", "PaCO₂"], ["hco3", "HCO₃⁻"]].filter(([k]) => numV(o, k) == null).map(x => x[1]);
+  const r = abgRead(), out = r.err.filter(e => !/are needed$/.test(e)); if (out.length) return box("Check the values", out.join(" · "), "bad");
+  if (miss.length) return box("Needs " + (miss.length > 1 ? miss.slice(0, -1).join(", ") + " and " : "") + miss[miss.length - 1], "");
+  const x = r.x, [h, rest] = r.prim.split(" — "), normal = /^Normal pH/.test(h), t = [];
+  if (x.mis) return box(h, `Values don't fit together (${x.mis}% apart). Check for a transcription, sampling or analyser error before interpreting.`, "bad");
+  if (rest) t.push(rest.charAt(0).toUpperCase() + rest.slice(1)); if (normal && x.add) t.push("additional " + x.add);
+  if (x.gap === "raised") t.push(x.met ? "Raised anion gap" : "Raised anion gap: metabolic acidosis component"); else if (x.met) t.push(x.gap ? "Normal anion gap" : "Anion gap needs Na⁺ and Cl⁻");
+  if (x.fit) t.push(x.fit.charAt(0).toUpperCase() + x.fit.slice(1)); if (numV(o, "k") >= 6) t.push("K⁺ high: see Hyperkalaemia");
+  return box(h + (!normal && x.add ? " + " + x.add : ""), t.join(" · ")); }
+const abgPick = () => { const r = abgRead(), t = (S.abg || {}).t || ""; return r.err.length || !r.x.resp ? "" : `<div class="seg gast" role="group" aria-label="Acute or chronic">${[["a", "Acute"], ["c", "Chronic"], ["", "Not sure"]].map(([v, l]) => `<button type="button" aria-pressed="${t === v}" data-abgt="${v || "n"}">${l}</button>`).join("")}</div>`; };
+function abgDet(){ const r = abgRead(), o = S.abg || {}, x = r.x; if (r.err.length) return ""; const row = (l, b, s) => `<div><span>${l}</span><p><b>${b}</b>${s ? `<small>${s}</small>` : ""}</p></div>`, q = [];
+  if (x.co) q.push(row("Expected PaCO₂", `${sig(x.co[0])}–${sig(x.co[1])} mmHg`, `measured ${numV(o, "pco2")}`));
+  if (x.resp) q.push(row("Expected HCO₃⁻", o.t === "a" ? `${sig(x.ac - 2)}–${sig(x.ac + 2)} mmol/L` : o.t === "c" ? `${sig(x.ch - 2)}–${sig(x.ch + 2)} mmol/L` : `acute ${sig(x.ac)} · chronic ${sig(x.ch)} mmol/L`, `measured ${numV(o, "hco3")}`));
+  if (x.ag != null) q.push(row("Anion gap", `${sig(x.agc ?? x.ag)} mmol/L`, (x.agc != null ? `albumin corrected · ${sig(x.ag)} without` : "no albumin: a low albumin hides a raised gap") + " · normal about 8–12, check your lab"));
+  if (x.dr != null) q.push(row("Delta ratio", sig(x.dr), (r.extra.find(e => /^Delta ratio/.test(e)).match(/<\/b>: (.*?)\. Rough/) || [])[1] + " · rough guide"));
+  if (x.pf != null) q.push(row("P/F ratio", `${Math.round(x.pf)} mmHg`, x.pf < 300 ? "impaired below 300" : ""), row("A–a gradient", `${Math.round(x.aa)} mmHg`, x.aaN ? `expected on air about ${x.aaN}` : "")); else if (numV(o, "po2") != null) q.push(row("P/F ratio", "Needs FiO₂", ""));
+  return (q.length ? `<div class="gasd">${q.join("")}</div>` : "") + r.cons.map(c => `<p class="gasc">${c.replace(/^([^:]+:)/, "<b>$1</b>")}</p>`).join(""); }
+/* Graph: PaCO₂ against HCO₃⁻. Bands = this card's own compensation formulas, one disorder alone; dashed pH lines = its Henderson–Hasselbalch check. */
+function abgGraph(){ const W = 358, H = 262, L = 32, R = 4, T = 6, B = 40, o = S.abg || {}, X = c => L + (c - 10) / 80 * (W - L - R), Y = h => T + (1 - h / 50) * (H - T - B), at = a => a.map(([c, h]) => X(c).toFixed(1) + "," + Y(h).toFixed(1)).join(" "), rg = (a, b, d) => Array.from({length: Math.round((b - a) / d) + 1}, (_, i) => a + i * d), band = (a, b, v) => `<polygon points="${at([...a, ...b.reverse()])}" clip-path="url(#gasclip)" style="fill:color-mix(in srgb,var(${v}) 30%,var(--card))"/>`, ma = rg(3, 22, 1), mk = rg(26, 50, 1), ra = rg(45, 90, 5), rk = rg(10, 35, 5);
+  const x = abgRead().x, tm = x.resp ? o.t || "" : "", s1 = tm === "c" ? .35 : .1, s2 = tm === "a" ? .1 : .35, k1 = tm === "a" ? .2 : .4, k2 = tm === "c" ? .4 : .2, tx = (c, h, t, a) => `<text x="${X(c).toFixed(1)}" y="${Y(h).toFixed(1)}"${a ? ` ${a}` : ""}>${t}</text>`;
+  let g = `<defs><clipPath id="gasclip"><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}"/></clipPath></defs>` + band(ma.map(h => [1.5*h + 6, h]), ma.map(h => [1.5*h + 10, h]), "--g-airway") + band(mk.map(h => [35 + .7*(h - 24), h]), mk.map(h => [45 + .7*(h - 24), h]), "--g-premed") + band(ra.map(c => [c, 24 + s1*(c - 40) - 2]), ra.map(c => [c, 24 + s2*(c - 40) + 2]), "--g-tx") + band(rk.map(c => [c, 24 + k1*(c - 40) - 2]), rk.map(c => [c, 24 + k2*(c - 40) + 2]), "--g-paeds");
+  for (const p of [7, 7.2, 7.4, 7.6]){ const k = 24 / Math.pow(10, 9 - p); g += `<line x1="${X(10)}" y1="${Y(10*k)}" x2="${X(90)}" y2="${Y(90*k)}" clip-path="url(#gasclip)" class="gl"/>`; }
+  g += `<rect x="${X(35)}" y="${Y(26)}" width="${X(45) - X(35)}" height="${Y(22) - Y(26)}" class="gn"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" class="gf"/>` + tx(48, 46.5, "pH 7.6", 'text-anchor="end" class="gp"') + tx(76, 46.5, "pH 7.4", 'text-anchor="end" class="gp"') + tx(88.5, 28.5, "pH 7.2", 'text-anchor="end" class="gp"') + tx(88.5, 15.5, "pH 7.0", 'text-anchor="end" class="gp"') + tx(49, 40, "Met alk", 'class="gb"') + tx(63, 33.5, "Resp acid", 'class="gb"') + tx(11, 17.5, "Resp alk", 'class="gb"') + tx(20, 5, "Met acid", 'class="gb"');
+  for (const c of [20, 40, 60, 80]) g += `<text x="${X(c)}" y="${H - B + 15}" text-anchor="middle">${c}</text>`; for (const h of [10, 20, 30, 40]) g += `<text x="${L - 5}" y="${Y(h) + 4}" text-anchor="end">${h}</text>`;
+  g += `<text x="${(L + W) / 2}" y="${H - 6}" text-anchor="middle">PaCO₂ mmHg</text><text x="${L + 6}" y="${T + 16}">HCO₃⁻ mmol/L</text>`;
+  const c = numV(o, "pco2"), h = numV(o, "hco3"), okv = !abgRead().err.length, on = okv && c >= 10 && c <= 90 && h >= 0 && h <= 50; if (on) g += `<circle cx="${X(c).toFixed(1)}" cy="${Y(h).toFixed(1)}" r="7.5" class="gd"/>`;
+  return `<svg class="gasg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${on ? `PaCO₂ ${c}, HCO₃⁻ ${h} on the acid–base chart` : "Acid–base chart"}">${g}</svg><p class="sub">${okv && !on ? "This gas is outside the chart. " : ""}Band = one disorder alone. Middle box = normal.</p>`; }
+const abgCell = k => { const f = ABG_F.find(x => x[0] === k), o = S.abg || {}, l = ABG_LAB[k] || f[1], hb = hbU() === "gl" ? "g/L" : "g/dL", u = k === "fio2" ? "%" : f[2], id = "gas-" + k;
+  return `<div class="gasx${f[5] ? " rq" : ""}"><label for="${id}">${l}</label>${k === "be" ? `<button type="button" class="gasb" data-abgsign="1" aria-label="Change base excess to plus or minus">±</button>` : ""}<i id="${id}-m">${abgMark(k)}</i><input id="${id}" inputmode="decimal" autocomplete="off" data-abg="${k}" value="${esc(o[k] ?? "")}"${f[5] ? ' aria-required="true"' : ""}>${k === "hb" ? `<button type="button" class="gasb gu" data-abghb="1" aria-label="Hb unit ${hb}, change">${hb}</button>` : u ? `<small id="${id}-u">${k === "fio2" ? abgFi() : u}</small>` : ""}</div>`; };
+const abgFi = () => { const n = numV(S.abg, "fio2"); return n != null && n <= 1 ? "" : "%"; };   // 0.21–1 is a fraction, above 1 is %
+/* Repaint in place: the keyboard stays up, folds stay open, and the box being typed in never moves. */
+function abgPaint(){ const card = document.getElementById("abgres"); if (!card) return; const f = document.activeElement && document.activeElement.closest(".gasx") || document.querySelector(".gasf"), y = f.getBoundingClientRect().top, put = (id, h) => { const e = document.getElementById(id); if (e && e.innerHTML !== h) e.innerHTML = h; };
+  const o = S.abg || {}; if (o.t && !abgRead().x.resp) delete o.t;   // the choice belongs to a respiratory problem only
+  put("abgres", abgResult()); put("abgpick", abgPick()); put("abgdet", abgDet()); put("abggr", abgGraph()); ABG_ORD.forEach(k => put(`gas-${k}-m`, abgMark(k))); put("gas-fio2-u", abgFi());
+  const dy = f.getBoundingClientRect().top - y; if (Math.abs(dy) > .5) paneBy(f, dy); }
+/* The answer sticks under whatever is already stuck above it. */
+function abgTop(){ const e = document.getElementById("abgres"); if (!e) return; const d = e.closest("details.acc"), g = document.querySelector("#app .gside"), sm = d && d.querySelector(":scope > summary"), cs = g && getComputedStyle(g); let t = 0;
+  if (d && paneOf(d)) t = sm.offsetHeight; else if (g && innerWidth < 700 && cs.position === "sticky") t = (parseFloat(cs.top) || 0) + g.offsetHeight; else if (document.documentElement.classList.contains("sb")) t = 12;
+  e.style.top = Math.max(0, Math.floor(t) - 1) + "px"; }
+addEventListener("resize", abgTop);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-abgt],[data-abgsign],[data-abghb]"); if (!b) return; const o = S.abg = S.abg || {};
+  if (b.dataset.abgt){ o.t = b.dataset.abgt === "n" ? "" : b.dataset.abgt; const v = b.dataset.abgt; abgPaint(); const n = document.querySelector(`[data-abgt="${v}"]`); if (n) n.focus({preventScroll: true}); }
+  else if (b.dataset.abgsign){ const i = document.getElementById("gas-be"), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : "-" + v.replace(/^\+/, ""); o.be = i.value; i.focus({preventScroll: true}); try { i.setSelectionRange(i.value.length, i.value.length); } catch (_) {} abgPaint(); }
+  else { S.hbU = hbU() === "gl" ? "gdl" : "gl"; const u = hbU() === "gl" ? "g/L" : "g/dL"; b.textContent = u; b.setAttribute("aria-label", `Hb unit ${u}, change`); abgPaint(); } });
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("[data-abgsign]")) e.preventDefault(); });
 gaCards.abg = () => `<div class="card"><h2>12. ABG analysis</h2>
-  <p class="sub" style="margin-top:0">Blank fields are never assumed normal.</p>
-  <div class="fbgrid">${abgFields(["ph","pco2","hco3"])}</div>
-  <div id="abgres">${abgResult()}</div>
-  <details class="ndet"><summary>Oxygenation</summary><div class="fbgrid">${abgFields(["po2","fio2"])}</div></details>
-  <details class="ndet"><summary>Anion gap</summary><div class="fbgrid">${abgFields(["na","cl","alb"])}</div></details>
-  <details class="ndet"><summary>Other measurements</summary>${hbSeg()}<div class="fbgrid">${abgFields(["k","lac","be","hb","ica","glu"])}</div></details>
-  <button class="linkbtn" data-abgreset="1">Reset</button>
+  <div id="abgres" class="gasa" role="status">${abgResult()}</div>
+  <div id="abgpick">${abgPick()}</div>
+  <div class="gasf">${ABG_ORD.map(abgCell).join("")}</div>
+  <div id="abgdet">${abgDet()}</div>
+  <details class="ndet"><summary>Graph</summary><div id="abggr">${abgGraph()}</div></details>
   <details class="ndet"><summary>Formulas used</summary><ul class="sub">
     <li>Primary: pH &lt; 7.35 acidaemia, &gt; 7.45 alkalaemia; PaCO₂ 35–45 mmHg; HCO₃⁻ 22–26 mmol/L</li>
     <li>Metabolic acidosis: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2 (Winter's)</li><li>Metabolic alkalosis: expected PaCO₂ = 40 + 0.7 × (HCO₃⁻ − 24) ± 5</li>
     <li>Respiratory acidosis: HCO₃⁻ rises 1 (acute) or 3.5 (chronic) per 10 mmHg PaCO₂ above 40; respiratory alkalosis: falls 2 (acute) or 4 (chronic) per 10 mmHg below 40</li>
     <li>Anion gap = Na⁺ − (Cl⁻ + HCO₃⁻); albumin correction + 0.25 × (40 − albumin g/L); delta ratio = (AG − 12) / (24 − HCO₃⁻)</li>
     <li>Consistency: [H⁺] = 24 × PaCO₂ / HCO₃⁻ compared with 10^(9 − pH); &gt; 10% apart is flagged</li>
-    <li>P/F = PaO₂ / FiO₂; A–a = FiO₂ × (760 − 47) − PaCO₂ / 0.8 − PaO₂</li></ul></details>
+    <li>Acute or chronic chosen: HCO₃⁻ within ± 2 mmol/L of that value is as expected</li>
+    <li>P/F = PaO₂ / FiO₂; A–a = FiO₂ × (760 − 47) − PaCO₂ / 0.8 − PaO₂ (sea level, RQ 0.8)</li></ul></details>
+  <button class="linkbtn" data-abgreset="1">Reset</button>
   ${gLinkId("ga-intra-blood-management", "Bleeding → Blood management")}${gLinkId("ga-intra-ventilation-strategies", "Ventilation strategies")}${gLinkId("emerg-adult-hyperkalaemia", "Hyperkalaemia")}
   ${src("Berend, Hulter & Narins, Physiological approach to assessment of acid–base disturbances, NEJM 2014; Winter's formula (Albert, Dell & Winters 1967); Figge albumin correction (1998); ARDS Definition Task Force (Berlin 2012).")}</div>`;
 
@@ -10947,6 +11013,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.409","ABG analysis: new layout. All 14 values sit in one frame, two across, in the order of the gas slip; the darker boxes are the three it needs. The answer stays at the top while you type and names every disorder, e.g. Metabolic acidosis + respiratory acidosis. High and low values get an arrow. Acute / Chronic / Not sure appears when the problem is respiratory. New closed Graph row. Type 721 for pH 7.21; tap ± for a negative base excess. Formulas and cut-offs are unchanged. Cut: worked sums (kept in Formulas used), reminders that one gas is a snapshot and that P/F alone does not diagnose ARDS."],
   ["2.408","Home, under About and Share: a row shows your version and whether it is up to date, with a Check button. The app also checks by itself when you open it or come back to it. When a new version is ready the row turns yellow; tap Update. It never reloads by itself, and the yellow bar on the other pages is gone."],
   ["2.407","Emergencies: one Adult | Child switch at the top that never moves, with each weight on its own half. Switching keeps the same crisis open. A child has no doses until a weight or age is entered; a weight typed here for the other kind of patient does not change your patient. Without an age, IV salbutamol shows both age doses. iPhone: no white gap when the page is pulled down."],
   ["2.406","The page no longer jumps when you tap − or + (reported on Caesarean, Spinal: dose by height). The card stays where it is."],
@@ -12426,7 +12493,7 @@ const paneBy = (el, dy, behavior) => { const p = paneOf(el); (p || window).scrol
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".neofl1 .ln, .pree, .flc, .bv-scale, .bv-tot > .sub, .bvadd .lab, .wpc, .ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".gasa, .gasf, .gasd, .gasc, .gasg, .neofl1 .ln, .pree, .flc, .bv-scale, .bv-tot > .sub, .bvadd .lab, .wpc, .ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
@@ -12705,7 +12772,7 @@ function renderNow(){
   S.scrollTo = false;
   if (S.srchFocus){ S.srchFocus = false; const q = app.querySelector("#q"); if (q) q.focus(); }
   if (app.querySelector(".bfstage")) BF.mount();
-  ACP.mount(); SCF.mount(app); ENT.mount();
+  ACP.mount(); SCF.mount(app); ENT.mount(); abgTop();
   app.querySelectorAll('.nagtabs [aria-selected="true"]').forEach(t => { const r = t.parentElement, rr = r.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (tr.left < rr.left || tr.right > rr.right) r.scrollLeft += (tr.left - rr.left) - (rr.width - tr.width)/2; });   // v2.149: scroll only if the chosen tab is off-screen   // keep the chosen specialty tab in view
   if (S.cJump && location.hash === "#settings"){ const el = document.querySelector(`details.crow[data-crow="${S.cJump}"]`); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.cJump = null; }
   if (S.faqOpen != null && location.hash === "#about"){ const el = document.getElementById("faq-" + S.faqOpen); if (el) requestAnimationFrame(() => el.scrollIntoView({block: "center"})); S.faqOpen = null; }
@@ -12941,7 +13008,8 @@ let vtaps = 0, vtimer = null;
 document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".vtap")) return; vtaps++; clearTimeout(vtimer); vtimer = setTimeout(()=>vtaps=0, 1500); if (vtaps >= 5){ vtaps = 0; navTo("#values"); window.scrollTo(0,0); } });
 document.addEventListener("change", e => { if (e.target.id==="csNote"){ S.csNote = e.target.value.slice(0,300); render(); } if (e.target.id==="leNote"){ S.leNote = e.target.value.slice(0,300); render(); } if (e.target.id==="pnNote"){ S.pnNote = e.target.value.slice(0,300); render(); } if (e.target.dataset && e.target.dataset.pnf){ const f = e.target.dataset.pnf, v = e.target.value.slice(0,300); (S.pnF = S.pnF || {})[f] = v; if (f === "cr"){ const n = parseFloat(v); if (n >= 30 && n <= 1200){ S.crea = n; S.touched.crea = true; } } render(); } });
 document.addEventListener("input", e => { if (e.target.id==="csNote") S.csNote = e.target.value.slice(0,300); if (e.target.id==="leNote"){ S.leNote = e.target.value.slice(0,300); store.set("consLast","le"); } if (e.target.id==="pnNote") S.pnNote = e.target.value.slice(0,300); if (e.target.dataset && e.target.dataset.pnf) (S.pnF = S.pnF || {})[e.target.dataset.pnf] = e.target.value.slice(0,300); if (e.target.dataset.pnf==="airPlan") e.target.closest("details").querySelector("summary").textContent=pnRaw("airPlan")?"Airway plan · "+pnRaw("airPlan"):"Add airway plan"; if (e.target.id==="q") runSearch(e.target.value); if (e.target.id==="nagq" || e.target.id==="nagpq"){ const pd = e.target.id === "nagpq"; S[(pd ? "nagp" : "nag") + "Q"] = e.target.value; S[(pd ? "nagp" : "nag") + "Open"] = null; const l = document.getElementById(pd ? "nagplist" : "naglist"); if (l) l.innerHTML = nagList(pd); document.querySelectorAll(`[data-nagtab^="${pd ? "p" : "a"}|"]`).forEach(b => b.setAttribute("aria-selected", "false"));
-    const vt = l && l.closest("details.acc") && l.closest("details.acc").querySelector(".nagpanel .vpt"); if (vt && e.target.value.trim()){ vt.dataset.t = "SEARCH"; vt.dataset.c = e.target.value.trim(); } } const fbg = e.target.dataset && (e.target.dataset.abg ? ["abg", "abg", "abgres", abgResult] : e.target.dataset.fb ? ["fbal", "fb", "fbres", fbBalance] : e.target.dataset.bl ? ["blIn", "bl", "blres", ablMsg] : e.target.dataset.gz ? ["gz", "gz", "gzres", gzText] : e.target.dataset.preg ? ["preg", "preg", "pregres", pregRes] : e.target.dataset.oc && e.target.tagName === "INPUT" ? ["oc", "oc", "ocres", ocResult] : e.target.dataset.stc && e.target.tagName === "INPUT" ? ["stc", "stc", "stcres", stcRes] : null); if (e.target.dataset && e.target.dataset.kf){ kfSt()[e.target.dataset.kf] = e.target.value.slice(0, 12); const r1 = document.getElementById("kfres"), r2 = document.getElementById("kfdel"); if (r1) r1.innerHTML = kfMixHtml(); if (r2){ const w = parseFloat(r2.dataset.w); r2.innerHTML = kfDelHtml(w > 0, w); } const r3 = document.getElementById("kfrl"), r4 = document.getElementById("kfsum"); if (r3) r3.innerHTML = kfRatioLine(); if (r4) r4.innerHTML = kfSumLine(); } if (e.target.dataset && e.target.dataset.tv){ tvS()[e.target.dataset.tv] = e.target.value.slice(0, 12); ["p","r"].forEach(d => { const r = document.getElementById("tvres-" + d); if (r){ r.innerHTML = tvResult(d); seg1(r); } }); } if (fbg){ (S[fbg[0]] = S[fbg[0]] || {})[e.target.dataset[fbg[1]]] = e.target.value.slice(0, 12); const r = document.getElementById(fbg[2]); if (r) r.innerHTML = fbg[3]();
+    const vt = l && l.closest("details.acc") && l.closest("details.acc").querySelector(".nagpanel .vpt"); if (vt && e.target.value.trim()){ vt.dataset.t = "SEARCH"; vt.dataset.c = e.target.value.trim(); } } const fbg = e.target.dataset && (e.target.dataset.abg ? ["abg", "abg", "abgres", abgResult] : e.target.dataset.fb ? ["fbal", "fb", "fbres", fbBalance] : e.target.dataset.bl ? ["blIn", "bl", "blres", ablMsg] : e.target.dataset.gz ? ["gz", "gz", "gzres", gzText] : e.target.dataset.preg ? ["preg", "preg", "pregres", pregRes] : e.target.dataset.oc && e.target.tagName === "INPUT" ? ["oc", "oc", "ocres", ocResult] : e.target.dataset.stc && e.target.tagName === "INPUT" ? ["stc", "stc", "stcres", stcRes] : null); if (e.target.dataset && e.target.dataset.kf){ kfSt()[e.target.dataset.kf] = e.target.value.slice(0, 12); const r1 = document.getElementById("kfres"), r2 = document.getElementById("kfdel"); if (r1) r1.innerHTML = kfMixHtml(); if (r2){ const w = parseFloat(r2.dataset.w); r2.innerHTML = kfDelHtml(w > 0, w); } const r3 = document.getElementById("kfrl"), r4 = document.getElementById("kfsum"); if (r3) r3.innerHTML = kfRatioLine(); if (r4) r4.innerHTML = kfSumLine(); } if (e.target.dataset && e.target.dataset.tv){ tvS()[e.target.dataset.tv] = e.target.value.slice(0, 12); ["p","r"].forEach(d => { const r = document.getElementById("tvres-" + d); if (r){ r.innerHTML = tvResult(d); seg1(r); } }); } if (e.target.dataset && e.target.dataset.abg === "ph" && /^[67]\d{1,3}$/.test(e.target.value) && !/^delete/.test(e.inputType || "")) e.target.value = e.target.value[0] + "." + e.target.value.slice(1);   /* 721 → 7.21 */
+    if (e.target.dataset && e.target.dataset.abg){ (S.abg = S.abg || {})[e.target.dataset.abg] = e.target.value.slice(0, 12); abgPaint(); } else if (fbg){ (S[fbg[0]] = S[fbg[0]] || {})[e.target.dataset[fbg[1]]] = e.target.value.slice(0, 12); const r = document.getElementById(fbg[2]); if (r) r.innerHTML = fbg[3]();
     if (fbg[1]==="bl"){ const t = document.getElementById("bmtiles"); if (t) t.outerHTML = bmStrip(); }
     if (fbg[1]==="gz" || fbg[1]==="fb"){
       const iron=fbg[1]==="gz", summary=e.target.closest("details")?.querySelector(iron?"[data-iron-summary]":"[data-fluid-summary]");
@@ -13332,6 +13400,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   function tuck(){ if (fab.hidden || !fab.offsetWidth) return; if (onHome()){ fab.classList.remove("tuck"); return; } if (document.querySelector(".acbar")){ fab.classList.remove("tuck"); return; } if (root.classList.contains("bffx")){ fab.classList.remove("tuck"); return; } const w = fab.offsetWidth, l = fab.offsetLeft - 4, t = fab.offsetTop - 4, r = l + w + 8, b = t + w + 8, seen = new Set(); let hit = false;
     for (let y = t; y <= b && !hit; y += 8) for (let x = l; x <= r && !hit; x += 12) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1))){
       if (seen.has(e) || !e.closest("#app .gmain, #app .gside, #app .quick")) continue; seen.add(e);
+      if (e.dataset.abg && /\d/.test(e.value)){ hit = true; break; }   // v2.409: ABG numbers sit in boxes, not text
       for (const n of e.childNodes){ if (n.nodeType !== 3 || !/\d/.test(n.data)) continue; const q = document.createRange(); q.selectNodeContents(n);
         if ([...q.getClientRects()].some(k => k.right > l && k.left < r && k.bottom > t && k.top < b)){ hit = true; break; } }
       if (hit) break; }
@@ -13419,7 +13488,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     for (const q of [".hero-in", ".content > header", ".nxh", ".actop", ".tface"]){ c = solid(app.querySelector(q)); if (c) break; }
     if (!c && scrollY < 3) for (const e of document.elementsFromPoint(innerWidth / 2, 14)){ if (e !== sbar && (c = solid(e))) break; }
     if (!c) return; if (sbar.style.backgroundColor !== c) sbar.style.backgroundColor = c; root.style.setProperty("--sbc", c); if (thm) thm.content = c; }
-  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); } catch (e) { console.error(e); } if (SETTLE){ const f = SETTLE; SETTLE = null; f(); } try { BF.fxSync(); } catch (e) { console.error(e); }
+  const base = renderNow; renderNow = function(){ const jump = S.scrollTo, to = S.anchor; base.apply(this, arguments); try { skin(); sbarSoon(); abgTop(); } catch (e) { console.error(e); } if (SETTLE){ const f = SETTLE; SETTLE = null; f(); } try { BF.fxSync(); } catch (e) { console.error(e); }
     if (jump && S.open){ const d = document.querySelector(`#app details[data-t="${CSS.escape(S.open)}"]`); const a = d && to && d.querySelector(`[data-anchor="${CSS.escape(to)}"]`); if (d) (a || d).scrollIntoView({block: "start"}); } };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { skin(); sbarSoon(); });
   for (const q of ["(min-width:700px)", "(min-width:1100px)"]) matchMedia(q).addEventListener("change", () => renderNow());   // rotating an iPad or resizing a window
