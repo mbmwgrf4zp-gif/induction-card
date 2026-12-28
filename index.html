@@ -2161,7 +2161,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.418.0";
+const APP_VERSION = "2.419.1";
 const APP_DATE = "28 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2223,7 +2223,7 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem("ic."+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("ic."+k, JSON.stringify(v)); }catch(e){} }
 };
-// Inputs are not remembered between uses (per plan): state lives in memory only.
+// Inputs live in memory only, except the last patient typed and the lignocaine count (v2.419, see ptSave).
 window.addEventListener("hashchange", () => { if (typeof S !== "undefined"){ S.tmrOpen = false; S.tmrArm = null; } });
 const S = { ettMode:"adult", sex:"F", height:158, ageY:4, ageM:0, wt:3.0,
             touched:{}, sc:{}, abg:{}, fbal:{}, blIn:{}, hbU:"gdl", gz:{}, fastH:6, leLen:"brief", leNote:"", csDec:"", pnNote:"", pnF:{}, pnLay:"mine", anLay:"lines", pnMP:"", pnNeck:"", pnPonv:"", pnUrg:"", pnUrti:"", pnPrevGA:"", pnFhx:"", pnSmoke:"", pnPreg:"", pnGrp:"", pnTxc:"", crea:80, hbNow:12, hbLow:8, hbTarget:10, derm:"", abxSp:"general", spOp:"lscs", spHt:155, morWt:60, pw:10, pY:1, pM:0, pHt:75, pBE:-5, aw:70, emTab:"adult", obTab:"labour", pTab:"pre", gaTab:"ind", pmTab:"assess", raTab:"safety", laA:[], laP:[], cSex:null, cKind:"adult", cY:null, cM:null, cH:null, cW:null, cD:null, cGA:null, cBW:null, cNick:"", laD:"bupi", laC:"0.5", laMl:15, laBi:"1", age:45, apfel:0, apfelConfirmed:false, pump:"pcea_cse", topup:"lig", ventSc:"std", vfio:"", txTab:"pre", txck:{}, gaB:40, chW:6, pD:7, bw:3, dermMode:"block", asa:"", met:"", csWho:"patient", csOut:"full", csLen:"brief", csLang:"Malay", csNote:"", k:4.5, hb:10, todayWt:70, hdH:12 };
@@ -6651,7 +6651,7 @@ function awkTop(){ const {tot, max, pc, st} = awkState();
 const awkRed = () => { const st = awkState().st; return `${st === "over" ? `<p class="danger">No more lignocaine. Tinnitus, tingling, confusion, fits or arrhythmia: <button class="inlink" data-id="emerg-adult-la-toxicity-last">LA toxicity ›</button></p>` : ""}`; };   // under the rows, so nothing moves while counting
 function awkPaint(k){ const t = document.getElementById("awktop"); if (!t) return; t.innerHTML = awkTop(); document.getElementById("awkred").innerHTML = awkRed(); AWK.forEach(x => { const i = document.getElementById("awk-" + x[0]), m = document.getElementById("awkmg-" + x[0]); if (i && x[0] !== k) i.value = awkN(x[0]) || 0; if (m) m.textContent = `${Math.round(awkN(x[0])*x[3]*10)/10} mg`; }); dispatchEvent(new Event("scroll")); }
 const awkSet = (k, v) => { S.awk = {...(S.awk || {}), [k]: Math.min(200, Math.max(0, Math.round((+v || 0)*10)/10))}; };
-document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.awkn; if (!k) return; awkSet(k, String(e.target.value).replace(",", ".")); awkPaint(k); });
+document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.awkn; if (!k) return; awkSet(k, String(e.target.value).replace(",", ".")); awkSave(); awkPaint(k); });
 gaCards.awake = () => `<div class="card"><h2>6. Awake intubation</h2>${AWK_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — from the DAS guideline (2019). Not yet ticked by you.</div>`}
   <div id="awktop">${awkTop()}</div>
   <div class="awkl">${AWK.map(([k, n, sm, mg, st, u]) => `<div class="awkr"><label for="awk-${k}">${n}<small>${sm}</small></label><div class="awks"><button data-awk="${k}:-${st}" aria-label="${n}: ${st} less">−</button><input id="awk-${k}" data-awkn="${k}" inputmode="decimal" autocomplete="off" aria-label="${n}, ${u} given" value="${awkN(k) || 0}"><button data-awk="${k}:${st}" aria-label="${n}: ${st} more">+</button></div><b id="awkmg-${k}">${Math.round(awkN(k)*mg*10)/10} mg</b></div>`).join("")}</div>
@@ -10340,12 +10340,22 @@ const ptKind = () => { const p = curPt(); return p && (p.c || !(S.touched.aw && 
 const spAge = p => p.d ? `day ${p.d}` : p.y === null ? "" : p.y < 1 ? `${p.m} month${p.m === 1 ? "" : "s"}` : `${p.y} y`;
 /* follows every change of patient, so "Entered …" is right and a new weight answers the question by itself */
 function ptTrack(){ const c = activeCase(), t = S.touched, a = t.aw ? [S.aw, t.height && S.height, t.age && S.age, t.sex && S.sex].join() : "", k = t.pw ? [S.pw, t.pY && S.pY, S.pM, S.pD, t.gaB && S.gaB].join() : "", id = c ? c.id : "", o = PTS, now = Date.now(); PTS = {a, k, id};
-  if (c){ PTA[c.y < 16 ? "child" : "adult"] = c.at || c.created; if (c.y < 16) PTA.adult = 0; } else if (o){ if (a !== o.a) PTA.adult = now; if (k !== o.k) PTA.child = now; } else PTA = {adult: now, child: now};
+  if (c){ PTA[c.y < 16 ? "child" : "adult"] = c.at || c.created; if (c.y < 16) PTA.adult = 0; } else if (o){ if (a !== o.a) PTA.adult = now; if (k !== o.k) PTA.child = now; } else if (!(PTA.adult || PTA.child)) PTA = {adult: now, child: now};
   if (o && SP.need && (a !== o.a || k !== o.k)) spDone(); if (a || k) SP.look = SP.ask = false;
-  if (!SP.need && c && now - SP.saved > 6e4) spStamp(); }
-const spStamp = () => { SP.saved = Date.now(); if (activeCase()) store.set("lastUse", SP.saved); else try { localStorage.removeItem("ic.lastUse"); } catch (e) {} };
+  if (!SP.need && c && now - SP.saved > 6e4) spStamp(); ptSave(); awkSave(); }
+const spStamp = () => { ptSave(); SP.saved = Date.now(); if (activeCase()) store.set("lastUse", SP.saved); else try { localStorage.removeItem("ic.lastUse"); } catch (e) {} };
 function spDone(){ SP.need = false; SP.step = ""; SP.list = false; spStamp(); }
-function spLoad(){ ["askPt","ptPick","ptHint"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); const c = activeCase(); if (!c) return; const at = +store.get("lastUse", 0) || c.at || c.created, d = Date.now() - at; if (!(d >= 0 && d < SP_AWAY) && !spBusy()) SP.need = true; }
+/* v2.419 (owner "Yes to all", 28 Dec 2026): the last patient typed is kept on the phone for 24 h from when it was entered, and every fresh opening asks "Same patient?" first. A reload or a switch back (same session) keeps the 1-hour rule; a running timer is never interrupted. Only these values are kept, plus the lignocaine count of Awake intubation (awkSave). */
+const PT_KEEP = 24*36e5, PT_KEYS = ["sex","height","aw","age","pw","pY","pM","pHt","pD","gaB","bw"];
+let PT_READY = false;
+const ptDrop = () => { try { localStorage.removeItem("ic.pt"); } catch (e) {} };
+function ptSave(){ if (!PT_READY || S.ed) return; const p = curPt(); if (!p || p.c){ ptDrop(); return; } const v = {}; PT_KEYS.forEach(k => { if (S.touched[k]) v[k] = S[k]; });
+  const o = store.get("pt", null), n = {v, a: PTA.adult, c: PTA.child, est: !!S.pwEst, used: SP.need && o ? o.used : Date.now()}; store.set("pt", n); }
+function ptRestore(){ const o = store.get("pt", null); if (!o || !o.v) return null; const age = Date.now() - Math.max(o.a || 0, o.c || 0); if (activeCase() || !(age >= 0 && age < PT_KEEP)){ ptDrop(); return null; }
+  PT_KEYS.forEach(k => { if (k in o.v){ S[k] = o.v[k]; S.touched[k] = true; } }); PTA = {adult: o.a || 0, child: o.c || 0}; PTS = null; S.pwEst = !!o.est; const p = curPt(); if (!p){ ptDrop(); return null; }
+  if (S.touched.aw && S.touched.pw && PTA.child === PTA.adult) PTA[p.k]++; S.emTab = p.k === "child" ? "paeds" : "adult"; if (p.k === "child" && neoPt()) S.pTab = "neo"; return o; }
+const spFresh = () => { try { const f = !sessionStorage.getItem("ic.open"); sessionStorage.setItem("ic.open", "1"); return f; } catch (e) { return true; } };
+function spLoad(){ ["askPt","ptPick","ptHint"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); const c = activeCase(), o = ptRestore(), fresh = spFresh(); if (!c && !o) return; const at = o ? o.used : +store.get("lastUse", 0) || c.at || c.created, d = Date.now() - at; if ((fresh || !(d >= 0 && d < SP_AWAY)) && !spBusy()) SP.need = true; }
 /* back to samples: no weight left behind from the last patient. A case stays in Today's list. */
 function ptClear(){ emClear(); const a = store.get("active", null); if (a){ switchClin(a, null); store.set("active", null); } delete CASE_CLIN.none; if (CLIN0) clinLoad(CLIN0); Object.keys(P_DEF).forEach(k => { S[k] = P_DEF[k]; delete S.touched[k]; }); S.pwEst = false; S.neoV = null; if (S.pTab === "neo") S.pTab = "pre"; S.ptEditing = false; S.caseSig = null; }
 const SP_FREE = ["g-emerg","editpatient","addcase","terms","report","about"];   // emergencies are never held up; a patient being entered is an answer in itself
@@ -10391,7 +10401,7 @@ function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.
   if (v === "list"){ SP.list = true; S.navTop = true; navTo("#cases"); return; }
   if (v === "edit" || v === "day"){ const p = curPt(); if (!p) return; const nd = p.d ? p.d + spDays(p.at) : 0; home(); edOpen(p.k === "adult" ? "ga" : "paeds", null); if (v === "day" && nd <= 28) S.cD = nd; return; }
   home(); edOpen(v === "adult" ? "ga" : "paeds", null, true, v); }
-document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && S.touched.height && !spBusy()){ ptClear(); render(); }   /* v2.411: a height typed alone in Obstetric does not outlive the hour */
+document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && S.touched.height && !spBusy()){ ptClear(); render(); }   if (SP.hid && !(d >= 0 && d < SP_AWAY) && curPt() && !activeCase() && Date.now() - curPt().at > PT_KEEP && !spBusy()){ ptClear(); SP.need = false; render(); }   /* v2.419: a typed patient does not outlive 24 h */ /* v2.411: a height typed alone in Obstetric does not outlive the hour */
   if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
 addEventListener("pagehide", () => { if (!SP.need) spStamp(); });
 const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["height"], intra:["height","aw"], post:["aw"], labour:["height"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
@@ -10423,7 +10433,11 @@ function clinSnap(){ const o = {__t:{}}; CLIN.forEach(k => o[k] = clone(S[k])); 
 function clinLoad(o){ CLIN.forEach(k => { let v = (k in o) ? clone(o[k]) : clone(CLIN0[k]); if (v === undefined || v === null) v = k in CLIN_OBJ ? clone(CLIN_OBJ[k]) : v; S[k] = v; });
   CLIN_T.forEach(k => { if (o.__t && o.__t[k]) S.touched[k] = true; else delete S.touched[k]; }); }
 const CASE_CLIN = {};
-function switchClin(fromId, toId){ if (!CLIN0) return; if ((fromId||"none") === (toId||"none")) return; CASE_CLIN[fromId||"none"] = clinSnap(); clinLoad(CASE_CLIN[toId||"none"] || CLIN0); }   // v2.334: intra-op entries stay with their case in memory (never saved to the phone)
+/* v2.419: the lignocaine count must survive the phone closing the app: 0 on reopening would hide what was given. One count per patient ("none" = the typed one). */
+function awkSave(){ if (!PT_READY || S.ed) return; const m = store.get("awk", {}) || {}, was = JSON.stringify(m), ids = getCases().map(c => c.id), p = curPt(), id = p ? (p.c ? p.c.id : "none") : null; Object.keys(m).forEach(k => { if (k === "none" ? id !== "none" : !ids.includes(k)) delete m[k]; });
+  if (id){ const v = S.awk && Object.values(S.awk).some(x => x > 0) ? S.awk : null; if (v) m[id] = v; else delete m[id]; } if (JSON.stringify(m) !== was) store.set("awk", m); }
+function awkLoad(){ const p = curPt(), v = p && (store.get("awk", {}) || {})[p.c ? p.c.id : "none"]; if (v && typeof v === "object") S.awk = v; }
+function switchClin(fromId, toId){ if (!CLIN0) return; if ((fromId||"none") === (toId||"none")) return; CASE_CLIN[fromId||"none"] = clinSnap(); clinLoad(CASE_CLIN[toId||"none"] || CLIN0); if (toId && !CASE_CLIN[toId]){ const v = (store.get("awk", {}) || {})[toId]; if (v) S.awk = clone(v); } }   // v2.334: intra-op entries stay with their case in memory (never saved to the phone)
 function caseAgeTxt(c){ if (!c) return ""; if (c.y < 1 && c.m === 0 && Number.isFinite(c.d)) return `day ${c.d} of life${c.ga < 37 ? `, born at ${c.ga} weeks` : ""}`; if (c.y < 1) return `${c.m} month${c.m===1?"":"s"}`; if (c.y < 2 && c.m) return `1 year ${c.m} month${c.m===1?"":"s"}`; return `${c.y} years`; }
 function activeBar(){ const c = activeCase(); return c ? `<button class="activebar" data-go="cases"><span>Active: <b>${caseName(c)}</b> · ${caseLine(c)}</span><span class="sub">change ›</span></button>` : ""; }
 ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>';
@@ -11215,6 +11229,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.419","The app remembers the last patient you typed for 24 hours, on this phone only, and asks \"Same patient?\" each time it is opened fresh. Switching back within the hour, or a running anaesthesia timer, does not ask. The lignocaine count in Awake intubation is kept too. Privacy page updated (checked)"],
   ["2.418","New emergency card: DKA (adults), including DKA with normal glucose. New card: Insulin infusion, in General › Intra-op, with the MOH rate table and the fluids to run with it. Diabetes plan: MOH glucose target 6–10 and start point ≥ 10 first, CPOC beside them; SGLT2 shows the MOH and 2025 consensus timing beside 3 days, and when to restart; insulin pump in theatre (checked)"],
   ["2.417","Extubation criteria: choose Low risk or At risk. Low risk gives awake or deep. At risk asks if it is safe to remove the tube, then awake, exchange catheter, remifentanil or laryngeal mask; or postpone and tracheostomy. Also airway oedema and the reintubation plan, from DAS 2012 (checked)"],
   ["2.416","New card: Awake intubation, in General › Induction and linked from Airway assessment. It counts every lignocaine product against this patient's maximum (9 mg/kg lean weight), then the DAS steps: topicalise, oxygenate, sedate, perform, and what to do if it fails (checked)"],
@@ -11954,9 +11969,9 @@ screens.about = () => { const srcLi = ls => ls.map(([t,u]) => `<li>${u ? `<a hre
   <details class="card adt" data-adt="priv"${(S.adtOpen||[]).includes("priv") ? " open" : ""}><summary>Privacy and data</summary><ul>
     <li><b>Patient values stay on this phone.</b> Calculations run on the device; the app has no accounts, no cookies, no analytics and no tracking, and its security settings allow it to load only its own files.</li>
     <li>Like any website, the pages themselves are downloaded from the host (GitHub Pages), which may keep ordinary access logs. Nothing you enter is sent.</li>
-    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, time added and time last used — deleted after 36 hours), favourites, quick tiles, 3D on/off, theme and display settings, and Values-sheet ticks.</li>
+    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, time added and time last used — deleted after 36 hours), the last patient you typed (weight, height, age, sex, birth details for a baby, time entered and time last used — removed when the app is next opened after 24 hours), the lignocaine count in Awake intubation (removed with its patient), favourites, quick tiles, 3D on/off, theme and display settings, and Values-sheet ticks.</li>
     <li>Offline: a service worker keeps a copy of the app after the first visit. When a new version is published, the app downloads it and offers <b>tap to update</b>.</li>
-    <li>To clear: delete cases on the <button class="linkish" data-go="cases">Cases</button> screen; reset settings in <button class="linkish" data-go="settings">Customise › Reset all</button>; or clear the site's data in your browser.</li></ul></details>
+    <li>To clear: choose Just looking when the app asks "Same patient?"; delete cases on the <button class="linkish" data-go="cases">Cases</button> screen; reset settings in <button class="linkish" data-go="settings">Customise › Reset all</button>; or clear the site's data in your browser.</li></ul></details>
   <button class="abr" data-go="report"><span><b>Report an Issue</b></span></button>
   <details class="card adt" data-adt="lic"${(S.adtOpen||[]).includes("lic") ? " open" : ""}><summary>Licences</summary><p class="sub">IBM Plex Sans / Mono and DSEG7 (keshikan) fonts — SIL Open Font License 1.1.</p><p class="sub">3D body: MakeHuman base mesh and male targets — CC0 1.0 (makehumancommunity.org).</p><p class="sub">Association of Anaesthetists Quick Reference Handbook — CC BY-NC-SA 4.0, adapted wording.</p></details>
   </div></section></div>
@@ -13371,7 +13386,7 @@ document.addEventListener("click", e => {
   if (d.tk){ S.tk = {...(S.tk || {}), [d.tk]: !(S.tk || {})[d.tk]}; render(); return; }
   if (d.tnote){ S.pnF = {...(S.pnF || {})}; const cur = (S.pnF.blood || "").trim(); if (!cur.includes(d.tnote)) S.pnF.blood = cur ? cur + "; " + d.tnote : d.tnote; S.tNoted = true; render(); setTimeout(() => { S.tNoted = false; }, 1500); return; }
   if (d.nagtab){ const [w, i] = d.nagtab.split("|"), k = w === "p" ? "nagp" : "nag"; S[k + "Sp"] = /^\d+$/.test(i) ? +i : i; S[k + "Q"] = ""; S[k + "Open"] = null; render(); return; }
-  if (d.awk){ if (d.awk === "reset") S.awk = {}; else { const [k, v] = d.awk.split(":"); awkSet(k, awkN(k) + +v); } awkPaint(); return; }
+  if (d.awk){ if (d.awk === "reset") S.awk = {}; else { const [k, v] = d.awk.split(":"); awkSet(k, awkN(k) + +v); } awkSave(); awkPaint(); return; }
   if (d.msp){ S.msP = S.msP === d.msp && !(S.msQ || "").trim() ? "" : d.msp; render(); return; }
   if (d.msg){ S.msG = S.msG === d.msg ? "" : d.msg; S.msP = ""; render(); return; }
   if (d.msnote){ const [g, u] = d.msnote.split(/:(.*)/s); S.pnGrp = g; S.pnF = {...(S.pnF || {})}; if (g === "gxm") S.pnF.gxmU = u; else delete S.pnF.gxmU; render(); return; }
@@ -13519,7 +13534,8 @@ document.addEventListener("keydown", e => {
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
 applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render(); shareIcon();
-CLIN0 = clinSnap(); CLIN0.__t = {};
+CLIN0 = clinSnap(); CLIN0.__t = {}; ["gaB"].forEach(k => { if (!activeCase()) CLIN0[k] = P_DEF[k]; });   // v2.419: a remembered baby is not the sample
+awkLoad(); PT_READY = true; if (S.awk) render(); else { ptSave(); awkSave(); }
 if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){ OFFLINE = "na"; UPD.s = "na"; }
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
   const OFF_FILES = 10;
