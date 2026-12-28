@@ -2143,6 +2143,8 @@ html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px
 /* v2.420 liquid on tap (owner, 28 Dec 2026) */
 html.nx.nxhome footer.hft .hfb .flink,.updr button{position:relative;overflow:hidden}.lq{position:absolute;inset:0;display:flex;align-items:center;justify-content:inherit;gap:inherit;padding:inherit;background:#facc15;color:#0b1517;pointer-events:none;clip-path:inset(100% 0 0 0)}.lq i{font-style:normal}.lq i::before{content:attr(data-t)}.updr button.lqb{opacity:1}.updr button .lq{justify-content:center;padding:0}
 html.nx.nxhome .grid2 .sq[data-go]{isolation:isolate}.lqt{position:absolute;z-index:-1;inset:0;background:color-mix(in srgb,var(--sf) 62%,#000);pointer-events:none;clip-path:inset(100% 0 0 0)}.pnt .lqt{bottom:var(--pnh,48px)}
+/* v2.421.1 Chart paper is the one light tile: dark words and a pale liquid so the words stay readable while it fills. A box with doses (computer) is a solid colour already and keeps white numbers */
+html.nx.nxhome .grid2 .sq.chart .sqt.sqt,html.nx.nxhome .grid2 .sq.chart .sqs.sqs{color:var(--pp-ink)!important}.sq.chart .lqt{background:color-mix(in srgb,var(--sf) 28%,var(--pp-bg))}
 .lqc{position:absolute;z-index:38;pointer-events:none}@media print{.lqc{display:none}}
 .updr.go,.updr.go small{color:#0b1517}.updr.go{background:#facc15}.updr.go button{background:#0b1517;border-color:#0b1517}.updr.go button:focus-visible{outline-color:#0b1517}
 .hft .flink:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
@@ -2165,7 +2167,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.421.0";
+const APP_VERSION = "2.421.1";
 const APP_DATE = "28 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -11271,7 +11273,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
-  ["2.421","Home: the six section tiles fill with a darker shade when you tap them, in 0.3 seconds, then open. They open at once while a timer runs, on computers and with Reduce Motion on. Neonate, Child, Quick and Crisis are unchanged"],
+  ["2.421","Home: the six section tiles fill with a darker shade when you tap them, in 0.3 seconds, then open. They open at once while a timer runs, on computers and with Reduce Motion on. Neonate, Child, Quick and Crisis are unchanged. v2.421.1: Chart paper tiles have dark words again in light mode"],
   ["2.420","Home: About, Share and Check fill with yellow liquid when you tap them. Confetti when Check finds you are up to date, and after an update. No confetti while the anaesthesia timer runs, and nothing moves with Reduce Motion on"],
   ["2.419","The app remembers the last patient you typed for 24 hours, on this phone only, and asks \"Same patient?\" each time it is opened fresh. Switching back within the hour, or a running anaesthesia timer, does not ask. The lignocaine count in Awake intubation is kept too. Privacy page updated (checked)"],
   ["2.418","New emergency card: DKA (adults), including DKA with normal glucose. New card: Insulin infusion, in General › Intra-op, with the MOH rate table and the fluids to run with it. Diabetes plan: MOH glucose target 6–10 and start point ≥ 10 first, CPOC beside them; SGLT2 shows the MOH and 2025 consensus timing beside 3 days, and when to restart; insulin pump in theatre (checked)"],
