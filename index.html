@@ -2142,6 +2142,7 @@ html.nx.nxhome .content>footer.disc.hft{position:sticky;top:100vh;margin:0 -16px
 .updr button{flex:none;min-width:92px;min-height:46px;padding:0 14px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer}.updr button[aria-disabled]{opacity:.45}.updr button:focus-visible{outline:3px solid #facc15;outline-offset:3px}
 /* v2.420 liquid on tap (owner, 28 Dec 2026) */
 html.nx.nxhome footer.hft .hfb .flink,.updr button{position:relative;overflow:hidden}.lq{position:absolute;inset:0;display:flex;align-items:center;justify-content:inherit;gap:inherit;padding:inherit;background:#facc15;color:#0b1517;pointer-events:none;clip-path:inset(100% 0 0 0)}.lq i{font-style:normal}.lq i::before{content:attr(data-t)}.updr button.lqb{opacity:1}.updr button .lq{justify-content:center;padding:0}
+html.nx.nxhome .grid2 .sq[data-go]{isolation:isolate}.lqt{position:absolute;z-index:-1;inset:0;background:color-mix(in srgb,var(--sf) 62%,#000);pointer-events:none;clip-path:inset(100% 0 0 0)}.pnt .lqt{bottom:var(--pnh,48px)}
 .lqc{position:absolute;z-index:38;pointer-events:none}@media print{.lqc{display:none}}
 .updr.go,.updr.go small{color:#0b1517}.updr.go{background:#facc15}.updr.go button{background:#0b1517;border-color:#0b1517}.updr.go button:focus-visible{outline-color:#0b1517}
 .hft .flink:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
@@ -2164,7 +2165,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.420.0";
+const APP_VERSION = "2.421.0";
 const APP_DATE = "28 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -2292,23 +2293,28 @@ const updTxt = () => { const v = "Version " + APP_VERSION; return {check: ["Chec
 const updRow = () => { const [t, d] = updTxt(), go = UPD.s === "ready", busy = UPD.s === "check" || UPD.s === "load";
   return `<div class="updr${go ? " go" : ""}"><span role="status"><b>${t}</b><small class="vtap">${d}</small></span>${UPD.s === "na" ? "" : `<button type="button" data-upd="${go ? "go" : "check"}"${busy ? ' aria-disabled="true"' : ""}>${go ? "Update" : "Check"}</button>`}</div>`; };
 /* ================= LIQUID ON TAP (v2.420, owner chose liquid, 0.5 s, "confetti more", 28 Dec 2026) =================
-   About, Share and Check on Home only. Nothing moves until a tap; Reduce motion = no movement at all. A tap anywhere else during the fill wins.
+   About, Share and Check on Home, and (v2.421) the six section tiles. Nothing moves until a tap; Reduce motion = no movement at all. A tap anywhere else during the fill wins.
    The Check fill keeps rising while the app checks or downloads and only completes when that really ends (the browser gives no percentage).
+   Section tiles (owner "Yes to all", 0.3 s, darker shade): the liquid is behind the words, so they never change; opens at once while a timer runs, from 1100 px, and on Neonate / Child. Never Quick, Crisis or anything with a dose.
    Confetti: only after a tapped Check that ends "Up to date", and after a tapped Update; never while the anaesthesia timer runs; always under the Crisis button. */
-const LQ_MS = 500, LQ_BIT = 1700, LQ_COL = ["#3f63e0","#c2661f","#3b86a3","#3f9150","#c9316a","#7c3aed","#facc15"];
-const LQ = {go: 0, pass: false, chk: null};
+const LQ_MS = 500, LQ_TILE = 300, LQ_BIT = 1700, LQ_COL = ["#3f63e0","#c2661f","#3b86a3","#3f9150","#c9316a","#7c3aed","#facc15"];
+const LQ = {go: 0, q: "", pass: false, chk: null};
 const lqStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lqHome = () => (location.hash || "#home") === "#home" && !!document.querySelector(".hft");
-function lqShape(w, h, p, x, t){ if (p <= 0) return "inset(100% 0 0 0)"; if (p >= 1) return "none"; const a = Math.sin(Math.PI*p), pts = [];
-  for (let i = 0; i <= 24; i++){ const X = w*i/24, y = h*(1 - p*1.12) - h*.5*a*Math.exp(-(((X - x)/(w*.22))**2))*(1 - p) + Math.sin(X/w*7 + t*.013)*h*.075*a; pts.push(X.toFixed(1) + "px " + Math.max(0, y).toFixed(1) + "px"); }
+const lqTimer = () => TMR_KEYS.some(([k]) => { const t = tmrState()[k]; return t && t.run; });
+function lqShape(w, h, p, x, t, m){ m = m || 1; if (p <= 0) return "inset(100% 0 0 0)"; if (p >= 1) return "none"; const a = Math.sin(Math.PI*p), pts = [];
+  for (let i = 0; i <= 24; i++){ const X = w*i/24, y = h*(1 - p*1.12) - h*.5*m*a*Math.exp(-(((X - x)/(w*.22))**2))*(1 - p) + Math.sin(X/w*7 + t*.013)*h*.075*m*a; pts.push(X.toFixed(1) + "px " + Math.max(0, y).toFixed(1) + "px"); }
   return `polygon(${pts.join()},${w}px ${h}px,0 ${h}px)`; }
 /* the yellow copy: its words are drawn by CSS, so nothing is read or copied twice */
 function lqLayer(b){ const o = document.createElement("span"), v = b.querySelector("svg"), i = document.createElement("i"); o.className = "lq"; o.setAttribute("aria-hidden", "true"); i.dataset.t = b.textContent.trim(); if (v) o.append(v.cloneNode(true)); o.append(i); b.append(o); return o; }
-const lqDraw = (b, o, p, x, t) => { o.style.clipPath = o.style.webkitClipPath = lqShape(b.clientWidth, b.clientHeight, p, x, t); };
+/* a section tile: one plain layer behind its words and gauge */
+function lqTile(b){ const o = document.createElement("span"); o.className = "lqt"; o.setAttribute("aria-hidden", "true"); b.append(o); return o; }
+const lqDraw = (b, o, p, x, t, m) => { o.style.clipPath = o.style.webkitClipPath = lqShape(b.clientWidth, b.clientHeight, p, x, t, m); };
 const lqX = (e, b) => { const r = b.getBoundingClientRect(); return e.detail && e.clientX ? e.clientX - r.left : r.width/2; };
-document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const b = e.target.closest(".hfb .flink"); if (!b){ LQ.go = 0; return; } if (lqStill()) return;
-  e.preventDefault(); e.stopImmediatePropagation(); if (LQ.go) return; const id = LQ.go = Date.now() + Math.random(), q = b.dataset.go ? '.hfb [data-go="about"]' : ".hfb [data-shareapp]", x = lqX(e, b), o = lqLayer(b), t0 = performance.now();
-  (function k(n){ const p = Math.min(1, Math.max(0, (n - t0)/LQ_MS)); if (LQ.go !== id || !lqHome()){ o.remove(); if (LQ.go === id) LQ.go = 0; return; } if (o.isConnected) lqDraw(b, o, p, x, n - t0); if (p < 1){ requestAnimationFrame(k); return; }
+document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const s = e.target.closest('.nxhome .grid2 .sq[data-go^="g-"]'), b = s || e.target.closest(".hfb .flink"); if (!b || s && (e.target.closest("[data-neov]") || innerWidth >= 1100 || lqTimer())){ LQ.go = 0; return; } if (lqStill()) return;
+  const q = s ? `.grid2 [data-go="${s.dataset.go}"]` : b.dataset.go ? '.hfb [data-go="about"]' : ".hfb [data-shareapp]"; e.preventDefault(); e.stopImmediatePropagation(); if (LQ.go && LQ.q === q) return;
+  LQ.q = q; const id = LQ.go = Date.now() + Math.random(), ms = s ? LQ_TILE : LQ_MS, x = lqX(e, b), o = s ? lqTile(s) : lqLayer(b), t0 = performance.now();
+  (function k(n){ const p = Math.min(1, Math.max(0, (n - t0)/ms)); if (LQ.go !== id || !lqHome()){ o.remove(); if (LQ.go === id) LQ.go = 0; return; } if (o.isConnected) lqDraw(o, o, p, x, n - t0, s ? .6 : 1); if (p < 1){ requestAnimationFrame(k); return; }
     LQ.go = 0; const c = document.querySelector(q); LQ.pass = true; try { if (c) c.click(); } finally { LQ.pass = false; } setTimeout(() => o.remove(), 250); })(t0); }, true);
 /* Check: follows UPD.s; the row may be redrawn at any time, so the layer is put back on whichever button is there */
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-upd="check"]'); if (!b || b.hasAttribute("aria-disabled") || LQ.chk || lqStill()) return; const x = lqX(e, b), t0 = performance.now(), C = LQ.chk = {p: 0}; let last = t0, o = null, hold = 0;
@@ -2316,7 +2322,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   (function k(n){ const dt = Math.max(0, n - last), c = document.querySelector('.updr [data-upd="check"]'), st = UPD.s; last = n; if (!c || !lqHome()) return end(); if (!o || o.parentNode !== c){ if (o) o.remove(); c.classList.add("lqb"); o = lqLayer(c); }
     if (st === "check" || st === "load") C.p = C.p < .7 ? C.p + dt/LQ_MS*.7 : C.p + (.94 - C.p)*Math.min(1, dt/2500); else if (st === "ok") C.p += dt/LQ_MS; else { C.p -= dt/LQ_MS; if (C.p <= 0) return end(); }
     if (C.p >= 1){ C.p = 1; if (!hold){ hold = n; lqConfetti(c); } if (n - hold > 700) return end(); } lqDraw(c, o, C.p, x, n - t0); requestAnimationFrame(k); })(t0); }, true);
-function lqConfetti(b){ if (lqStill() || !lqHome() || !b || TMR_KEYS.some(([k]) => { const t = tmrState()[k]; return t && t.run; })) return false; document.querySelectorAll(".lqc").forEach(x => x.remove());
+function lqConfetti(b){ if (lqStill() || !lqHome() || !b || lqTimer()) return false; document.querySelectorAll(".lqc").forEach(x => x.remove());
   const f = document.querySelector(".hft").getBoundingClientRect(), r = b.getBoundingClientRect(), up = Math.min(320, r.top + scrollY), top = r.top - up, W = f.width, H = Math.max(60, f.bottom - top), d = Math.min(3, devicePixelRatio || 1), c = document.createElement("canvas"), g = c.getContext("2d");
   c.className = "lqc"; c.setAttribute("aria-hidden", "true"); c.width = W*d; c.height = H*d; c.style.cssText = `left:${f.left + scrollX}px;top:${top + scrollY}px;width:${W}px;height:${H}px`; document.body.append(c);
   const X = r.left - f.left + r.width/2, Y = up + r.height/2, P = Array.from({length: 96}, (_, i) => { const a = -Math.PI/2 + (Math.random() - .66)*2.5, v = 230 + Math.random()*430; return {x: X, y: Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, r: Math.random()*6, s: (Math.random() - .5)*16, w: 6 + Math.random()*5, h: 4 + Math.random()*4, c: LQ_COL[i % LQ_COL.length]}; }), t0 = performance.now(); let l = t0;
@@ -11265,6 +11271,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.421","Home: the six section tiles fill with a darker shade when you tap them, in 0.3 seconds, then open. They open at once while a timer runs, on computers and with Reduce Motion on. Neonate, Child, Quick and Crisis are unchanged"],
   ["2.420","Home: About, Share and Check fill with yellow liquid when you tap them. Confetti when Check finds you are up to date, and after an update. No confetti while the anaesthesia timer runs, and nothing moves with Reduce Motion on"],
   ["2.419","The app remembers the last patient you typed for 24 hours, on this phone only, and asks \"Same patient?\" each time it is opened fresh. Switching back within the hour, or a running anaesthesia timer, does not ask. The lignocaine count in Awake intubation is kept too. Privacy page updated (checked)"],
   ["2.418","New emergency card: DKA (adults), including DKA with normal glucose. New card: Insulin infusion, in General › Intra-op, with the MOH rate table and the fluids to run with it. Diabetes plan: MOH glucose target 6–10 and start point ≥ 10 first, CPOC beside them; SGLT2 shows the MOH and 2025 consensus timing beside 3 days, and when to restart; insulin pump in theatre (checked)"],
@@ -13168,7 +13175,7 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 let lastHash = location.hash || "#home", restoredAt = 0;
 /* v2.309 (owner, 11 Dec 2026: "still snappy, especially when I swipe left"): the phone's own back swipe already slides the previous screen in.
    A page change that no tap or key started in the last 0.8 s is that swipe (or the browser's back button) — draw it at once, without a second fade on top. */
-let USERNAV = 0; var PH_OFF = 0; ["click", "keydown"].forEach(e => addEventListener(e, () => { USERNAV = performance.now(); }, true));   // PH_OFF: animation clock offset — after a back swipe the loops carry on from the frame you left, and stay continuous after that
+let USERNAV = 0; var PH_OFF = 0; ["click", "keydown"].forEach(e => addEventListener(e, () => { if (!LQ.pass) USERNAV = performance.now(); }, true));   // PH_OFF: animation clock offset — after a back swipe the loops carry on from the frame you left, and stay continuous after that
 const depth = h => (!h || h==="#home") ? 0 : 1;
 function navKind(from, to){
   if (to==="#g-emerg" || from==="#g-emerg") return "fast";
