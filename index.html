@@ -2148,7 +2148,7 @@ html.nx.nxhome .grid2 .sq.chart .sqt.sqt,html.nx.nxhome .grid2 .sq.chart .sqs.sq
 /* v2.422 Transplant: Kidney and Liver halves on Home (like Neonate and Child), the question, and the reperfusion timeline */
 html.nx.nxhome .grid2 .t-tx .pns>span{background:#4c1d95}html.nx.nxhome .grid2 .t-tx .pns>span:active{background:#5b21b6}.pns>.on::before{content:"✓\00a0"}
 .sp3.kid.org .spback,.sp3.kid.org .pte,.sp3.org .ptk{background:var(--f-tx,#6d28d9)}.sp3.org .ptl,.sp3.org .ptft{background:#4c1d95}
-.lvh{font-weight:700;color:var(--gc);font-size:.9375rem;margin:14px 0 4px}.lvif{display:grid;grid-template-columns:minmax(84px,112px) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.45}.lvif small{display:block;font-size:.875rem;line-height:1.4;color:var(--muted)}
+.lvh{font-weight:700;color:var(--gc);font-size:.9375rem;margin:14px 0 4px}.lvif{display:grid;grid-template-columns:minmax(84px,112px) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.45}.lvif small{display:block;font-size:.875rem;line-height:1.4;color:var(--muted)}@media (max-width:359px){.lvif{grid-template-columns:86px minmax(0,1fr);gap:9px}.lvif>b{font-size:.9375rem}}
 ol.lvt{list-style:none;margin:var(--s2) 0 var(--s3);padding:0}.lvt>li{position:relative;padding:0 0 18px 78px;font-size:var(--fs-md);line-height:1.45}.lvt>li::before{content:attr(data-t);position:absolute;left:0;top:0;width:60px;text-align:right;font-weight:700;font-size:.9375rem;line-height:1.55}.lvt>li::after{content:"";position:absolute;left:67px;top:8px;bottom:-6px;width:3px;background:var(--gc)}.lvt>li:last-child{padding-bottom:0}.lvt>li:last-child::after{bottom:4px}.lvt>li.z::before{color:var(--g-emerg)}.lvt>li>div+div{margin-top:6px}.lvt small{font-size:.875rem;color:var(--muted)}
 .lqc{position:absolute;z-index:38;pointer-events:none}@media print{.lqc{display:none}}
 .updr.go,.updr.go small{color:#0b1517}.updr.go{background:#facc15}.updr.go button{background:#0b1517;border-color:#0b1517}.updr.go button:focus-visible{outline-color:#0b1517}
@@ -2172,7 +2172,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.423.1";
+const APP_VERSION = "2.424.1";
 const APP_DATE = "29 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -6910,8 +6910,8 @@ const txCards = {};
    Left out until the owner confirms them with the liver team (the protocol contradicts itself or the unit looks wrong): methylprednisolone dose, vasopressin dilution, factor VIIa. */
 const LVR_CHECKED = true;   // checked by author 29 Dec 2026
 const LVP = "Local liver transplant protocol, 2025";
-const LVI_SRC = {U20:"Brezeanu, Anaesthesia for liver transplantation: an update (J Crit Care Med 2020;6:91–100)", K15:"Jeong, Postreperfusion syndrome during liver transplantation (Korean J Anesthesiol 2015;68:527–539)"};
-const LV_REP = "2. Reperfusion";
+const LVI_SRC = {I22:"ILTS consensus on enhanced recovery for liver transplantation, 2022 (Lancet Gastroenterol Hepatol 2023)", U20:"Brezeanu, Anaesthesia for liver transplantation: an update (J Crit Care Med 2020;6:91–100)", K15:"Jeong, Postreperfusion syndrome during liver transplantation (Korean J Anesthesiol 2015;68:527–539)"};
+const LV_REP = "3. Reperfusion";
 /* Kidney or Liver (owner "Yes to all", 29 Dec 2026): chosen on the Home tile or by one question, kept with the patient (S.txOrg), no switch inside the section.
    The page shown follows the open tab, so search or a favourite can open the other organ without changing the patient's. */
 const txKnown = () => !!S.txOrg && !!(curPt() || SP.look);
@@ -6927,6 +6927,37 @@ const lvInputs = () => sexMini("Liver recipient") + ptiles([ptile("height","Heig
 /* v2.423 (owner chose B "ABG shows, give", 29 Dec 2026). iCa < 1.0 is international: the protocol says "low" without a number. */
 const LVA_CHECKED = true;   // checked by author 29 Dec 2026
 const lvNo = x => `<span class='nobr'>${x}</span>`, lvR = (a, b, u) => lvNo(`${a}–${b} ${u}`);
+/* v2.424 (owner chose B "Three tabs", 29 Dec 2026). The suxamethonium K⁺ limit is from the kidney protocol; the liver protocol has none. Methylprednisolone: no dose until the liver team confirms. */
+const LVP_CHECKED = true;   // checked by author 29 Dec 2026
+const lvRow = (k, h, n) => `<div class="lvif"><b>${k}</b><div>${h}${n ? `<small>${n}</small>` : ""}</div></div>`;
+txCards.lPre = () => { const w = S.aw, no = isSample("aw"), row = lvRow, m1 = x => Math.round(x*10)/10, H = t => `<div class="lvh">${t}</div>`,
+    d1 = (r, u, rule) => B(no ? lvNo(rule) : lvNo(`${dz(r*w, u)} ${u}`)), d2 = (a, b, u, rule) => B(no ? lvNo(rule) : lvR(dz(a*w, u), dz(b*w, u), u)), ru = (t, x) => (no ? [x] : [t, x]).filter(Boolean).join(" · ");
+  return `<div class="card" data-sectabs><h2>Liver: pre-anhepatic</h2>${LVP_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — from the local liver transplant protocol (2025). Not yet ticked by you.</div>`}<p class="cwt">${no ? "Enter the weight above for mg, mcg and mL/h." : `Doses for <b>${sig(w)} kg</b>`}</p>
+  <h3 data-tab="Induction">Induction</h3>${
+    row("Propofol", d2(.5, 1, "mg", "0.5–1 mg/kg") + " IV", ru("0.5–1 mg/kg"))}${
+    row("or midazolam", d1(.1, "mg", "0.1 mg/kg") + " IV", ru("0.1 mg/kg", "titrate"))}${
+    row("Fentanyl", d1(2, "mcg", "2 mcg/kg") + " IV", ru("2 mcg/kg"))}${
+    row("RSI", B("Suxamethonium ") + " " + d2(1.5, 2, "mg", "1.5–2 mg/kg"), ru("1.5–2 mg/kg", "ascites or varices: full stomach") + `. <b>Not if K⁺ ≥ 5.5</b> (from the kidney protocol)`)}${
+    row("Relaxant", B("Atracurium ") + " " + d1(.5, "mg", "0.5 mg/kg"), ru("0.5 mg/kg", `or cisatracurium ${no ? "" : lvR(m1(.1*w), m1(.15*w), "mg") + " ("}0.1–0.15 mg/kg${no ? "" : ")"}`))}
+  ${H("At least 30 min before incision")}${
+    row("Augmentin", B(lvNo("1.2 g")) + " IV", "repeat if long surgery or major bleeding")}${
+    row("Rifampicin", B(lvNo("600 mg")) + " IV in " + lvNo("500 mL D5"), "Child C only · wrap bag and line in foil")}${
+    row("Steroid", "Methylprednisolone infusion", "ask the liver team for the dose")}
+  <p class="sub">Already on an antibiotic: may continue it.</p>
+  <details class="ndet"><summary>Infusions</summary><ul><li>Fentanyl 1–5 mcg/kg/h${no ? "" : ` = <b>${lvR(m1(w/50), m1(5*w/50), "mL/h")}</b>`} <span class='nobr'>(50 mcg/mL)</span></li><li>or remifentanil 0.1–0.2 mcg/kg/min</li><li>Atracurium 0.3–0.6 mg/kg/h${no ? "" : ` = <b>${lvR(m1(.03*w), m1(.06*w), "mL/h")}</b>`} <span class='nobr'>(10 mg/mL)</span></li></ul></details>
+  <h3 data-tab="Dissection">Dissection</h3>${
+    row("CVP", "&lt; 5 mmHg, restrict fluid")}${
+    row("MAP " + lvNo("65–70"), B("Noradrenaline ") + " " + B(no ? lvNo("0.02–0.05 mcg/kg/min") : lvR(lvNad(w, .02), lvNad(w, .05), "mL/h")), (no ? "" : "start 0.02–0.05 mcg/kg/min · ") + lvNo("8 mg in 50 mL"))}${
+    row("Fluid", "Balanced crystalloid; albumin if low albumin or rapid volume needed")}${
+    row("Hb", "7–8 g/dL if stable", "higher if unstable or cardiac disease")}${
+    row("Expect", "Massive bleeding if many varices; hypovolaemia with large ascites")}${
+    row("Tranexamic acid", "<b>Not routine.</b> Significant bleeding risk: " + d2(10, 15, "mg", "10–15 mg/kg") + " IV", (no ? "" : "10–15 mg/kg, ") + `then ${no ? "" : `<b>${lvNo(dz(w, "mg") + " mg/h")}</b> (`}<span class='nobr'>1 mg/kg/h</span>${no ? "" : ")"}`)}
+  <h3 data-tab="Bloods">Bloods</h3>${
+    row("Baseline", "TEG, LFT; fibrinogen if not done in the ward", "with the first set")}${
+    row("Every hour", "ABG, glucose, FBC, RP, coagulation, Ca, Mg, PO₄", "from 1 h after induction")}${
+    row("Major blood loss", "Repeat TEG and fibrinogen")}
+  <div class="secall">${txIntl([["Fluid", "Restrict, CVP &lt; 5", "Moderately restrictive or replacement only. No CVP number", "ILTS 2022"], ["Which fluid", "Balanced, Hartmann included; albumin", "No preferred one; no HES. One review avoids Hartmann", "ILTS 2022 · Update 2020"], ["MAP", "65–70", "&gt; 60–65", "ILTS 2022"], ["Tranexamic acid", "Not routine", "Not routine", "ILTS 2022"], ["TEG", "Baseline, repeat if bleeding", "Recommended", "ILTS 2022"], ["Antibiotic", "Repeat if long surgery or major bleeding", "Not longer than 24 h", "ILTS 2022"], ["Hb", "7–8 g/dL if stable", "The &lt; 7 rule cannot be applied here", "KJA 2015"]])}</div>
+  ${src(LVP + ". Suxamethonium and K⁺: " + TXP + ". International: " + LVI_SRC.I22 + "; reviews: " + LVI_SRC.U20 + "; " + LVI_SRC.K15 + ".")}</div>`; };
 txCards.lAnhep = () => { const w = S.aw, no = isSample("aw"), row = (k, h, n) => `<div class="lvif"><b>${k}</b><div>${h}${n ? `<small>${n}</small>` : ""}</div></div>`, m1 = x => Math.round(x*10)/10;
   return `<div class="card"><h2>Liver: anhepatic</h2>${LVA_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — from the local liver transplant protocol (2025). Not yet ticked by you.</div>`}<p class="cwt">${no ? "Enter the weight above for mL, mL/h and mmol." : `Doses for <b>${sig(w)} kg</b>`}</p>
   <div class="lvh">ABG every 15–30 min</div>${
@@ -9881,7 +9912,7 @@ pCards.disch = () => { const w = W();
   ${REDFLAGS}${src("Aldrete 1995; APA / RCoA day-case paediatric guidance; my paeds notes.")}</div>`; };
 
 /* ---------- VALUES SHEET ---------- */
-const VGROUPS = [["Liver transplant: anhepatic (v2.423)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. ABG every 15 min in one place, every 30 min in another: shown as every 15–30 min","Calcium gluconate 1 g IV when iCa is low; the protocol has no number, so < 1.0 mmol/L is international (review 2015)","Bicarbonate 1–2 mmol/kg by base deficit; K⁺ > 5.5–6: insulin 10 units + dextrose 25–50 g; 5% dextrose, glucose 5.5–8.3 mmol/L","Noradrenaline 0.05–0.2 mcg/kg/min for MAP > 65; mL/h for 8 mg in 50 mL. Then adrenaline or vasopressin (no vasopressin dilution until confirmed)","Mannitol 20% 0.5–0.7 g/kg (the protocol prints mg/kg; corrected by the owner, 29 Dec 2026), finished before reperfusion","Fentanyl 1–5 mcg/kg/h (one page prints the remifentanil range for it; owner, 29 Dec 2026), 50 mcg/mL; remifentanil 0.1–0.25 mcg/kg/min; atracurium 0.5 mg/kg/h, 10 mg/mL"]]]],["Liver transplant: reperfusion (v2.422)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. 5 min before: ABG; 100% O₂; stop volatile, midazolam 1–2 mg; calcium gluconate 1 g; bicarbonate 1 mmol/kg if acidosis worsens; mannitol finished","The protocol writes gluconate 1 g in one place and chloride 1 g in another: gluconate used (owner, 29 Dec 2026)","MAP falls: noradrenaline up to 0.2–0.3 mcg/kg/min, more if needed; mL/h for 8 mg in 50 mL (160 mcg/mL). Then adrenaline 10 mcg and infusion","K⁺ > 5.5–6: insulin 10 units + dextrose 25–50 g; repeat every 5–10 min. K⁺ target < 3.5–4 is international (reviews 2015, 2020); the protocol has no target","ABG: protocol says every 30 min in one place, at 30 min then hourly in another: shown as every 30–60 min","Reperfusion syndrome: MAP down > 30% for ≥ 1 min in the first 5 min","Left out until confirmed with the liver team: methylprednisolone dose, vasopressin dilution, factor VIIa"]]]],["Diabetes: DKA and insulin infusion (v2.418)",[["Adult","28 Dec 2026",["DKA (MOH CPG T2DM 2020): ketones > 3, pH < 7.3 or HCO₃ < 15; insulin 0.1 unit/kg/h, halve when glucose < 14, or 10% dextrose at the same rate if ketones stay high; hold insulin if K⁺ < 3.5; KCl 20–30 mmol/L if 3.5–5.5, max 40 mmol/h; resolved ketones < 0.6 and pH > 7.3","Fluids: SBP < 90 0.9% saline 500 mL over 10–15 min, repeat; 1 L over 1 h, then 2 h, 4 h, 6–8 h; normal glucose DKA 5% dextrose or dextrose saline; saline bolus there if SBP < 90 is ours","Insulin infusion table (MOH Practical Guide 2020, Appendix 2): reduced 0–4, standard 0–6, increased 0–8 units/h; last row printed > 19, shown ≥ 19","With it: 0.45% saline + 5% dextrose 83–125 mL/h + KCl 3–6 g/day, or 5% dextrose + KCl 40 mmol/L at 125 mL/h","Theatre target 6–10, start ≥ 10 (MOH); 6–12, > 12 twice (CPOC)","SGLT2: 3 days, ertugliflozin 4 (FDA); day before + day of surgery (MOH, 2025 consensus); restart eating 24–48 h, inpatients ketones < 0.6"]]]],
+const VGROUPS = [["Liver transplant: pre-anhepatic (v2.424)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. Propofol 0.5–1 mg/kg (its drug list prints 2 mg/kg; owner, 29 Dec 2026) or midazolam 0.1 mg/kg; fentanyl 2 mcg/kg; suxamethonium 1.5–2 mg/kg; atracurium 0.5 mg/kg or cisatracurium 0.1–0.15 mg/kg","Suxamethonium not if K⁺ ≥ 5.5: from the kidney protocol, the liver protocol has no limit","Infusions: fentanyl 1–5 mcg/kg/h (50 mcg/mL), remifentanil 0.1–0.2 mcg/kg/min, atracurium 0.3–0.6 mg/kg/h (10 mg/mL)","Augmentin 1.2 g at least 30 min before incision; rifampicin 600 mg in 500 mL D5, Child C only (owner, 29 Dec 2026). Methylprednisolone: no dose until the liver team confirms","CVP < 5; noradrenaline from 0.02–0.05 mcg/kg/min for MAP 65–70, mL/h for 8 mg in 50 mL; Hb 7–8 if stable","Tranexamic acid not routine: 10–15 mg/kg then 1 mg/kg/h if significant bleeding risk","International: ILTS consensus 2022, reviews 2015 and 2020"]]]],["Liver transplant: anhepatic (v2.423)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. ABG every 15 min in one place, every 30 min in another: shown as every 15–30 min","Calcium gluconate 1 g IV when iCa is low; the protocol has no number, so < 1.0 mmol/L is international (review 2015)","Bicarbonate 1–2 mmol/kg by base deficit; K⁺ > 5.5–6: insulin 10 units + dextrose 25–50 g; 5% dextrose, glucose 5.5–8.3 mmol/L","Noradrenaline 0.05–0.2 mcg/kg/min for MAP > 65; mL/h for 8 mg in 50 mL. Then adrenaline or vasopressin (no vasopressin dilution until confirmed)","Mannitol 20% 0.5–0.7 g/kg (the protocol prints mg/kg; corrected by the owner, 29 Dec 2026), finished before reperfusion","Fentanyl 1–5 mcg/kg/h (one page prints the remifentanil range for it; owner, 29 Dec 2026), 50 mcg/mL; remifentanil 0.1–0.25 mcg/kg/min; atracurium 0.5 mg/kg/h, 10 mg/mL"]]]],["Liver transplant: reperfusion (v2.422)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. 5 min before: ABG; 100% O₂; stop volatile, midazolam 1–2 mg; calcium gluconate 1 g; bicarbonate 1 mmol/kg if acidosis worsens; mannitol finished","The protocol writes gluconate 1 g in one place and chloride 1 g in another: gluconate used (owner, 29 Dec 2026)","MAP falls: noradrenaline up to 0.2–0.3 mcg/kg/min, more if needed; mL/h for 8 mg in 50 mL (160 mcg/mL). Then adrenaline 10 mcg and infusion","K⁺ > 5.5–6: insulin 10 units + dextrose 25–50 g; repeat every 5–10 min. K⁺ target < 3.5–4 is international (reviews 2015, 2020); the protocol has no target","ABG: protocol says every 30 min in one place, at 30 min then hourly in another: shown as every 30–60 min","Reperfusion syndrome: MAP down > 30% for ≥ 1 min in the first 5 min","Left out until confirmed with the liver team: methylprednisolone dose, vasopressin dilution, factor VIIa"]]]],["Diabetes: DKA and insulin infusion (v2.418)",[["Adult","28 Dec 2026",["DKA (MOH CPG T2DM 2020): ketones > 3, pH < 7.3 or HCO₃ < 15; insulin 0.1 unit/kg/h, halve when glucose < 14, or 10% dextrose at the same rate if ketones stay high; hold insulin if K⁺ < 3.5; KCl 20–30 mmol/L if 3.5–5.5, max 40 mmol/h; resolved ketones < 0.6 and pH > 7.3","Fluids: SBP < 90 0.9% saline 500 mL over 10–15 min, repeat; 1 L over 1 h, then 2 h, 4 h, 6–8 h; normal glucose DKA 5% dextrose or dextrose saline; saline bolus there if SBP < 90 is ours","Insulin infusion table (MOH Practical Guide 2020, Appendix 2): reduced 0–4, standard 0–6, increased 0–8 units/h; last row printed > 19, shown ≥ 19","With it: 0.45% saline + 5% dextrose 83–125 mL/h + KCl 3–6 g/day, or 5% dextrose + KCl 40 mmol/L at 125 mL/h","Theatre target 6–10, start ≥ 10 (MOH); 6–12, > 12 twice (CPOC)","SGLT2: 3 days, ertugliflozin 4 (FDA); day before + day of surgery (MOH, 2025 consensus); restart eating 24–48 h, inpatients ketones < 0.6"]]]],
  ["Extubation: low risk and at risk (v2.417)",[["Adult","27 Dec 2026",["DAS 2012: exchange catheter 83 cm, 11 or 14 FG (tube ID > 4 or > 5 mm), never beyond 25 cm, tip above the carina, up to 72 h; O₂ down it in extremis only, ≤ 1–2 L/min","Oedema: hydrocortisone 100 mg 6-hourly or equivalent for ≥ 12 h; stridor: nebulised adrenaline 1 mg","No leak with the cuff down: do not extubate (DAS gives no number); remifentanil: DAS gives no dose","Postpone if back to theatre within 24 h is likely; TOF ratio ≥ 0.9"]]]],
  ["Awake intubation (v2.416)",[["Adult","27 Dec 2026",["DAS 2019: lignocaine maximum 9 mg/kg lean body weight, a limit and not a target; 10% spray = 10 mg, co-phenylcaine 2.5 mL = 125 mg, 4% = 40, 2% = 20, 1% = 10 mg/mL","Topicalise: 10% 20–30 sprays over 5 min, 5 more to the tongue base if needed, then 2% 2 mL × 3 above, at and below the cords; HFNO 30–70 L/min","Remifentanil Ce 1–3 ng/mL (Minto), no bolus; dexmedetomidine 0.5–1 mcg/kg over 5 min, then 0.3–0.6 mcg/kg/h; glycopyrrolate optional 0.1–0.2 mg IV or 0.2–0.4 mg IM","At most 3 + 1 attempts; nil by mouth ≥ 2 h; pregnant: pre-pregnancy weight","Ours, not DAS: amber from 80% (as on the LA calculator), gargle counted in full"]]]],
  ["Pain during caesarean (v2.415)",[["Adult / obstetric","27 Dec 2026",["OAA 2022: light touch to T5 or higher both sides; able to straight leg raise = block unlikely to be adequate. The spinal card keeps its own target of T4","Repeated IV boluses: fentanyl 25–50 mcg, alfentanil 250–500 mcg or ketamine 10 mg","Before delivery: repeat spinal or extend the epidural if time allows, otherwise recommend GA; no repeat-spinal dose is given","High-block warning beside repeat spinal is ours, not from the guideline"]]]],
@@ -11324,6 +11355,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.424","Liver Transplant: new Pre-anhepatic card with three tabs, Induction, Dissection and Bloods, and local vs international practice (ILTS 2022). The three phases now follow the operation (checked)"],
   ["2.423","Liver Transplant: new Anhepatic card. What the ABG shows on the left, what to give this patient on the right, with noradrenaline, mannitol, bloods and local vs international practice. Reperfusion is now card 2 (checked)"],
   ["2.422","Kidney Transplant is now Transplant: tap Kidney or Liver on the tile, and the app remembers it with the patient (Privacy page updated). v2.422.2: both buttons stay on the tile, with a tick on the one in use. Liver has its first card, Reperfusion: a timeline from 5 minutes before the clamp comes off to 60 minutes after, with doses for the patient and local vs international practice (checked)"],
   ["2.421","Home: the six section tiles fill with a darker shade when you tap them, in 0.3 seconds, then open. They open at once while a timer runs, on computers and with Reduce Motion on. Neonate, Child, Quick and Crisis are unchanged. v2.421.1: Chart paper tiles have dark words again in light mode"],
@@ -11718,7 +11750,7 @@ const SRC_LINKS = [   // v2.154: grouped by topic; "" = no public link (summaris
   ["Regional anaesthesia", [["NYSORA","https://www.nysora.com"],["ASRA Pain Medicine — guidelines (anticoagulation, ketamine)","https://www.asra.com/guidelines-articles/guidelines"],["PROSPECT procedure-specific analgesia (ESRA)","https://esraeurope.org/prospect/"],["ISNCSCI dermatome standard (ASIA)","https://asia-spinalinjury.org/isncsci-2019-revision-released/"]]],
   ["Paediatric", [["Association of Paediatric Anaesthetists of GB & Ireland","https://www.apagbi.org.uk/guidelines"]]],
   ["Obstetric", [["Obstetric Anaesthetists' Association","https://www.oaa-anaes.ac.uk"]]],
-  ["Transplant", [["Local renal transplant protocol (see Local sources)",""],["Local liver transplant protocol, 2025",""],["Anaesthesia for liver transplantation: an update (2020)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7216023"],["Postreperfusion syndrome during liver transplantation (KJA 2015)","https://pmc.ncbi.nlm.nih.gov/articles/PMC4667137"]]]];
+  ["Transplant", [["Local renal transplant protocol (see Local sources)",""],["Local liver transplant protocol, 2025",""],["ILTS consensus: enhanced recovery for liver transplantation (2022)","https://pure.eur.nl/ws/portalfiles/portal/74824330/1_s2.0_S2468125322002680_main.pdf"],["Anaesthesia for liver transplantation: an update (2020)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7216023"],["Postreperfusion syndrome during liver transplantation (KJA 2015)","https://pmc.ncbi.nlm.nih.gov/articles/PMC4667137"]]]];
 const LOCAL_SRC = ["Local blood bank guideline","Local OAS (pain service) guideline","Departmental obstetric anaesthesia protocol","Main OT departmental protocol","Local paediatric anaesthesia manual & pain / regional protocol (Nov 2025)","Local renal transplant protocol (1st ed.)","Author's own practice notes"];
 /* ---------- SHARE THIS APP ---------- */
 const APP_URL = "https://mbmwgrf4zp-gif.github.io/induction-card/";
@@ -12383,7 +12415,7 @@ const GROUPS = [
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
     cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]},
    {id:"lintra", label:"Intra-op", input:()=>lvInputs(), hint:"Adult liver recipient.",
-    cards:[["Liver: anhepatic","1. Anhepatic"],["Liver: reperfusion","2. Reperfusion"]],
+    cards:[["Liver: pre-anhepatic","1. Pre-anhepatic"],["Liver: anhepatic","2. Anhepatic"],["Liver: reperfusion","3. Reperfusion"]],
     links:[["Hyperkalaemia","adult","Hyperkalaemia"],["Bradycardia","adult","Bradycardia"],["Massive blood loss","adult","Massive blood loss"],["Cardiac arrest","adult","Cardiac arrest"]]}], cards:[]}];
 const SEARCH_EXTRA = {
   "ga-intra-iv-compatibility":"iv compatibility incompatible incompatibility precipitate y-site same line mix syringe pantoprazole ceftriaxone hartmann ringer flush",
@@ -12481,6 +12513,7 @@ const SEARCH_EXTRA = {
   "tx-post-reversal":"kidney renal transplant ktx esrd dialysis hd reversal neostigmine glycopyrrolate sugammadex tof train-of-four train of four kidney renal",
   "tx-post-analgesia-and-ponv":"kidney renal transplant ktx esrd dialysis hd analgesia paracetamol tramadol pca fentanyl ondansetron ponv",
   "tx-post-pacu-and-urine-output":"kidney renal transplant ktx esrd dialysis hd pacu diuresis urine output",
+  "tx-liver-pre-anhepatic":"liver transplant olt ldlt pre-anhepatic dissection hepatectomy induction rsi propofol midazolam fentanyl remifentanil suxamethonium atracurium cisatracurium augmentin rifampicin methylprednisolone steroid low cvp noradrenaline tranexamic acid txa varices ascites teg",
   "tx-liver-anhepatic":"liver transplant olt ldlt anhepatic phase portal clamp piggyback venovenous bypass vvb calcium ionised gluconate bicarbonate acidosis insulin dextrose potassium glucose hypoglycaemia noradrenaline mannitol fentanyl remifentanil atracurium teg abg",
   "tx-liver-reperfusion":"liver transplant olt ldlt reperfusion syndrome post-reperfusion prs unclamp portal vein hyperkalaemia potassium calcium gluconate bicarbonate noradrenaline adrenaline insulin dextrose methylene blue anhepatic teg abg timeline",
   "tx-post-theatre-checklist":"kidney renal transplant ktx esrd dialysis hd checklist checklist pre-op intra-op preparation immunosuppression reperfusion vascular access",
@@ -12766,6 +12799,7 @@ const CARD_IDS = {
   "Kidney: analgesia & PONV":"tx-post-analgesia-and-ponv",
   "Kidney: PACU & urine output":"tx-post-pacu-and-urine-output",
   "Kidney: theatre checklist":"tx-post-theatre-checklist",
+  "Liver: pre-anhepatic":"tx-liver-pre-anhepatic",
   "Liver: anhepatic":"tx-liver-anhepatic",
   "Liver: reperfusion":"tx-liver-reperfusion",
   "1. Donor pre-op":"tx-donor-pre-op",
@@ -12889,7 +12923,7 @@ function accordion(c, t, gid, label, tab, id){
   if (cl.hasAttribute("data-sectabs") && id){ const hs = [...cl.querySelectorAll(":scope > h3")];   // v2.282 (owner chose mock C, 9 Dec 2026): long sectioned cards show one section at a time
     if (hs.length > 1){ const k = "sec_" + id.replace(/\W/g, "_"); let cur = Math.min(+S[k] || 0, hs.length - 1);
       const panes = hs.map(h => { const box = document.createElement("div"); box.className = "secpane"; h.before(box); let n = h;
-        while (n && !(n !== h && n.tagName === "H3") && !n.matches(".src, .homebtn, .cfoot")){ const nx = n.nextElementSibling; box.appendChild(n); n = nx; } return box; });
+        while (n && !(n !== h && n.tagName === "H3") && !n.matches(".src, .homebtn, .cfoot, .secall")){ const nx = n.nextElementSibling; box.appendChild(n); n = nx; } return box; });
       if (S.anchor){ const i = panes.findIndex(b => b.querySelector(`[data-anchor="${S.anchor}"]`)); if (i >= 0) cur = i; }
       panes.forEach((b, i) => { if (i !== cur) b.hidden = true; });
       const seg = document.createElement("div"); seg.className = "seg sectabs";
