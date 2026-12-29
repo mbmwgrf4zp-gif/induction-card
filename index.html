@@ -2145,6 +2145,10 @@ html.nx.nxhome footer.hft .hfb .flink,.updr button{position:relative;overflow:hi
 html.nx.nxhome .grid2 .sq[data-go]{isolation:isolate}.lqt{position:absolute;z-index:-1;inset:0;background:color-mix(in srgb,var(--sf) 62%,#000);pointer-events:none;clip-path:inset(100% 0 0 0)}.pnt .lqt{bottom:var(--pnh,48px)}
 /* v2.421.1 Chart paper is the one light tile: dark words and a pale liquid so the words stay readable while it fills. A box with doses (computer) is a solid colour already and keeps white numbers */
 html.nx.nxhome .grid2 .sq.chart .sqt.sqt,html.nx.nxhome .grid2 .sq.chart .sqs.sqs{color:var(--pp-ink)!important}.sq.chart .lqt{background:color-mix(in srgb,var(--sf) 28%,var(--pp-bg))}
+/* v2.422 Transplant: Kidney and Liver halves on Home (like Neonate and Child), the question, and the reperfusion timeline */
+html.nx.nxhome .grid2 .t-tx .pns>span{background:#4c1d95}html.nx.nxhome .grid2 .t-tx .pns>span:active{background:#5b21b6}.sqnc [data-txorg]{padding:10px 4px;margin:-10px -4px}.pns.sqnc>[data-txorg]{padding:0;margin:0}
+.sp3.kid.org .spback,.sp3.kid.org .pte,.sp3.org .ptk{background:var(--f-tx,#6d28d9)}.sp3.org .ptl,.sp3.org .ptft{background:#4c1d95}
+ol.lvt{list-style:none;margin:var(--s2) 0 var(--s3);padding:0}.lvt>li{position:relative;padding:0 0 18px 78px;font-size:var(--fs-md);line-height:1.45}.lvt>li::before{content:attr(data-t);position:absolute;left:0;top:0;width:60px;text-align:right;font-weight:700;font-size:.9375rem;line-height:1.55}.lvt>li::after{content:"";position:absolute;left:67px;top:8px;bottom:-6px;width:3px;background:var(--gc)}.lvt>li:last-child{padding-bottom:0}.lvt>li:last-child::after{bottom:4px}.lvt>li.z::before{color:var(--g-emerg)}.lvt>li>div+div{margin-top:6px}.lvt small{font-size:.875rem;color:var(--muted)}
 .lqc{position:absolute;z-index:38;pointer-events:none}@media print{.lqc{display:none}}
 .updr.go,.updr.go small{color:#0b1517}.updr.go{background:#facc15}.updr.go button{background:#0b1517;border-color:#0b1517}.updr.go button:focus-visible{outline-color:#0b1517}
 .hft .flink:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
@@ -2167,8 +2171,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.421.1";
-const APP_DATE = "28 Dec 2026";
+const APP_VERSION = "2.422.1";
+const APP_DATE = "29 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -2313,7 +2317,7 @@ function lqLayer(b){ const o = document.createElement("span"), v = b.querySelect
 function lqTile(b){ const o = document.createElement("span"); o.className = "lqt"; o.setAttribute("aria-hidden", "true"); b.append(o); return o; }
 const lqDraw = (b, o, p, x, t, m) => { o.style.clipPath = o.style.webkitClipPath = lqShape(b.clientWidth, b.clientHeight, p, x, t, m); };
 const lqX = (e, b) => { const r = b.getBoundingClientRect(); return e.detail && e.clientX ? e.clientX - r.left : r.width/2; };
-document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const s = e.target.closest('.nxhome .grid2 .sq[data-go^="g-"]'), b = s || e.target.closest(".hfb .flink"); if (!b || s && (e.target.closest("[data-neov]") || innerWidth >= 1100 || lqTimer())){ LQ.go = 0; return; } if (lqStill()) return;
+document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const s = e.target.closest('.nxhome .grid2 .sq[data-go^="g-"]'), b = s || e.target.closest(".hfb .flink"); if (!b || s && (e.target.closest("[data-neov],[data-txorg]") || innerWidth >= 1100 || lqTimer())){ LQ.go = 0; return; } if (lqStill()) return;
   const q = s ? `.grid2 [data-go="${s.dataset.go}"]` : b.dataset.go ? '.hfb [data-go="about"]' : ".hfb [data-shareapp]"; e.preventDefault(); e.stopImmediatePropagation(); if (LQ.go && LQ.q === q) return;
   LQ.q = q; const id = LQ.go = Date.now() + Math.random(), ms = s ? LQ_TILE : LQ_MS, x = lqX(e, b), o = s ? lqTile(s) : lqLayer(b), t0 = performance.now();
   (function k(n){ const p = Math.min(1, Math.max(0, (n - t0)/ms)); if (LQ.go !== id || !lqHome()){ o.remove(); if (LQ.go === id) LQ.go = 0; return; } if (o.isConnected) lqDraw(o, o, p, x, n - t0, s ? .6 : 1); if (p < 1){ requestAnimationFrame(k); return; }
@@ -2732,7 +2736,7 @@ function qGroups(){ const where = t => t.open ? [t.open[1], t.open[2]] : t.goTab
   const notes = take(id => Q_NOTES.includes(id) || !!QT[id].go);
   for (const g of GROUPS.filter(g => g.id !== "emerg")) {
     if (g.id === "ga") (g.tabs || []).forEach(tb => add("ga-" + tb.id, g.name, tb.label || tb.name, take((id, t) => where(t)[0] === "ga" && where(t)[1] === tb.id)));
-    else add(g.id, g.name === "Kidney Transplant" ? "Transplant" : g.name, "", take((id, t) => where(t)[0] === g.id)); }
+    else add(g.id, g.name, "", take((id, t) => where(t)[0] === g.id)); }
   add("notes", "Notes & print", "", notes); add("other", "Other", "", take(() => true));
   return out; }
 document.addEventListener("input", e => { const f = e.target.closest && e.target.closest("[data-qfind]"); if (!f) return; S.qFind = f.value; const q = f.value.trim().toLowerCase();
@@ -2763,8 +2767,8 @@ const monWave = id => { const m = MON_SEG[id];
   return `<svg class="mw" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><g class="${m ? "mwv" : ""}"><path d="${d}"/></g></svg>`; };
 const TILE_STYLES = [["chart","Chart paper"],["monitor","Monitor"],["vap","Vaporiser dial"],["bag","Breathing bag"],["pump","Infusion pump"],["flow","Flowmeter"]];   // v2.223: ECG paper, Editorial, Classic removed (owner)
 const tileStyle = () => { const v = store.get("tiles","vap"); return TILE_STYLES.some(x=>x[0]===v) ? v : "vap"; };   // v2.225: default Vaporiser dial (owner)
-const SEC_SHORT = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
-const secSub = g => ({paeds:"Pre-op · Induction · Blocks · Scenarios", tx:"Kidney recipient &amp; donor"})[g.id] || g.tabs.map(t=>t.label).join(" · ");
+const SEC_SHORT = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Transplant"};
+const secSub = g => ({paeds:"Pre-op · Induction · Blocks · Scenarios", tx:"Kidney · Liver"})[g.id] || g.tabs.map(t=>t.label).join(" · ");
 // anaesthetic-record marks: systolic ∨ and diastolic ∧ (red), heart rate dots (section ink). Decoration only.
 const CHART_SEED = {premed:5.6, ga:0, regional:1.3, paeds:2.1, obs:3.4, tx:4.6};
 function chartMarks(id){ const k = CHART_SEED[id] || 0;
@@ -2785,23 +2789,23 @@ const secCounts = g => [g.tabs.length, g.tabs.reduce((a,t) => a + t.cards.filter
 const FLOW_LEV = {premed:14, ga:22, regional:42, paeds:30, obs:52, tx:64};
 /* v2.396 (owner chose B "Split bottom", 25 Dec 2026): nobody entered = two flat halves along the bottom of the Paediatric tile, each straight to its bottle; the rest of the tile asks Child or Neonate.
    A child or baby entered = plain text with their type in bold, one button. Same in every tile style. */
-function secTile(g, style, tag){ const h = secTile0(g, style, tag); if (g.id !== "paeds" || (tag && tag !== "button") || pdKnown()) return h;
-  return h.replace('class="sq ', 'class="sq pnt ').replace(/<\/button>$/, `<span class="pns sqnc"><span data-neov="neo">Neonate</span><span data-neov="child">Child</span></span></button>`); }
+function secTile(g, style, tag){ const h = secTile0(g, style, tag); if (!["paeds","tx"].includes(g.id) || (tag && tag !== "button") || (g.id === "tx" ? txKnown() : pdKnown())) return h;
+  return h.replace('class="sq ', 'class="sq pnt ').replace(/<\/button>$/, `<span class="pns sqnc">${g.id === "tx" ? `<span data-txorg="kidney">Kidney</span><span data-txorg="liver">Liver</span>` : `<span data-neov="neo">Neonate</span><span data-neov="child">Child</span>`}</span></button>`); }
 function secTile0(g, style, tag){ style = style || tileStyle(); tag = tag || "button";
-  const act = tag === "button" ? ` data-go="g-${g.id}"` : "", t = `<span class="sqt">${SEC_SHORT[g.id]}</span><span class="sqs${g.id === "paeds" && tag === "button" ? " sqnt" : ""}">${g.id !== "paeds" || tag !== "button" ? secSub(g) : !pdKnown() ? "" : `<span class="sqnc">${neoPt() ? `<b data-neov="neo">Neonate</b> · Child` : `Neonate · <b data-neov="child">Child</b>`}</span>`}</span>`;
+  const act = tag === "button" ? ` data-go="g-${g.id}"` : "", t = `<span class="sqt">${SEC_SHORT[g.id]}</span><span class="sqs${(g.id === "paeds" || g.id === "tx") && tag === "button" ? " sqnt" : ""}">${g.id === "tx" && tag === "button" ? txKnown() ? `<span class="sqnc">${["kidney","liver"].map(o => { const l = o === "liver" ? "Liver" : "Kidney", e = S.txOrg === o ? "b" : "span"; return `<${e} data-txorg="${o}">${l}</${e}>`; }).join(" · ")}</span>` : "" : g.id !== "paeds" || tag !== "button" ? secSub(g) : !pdKnown() ? "" : `<span class="sqnc">${neoPt() ? `<b data-neov="neo">Neonate</b> · Child` : `Neonate · <b data-neov="child">Child</b>`}</span>`}</span>`;
   if (style === "monitor") return `<${tag} class="sq mon t-${g.id}"${act}><span class="mhd"><span class="mch">${MON_CH[g.id]}</span><span class="mic">${svg(g.id)}</span></span>${monWave(g.id)}${t}</${tag}>`;
   const i = SEC_ORDER.indexOf(g.id);
   if (style === "vap") return `<${tag} class="sq sty vap t-${g.id}"${act}><span class="vtop"><b>${MON_CH[g.id]}</b><span>VOL %</span></span>${vapDial(g.id)}${t}</${tag}>`;
   if (style === "bag") return `<${tag} class="sq sty bbag t-${g.id}"${act}><span class="brow"><svg class="bbsv" viewBox="0 0 40 92" aria-hidden="true" style="--bd:${(1.8 + i*0.15).toFixed(2)}s"><path class="nk" d="M14 2H26V12H14Z"/><path class="bg" d="M15 12H25Q36 26 36 52Q36 84 20 86Q4 84 4 52Q4 26 15 12Z"/></svg><span class="btx"><span class="btag">${MON_CH[g.id]}</span>${t}</span></span></${tag}>`;
   if (style === "pump"){ const [tb, cd] = secCounts(g), mx = Math.max(...SEC_ORDER.map(id => secCounts(GROUPS.find(x => x.id === id))[1]));
-    return `<${tag} class="sq sty pump t-${g.id}"${act}><span class="pscr"><span class="ptop"><span>CH ${i+1}</span><span>▮▮▮▯ 100%</span></span><span class="pnm">▶ ${SEC_SHORT[g.id]}</span><span class="prt">${tb} tabs · ${cd} cards</span><span class="pbar"><i style="width:${Math.round(cd/mx*100)}%"></i></span></span><span class="pbt"><em></em><b></b><b></b><b></b></span><span class="sqs">${g.id === "paeds" && tag === "button" && !pdKnown() ? "" : secSub(g)}</span></${tag}>`; }
+    return `<${tag} class="sq sty pump t-${g.id}"${act}><span class="pscr"><span class="ptop"><span>CH ${i+1}</span><span>▮▮▮▯ 100%</span></span><span class="pnm">▶ ${SEC_SHORT[g.id]}</span><span class="prt">${tb} tabs · ${cd} cards</span><span class="pbar"><i style="width:${Math.round(cd/mx*100)}%"></i></span></span><span class="pbt"><em></em><b></b><b></b><b></b></span><span class="sqs">${g.id === "paeds" && tag === "button" && !pdKnown() || g.id === "tx" && tag === "button" && !txKnown() ? "" : g.id === "tx" && tag === "button" ? `<span class="sqnc">${S.txOrg === "liver" ? `<span data-txorg="kidney">Kidney</span> · <b data-txorg="liver">Liver</b>` : `<b data-txorg="kidney">Kidney</b> · <span data-txorg="liver">Liver</span>`}</span>` : secSub(g)}</span></${tag}>`; }
   if (style === "flow") return `<${tag} class="sq sty flow t-${g.id}"${act}><span class="ftube" aria-hidden="true">${[10,23,36,49,62,75,88].map(y => `<b style="top:${y}%"></b>`).join("")}<i class="fbob" style="top:${FLOW_LEV[g.id]}%;--fd:${(2.6 + i*0.45).toFixed(2)}s"></i></span><span class="finfo"><span class="fic">${svg(g.id)}</span>${t}<span class="flab">${MON_CH[g.id]}</span></span></${tag}>`;
   if (style === "chart") return `<${tag} class="sq chart t-${g.id}"${act}><span class="chd"><span>08:00</span><span>08:15</span><span>08:30</span></span>${chartMarks(g.id)}${t}</${tag}>`;
   return `<${tag} class="sq t-${g.id}"${act}><span class="qi">${svg(g.id)}</span>${t}</${tag}>`; }
 screens.home = () => {
   const th = store.get("theme","auto"), thLabel = th==="auto" ? "◐\uFE0E" : th==="dark" ? "☾\uFE0E" : "☀\uFE0E";
   const secs = (ptKind() === "child" ? ["paeds","premed","ga","regional","obs","tx"] : ["premed","ga","regional","paeds","obs","tx"]).map(id=>GROUPS.find(g=>g.id===id));
-  const short = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
+  const short = {premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Transplant"};
   return `<section class="hero${S.tmrOpen ? " tmron" : ""}${TFLIP ? " tflipin" : ""}"><div class="hero-in"${S.tmrOpen ? ' aria-hidden="true"' : ""}>
     <svg class="capno" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><g class="trace"><path d="${CAPNO}"/></g></svg>
     <div class="hero-top"><span class="brand">${svg("capno")} Induction Card</span>
@@ -6901,6 +6905,32 @@ const TXI_SRC = {ASA:"ASA Committee on Transplant Anesthesia, fluid consensus (T
 const txIntl = rows => `<details class="ndet txi"><summary>Local vs international · ${rows.length}</summary><table class="txit"><thead><tr><th></th><th>Local</th><th>International</th></tr></thead>${rows.map(([k, lo, intl, srcs]) => `<tr><td>${k}</td><td>${lo}</td><td class="in">${intl}<span class="sub">${srcs}</span></td></tr>`).join("")}</table><p class="sub">Local protocol stays the plan.</p></details>`;
 const mann = w => `${dz(0.5*w,"g")} g = <b>${dz(2.5*w,"mL")} mL</b> of 20%`;
 const txCards = {};
+/* ---------- LIVER TRANSPLANT (v2.422, owner chose C "Timeline", 29 Dec 2026): adult recipients only. Local protocol = the plan; international beside it, never merged.
+   Left out until the owner confirms them with the liver team (the protocol contradicts itself or the unit looks wrong): methylprednisolone dose, vasopressin dilution, factor VIIa. */
+const LVR_CHECKED = true;   // checked by author 29 Dec 2026
+const LVP = "Local liver transplant protocol, 2025";
+const LVI_SRC = {U20:"Brezeanu, Anaesthesia for liver transplantation: an update (J Crit Care Med 2020;6:91–100)", K15:"Jeong, Postreperfusion syndrome during liver transplantation (Korean J Anesthesiol 2015;68:527–539)"};
+const LV_REP = "1. Reperfusion";
+/* Kidney or Liver (owner "Yes to all", 29 Dec 2026): chosen on the Home tile or by one question, kept with the patient (S.txOrg), no switch inside the section.
+   The page shown follows the open tab, so search or a favourite can open the other organ without changing the patient's. */
+const txKnown = () => !!S.txOrg && !!(curPt() || SP.look);
+const txTabOf = o => o === "liver" ? isLiv(S.txTab) ? S.txTab : "lintra" : isLiv(S.txTab) ? S.txKid || "pre" : S.txTab || "pre";
+const gName = g => g.id === "tx" ? isLiv(S.txTab) ? "Liver Transplant" : "Kidney Transplant" : g.name;
+function txPick(o){ S.txOrg = o; SP.org = false; S.txTab = txTabOf(o); S.open = null; S.ptEditing = false; const id = store.get("active", null); if (id){ const cs = getCases(), c = cs.find(x => x.id === id); if (c && c.org !== o){ c.org = o; store.set("cases", cs); } } }
+const orgOn = h => { if (h !== "g-tx"){ SP.org = false; return false; } return SP.org; };
+const orgScreen = () => `<main class="ptask sp3 kid org" aria-label="Transplant: kidney or liver"><div class="spback"><button data-go="home">‹ Back</button><b>Which transplant?</b></div>
+    <button class="ptq ptk" data-txorg="kidney"><b>Kidney</b><i>Recipient and living donor</i></button>${spTrace("#4c1d95")}<button class="ptq ptl" data-txorg="liver"><b>Liver</b><i>Adult recipient</i></button><div class="ptft"><button class="ptem" data-go="g-emerg">${svg("emerg")} Emergency</button></div></main>`;
+const isLiv = tab => /^l/.test(tab || "");   // liver tabs of the Transplant section: lintra (more to come)
+const lvNad = (w, r) => Math.round(r*w*60/160*10)/10;   // mL/h; noradrenaline 8 mg in 50 mL = 160 mcg/mL (protocol p. 44)
+const lvInputs = () => sexMini("Liver recipient") + ptiles([ptile("height","Height","cm",130,210,1), ptile("aw","Weight","kg",30,200,awStep()), ptile("age","Age","y",16,100,1)]) + dLine(wts());
+txCards.lReperf = () => { const w = S.aw, no = isSample("aw"), li = (t, h, c) => `<li data-t="${t}"${c ? ` class="${c}"` : ""}>${h.map(x => `<div>${x}</div>`).join("")}</li>`;
+  return `<div class="card"><h2>Liver: reperfusion</h2>${LVR_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — from the local liver transplant protocol (2025). Not yet ticked by you.</div>`}<p class="cwt">${no ? "Enter the weight above for mL/h and mmol." : `Doses for <b>${sig(w)} kg</b>`}</p>
+  <ol class="lvt">${li("−5 min", ["ABG: K⁺, pH, lactate, iCa, Hb. Mannitol finished.", `<b>K⁺ target:</b> &lt; 3.5–4 (international). Local: treat if &gt; 5.5–6.`, "100% O₂. Stop volatile, " + B("midazolam <span class='nobr'>1–2 mg</span>") + " IV.", B("Calcium gluconate 1 g") + " IV (10&nbsp;mL of&nbsp;10%).", `Acidosis worse: ` + B(`bicarbonate ${no ? "1 mmol/kg" : dz(w, "mmol") + "&nbsp;mmol"}`) + (no ? "" : ` <small>1 mmol/kg</small>`), "Ask the surgeon to open slowly."])}${
+    li("Open", ["<b>Reperfusion syndrome:</b> MAP down <span class='nobr'>&gt; 30%</span> for ≥ 1 min, in the first 5 min.", `<b>MAP falls:</b> ` + B(no ? "noradrenaline 0.2–0.3 mcg/kg/min" : `noradrenaline <span class='nobr'>${lvNad(w, .2)}–${lvNad(w, .3)} mL/h</span>`) + ` <small>${no ? "" : "0.2–0.3 mcg/kg/min, "}more if needed · 8 mg in 50 mL</small>`, `<b>Still low:</b> ` + B("adrenaline 10 mcg") + " IV = 1&nbsp;mL of 1:100&nbsp;000, then infusion.", `<b>K⁺ &gt; 5.5–6:</b> ` + B("insulin 10 units") + " + dextrose <span class='nobr'>25–50 g</span>. Repeat K⁺ every <span class='nobr'>5–10 min</span>."], "z")}${
+    li("+30 min", ["ABG, then every 30–60 min."])}${
+    li("+60 min", ["FBC, RP, coagulation, TEG, Ca, Mg, PO₄. Then hourly to the end, without TEG.", "Massive bleeding: repeat TEG and fibrinogen."])}</ol>
+  ${txIntl([["K⁺ before reperfusion", "Treat if &gt; 5.5–6", "Aim &lt; 4, or &lt; 3.5", "Update 2020 · KJA 2015"], ["Calcium before", "Gluconate 1 g", "Chloride 1–2 g (more calcium per gram). Keep iCa &gt; 1.0", "Update 2020 · KJA 2015"], ["Bicarbonate", "1 mmol/kg if acidosis worsens", "Controversial", "Update 2020"], ["Volatile", "Stop, midazolam 1–2 mg", "Reduce", "Update 2020"], ["Adrenaline", "10 mcg, then infusion", "10–20 mcg; sometimes repeat 50–100 mcg", "KJA 2015"], ["Pressor", "Noradrenaline, then adrenaline or vasopressin", "Noradrenaline; vasopressin if refractory", "Update 2020"], ["Methylene blue", "Not in protocol", "Rescue 100 mg or 2 mg/kg reported; prevention: mixed results", "KJA 2015"], ["CVP &gt; 15 after", "Not in protocol", "Consider venesection 200–300 mL", "KJA 2015"]])}
+  ${src(LVP + ". International (reviews, not guidelines): " + LVI_SRC.U20 + "; " + LVI_SRC.K15 + ".")}</div>`; };
 /* v2.379: only entered values are shown; sample figures never appear in the summary or the collapsed bar */
 const txLabs = () => [isSample("k") ? "" : `K⁺ ${S.k}`, isSample("hb") ? "" : `Hb ${S.hb}`].filter(Boolean).join(" · ");
 const txOptTxt = pre => { const v = [txLabs(), pre && S.touched.todayWt ? `today ${sig(S.todayWt)} kg` : "", pre && S.touched.hdH ? `HD ${S.hdH} h ago` : ""].filter(Boolean).join(" · "); return v ? `<b>${v}</b>` : `<span>Optional: K⁺, Hb${pre ? ", today's weight, last HD" : ""}</span>`; };
@@ -9832,7 +9862,7 @@ pCards.disch = () => { const w = W();
   ${REDFLAGS}${src("Aldrete 1995; APA / RCoA day-case paediatric guidance; my paeds notes.")}</div>`; };
 
 /* ---------- VALUES SHEET ---------- */
-const VGROUPS = [["Diabetes: DKA and insulin infusion (v2.418)",[["Adult","28 Dec 2026",["DKA (MOH CPG T2DM 2020): ketones > 3, pH < 7.3 or HCO₃ < 15; insulin 0.1 unit/kg/h, halve when glucose < 14, or 10% dextrose at the same rate if ketones stay high; hold insulin if K⁺ < 3.5; KCl 20–30 mmol/L if 3.5–5.5, max 40 mmol/h; resolved ketones < 0.6 and pH > 7.3","Fluids: SBP < 90 0.9% saline 500 mL over 10–15 min, repeat; 1 L over 1 h, then 2 h, 4 h, 6–8 h; normal glucose DKA 5% dextrose or dextrose saline; saline bolus there if SBP < 90 is ours","Insulin infusion table (MOH Practical Guide 2020, Appendix 2): reduced 0–4, standard 0–6, increased 0–8 units/h; last row printed > 19, shown ≥ 19","With it: 0.45% saline + 5% dextrose 83–125 mL/h + KCl 3–6 g/day, or 5% dextrose + KCl 40 mmol/L at 125 mL/h","Theatre target 6–10, start ≥ 10 (MOH); 6–12, > 12 twice (CPOC)","SGLT2: 3 days, ertugliflozin 4 (FDA); day before + day of surgery (MOH, 2025 consensus); restart eating 24–48 h, inpatients ketones < 0.6"]]]],
+const VGROUPS = [["Liver transplant: reperfusion (v2.422)",[["Adult recipient","29 Dec 2026",["Local protocol 2025. 5 min before: ABG; 100% O₂; stop volatile, midazolam 1–2 mg; calcium gluconate 1 g; bicarbonate 1 mmol/kg if acidosis worsens; mannitol finished","The protocol writes gluconate 1 g in one place and chloride 1 g in another: gluconate used (owner, 29 Dec 2026)","MAP falls: noradrenaline up to 0.2–0.3 mcg/kg/min, more if needed; mL/h for 8 mg in 50 mL (160 mcg/mL). Then adrenaline 10 mcg and infusion","K⁺ > 5.5–6: insulin 10 units + dextrose 25–50 g; repeat every 5–10 min. K⁺ target < 3.5–4 is international (reviews 2015, 2020); the protocol has no target","ABG: protocol says every 30 min in one place, at 30 min then hourly in another: shown as every 30–60 min","Reperfusion syndrome: MAP down > 30% for ≥ 1 min in the first 5 min","Left out until confirmed with the liver team: methylprednisolone dose, vasopressin dilution, factor VIIa"]]]],["Diabetes: DKA and insulin infusion (v2.418)",[["Adult","28 Dec 2026",["DKA (MOH CPG T2DM 2020): ketones > 3, pH < 7.3 or HCO₃ < 15; insulin 0.1 unit/kg/h, halve when glucose < 14, or 10% dextrose at the same rate if ketones stay high; hold insulin if K⁺ < 3.5; KCl 20–30 mmol/L if 3.5–5.5, max 40 mmol/h; resolved ketones < 0.6 and pH > 7.3","Fluids: SBP < 90 0.9% saline 500 mL over 10–15 min, repeat; 1 L over 1 h, then 2 h, 4 h, 6–8 h; normal glucose DKA 5% dextrose or dextrose saline; saline bolus there if SBP < 90 is ours","Insulin infusion table (MOH Practical Guide 2020, Appendix 2): reduced 0–4, standard 0–6, increased 0–8 units/h; last row printed > 19, shown ≥ 19","With it: 0.45% saline + 5% dextrose 83–125 mL/h + KCl 3–6 g/day, or 5% dextrose + KCl 40 mmol/L at 125 mL/h","Theatre target 6–10, start ≥ 10 (MOH); 6–12, > 12 twice (CPOC)","SGLT2: 3 days, ertugliflozin 4 (FDA); day before + day of surgery (MOH, 2025 consensus); restart eating 24–48 h, inpatients ketones < 0.6"]]]],
  ["Extubation: low risk and at risk (v2.417)",[["Adult","27 Dec 2026",["DAS 2012: exchange catheter 83 cm, 11 or 14 FG (tube ID > 4 or > 5 mm), never beyond 25 cm, tip above the carina, up to 72 h; O₂ down it in extremis only, ≤ 1–2 L/min","Oedema: hydrocortisone 100 mg 6-hourly or equivalent for ≥ 12 h; stridor: nebulised adrenaline 1 mg","No leak with the cuff down: do not extubate (DAS gives no number); remifentanil: DAS gives no dose","Postpone if back to theatre within 24 h is likely; TOF ratio ≥ 0.9"]]]],
  ["Awake intubation (v2.416)",[["Adult","27 Dec 2026",["DAS 2019: lignocaine maximum 9 mg/kg lean body weight, a limit and not a target; 10% spray = 10 mg, co-phenylcaine 2.5 mL = 125 mg, 4% = 40, 2% = 20, 1% = 10 mg/mL","Topicalise: 10% 20–30 sprays over 5 min, 5 more to the tongue base if needed, then 2% 2 mL × 3 above, at and below the cords; HFNO 30–70 L/min","Remifentanil Ce 1–3 ng/mL (Minto), no bolus; dexmedetomidine 0.5–1 mcg/kg over 5 min, then 0.3–0.6 mcg/kg/h; glycopyrrolate optional 0.1–0.2 mg IV or 0.2–0.4 mg IM","At most 3 + 1 attempts; nil by mouth ≥ 2 h; pregnant: pre-pregnancy weight","Ours, not DAS: amber from 80% (as on the LA calculator), gargle counted in full"]]]],
  ["Pain during caesarean (v2.415)",[["Adult / obstetric","27 Dec 2026",["OAA 2022: light touch to T5 or higher both sides; able to straight leg raise = block unlikely to be adequate. The spinal card keeps its own target of T4","Repeated IV boluses: fentanyl 25–50 mcg, alfentanil 250–500 mcg or ketamine 10 mg","Before delivery: repeat spinal or extend the epidural if time allows, otherwise recommend GA; no repeat-spinal dose is given","High-block warning beside repeat spinal is ours, not from the guideline"]]]],
@@ -10364,6 +10394,7 @@ function applyCase(c){ emClear();
   if (Number.isFinite(c.d)){ S.pD = Math.max(1, c.d); S.gaB = c.ga; S.bw = c.bw; S.touched.bw = true; }
   S.emTab = c.y < 16 ? "paeds" : "adult"; S.neoV = null; if (neoPt()) S.pTab = "neo"; else if (S.pTab === "neo") S.pTab = "pre";
   S.ptEditing = false;
+  if (!S.txOrg && c.org) S.txOrg = c.org;   // v2.422
   S.caseSig = [adSig(), pdSig()];
 }
 /* ================= SAME PATIENT? (v2.394, owner chose A "Split", 25 Dec 2026) =================
@@ -10372,7 +10403,7 @@ function applyCase(c){ emClear();
    The hour and the 12 h timer limit are the owner's decision, not from a guideline. Never asked while the app is in use. */
 const SAMEPT_CHECKED = true;   // checked by author 25 Dec 2026
 const SP_AWAY = 36e5, SP_TMR = 12*36e5;
-const SP = {need: false, step: "", list: false, y: 0, hid: 0, saved: 0, ask: false, look: false};
+const SP = {org: false, need: false, step: "", list: false, y: 0, hid: 0, saved: 0, ask: false, look: false};
 let PTA = {adult: 0, child: 0}, PTS = null;   // when each typed patient was entered (memory only)
 const spBusy = () => TMR_KEYS.some(([k]) => { const x = tmrState()[k]; return !!(x && x.run) && Date.now() - (x.first || x.start || 0) < SP_TMR; });
 /* the patient the doses are using now: the Today's list case in use, or the last one typed */
@@ -10394,9 +10425,9 @@ const PT_KEEP = 24*36e5, PT_KEYS = ["sex","height","aw","age","pw","pY","pM","pH
 let PT_READY = false;
 const ptDrop = () => { try { localStorage.removeItem("ic.pt"); } catch (e) {} };
 function ptSave(){ if (!PT_READY || S.ed) return; const p = curPt(); if (!p || p.c){ ptDrop(); return; } const v = {}; PT_KEYS.forEach(k => { if (S.touched[k]) v[k] = S[k]; });
-  const o = store.get("pt", null), n = {v, a: PTA.adult, c: PTA.child, est: !!S.pwEst, used: SP.need && o ? o.used : Date.now()}; store.set("pt", n); }
+  const o = store.get("pt", null), n = {v, ...(S.txOrg ? {org: S.txOrg} : {}), a: PTA.adult, c: PTA.child, est: !!S.pwEst, used: SP.need && o ? o.used : Date.now()}; store.set("pt", n); }
 function ptRestore(){ const o = store.get("pt", null); if (!o || !o.v) return null; const age = Date.now() - Math.max(o.a || 0, o.c || 0); if (activeCase() || !(age >= 0 && age < PT_KEEP)){ ptDrop(); return null; }
-  PT_KEYS.forEach(k => { if (k in o.v){ S[k] = o.v[k]; S.touched[k] = true; } }); PTA = {adult: o.a || 0, child: o.c || 0}; PTS = null; S.pwEst = !!o.est; const p = curPt(); if (!p){ ptDrop(); return null; }
+  PT_KEYS.forEach(k => { if (k in o.v){ S[k] = o.v[k]; S.touched[k] = true; } }); if (o.org) S.txOrg = o.org; PTA = {adult: o.a || 0, child: o.c || 0}; PTS = null; S.pwEst = !!o.est; const p = curPt(); if (!p){ ptDrop(); return null; }
   if (S.touched.aw && S.touched.pw && PTA.child === PTA.adult) PTA[p.k]++; S.emTab = p.k === "child" ? "paeds" : "adult"; if (p.k === "child" && neoPt()) S.pTab = "neo"; return o; }
 const spFresh = () => { try { const f = !sessionStorage.getItem("ic.open"); sessionStorage.setItem("ic.open", "1"); return f; } catch (e) { return true; } };
 function spLoad(){ ["askPt","ptPick","ptHint"].forEach(k => { try { localStorage.removeItem("ic." + k); } catch (e) {} }); const c = activeCase(), o = ptRestore(), fresh = spFresh(); if (!c && !o) return; const at = o ? o.used : +store.get("lastUse", 0) || c.at || c.created, d = Date.now() - at; if ((fresh || !(d >= 0 && d < SP_AWAY)) && !spBusy()) SP.need = true; }
@@ -10408,7 +10439,7 @@ const spOn = h => { if (!SP.need) return false; if (!curPt()){ SP.need = false; 
    Just looking = samples, and not asked again until the app is closed, left for an hour, or a patient has been in. Never for Emergencies or Obstetric (its own height); the transplant donor has their own weight; the Block finder is a body map. */
 const ASK_G = ["g-premed","g-ga","g-regional","g-paeds","g-tx"];
 const askOn = h => SP.ask && !SP.look && !SP.need && ASK_G.includes(h) && !(h === "g-tx" && S.txTab === "don") && !(h === "g-regional" && S.raTab === "finder") && !curPt();
-addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-go^="g-"],[data-open][data-g],[data-go-tab]'); if (b && b.dataset.go !== "g-emerg" && b.dataset.g !== "emerg") SP.ask = true; }, true);
+addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-go^="g-"],[data-open][data-g],[data-go-tab]'); if (b && b.dataset.go !== "g-emerg" && b.dataset.g !== "emerg" && !b.closest(".nxsheet")) SP.ask = true; }, true);
 /* the bottle for a first patient: Cancel comes back to the question; Done opens the page for that kind of patient */
 function askPick(v){ const g = (location.hash || "").slice(3), kid = v !== "adult", sec = kid ? "paeds" : g === "paeds" || !ED_G.includes(g) ? "ga" : g, G = GROUPS.find(x => x.id === sec), o = GROUPS.find(x => x.id === g), t0 = o ? S[o.tabKey] : null;
   let tab = S[G.tabKey]; if (sec !== g){ const m = {premed: "pre", regional: "blocks", maint: "intra"}, want = kid ? (t0 === "intra" ? t0 : m[g]) || m[t0] || t0 : t0 === "intra" ? "maint" : t0; tab = G.tabs.some(t => t.id === want) ? want : G.tabs[0].id; }
@@ -10448,7 +10479,7 @@ function spTap(v){ const home = () => { if (location.hash !== "#home"){ history.
 document.addEventListener("visibilitychange", () => { if (document.hidden){ SP.hid = Date.now(); if (!SP.need) spStamp(); return; } const d = Date.now() - SP.hid; if (SP.hid && !(d >= 0 && d < SP_AWAY) && !spBusy()) emClear(); if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && S.touched.height && !spBusy()){ ptClear(); render(); }   if (SP.hid && !(d >= 0 && d < SP_AWAY) && curPt() && !activeCase() && Date.now() - curPt().at > PT_KEEP && !spBusy()){ ptClear(); SP.need = false; render(); }   /* v2.419: a typed patient does not outlive 24 h */ /* v2.411: a height typed alone in Obstetric does not outlive the hour */
   if (SP.hid && !(d >= 0 && d < SP_AWAY) && !curPt() && SP.look){ SP.look = false; SP.ask = true; render(); return; } if (SP.hid && !SP.need && !(d >= 0 && d < SP_AWAY) && curPt() && !spBusy()){ SP.need = true; SP.step = ""; SP.list = false; SP.y = window.scrollY; render(); } });
 addEventListener("pagehide", () => { if (!SP.need) spStamp(); });
-const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["height"], intra:["height","aw"], post:["aw"], labour:["height"]}, tx:{pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
+const SAMPLE_BY = {emerg:{adult:["aw"], paeds:["pw","pY"]}, premed:{"*":["sex","height","aw","age"]}, ga:{"*":["sex","height","aw","age"]}, regional:{"*":["sex","height","aw","age"]}, paeds:{"*":["pw","pY"]}, obs:{lscs:["height"], intra:["height","aw"], post:["aw"], labour:["height"]}, tx:{lintra:["aw"], pre:["sex","aw","height","age"], ind:["sex","aw","height"], intra:["aw"], post:["sex","aw","height"], don:["aw"]}};   // v2.379 (owner, 24 Dec 2026): K⁺ and Hb are optional; unknown K⁺ still counts as high
 // v2.193 (owner report 2 Dec 2026): the sample box sits above the patient boxes, so it must not vanish while you type —
 // it keeps its tallest height for the editing session and turns green when everything is entered; it goes on Done.
 const SMP_N = {k:"K⁺", hb:"Hb", height:"height", aw:"weight", pw:"weight", pY:"age", sex:"sex", age:"age"};
@@ -10468,7 +10499,7 @@ function sampleWarnTxt(k, mh){
   const names = SMP_N;
   return `<div class="samplewarn"${mh}><b>Sample values</b> — ${(a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : a[0])([...new Set(k.map(x=>names[x]))])} not entered. Enter the patient or tap a case.</div>`; }
 /* Each case keeps its own clinical entries, in memory only (never saved). */
-const CLIN = ["exR","exL","exS","exH","awk","msQ","msP","cvcSite","epLvl","blkSide","wpMoh","csKeep","blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","docCopG","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","neoLoss","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
+const CLIN = ["txOrg","exR","exL","exS","exH","awk","msQ","msP","cvcSite","epLvl","blkSide","wpMoh","csKeep","blT","blF","blmIn","blMOpen","blFOpen","sfOpen","ponLoc","ponV","ponCons","ponAir","ponBr","ponCirc","ponPonv","ponDest","ponSec","ponTimes","ponHand","ponOut","wpMod","csSec","pnSec","docSheet","docEd","docCopied","docCopG","tMaj","tSize","tk","wpMon","wpO2","wpOral","wpIV","wpNote","wpPrev","ponPrev","ponT","bmL","bmR","bmLeg","bmT","prVent","prConc","ptMod","apfel","apfelConfirmed","planPicks","gaB","pblood","an","nf","neoLoss","paDose","csDec","sc","asa","met","pnF","pnMP","pnNeck","pnPonv","pnUrg","pnUrti","pnPrevGA","pnFhx","pnSmoke","pnPreg","pnGrp","pnTxc","pnLay","anLay","csNote","leNote","pnNote","csWho","csLang","csOut","csLen","leLen","csMode","crea","k","hb","todayWt","hdH","hbNow","hbLow","hbTarget","fastH","pBE","laA","txck","derm","abg","fbal","blIn","hbU","gz","tv","preg","oc","stc","indT","mxSel","sedWt","sedPc","sedDl","kf","kfMode","kfR","kfP","kfK","kfPump","kfStep"];
 const CLIN_T = ["gaB","crea","k","hb","todayWt","hdH"];
 const CLIN_OBJ = {an:null,nf:{},sc:{}, pnF:{}, txck:{}, laA:[]};
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -10555,7 +10586,8 @@ function acMode(m){ const cur = S.acm || "add"; if (cur === m){ S.acm = m; retur
 const edList = () => S.ed && S.ed.g === "list";   // v2.385 (owner, 24 Dec 2026): Edit on Today's list changes that case, in use or not; it never makes a new one
 const edCase = () => { if (S.ed && S.ed.nb) return null; if (edList()) return getCases().find(c => c.id === S.ed.id) || null; const c = activeCase(); return c && S.ed && (c.y < 16) === (S.ed.g === "paeds") ? c : null; };
 const edNoSex = () => S.ed.g === "obs" || S.ed.g === "paeds" && !edCase();
-const acF = k => { const F = AC[k].f; if (!edOn() || edList()) return F; if (k === "child") return {...F, cY: ["Age","y",0,edCase() ? 15 : 16,F.cY[4]], cGA: ["Born at","wk",22,42,[32,35,38,40]]}; return S.ed.g === "obs" ? {...F, cH: ["Height","cm",130,210,[145,150,155,160,165]], cY: ["Age","y",16,100,[20,25,30,35,40]]} : S.ed.g === "tx" ? {...F, cW: ["Dry weight","kg",.5,250]} : F; };
+const edDry = () => S.ed.g === "tx" && !isLiv(S.ed.tab);   // kidney recipient: dry weight; liver: plain weight
+const acF = k => { const F = AC[k].f; if (!edOn() || edList()) return F; if (k === "child") return {...F, cY: ["Age","y",0,edCase() ? 15 : 16,F.cY[4]], cGA: ["Born at","wk",22,42,[32,35,38,40]]}; return S.ed.g === "obs" ? {...F, cH: ["Height","cm",130,210,[145,150,155,160,165]], cY: ["Age","y",16,100,[20,25,30,35,40]]} : edDry() ? {...F, cW: ["Dry weight","kg",.5,250]} : F; };
 const edOpt = k => edList() ? (k === "adult" ? [] : ["cM", "cH"]) : k === "child" ? ["cM", "cH", ...(edCase() || acHas("cGA") ? [] : ["cGA"])] : k === "neo" ? (edCase() ? ["cH"] : ["cBW", "cH"]) : S.ed.g === "obs" && !edCase() ? ["cW","cY"] : S.ed.g === "tx" && !edCase() ? ["cY"] : [];
 const edNote = () => { const c = activeCase(); if (S.ed && S.ed.nb) return c ? `${c.label} stays in Today's list, not changed` : ""; if (edList()) return c && c.id === S.ed.id ? `${c.label} is in use: doses change too` : ""; return !c ? "" : edCase() ? `Also changes ${c.label} in Today's list` : `${c.label} is ${c.y < 16 ? "a child" : "an adult"}: not changed here`; };
 const ED_TX = ["k","hb","todayWt","hdH"];
@@ -10587,15 +10619,15 @@ function edInfo(k){ const p = (h, w) => [h, w];
   if (k === "child" && acHas("cY")){ const o = [S.pY, S.pM]; S.pY = +S.cY; S.pM = acHas("cM") ? +S.cM : 0; let e = null; try { e = aplsEst(); } finally { [S.pY, S.pM] = o; } return e ? `<button data-edapls="${sig(e[0])}">APLS estimate <b>${sig(e[0])} kg</b> · Use</button>` : ""; }
   return ""; }
 function edSync(pg, st){ const l = pg.querySelector(".edline"), h = edInfo(st.k); if (l.innerHTML !== h) l.innerHTML = h; const w = pg.querySelector(".edwas"), t = S.ed.w !== null && acHas("cW") && +S.cW !== S.ed.w ? `was ${S.ed.w} kg` : ""; if (w.textContent !== t) w.textContent = t; }
-screens.editpatient = () => { if (!S.ed) return screens.home(); acMode("edit"); const g = S.ed.g, k = AC[S.cKind] ? S.cKind : "adult", A = AC[k], F = acF(k), st = acState(), c = activeCase(), li = g === "list", lc = li && edCase(), nm = li ? "" : GROUPS.find(x => x.id === g).name, row = (id, extra = "") => `<div class="acrow${extra ? " two" : ""}">${acBox(id, F)}${extra}${acChips(id, F[id][4])}</div>`, was = S.ed.w !== null && acHas("cW") && +S.cW !== S.ed.w ? `was ${S.ed.w} kg` : "";
+screens.editpatient = () => { if (!S.ed) return screens.home(); acMode("edit"); const g = S.ed.g, k = AC[S.cKind] ? S.cKind : "adult", A = AC[k], F = acF(k), st = acState(), c = activeCase(), li = g === "list", lc = li && edCase(), nm = li ? "" : gName(GROUPS.find(x => x.id === g)), row = (id, extra = "") => `<div class="acrow${extra ? " two" : ""}">${acBox(id, F)}${extra}${acChips(id, F[id][4])}</div>`, was = S.ed.w !== null && acHas("cW") && +S.cW !== S.ed.w ? `was ${S.ed.w} kg` : "";
   return `<div class="acpage ed" style="--edc:${li ? "#0b1517" : `var(--f-${g})`}"><div class="actop"><div class="acin"><div class="acnav"><button data-accancel="1">‹ Cancel</button><b>${li ? `Edit ${lc ? esc(lc.label) : "case"}` : c && edCase() ? caseName(c) : esc(nm)}</b></div>
     ${S.ed.lock ? "" : g === "paeds" ? `<div class="acseg" role="group" aria-label="Patient">${[["child","Child"],["neo","Neonate"]].map(([v,t]) => `<button data-ackind="${v}" aria-pressed="${v === k}">${t}</button>`).join("")}</div>` : ""}
-    <h1>${g === "tx" ? "What is the dry weight?" : A.q}</h1>${g === "tx" ? `<p class="eddry">Dry weight: used in every section</p>` : g === "obs" ? `<p class="eddry">Today's weight. Height alone gives the spinal dose</p>` : ""}<div class="acpic k-${k}" id="acpic"><svg viewBox="0 0 360 206" aria-hidden="true"></svg><input data-ac="cW" class="acw" inputmode="decimal" autocomplete="off" aria-label="${F.cW[0]} (kg)" value="${acHas("cW") ? S.cW : ""}"><div class="acdrag" aria-hidden="true"></div><div class="edwas" aria-live="polite">${was}</div></div>
+    <h1>${edDry() ? "What is the dry weight?" : A.q}</h1>${edDry() ? `<p class="eddry">Dry weight: used in every section</p>` : g === "obs" ? `<p class="eddry">Today's weight. Height alone gives the spinal dose</p>` : ""}<div class="acpic k-${k}" id="acpic"><svg viewBox="0 0 360 206" aria-hidden="true"></svg><input data-ac="cW" class="acw" inputmode="decimal" autocomplete="off" aria-label="${F.cW[0]} (kg)" value="${acHas("cW") ? S.cW : ""}"><div class="acdrag" aria-hidden="true"></div><div class="edwas" aria-live="polite">${was}</div></div>
     <div class="edline">${edInfo(k)}</div>${acChips("cW", A.w)}</div></div>
     <div class="acin acbody">${KIDODD_CHECKED || (AC[S.cKind] ? S.cKind : "adult") === "adult" ? "" : `<div class="warn" style="margin-top:0">DRAFT — weight and age check. Not yet ticked by you.</div>`}${EDITPT_CHECKED ? "" : `<div class="warn" style="margin-top:0">DRAFT — change patient with the bottle. Not yet ticked by you.</div>`}
     ${edNoSex() ? "" : `<div class="acseg lite" role="group" aria-label="Sex">${[["F","Female"],["M","Male"]].map(([v,t]) => `<button data-acsex="${v}" aria-pressed="${S.cSex === v}">${sxi(v)} ${t}</button>`).join("")}</div>`}
     ${k === "neo" ? row("cD") + row("cGA") + `<div class="acrow pair">${acBox("cBW", F)}${acBox("cH", F)}</div>` : k === "child" ? row("cY", acBox("cM", F)) + row("cH") + (li ? "" : row("cGA")) : g === "obs" ? row("cH") + row("cY") : row("cY") + row("cH")}
-    ${g === "tx" ? `<div class="edtx">${txOptBox(S.ed.tab === "pre")}</div>` : ""}
+    ${edDry() ? `<div class="edtx">${txOptBox(S.ed.tab === "pre")}</div>` : ""}
     ${li ? `<label class="acf nick" for="cNick"><span>Nickname (optional, max 12)</span></label><input id="cNick" class="acnick" maxlength="12" autocomplete="off" placeholder="e.g. Bed 4, LSCS am" value="${esc(S.cNick||"")}"><div class="warn">No names, IC or MRN — anonymous only.</div>` : ""}</div>
     <div class="acbar"><div class="acin"><p role="status" class="${st.msg ? "" : "info"}">${st.msg || edNote()}</p><button class="acsave" data-edsave="1" aria-disabled="${!st.ok}">${st.go}</button></div></div></div>`; };
 const acLeave = () => { acKm.add = {}; acClear(); history.replaceState(null, "", S.acFrom && S.acFrom !== "#addcase" ? S.acFrom : "#cases"); S.acFrom = null; S.navTop = true; onHash(); };
@@ -11273,6 +11305,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.422","Kidney Transplant is now Transplant: tap Kidney or Liver on the tile, and the app remembers it with the patient (Privacy page updated). Liver has its first card, Reperfusion: a timeline from 5 minutes before the clamp comes off to 60 minutes after, with doses for the patient and local vs international practice (checked)"],
   ["2.421","Home: the six section tiles fill with a darker shade when you tap them, in 0.3 seconds, then open. They open at once while a timer runs, on computers and with Reduce Motion on. Neonate, Child, Quick and Crisis are unchanged. v2.421.1: Chart paper tiles have dark words again in light mode"],
   ["2.420","Home: About, Share and Check fill with yellow liquid when you tap them. Confetti when Check finds you are up to date, and after an update. No confetti while the anaesthesia timer runs, and nothing moves with Reduce Motion on"],
   ["2.419","The app remembers the last patient you typed for 24 hours, on this phone only, and asks \"Same patient?\" each time it is opened fresh. Switching back within the hour, or a running anaesthesia timer, does not ask. The lignocaine count in Awake intubation is kept too. Privacy page updated (checked)"],
@@ -11665,7 +11698,7 @@ const SRC_LINKS = [   // v2.154: grouped by topic; "" = no public link (summaris
   ["Regional anaesthesia", [["NYSORA","https://www.nysora.com"],["ASRA Pain Medicine — guidelines (anticoagulation, ketamine)","https://www.asra.com/guidelines-articles/guidelines"],["PROSPECT procedure-specific analgesia (ESRA)","https://esraeurope.org/prospect/"],["ISNCSCI dermatome standard (ASIA)","https://asia-spinalinjury.org/isncsci-2019-revision-released/"]]],
   ["Paediatric", [["Association of Paediatric Anaesthetists of GB & Ireland","https://www.apagbi.org.uk/guidelines"]]],
   ["Obstetric", [["Obstetric Anaesthetists' Association","https://www.oaa-anaes.ac.uk"]]],
-  ["Transplant", [["Local renal transplant protocol (see Local sources)",""]]]];
+  ["Transplant", [["Local renal transplant protocol (see Local sources)",""],["Local liver transplant protocol, 2025",""],["Anaesthesia for liver transplantation: an update (2020)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7216023"],["Postreperfusion syndrome during liver transplantation (KJA 2015)","https://pmc.ncbi.nlm.nih.gov/articles/PMC4667137"]]]];
 const LOCAL_SRC = ["Local blood bank guideline","Local OAS (pain service) guideline","Departmental obstetric anaesthesia protocol","Main OT departmental protocol","Local paediatric anaesthesia manual & pain / regional protocol (Nov 2025)","Local renal transplant protocol (1st ed.)","Author's own practice notes"];
 /* ---------- SHARE THIS APP ---------- */
 const APP_URL = "https://mbmwgrf4zp-gif.github.io/induction-card/";
@@ -12015,7 +12048,7 @@ screens.about = () => { const srcLi = ls => ls.map(([t,u]) => `<li>${u ? `<a hre
   <details class="card adt" data-adt="priv"${(S.adtOpen||[]).includes("priv") ? " open" : ""}><summary>Privacy and data</summary><ul>
     <li><b>Patient values stay on this phone.</b> Calculations run on the device; the app has no accounts, no cookies, no analytics and no tracking, and its security settings allow it to load only its own files.</li>
     <li>Like any website, the pages themselves are downloaded from the host (GitHub Pages), which may keep ordinary access logs. Nothing you enter is sent.</li>
-    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, time added and time last used — deleted after 36 hours), the last patient you typed (weight, height, age, sex, birth details for a baby, time entered and time last used — removed when the app is next opened after 24 hours), the lignocaine count in Awake intubation (removed with its patient), favourites, quick tiles, 3D on/off, theme and display settings, and Values-sheet ticks.</li>
+    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, kidney or liver transplant if you chose one, time added and time last used — deleted after 36 hours), the last patient you typed (weight, height, age, sex, birth details for a baby, kidney or liver transplant if you chose one, time entered and time last used — removed when the app is next opened after 24 hours), the lignocaine count in Awake intubation (removed with its patient), favourites, quick tiles, 3D on/off, theme and display settings, and Values-sheet ticks.</li>
     <li>Offline: a service worker keeps a copy of the app after the first visit. When a new version is published, the app downloads it and offers <b>tap to update</b>.</li>
     <li>To clear: choose Just looking when the app asks "Same patient?"; delete cases on the <button class="linkish" data-go="cases">Cases</button> screen; reset settings in <button class="linkish" data-go="settings">Customise › Reset all</button>; or clear the site's data in your browser.</li></ul></details>
   <button class="abr" data-go="report"><span><b>Report an Issue</b></span></button>
@@ -12199,7 +12232,7 @@ screens.print = (which) => {
 screens["print-paeds"] = () => screens.print("paeds");
 screens["print-tx"] = () => screens.print("tx");
 const ptBtns = () => `<div class="ptbtns"><button data-ptedit="1" aria-label="Edit patient">Edit ✎</button><button class="np" data-neoadd="1">New patient</button><button data-go="print-paeds" aria-label="Print plan">Print</button></div>`;   // v2.391 (owner chose A)
-const printBtn = (gid, tab) => (gid==="paeds" || (gid==="tx" && tab!=="don")) ? `<button class="printbtn" data-go="print-${gid}">⎙ Print plan</button>` : "";
+const printBtn = (gid, tab) => (gid==="paeds" || (gid==="tx" && tab!=="don" && !isLiv(tab))) ? `<button class="printbtn" data-go="print-${gid}">⎙ Print plan</button>` : "";
 
 const GROUPS = [
  {id:"emerg", name:"Emergencies", sub:"Adult & obstetric · Paeds — crisis steps with doses", tabKey:"emTab", tabs:[
@@ -12314,7 +12347,7 @@ const GROUPS = [
    {id:"post", label:"After delivery", input:()=>obInputs(), noHint:true,
     cards:["§Pain relief","1. Analgesia by technique","2. NSAID yes / no","§Ward",["Ward (OAS) problems & catheter care","3. Ward problems & catheter care"],["Bromage score","4. Bromage score"]],
     links:[["Eclampsia","adult","Eclampsia"],["Massive obstetric haemorrhage","adult","Massive haemorrhage"]]}], cards:[]},
- {id:"tx", name:"Kidney Transplant", sub:"Kidney: Pre-op · Induction · Intra-op · Post-op · Donor", tabKey:"txTab", tabs:[
+ {id:"tx", name:"Transplant", sub:"Kidney recipient and donor · Liver recipient", tabKey:"txTab", tabs:[
    {id:"pre", label:"Pre-op", input:()=>txInputs(true), top:()=>txFlags(), see:[["tx-post-theatre-checklist","Theatre checklist"]], seeLabel:"Prepare", hint:"Kidney recipient: workup → dialysis → heart → airway → drugs.",
     cards:[["Kidney: workup checklist","1. Workup checklist"],["Kidney: dialysis & fluid status","2. Dialysis & fluid status"],["Kidney: cardiac risk","3. Cardiac risk"],["Kidney: airway & aspiration","4. Airway & aspiration"],["Kidney: drugs stop or continue","5. Drugs: stop or continue"],["Kidney: deceased-donor / emergency recipient","6. Deceased-donor / emergency"]],
     links:[]},
@@ -12328,7 +12361,10 @@ const GROUPS = [
     cards:[["Kidney: reversal","1. Reversal (atracurium)"],["Kidney: analgesia & PONV","2. Analgesia & PONV, renal"],["Kidney: PACU & urine output","3. PACU & urine output"],["Kidney: theatre checklist","4. Theatre checklist"]],
     links:[["Hyperkalaemia","adult","Hyperkalaemia"]]},
    {id:"don", label:"Donor", input:()=>donInputs(), hint:"Living donor nephrectomy.",
-    cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]}], cards:[]}];
+    cards:["1. Donor pre-op","2. Donor intra-op","3. Donor post-op"], links:[]},
+   {id:"lintra", label:"Intra-op", input:()=>lvInputs(), hint:"Adult liver recipient.",
+    cards:[["Liver: reperfusion","1. Reperfusion"]],
+    links:[["Hyperkalaemia","adult","Hyperkalaemia"],["Bradycardia","adult","Bradycardia"],["Massive blood loss","adult","Massive blood loss"],["Cardiac arrest","adult","Cardiac arrest"]]}], cards:[]}];
 const SEARCH_EXTRA = {
   "ga-intra-iv-compatibility":"iv compatibility incompatible incompatibility precipitate y-site same line mix syringe pantoprazole ceftriaxone hartmann ringer flush",
   "premed-plan-post-op-note":"ward plan post-anaesthesia plan post anaesthesia ward orders post-op orders postop instructions ward instructions hdu icu handover destination transfer post-op note postop note post anaesthetic note recovery discharge daycare discharge home aldrete padss documentation copy",
@@ -12425,6 +12461,7 @@ const SEARCH_EXTRA = {
   "tx-post-reversal":"kidney renal transplant ktx esrd dialysis hd reversal neostigmine glycopyrrolate sugammadex tof train-of-four train of four kidney renal",
   "tx-post-analgesia-and-ponv":"kidney renal transplant ktx esrd dialysis hd analgesia paracetamol tramadol pca fentanyl ondansetron ponv",
   "tx-post-pacu-and-urine-output":"kidney renal transplant ktx esrd dialysis hd pacu diuresis urine output",
+  "tx-liver-reperfusion":"liver transplant olt ldlt reperfusion syndrome post-reperfusion prs unclamp portal vein hyperkalaemia potassium calcium gluconate bicarbonate noradrenaline adrenaline insulin dextrose methylene blue anhepatic teg abg timeline",
   "tx-post-theatre-checklist":"kidney renal transplant ktx esrd dialysis hd checklist checklist pre-op intra-op preparation immunosuppression reperfusion vascular access",
   "tx-donor-pre-op":"kidney renal transplant ktx esrd dialysis hd living donor nephrectomy",
   "tx-donor-intra-op":"kidney renal transplant ktx esrd dialysis hd living donor nephrectomy mannitol lateral cefuroxime",
@@ -12708,6 +12745,7 @@ const CARD_IDS = {
   "Kidney: analgesia & PONV":"tx-post-analgesia-and-ponv",
   "Kidney: PACU & urine output":"tx-post-pacu-and-urine-output",
   "Kidney: theatre checklist":"tx-post-theatre-checklist",
+  "Liver: reperfusion":"tx-liver-reperfusion",
   "1. Donor pre-op":"tx-donor-pre-op",
   "2. Donor intra-op":"tx-donor-intra-op",
   "3. Donor post-op":"tx-donor-post-op",
@@ -12739,7 +12777,7 @@ function navEntries(){ if (NAV_CACHE) return NAV_CACHE; const out = [];
 const tabOf = (g, t) => { const gg = GROUPS.find(x=>x.id===g); return gg && gg.tabs ? gg.tabs.find(x=>x.id===t) || null : null; };
 function findEntry(id, g, tab){ if (ID_ALIAS[id]) id = ID_ALIAS[id][0]; const es = navEntries().filter(e => e.id===id); return es.find(e => e.g===g && e.tab===tab) || es.find(e => e.g===g) || es[0] || null; }
 const idOf = (g, tab, label) => { const e = navEntries().find(e => e.g===g && (!tab || e.tab===tab) && e.label===label); return e ? e.id : null; };
-const ctxOf = (g, tab) => g==="paeds" || (g==="emerg" && tab==="paeds") ? "child" : g==="obs" ? "obstetric" : g==="tx" ? "kidney" : "adult";
+const ctxOf = (g, tab) => g==="paeds" || (g==="emerg" && tab==="paeds") ? "child" : g==="obs" ? "obstetric" : g==="tx" ? isLiv(tab) ? "liver" : "kidney" : "adult";
 const CTX_TAG = {child:"Child", adult:"Adult", obstetric:"Obstetric", kidney:"Kidney Tx"};
 const bareLabel = l => l.replace(/^[A-D]?\d+[a-z]?\.\s*/, "");
 /* metadata for one card (existing data, gathered in one place) */
@@ -12783,7 +12821,7 @@ const REL_PAIRS = [
   ["paeds-blocks-la-dose-calculator", "emerg-paeds-la-toxicity-last"],
   ["ga-post-reversal", "paeds-post-reversal", "Child", "Adult"],
   ["ga-post-reversal", "tx-post-reversal", "Kidney transplant", "Adult (general)"]];
-const GNAME = {emerg:"Emergencies", premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Kidney Transplant"};
+const GNAME = {emerg:"Emergencies", premed:"Pre-op", ga:"General", regional:"Regional", paeds:"Paediatric", obs:"Obstetric", tx:"Transplant"};
 function relLinks(gid, tab, id){
   if (!id) return "";
   return REL_PAIRS.map(([a,b,ab,ba]) => a===id ? [b,ab] : b===id ? [a,ba] : null).filter(Boolean).map(([o,txt]) => { const e = findEntry(o), tb = e && tabOf(e.g, e.tab); if (!tb) return "";
@@ -12797,7 +12835,7 @@ const paneBy = (el, dy, behavior) => { const p = paneOf(el); (p || window).scrol
    Text is unchanged (only <span> wrappers). Not touched: per-kg rules (mg/kg…), lab thresholds (≥ / ≤ / < / >, x/L, g/dL…),
    small notes, placeholders, ventilation and echo values. */
 const DOSE_RX = /\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:mL\/h|mg\/h|mcg\/h|mmol\/h|units?\/h|IU\/h|mg|mcg|mL|g|units?|IU|mmol|J)(?![\w\/⁰¹²³⁴⁵⁶⁷⁸⁹])/g;
-const DOSE_SKIP = ".insl, .awkr, #awktop, .gasa, .gasf, .gasd, .gasc, .gasg, .neofl1 .ln, .pree, .flc, .bv-scale, .bv-tot > .sub, .bvadd .lab, .wpc, .ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
+const DOSE_SKIP = ".lvt,.insl, .awkr, #awktop, .gasa, .gasf, .gasd, .gasc, .gasg, .neofl1 .ln, .pree, .flc, .bv-scale, .bv-tot > .sub, .bvadd .lab, .wpc, .ponc, .brom, .rtr .r, .an-note, .pcsp, .kfcomp, .nmbalt, .txi, .obsob, .obair, .obl, .kfts, .kfx, .kfdl, .kfpc, .kftag, .kfsy, .kfl, .kfst, .kfw, .sedt, .sedcf, .sedhz, .sedmix, .sedwt, .sedsl, .sedcmp, .seddl, table.dt tr[data-dr], .ftn, .ftv, .ftax, .acd, .acx, .acax, .result, .big, .sub, small, button, .rt, .nw, .dzb, svg, textarea, select, label, .ptile, .chip, .jumprow";
 /* recipes (v2.78): amounts in a make-up / dilution line stay normal size; a line that says what to give keeps its doses large */
 const RECIPE_RX = /\bin\s+\d+(?:\.\d+)?\s*mL\b|made up|make up|\bdilut|reconstitut|\bdraw\b|\d\s*mL\s+(?:NS|saline|D5|D50|Hartmann|Sterofundin)/i,
   GIVE_RX = /\b(?:give|dose|bolus|run|loading|stat)\b/i, ROUTE_RX = /\b(?:IV|IM|PO|PR|SC|SL|IO)\b/;
@@ -12870,7 +12908,7 @@ function ptBar(gid, tab, samp){
   else {   // v2.169: one line + BMI badge; tap opens the weight scale (LBW · IBW/PBW · AdjBW · actual)
     const line = `${sxi(S.sex)} ${n(S.age)} y · ${n(S.height)} cm · ${n(sig(S.aw))} kg`;
     return `<div class="ptwrap"><details class="ptbar ptx"${S.ptOpen ? " open" : ""}><summary>${pbcBtn(acx)}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${line}</span><span class="pbbmi">BMI ${sig(W2.bmi)} <span class="pbcar" aria-hidden="true"></span></span></summary>
-      ${ptScale(W2)}<div class="pbs">All weights in kg · IBW = PBW${gid==="tx" ? ` · ${txLabs() || "K⁺, Hb not entered"}` : ""}</div></details><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
+      ${ptScale(W2)}<div class="pbs">All weights in kg · IBW = PBW${gid==="tx" && !isLiv(tab) ? ` · ${txLabs() || "K⁺, Hb not entered"}` : ""}</div></details><button class="pbedit" data-ptedit="1" aria-label="Edit patient">✎</button></div>`; }
   return `<button class="ptbar" data-ptedit="1"><span>${acx ? `<span class="pbc">${caseName(acx)}</span>` : ""}<span class="pbm">${samp ? `<span class="pbsamp">Sample</span> ` : ""}${t}</span>${sub ? `<span class="pbs">${sub}</span>` : ""}</span><span class="sub">edit ✎</span></button>`;
 }
 const isHead = it => typeof it==="string" && it[0]==="§";
@@ -12957,7 +12995,8 @@ function groupScreen(g){
     const neo = g.id==="paeds" ? NEO_JUMPS.map(([id, lab]) => shortcut(id, lab, g.id, tab.id)).join("") + `<button class="chip seechip" data-cat-open="paeds:cases:Neonate &amp; infant">Neonatal scenarios<small>Clinical Scenarios</small></button>` : "";
     const seeRow = see ? `<div class="seerow swipe${g.id==="emerg"?" seeafter":""}"><span class="sub">${esc(tab.seeLabel || "Also here")}</span><div class="seesc">${see}</div></div>` : "";
     const rows = (neo ? `<details class="ndet neo-quick" ${(S.ptEditing ? S.neoQOpen : (S.neoQOpen = AGEM()<1 && !isSample("pY") && !isSample("pM"))) ? "open" : ""}><summary>Neonatal quick view</summary><div class="seerow"><span class="sub">${AGEM()<1 && !isSample("pY") && !isSample("pM") ? "Neonatal age selected" : "Uses the currently entered patient age and weight"}</span>${neo}</div></details>` : "") + (g.id==="emerg" ? "" : seeRow);   // emergencies: algorithms first
-    return head(g.name,"home",g.id) + sbox + (g.id === "emerg" ? "" : g.tabs.length>1 ? `<div class="seg emtabs${g.tabs.length>=6?" five six":g.tabs.length>=5?" five":""}">${nSec ? `<button aria-pressed="${nPg}" data-seg="pTab" data-val="neo">Neonate</button>` : ""}${g.tabs.map(t=>`<button aria-pressed="${t===tab && !nPg}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
+    const tbs = g.id === "tx" ? g.tabs.filter(t => isLiv(t.id) === isLiv(tab.id)) : g.tabs; if (g.id === "tx" && !isLiv(tab.id)) S.txKid = tab.id;   // v2.422: each organ has its own tabs; Kidney returns to the tab you left
+    return head(gName(g),"home",g.id) + sbox + (g.id === "emerg" ? "" : tbs.length>1 || g.id === "tx" ? `<div class="seg emtabs${tbs.length>=6?" five six":tbs.length>=5?" five":""}">${nSec ? `<button aria-pressed="${nPg}" data-seg="pTab" data-val="neo">Neonate</button>` : ""}${tbs.map(t=>`<button aria-pressed="${t===tab && !nPg}" data-seg="${g.tabKey}" data-val="${t.id}">${t.label}</button>`).join("")}</div>` : `<div class="label" style="margin-top:0">${tab.label}</div>`) +
       `<div class="gwrap${side.trim()?"":" noside"}${fw?" fw":""}"><aside class="gside${slim||fw?" slim":""}">${side}</aside><div class="gmain${g.id !== "emerg" ? " grp2" : ""}${g.id === "premed" && tab.id === "consent" ? " docs2" : ""}">` + (nPg ? neoPage() : (tab.top ? tab.top() : "") +
       (tab.cards.length ? (tab.safety ? `<div class="warn tabsafety" style="margin:0 0 var(--s3)">${tab.safety}</div>` : "") + rows + acc(nSec ? neoTidy(tab.cards) : tab.cards, tab.id, tab.collapse) + (g.id==="emerg" ? seeRow : "") : "")) +
       (links ? `<div class="card emlinks"><div class="sub">If it goes wrong</div>${links}</div>` : "") + (g.id === "premed" && tab.id === "consent" ? docBottomBar() + docSheet() : "") + `</div></div>` + disc;
@@ -13051,7 +13090,7 @@ function renderNow(){
   if (h==="ett"||h==="g-airway") h="g-ga"; if (h==="spinal"||h==="g-spinal") h="g-regional";
   let html;
   if (ACK_GATE && !ACK_OPEN.includes(h)) html = ackScreen();   // v2.313: first-launch acknowledgement before anything clinical
-  else if (spOn(h) || askOn(h)) html = spScreen();   // v2.394: same patient?
+  else if (spOn(h)) html = spScreen(); else if (orgOn(h)) html = orgScreen(); else if (askOn(h)) html = spScreen();   // v2.394: same patient?
   else if (h.startsWith("g-")){ const g = GROUPS.find(x=>x.id===h.slice(2)); html = g ? groupScreen(g) : screens.home(); }
   else html = (screens[h]||screens.home)();
   const app = $("#app"), active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
@@ -13106,7 +13145,7 @@ const shareAfterSrc = d => { if (d.querySelector(":scope > .cfoot")) return; con
     list.innerHTML = `<span class="vh">Source:</span><ul>${parts.map(x => `<li>${x}</li>`).join("")}</ul>`; foot.append(list); src.remove(); }
   linkBar(d, foot); d.append(foot); };
 // v2.229: links to other cards sit on the footer band as chips (owner-picked mock B). Links inside a sentence, table or step stay put.
-const LB_SEC = new Set(["Emergencies","General","Pre-op","Regional","Paediatric","Obstetric","Kidney Transplant","Adult / Obstetric","Adult","Paeds","Child"]);
+const LB_SEC = new Set(["Emergencies","General","Pre-op","Regional","Paediatric","Obstetric","Transplant","Kidney Transplant","Liver Transplant","Adult / Obstetric","Adult","Paeds","Child"]);
 function lbLabel(t){ t = t.replace(/\s*›\s*$/, "").replace(/^⚠\s*/, "").replace(/^Same topic:\s*/i, "").replace(/^Emergency:\s*/i, "").trim(); let ctx = "";
   const tabs = new Set(GROUPS.flatMap(g => (g.tabs || []).map(x => x.label))), card = path => { const seg = path.split("›").map(x => x.trim()).filter(Boolean).filter(x => !LB_SEC.has(x) && !tabs.has(x)); return seg.pop() || ""; };
   let m = t.match(/^(.*?)\s*→\s*(.+)$/) || t.match(/^(.+?):\s+(.+›.*)$/);
@@ -13261,6 +13300,7 @@ document.addEventListener("change", e => { const el = e.target; if (!el.dataset)
   if (el.dataset.tmrwake){ store.set("wake", el.checked); tmrWake(); }
   if (el.dataset.tmrshow){ const v = store.get("timerShow", {}); v[el.dataset.tmrshow] = el.checked; store.set("timerShow", v); render(); }
   if (el.dataset.abxmin){ store.set("abxMin", +el.value); render(); } });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-txorg]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); LQ.go = 0; txPick(b.dataset.txorg); S.srch = false; S.ret = null; if (location.hash === "#g-tx"){ render(); window.scrollTo(0, 0); } else { S.navTop = true; navTo("#g-tx"); } }, true);   // v2.422: Kidney or Liver, on the tile or the question
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-neov],[data-neoadd]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
   if (b.dataset.neoadd){ edOpen("paeds", S.pTab, true); return; }
   if (location.hash !== "#g-paeds" && !curPt() && !SP.look && !SP.need){ S.neoV = b.dataset.neov; S.open = null; if (S.neoV === "neo") S.pTab = "neo"; else if (S.pTab === "neo" || !S.pTab) S.pTab = "pre"; edOpen("paeds", S.pTab, true, S.neoV === "neo" ? "neo" : "child"); S.ed.sp = false; S.ed.y = 0; if (!S.ed.from) S.ed.from = "#home"; S.ed.ask = {to: "#g-paeds", same: true}; return; }   // v2.395: Neonate or Child is already chosen on the tile, so straight to its bottle
@@ -13499,6 +13539,7 @@ document.addEventListener("click", e => {
   if (d.go && b.matches(".sq, .tile, .qbtn")){ b.style.transition = "none"; b.style.transform = "none"; }   // v2.312: settle the pressed tile before leaving Home — the phone's back-swipe picture is taken now, so it must show the tile at rest
   if (d.sp){ spTap(d.sp); return; }
   if (d.go === "g-emerg" && ptKind()) S.emTab = ptKind() === "child" ? "paeds" : "adult";
+  if (d.go === "g-tx" && !location.hash.startsWith("#print")){ if (txKnown()) S.txTab = txTabOf(S.txOrg); else SP.org = true; }   // v2.422: only a tap asks
   if (d.go){ if (d.go === "addcase") S.acFrom = location.hash || "#home"; S.ret = null; S.ptEditing = false; S.srch = false; S.autoShut = false; S.open = null; S.openSet = new Set(); S.txck = {}; if ((location.hash||"#home")==="#"+d.go){ render(); window.scrollTo(0,0); } else { S.navTop = true; navTo("#"+d.go); } return; }
   if (d.savename){ const v = cleanName(S.dname ?? customName()); if (v) store.set("doctor", v); else { try { localStorage.removeItem("ic.doctor"); } catch (e) {} } S.dname = undefined; navTo("#home"); return; }
   if (d.namerot){ try { localStorage.removeItem("ic.doctor"); } catch (e) {} S.dname = undefined; render(); return; }
@@ -13580,7 +13621,7 @@ document.addEventListener("keydown", e => {
   if (!typing && /^[1-6]$/.test(e.key)){ const tabs = document.querySelectorAll(".emtabs button"); const b = tabs[+e.key-1]; if (b) b.click(); }
 });
 applyTheme(); applyGlass(); applyLcd(); { const c = activeCase(); if (c) applyCase(c); } openShared(); render(); shareIcon();
-CLIN0 = clinSnap(); CLIN0.__t = {}; ["gaB"].forEach(k => { if (!activeCase()) CLIN0[k] = P_DEF[k]; });   // v2.419: a remembered baby is not the sample
+CLIN0 = clinSnap(); CLIN0.__t = {}; CLIN0.txOrg = null; ["gaB"].forEach(k => { if (!activeCase()) CLIN0[k] = P_DEF[k]; });   // v2.419: a remembered baby is not the sample
 awkLoad(); PT_READY = true; if (S.awk) render(); else { ptSave(); awkSave(); }
 if (!("serviceWorker" in navigator) || !(location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){ OFFLINE = "na"; UPD.s = "na"; }
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")) {
@@ -13678,6 +13719,7 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
       const k = key(open) + "|" + tab; if (seen.has(k)) return; seen.add(k); out.push({label, open, tab, pin}); };
     for (const n of ["cardiac arrest", "anaphylaxis"]){ const c = et.cards.map(c => Array.isArray(c) ? c[1] : c).find(c => key(c) === n); if (c) add(bare(c), c, kid, true); }
     if (!ctx){ HOMEEM.forEach(n => add(n, n, "adult")); return out; }
+    if (ctx.g === "tx" && isLiv(ctx.tab) && ctx.open !== LV_REP) out.push({label: "Liver reperfusion", open: LV_REP, tab: "lintra", g: "tx"});   // v2.422: not an emergency card, so it opens in its own section
     const d = document.querySelector("#app .gmain > details.acc[open]");
     if (d) d.querySelectorAll("button").forEach(b => { if (!isEm(b)) return; const e = b.dataset.id ? findEntry(b.dataset.id, "emerg", b.dataset.tab) : null, o = e ? e.label : b.dataset.open; if (o) add(bare(o), o, e ? e.tab : b.dataset.tab || kid); });
     document.querySelectorAll("#app .card.emlinks button.emlink").forEach(b => add(b.textContent.replace(/^\s*⚠\s*/, "").replace(/\s*›\s*$/, ""), b.dataset.open, b.dataset.tab));
@@ -13685,9 +13727,9 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
   function open(){ ctx = where(); if (!ctx && !onHome()) return all();
     const ls = list(), g = ctx && GROUPS.find(x => x.id === ctx.g), t = g && g.tabs.find(x => x.id === ctx.tab);
     sheet.innerHTML = '<div class="nxsb" role="dialog" aria-modal="true" aria-labelledby="nxsh" tabindex="-1"><div class="nxst"><b id="nxsh"></b><button type="button" class="nxx" aria-label="Close">✕</button></div><div class="nxsg two pin"></div><div class="nxsg rest"></div><button type="button" class="nxall"><span>All emergencies</span><span aria-hidden="true">›</span></button></div>';
-    sheet.querySelector("#nxsh").textContent = !g ? "Emergencies" + (ptKind() === "child" ? neoPt() ? " · Neonate" : " · Child" : "") : g.name + " › " + t.label + (ptKind() === "child" && ctx.g !== "paeds" && ctx.g !== "obs" ? " · Child" : "");
+    sheet.querySelector("#nxsh").textContent = !g ? "Emergencies" + (ptKind() === "child" ? neoPt() ? " · Neonate" : " · Child" : "") : gName(g) + " › " + t.label + (ptKind() === "child" && ctx.g !== "paeds" && ctx.g !== "obs" ? " · Child" : "");
     const pin = sheet.querySelector(".pin"), rest = sheet.querySelector(".rest"); rest.classList.toggle("two", ls.filter(x => !x.pin).length > 1);
-    ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
+    ls.forEach(x => { const c = document.createElement("button"); c.type = "button"; c.className = "emlink"; c.dataset.open = x.open; c.dataset.g = x.g || "emerg"; c.dataset.tab = x.tab; c.textContent = x.label; (x.pin ? pin : rest).append(c); });
     sheet.hidden = false; root.classList.add("nxsheeton"); sheet.firstChild.focus({preventScroll: true}); }
   /* The floating button replaces the red box and the cards' stand-alone crisis links (owner, 22 Dec 2026). A link that is part of a sentence stays. */
   function hideEm(){ const g = GROUPS.find(x => location.hash === "#g-" + x.id); if (!g || g.id === "emerg") return;
@@ -13723,10 +13765,10 @@ if ("serviceWorker" in navigator && (location.protocol==="https:" || location.ho
     if (px > 16 && h.scrollWidth > h.clientWidth) h.style.setProperty("--nm", (px - 1) + "px"); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
   /* ---- v2.365 desktop and iPad sideways (owner chose Home B + section page 2, 23 Dec 2026) ---- */
-  const NAV = [["premed", "Pre-op"], ["ga", "General"], ["regional", "Regional"], ["paeds", "Paediatric"], ["obs", "Obstetric"], ["tx", "Kidney Transplant"]];
+  const NAV = [["premed", "Pre-op"], ["ga", "General"], ["regional", "Regional"], ["paeds", "Paediatric"], ["obs", "Obstetric"], ["tx", "Transplant"]];
   function secNav(hd, g){ if (!isWide() || hd.querySelector(".nxnav")) return; const n = document.createElement("nav"); n.className = "nxnav"; n.setAttribute("aria-label", "Sections");
     if (g === "emerg") n.innerHTML = '<b aria-hidden="true">Emergencies</b>';
-    NAV.forEach(([id, l]) => { if (id === g){ const b = document.createElement("b"); b.setAttribute("aria-current", "page"); b.textContent = l; n.append(b); return; } const b = document.createElement("button"); b.type = "button"; b.dataset.go = "g-" + id; b.textContent = l; n.append(b); });
+    NAV.forEach(([id, l]) => { if (id === g){ const b = document.createElement("b"); b.setAttribute("aria-current", "page"); b.textContent = id === "tx" ? gName({id}) : l; n.append(b); return; } const b = document.createElement("button"); b.type = "button"; b.dataset.go = "g-" + id; b.textContent = l; n.append(b); });
     hd.append(n); }
   /* the open card sits beside the list; this row marks its place in the list */
   let lastMk = "";
