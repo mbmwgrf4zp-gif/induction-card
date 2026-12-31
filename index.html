@@ -2185,7 +2185,7 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.443.1";
+const APP_VERSION = "2.444.0";
 const APP_DATE = "1 Jan 2027";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
@@ -11625,6 +11625,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.444","Privacy page: the list of what is saved on this phone is now complete. Added: both patients if you typed an adult and a child, which one is in use, your name, timers, recently opened cards, note options and presets, game scores. Nothing new is saved (checked)"],
   ["2.443","Consent notes: with two or more techniques explained, tap the one agreed; it is no longer assumed. Labour epidural writes the risks only when ticked as explained, in words without figures. Epidural and CSE are separate. Risk lists follow the MOH consent form, serious risks also in the brief note, low blood pressure added for sedation. New tick: a different anaesthetist may give the anaesthetic. Clear returns the language to Malay (checked)"],
   ["2.442","Adrenaline infusion is 3 mg in 50 mL (60 mcg/mL) on every adult card, the same as Anaphylaxis; the Vasopressors card said 4 mg. mL/h is recalculated, mcg/kg/min is unchanged. Induction drugs: in elderly, shocked or septic patients reduce induction agents, midazolam and opioids, not the RSI relaxant (checked)"],
   ["2.441","Home: with a patient typed, both the adult and the child show at the top, and the white one is in use. Tap the other to change Home, the emergencies and the section order to that patient; if nobody is entered there, it asks for the weight. A patient not used for an hour is asked \"Same patient?\" first"],
@@ -12389,7 +12390,8 @@ screens.about = () => { const srcLi = ls => ls.map(([t,u]) => `<li>${u ? `<a hre
   <details class="card adt" data-adt="priv"${(S.adtOpen||[]).includes("priv") ? " open" : ""}><summary>Privacy and data</summary><ul>
     <li><b>Patient values stay on this phone.</b> Calculations run on the device; the app has no accounts, no cookies, no analytics and no tracking, and its security settings allow it to load only its own files.</li>
     <li>Like any website, the pages themselves are downloaded from the host (GitHub Pages), which may keep ordinary access logs. Nothing you enter is sent.</li>
-    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, kidney or liver transplant if you chose one, time added and time last used — deleted after 36 hours), the last patient you typed (weight, height, age, sex, birth details for a baby, kidney or liver transplant if you chose one, time entered and time last used — removed when the app is next opened after 24 hours), the lignocaine count in Awake intubation (removed with its patient), favourites, quick tiles, 3D on/off, theme and display settings, and Values-sheet ticks.</li>
+    <li>Saved in the browser's local storage on this phone only: anonymous cases (sex, age, height, weight, kidney or liver transplant if you chose one, time added and time last used — deleted after 36 hours), the last patient you typed (weight, height, age, sex, birth details for a baby, kidney or liver transplant if you chose one, time entered and time last used — removed when the app is next opened after 24 hours; both patients if you typed an adult and a child), the lignocaine count in Awake intubation (removed with its patient), your name if you typed one, timers (cleared after 24 hours), recently opened cards, your own options and presets for the notes, game scores and initials, favourites, quick tiles, 3D on/off, theme, display and other app settings, and Values-sheet ticks.</li>
+    <li>Until the app is closed, the browser also keeps whether the adult or the child is in use, and markers that the app is open or was just updated.</li>
     <li>Offline: a service worker keeps a copy of the app after the first visit. When a new version is published, the app downloads it and offers <b>tap to update</b>.</li>
     <li>To clear: choose Just looking when the app asks "Same patient?"; delete cases on the <button class="linkish" data-go="cases">Cases</button> screen; reset settings in <button class="linkish" data-go="settings">Customise › Reset all</button>; or clear the site's data in your browser.</li></ul></details>
   <button class="abr" data-go="report"><span><b>Report an Issue</b></span></button>
