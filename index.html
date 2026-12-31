@@ -2183,8 +2183,8 @@ if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
 /* ================= CONFIG ================= */
 // Set to e.g. "2026-11-20" after the values sheet has been signed off.
 const VALUES_CHECKED = "14 Nov 2026";
-const APP_VERSION = "2.439.1";
-const APP_DATE = "30 Dec 2026";
+const APP_VERSION = "2.440.0";
+const APP_DATE = "31 Dec 2026";
 const PROTO = {name:"Departmental obstetric anaesthesia protocol", review:"2026-09-01"};
 
 /* ================= HELPERS ================= */
@@ -2313,7 +2313,7 @@ const updRow = () => { const [t, d] = updTxt(), go = UPD.s === "ready", busy = U
 /* ================= LIQUID ON TAP (v2.420, owner chose liquid, 0.5 s, "confetti more", 28 Dec 2026) =================
    About, Share and Check on Home, and (v2.421) the six section tiles. Nothing moves until a tap; Reduce motion = no movement at all. A tap anywhere else during the fill wins.
    The Check fill keeps rising while the app checks or downloads and only completes when that really ends (the browser gives no percentage).
-   Section tiles (owner "Yes to all", 0.3 s, darker shade): the liquid is behind the words, so they never change; opens at once while a timer runs, from 1100 px, and on Neonate / Child. Never Quick, Crisis or anything with a dose.
+   Section tiles (owner "Yes to all", 0.3 s, darker shade): the liquid is behind the words, so they never change; opens at once while a timer runs and on Neonate / Child. Never Quick or Crisis. v2.440 (owner "Yes, every box", 31 Dec 2026): computers too; there the doses are a separate layer above the box (.bxs), so they never move, and tapping a dose opens its card at once.
    Confetti: only after a tapped Check that ends "Up to date", and after a tapped Update; never while the anaesthesia timer runs; always under the Crisis button. */
 const LQ_MS = 500, LQ_TILE = 300, LQ_BIT = 1700, LQ_COL = ["#3f63e0","#c2661f","#3b86a3","#3f9150","#c9316a","#7c3aed","#facc15"];
 const LQ = {go: 0, q: "", pass: false, chk: null};
@@ -2329,7 +2329,7 @@ function lqLayer(b){ const o = document.createElement("span"), v = b.querySelect
 function lqTile(b){ const o = document.createElement("span"); o.className = "lqt"; o.setAttribute("aria-hidden", "true"); b.append(o); return o; }
 const lqDraw = (b, o, p, x, t, m) => { o.style.clipPath = o.style.webkitClipPath = lqShape(b.clientWidth, b.clientHeight, p, x, t, m); };
 const lqX = (e, b) => { const r = b.getBoundingClientRect(); return e.detail && e.clientX ? e.clientX - r.left : r.width/2; };
-document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const s = e.target.closest('.nxhome .grid2 .sq[data-go^="g-"]'), b = s || e.target.closest(".hfb .flink"); if (!b || s && (e.target.closest("[data-neov],[data-txorg]") || innerWidth >= 1100 || lqTimer())){ LQ.go = 0; return; } if (lqStill()) return;
+document.addEventListener("click", e => { if (LQ.pass || !e.target.closest) return; const s = e.target.closest('.nxhome .grid2 .sq[data-go^="g-"]'), b = s || e.target.closest(".hfb .flink"); if (!b || s && (e.target.closest("[data-neov],[data-txorg]") || lqTimer())){ LQ.go = 0; return; } if (lqStill()) return;
   const q = s ? `.grid2 [data-go="${s.dataset.go}"]` : b.dataset.go ? '.hfb [data-go="about"]' : ".hfb [data-shareapp]"; e.preventDefault(); e.stopImmediatePropagation(); if (LQ.go && LQ.q === q) return;
   LQ.q = q; const id = LQ.go = Date.now() + Math.random(), ms = s ? LQ_TILE : LQ_MS, x = lqX(e, b), o = s ? lqTile(s) : lqLayer(b), t0 = performance.now();
   (function k(n){ const p = Math.min(1, Math.max(0, (n - t0)/ms)); if (LQ.go !== id || !lqHome()){ o.remove(); if (LQ.go === id) LQ.go = 0; return; } if (o.isConnected) lqDraw(o, o, p, x, n - t0, s ? .6 : 1); if (p < 1){ requestAnimationFrame(k); return; }
@@ -11594,6 +11594,7 @@ function vTicks(){
 }
 /* ---------- ABOUT ---------- */
 const CHANGES = [
+  ["2.440","Home on computers and iPad sideways: the six section boxes now fill when you tap them, as on phones. Doses in a box stay still, and tapping a dose opens its card at once"],
   ["2.439","Liver Transplant: Child-Pugh says at least until ascites and encephalopathy are tapped, continuous dialysis counts in MELD, syringe volumes kept apart from doses, glucose after insulin, LY30, older criteria labelled, fuller ICU handover and consent (checked)"],
   ["2.438","Liver Transplant: new order. Pre-op is now Assessment, Child-Pugh & MELD, Consent, Blood & before theatre, and Phases comes before Intra-op. Assessment is fuller: heart, lungs, kidney, brain, stomach, airway and lines, history (checked)"],
   ["2.437","Liver Transplant: two doses confirmed by the liver team. PCC 50 IU/kg first, then 25 IU/kg if still bleeding; methylprednisolone 1 g from induction (checked)"],
